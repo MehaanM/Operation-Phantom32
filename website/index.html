@@ -3877,13 +3877,16 @@ document.querySelectorAll('esp-web-install-button').forEach(el => {
 
 /* ── Stat counter animation ─────────────────────────────────────────────── */
 document.querySelectorAll('.hero-stat-num').forEach(el => {
-  const target = parseInt(el.textContent, 10);
+  const raw = el.textContent.trim();
+  const suffix = raw.replace(/[\d,]/g, '');
+  const target = parseInt(raw.replace(/,/g, ''), 10);
   if (isNaN(target) || target === 0) return;
   let frame = 0;
   const frames = 40;
   const tick = () => {
     frame++;
-    el.textContent = Math.round(target * Math.min(frame / frames, 1));
+    const val = Math.round(target * Math.min(frame / frames, 1));
+    el.textContent = val >= 1000 ? val.toLocaleString() + suffix : val + suffix;
     if (frame < frames) requestAnimationFrame(tick);
   };
   setTimeout(tick, 400);

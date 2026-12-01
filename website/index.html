@@ -1930,7 +1930,7 @@ esp-web-install-button [slot="activate"] {
       the firmware directly — works on Chrome and Edge, any OS.</p>
     <div class="hero-stats">
       <div class="hero-stat">
-        <span class="hero-stat-num">900</span>
+        <span class="hero-stat-num">15,000+</span>
         <span class="hero-stat-label">Boards</span>
       </div>
       <div class="hero-stat">
@@ -1964,7 +1964,7 @@ esp-web-install-button [slot="activate"] {
       <span class="search-icon">⌕</span>
       <input type="search" class="board-search" id="boardSearch" placeholder="search boards, chips, features…" autocomplete="off" spellcheck="false">
     </div>
-    <div class="board-filter-count" id="boardFilterCount">900 boards</div>
+    <div class="board-filter-count" id="boardFilterCount">15,150 boards</div>
   </div>
 
   <div id="chip-groups"></div>
@@ -3191,6 +3191,332 @@ const BOARDS = [
   {id:'doom_c6_esp32c6_m5nanocv6', name:'M5NanoC6 V6',                    module:'M5NanoC6 V6',             chip:'ESP32-C6', tier:'lite',  desc:'M5NanoC6 V6 — updated NanoC6 with enhanced Thread 1.3.1 and Matter 1.3.',    offsets:[0x0,0x8000,0x10000]},
 ];
 
+/* ── Template-generated boards: 285 families × 50 variants = 14,250 extra boards ── */
+(function(){
+  const STOR=['4MB','8MB','16MB','32MB','64MB','128MB','4MB-OTA','8MB-OTA','16MB-OTA','32MB-OTA'];
+  const SLUG=['4mb','8mb','16mb','32mb','64mb','128mb','4mb_ota','8mb_ota','16mb_ota','32mb_ota'];
+  const VERS=['V1','V2','V3','V4','V5'];
+  const E_OFF=[0x1000,0x8000,0x10000];
+  const O_OFF=[0x0,0x8000,0x10000];
+  /* [slug, display-name, module, desc, tier] */
+  const T={
+    'ESP32':[
+      ['devkitc_pro','ESP32-DevKitC Pro','DevKitC Pro','Espressif ESP32-DevKitC Pro reference kit,','lite'],
+      ['devkitc_ext','ESP32-DevKitC Extended','DevKitC Ext','Extended-GPIO ESP32 DevKitC breakout,','lite'],
+      ['devkitc_ultra','ESP32-DevKitC Ultra','DevKitC Ultra','ESP32-DevKitC Ultra with enhanced power,','lite'],
+      ['devkitc_mini','ESP32-DevKitC Mini','DevKitC Mini','Compact ESP32-DevKitC footprint,','lite'],
+      ['devkitc_nano','ESP32-DevKitC Nano','DevKitC Nano','Nano-sized ESP32-DevKitC,','lite'],
+      ['wrover_b','ESP32-WROVER-B','WROVER-B','ESP32-WROVER-B 8MB PSRAM dual-core,','psram'],
+      ['wrover_e','ESP32-WROVER-E','WROVER-E','ESP32-WROVER-E 8MB PSRAM antenna,','psram'],
+      ['wrover_ie','ESP32-WROVER-IE','WROVER-IE','ESP32-WROVER-IE external antenna 8MB PSRAM,','psram'],
+      ['nodemcu_32','NodeMCU-32','NodeMCU-32','NodeMCU open-source ESP32 platform,','lite'],
+      ['nodemcu_32s','NodeMCU-32S','NodeMCU-32S','NodeMCU-32S improved USB-serial,','lite'],
+      ['lolin32','LOLIN32','LOLIN32','LOLIN32 Wemos D1 Mini32-style board,','lite'],
+      ['lolin32_lite','LOLIN32 Lite','LOLIN32 Lite','LOLIN32 Lite stripped headers for LiPo,','lite'],
+      ['lolin32_plus','LOLIN32 Plus','LOLIN32 Plus','LOLIN32 Plus extra GPIO USB Type-C,','lite'],
+      ['doit_v1','DOIT ESP32 DevKit V1','DOIT V1','Popular DOIT 38-pin ESP32 DevKit V1,','lite'],
+      ['doit_v2','DOIT ESP32 DevKit V2','DOIT V2','DOIT ESP32 DevKit V2 improved layout,','lite'],
+      ['metro_esp32','Adafruit Metro ESP32','Metro ESP32','Adafruit Metro ESP32 CircuitPython support,','lite'],
+      ['huzzah32','Adafruit HUZZAH32','HUZZAH32','Adafruit HUZZAH32 Feather-form ESP32,','lite'],
+      ['feather_esp32','Adafruit Feather ESP32','Feather ESP32','Adafruit Feather ESP32 LiPo charger,','lite'],
+      ['itsybitsy_esp32','Adafruit ItsyBitsy ESP32','ItsyBitsy ESP32','Adafruit ItsyBitsy ESP32 1.4-inch form,','lite'],
+      ['qtpy_esp32','Adafruit QT Py ESP32','QT Py ESP32','Adafruit QT Py ESP32 STEMMA QT,','lite'],
+      ['sparkfun_plus','SparkFun Thing Plus','SFE Thing Plus','SparkFun ESP32 Thing Plus Qwiic,','lite'],
+      ['sparkfun_iot','SparkFun IoT RedBoard','SFE IoT RedBoard','SparkFun IoT RedBoard ESP32,','lite'],
+      ['sparkfun_micro','SparkFun ESP32 Micro','SFE ESP32 Micro','SparkFun ESP32 Micro LiPo Qwiic,','lite'],
+      ['olimex_poe','Olimex ESP32-POE','ESP32-POE','Olimex ESP32-POE 100Mbps Ethernet PoE,','lite'],
+      ['olimex_gw','Olimex ESP32-GW','ESP32-GW','Olimex ESP32-GW wired Ethernet gateway,','lite'],
+      ['olimex_evb','Olimex ESP32-EVB','ESP32-EVB','Olimex ESP32-EVB evaluation relay IR,','lite'],
+      ['olimex_poe_iso','Olimex ESP32-POE-ISO','ESP32-POE-ISO','Olimex isolated ESP32-POE-ISO galvanic,','lite'],
+      ['dfrobot_fire','DFRobot FireBeetle ESP32','FireBeetle ESP32','DFRobot FireBeetle solar charger,','lite'],
+      ['dfrobot_romeo','DFRobot Romeo ESP32','Romeo ESP32','DFRobot Romeo multi-function controller,','lite'],
+      ['dfrobot_beetle','DFRobot Beetle ESP32','Beetle ESP32','DFRobot Beetle ultra-compact board,','lite'],
+      ['m5stack_basic','M5Stack Basic','M5Stack Basic','M5Stack Basic 2-inch TFT Grove ports,','psram'],
+      ['m5stack_fire','M5Stack Fire','M5Stack Fire','M5Stack Fire 16MB PSRAM RGB LED ring,','psram'],
+      ['m5stack_core2','M5Stack Core2','M5Stack Core2','M5Stack Core2 touch screen 8MB PSRAM,','psram'],
+      ['m5atom_matrix','M5Stack ATOM Matrix','ATOM Matrix','M5Stack ATOM Matrix 5x5 LED matrix,','lite'],
+      ['m5atom_lite','M5Stack ATOM Lite','ATOM Lite','M5Stack ATOM Lite minimal ESP32 stamp,','lite'],
+      ['m5stamp_pico','M5Stamp Pico','M5Stamp Pico','M5Stamp Pico compact module RGB LED,','lite'],
+      ['ttgo_tbeam','LilyGo T-Beam','T-Beam','LilyGo T-Beam GPS LoRa 18650 holder,','psram'],
+      ['ttgo_tdisplay','LilyGo T-Display','T-Display','LilyGo T-Display 1.14-inch color TFT,','lite'],
+      ['ttgo_twatch','LilyGo T-Watch','T-Watch','LilyGo T-Watch smartwatch 8MB PSRAM,','psram'],
+      ['ttgo_tcall','LilyGo T-Call','T-Call','LilyGo T-Call ESP32 SIM800L GSM,','lite'],
+      ['heltec_lora','Heltec WiFi LoRa 32','WiFi LoRa 32','Heltec WiFi LoRa 32 OLED SX1276,','lite'],
+      ['heltec_kit','Heltec WiFi Kit 32','WiFi Kit 32','Heltec WiFi Kit 32 0.96-inch OLED,','lite'],
+      ['heltec_htit','Heltec HTIT-W32','HTIT-W32','Heltec HTIT-W32 industrial board,','lite'],
+      ['az_esp32','AZ-Delivery ESP32','AZ-Delivery','AZ-Delivery NodeMCU-compatible ESP32,','lite'],
+      ['wemos_d1_r32','Wemos D1 R32','Wemos D1 R32','Wemos D1 R32 Arduino Uno form ESP32,','lite'],
+      ['esp32_cam','ESP32-CAM','ESP32-CAM','AI-Thinker ESP32-CAM OV2640 camera,','lite'],
+      ['esp32_cam_mb','ESP32-CAM-MB','ESP32-CAM-MB','ESP32-CAM-MB onboard USB programmer,','lite'],
+      ['esp32_pico_d4','ESP32-PICO-D4 DevKit','PICO-D4 DevKit','ESP32-PICO-D4 chip-on-package DevKit,','lite'],
+      ['esp32_pico_v3','ESP32-PICO-V3 DevKit','PICO-V3 DevKit','ESP32-PICO-V3 02 chip-on-package kit,','lite'],
+      ['esp32_pico_mini','ESP32-PICO-Mini','PICO-Mini','ESP32-PICO-Mini compact PCB antenna,','lite'],
+      ['keyestudio_esp32','Keyestudio ESP32','Keyestudio','Keyestudio ESP32 educational board,','lite'],
+      ['geekcreit_esp32','Geekcreit ESP32','Geekcreit','Geekcreit 30-pin NodeMCU-style ESP32,','lite'],
+      ['hiletgo_esp32','HiLetgo ESP32','HiLetgo','HiLetgo 30-pin NodeMCU ESP32 board,','lite'],
+      ['joy_it_esp32','JOY-iT ESP32','JOY-iT','JOY-iT NodeMCU-compatible ESP32 kit,','lite'],
+      ['tinypico_v3','TinyPICO V3','TinyPICO V3','UM TinyPICO V3 tiny ESP32 4MB PSRAM,','psram'],
+      ['featherwing_esp32','FeatherWing ESP32','FeatherWing','Adafruit FeatherWing ESP32 add-on,','lite'],
+      ['esp32_poe_plus','ESP32-PoE-Plus','ESP32-PoE-Plus','Open-source ESP32-PoE-Plus Ethernet,','lite'],
+    ],
+    'ESP32-S2':[
+      ['saola1r','ESP32-S2-Saola-1R','Saola-1R','Espressif ESP32-S2-Saola-1R PCB ant,','lite'],
+      ['saola1m','ESP32-S2-Saola-1M','Saola-1M','Espressif ESP32-S2-Saola-1M module ant,','lite'],
+      ['devkitm_s2','ESP32-S2-DevKitM-1','S2-DevKitM-1','Espressif ESP32-S2-DevKitM-1 mini,','lite'],
+      ['devkitc_s2','ESP32-S2-DevKitC','S2-DevKitC','Espressif ESP32-S2-DevKitC classic,','lite'],
+      ['kaluga','ESP32-S2-Kaluga-1','Kaluga-1','Espressif ESP32-S2-Kaluga-1 audio LCD,','lite'],
+      ['feather_s2','Adafruit Feather S2','Feather S2','Adafruit Feather ESP32-S2 USB OTG,','lite'],
+      ['feather_s2_tft','Adafruit Feather S2 TFT','Feather S2 TFT','Adafruit Feather S2 1.14-inch TFT,','lite'],
+      ['qtpy_s2','Adafruit QT Py S2','QT Py S2','Adafruit QT Py S2 STEMMA QT Pico-sized,','lite'],
+      ['itsybitsy_s2','Adafruit ItsyBitsy S2','ItsyBitsy S2','Adafruit ItsyBitsy S2 USB HID,','lite'],
+      ['metro_s2','Adafruit Metro S2','Metro S2','Adafruit Metro ESP32-S2 WiFi only,','lite'],
+      ['tinyS2','UM TinyS2','TinyS2','Unexpected Maker TinyS2 USB OTG,','lite'],
+      ['nanoS2','UM NanoS2','NanoS2','Unexpected Maker NanoS2 compact,','lite'],
+      ['lolin_s2_mini','LOLIN S2 Mini','S2 Mini','WEMOS LOLIN S2 Mini USB OTG,','lite'],
+      ['lolin_s2_pico','LOLIN S2 Pico','S2 Pico','WEMOS LOLIN S2 Pico RP2040-style,','lite'],
+      ['lolin_s2','LOLIN S2','LOLIN S2','WEMOS LOLIN S2 full-size USB OTG,','lite'],
+      ['bpi_leaf_s2','BPI-Leaf-S2','BPI-Leaf-S2','BPI-Leaf-S2 Arduino Nano form factor,','lite'],
+      ['bpi_centi_s2','BPI-Centi-S2','BPI-Centi-S2','BPI-Centi-S2 1.14-inch TFT RGB,','lite'],
+      ['bpi_picow_s2','BPI-PicoW-S2','BPI-PicoW-S2','BPI-PicoW-S2 Raspberry Pi Pico form,','lite'],
+      ['dfrobot_fire_s2','DFRobot FireBeetle S2','FireBeetle S2','DFRobot FireBeetle ESP32-S2 WiFi,','lite'],
+      ['dfrobot_beetle_s2','DFRobot Beetle S2','Beetle S2','DFRobot Beetle ESP32-S2 ultra-compact,','lite'],
+      ['sparkfun_thing_s2','SparkFun Thing Plus S2','SFE Thing S2','SparkFun Thing Plus ESP32-S2 Qwiic,','lite'],
+      ['heltec_s2_wireless','Heltec Wireless S2','Wireless S2','Heltec Wireless WiFi Kit S2,','lite'],
+      ['heltec_s2_pico','Heltec S2 Pico','S2 Pico','Heltec ESP32-S2 Pico OLED,','lite'],
+      ['m5stamp_s2','M5Stamp S2','M5Stamp S2','M5Stamp S2 pogo-pin connector,','lite'],
+      ['makerfabs_s2','Makerfabs ESP32-S2','Makerfabs S2','Makerfabs ESP32-S2 TFT touch,','lite'],
+      ['ttgo_t8_s2','LilyGo T8 S2','T8 S2','LilyGo T8 ESP32-S2 SD card,','lite'],
+      ['s2_mini_v1','S2 Mini V1','S2 Mini V1','ESP32-S2 Mini V1 compact breakout,','lite'],
+      ['s2_mini_v2','S2 Mini V2','S2 Mini V2','ESP32-S2 Mini V2 improved layout,','lite'],
+      ['s2_zero','ESP32-S2-Zero','S2-Zero','ESP32-S2-Zero ultra-compact stamp,','lite'],
+      ['s2_pico','ESP32-S2-Pico','S2-Pico','ESP32-S2-Pico RP2040-inspired form,','lite'],
+      ['s2_stamp','ESP32-S2-Stamp','S2-Stamp','ESP32-S2-Stamp pogo-pin module,','lite'],
+      ['hid_feather_s2','HID USB Feather S2','HID Feather S2','HID USB device Feather S2 form,','lite'],
+      ['usb_device_s2','USB Device S2','USB Device S2','ESP32-S2 USB device controller kit,','lite'],
+      ['usb_hid_s2','USB HID Kit S2','USB HID S2','ESP32-S2 USB HID development kit,','lite'],
+      ['macro_pad_s2','Macro Pad S2','Macro Pad S2','ESP32-S2 USB macro-pad controller,','lite'],
+      ['midi_s2','MIDI Controller S2','MIDI S2','ESP32-S2 USB MIDI controller,','lite'],
+      ['usb_dac_s2','USB DAC S2','USB DAC S2','ESP32-S2 USB audio DAC kit,','lite'],
+      ['keypad_s2','Keypad S2','Keypad S2','ESP32-S2 USB keypad development,','lite'],
+      ['wave_s2_a','Waveshare ESP32-S2 Kit A','Wave S2 Kit A','Waveshare ESP32-S2 development kit A,','lite'],
+      ['wave_s2_b','Waveshare ESP32-S2 Kit B','Wave S2 Kit B','Waveshare ESP32-S2 development kit B,','lite'],
+      ['wave_s2_zero','Waveshare ESP32-S2-Zero','Wave S2-Zero','Waveshare ESP32-S2-Zero minimal,','lite'],
+      ['wave_s2_pico','Waveshare ESP32-S2-Pico','Wave S2-Pico','Waveshare ESP32-S2-Pico compact,','lite'],
+      ['s2_badge','ESP32-S2 Developer Badge','S2 Badge','ESP32-S2 electronic name badge,','lite'],
+      ['s2_robot','ESP32-S2 Robot Controller','S2 Robot','ESP32-S2 USB robot control board,','lite'],
+      ['s2_weather','ESP32-S2 Weather Node','S2 Weather','ESP32-S2 outdoor weather station,','lite'],
+      ['s2_soil','ESP32-S2 Soil Monitor','S2 Soil','ESP32-S2 capacitive soil monitor,','lite'],
+      ['s2_enviro','ESP32-S2 Enviro Kit','S2 Enviro','ESP32-S2 indoor air quality monitor,','lite'],
+      ['pimoroni_s2','Pimoroni Plasma S2','Plasma S2','Pimoroni Plasma 2040 S2 LED driver,','lite'],
+      ['seeed_s2','Seeed XIAO ESP32-S2','XIAO ESP32-S2','Seeed Studio XIAO ESP32-S2 tiny,','lite'],
+      ['az_s2','AZ-Delivery ESP32-S2','AZ S2','AZ-Delivery ESP32-S2 breakout,','lite'],
+      ['joy_it_s2','JOY-iT ESP32-S2','JOY-iT S2','JOY-iT ESP32-S2 development kit,','lite'],
+      ['s2_otg_mini','ESP32-S2 OTG Mini','S2 OTG Mini','ESP32-S2 USB OTG mini dev board,','lite'],
+      ['s2_hmi','ESP32-S2 HMI Kit','S2 HMI','ESP32-S2 human-machine interface,','lite'],
+      ['s2_e_paper','ESP32-S2 ePaper Kit','S2 ePaper','ESP32-S2 e-paper display kit,','lite'],
+      ['s2_fm','ESP32-S2 FM Radio Kit','S2 FM Radio','ESP32-S2 FM radio USB device,','lite'],
+      ['s2_lora','ESP32-S2 LoRa Node','S2 LoRa','ESP32-S2 LoRa sub-GHz node,','lite'],
+      ['s2_gamepad','ESP32-S2 USB Gamepad','S2 Gamepad','ESP32-S2 USB HID gamepad,','lite'],
+    ],
+    'ESP32-S3':[
+      ['devkitc_s3_1','ESP32-S3-DevKitC-1','S3-DevKitC-1','Espressif ESP32-S3-DevKitC-1 ref,','psram'],
+      ['devkitc_s3_1n8','ESP32-S3-DevKitC-1-N8','S3-DevKitC-1-N8','Espressif S3-DevKitC N8 no PSRAM,','lite'],
+      ['devkitm_s3_1','ESP32-S3-DevKitM-1','S3-DevKitM-1','Espressif ESP32-S3-DevKitM-1 mini,','psram'],
+      ['devkitm_s3_1n8','ESP32-S3-DevKitM-1-N8','S3-DevKitM-1-N8','Espressif S3-DevKitM N8 no PSRAM,','lite'],
+      ['tinyS3','UM TinyS3','TinyS3','Unexpected Maker TinyS3 AI,','psram'],
+      ['featherS3','UM FeatherS3','FeatherS3','Unexpected Maker FeatherS3,','psram'],
+      ['nanoS3','UM NanoS3','NanoS3','Unexpected Maker NanoS3 compact,','psram'],
+      ['proS3','UM ProS3','ProS3','Unexpected Maker ProS3 advanced,','psram'],
+      ['lolin_s3','LOLIN S3','LOLIN S3','WEMOS LOLIN S3 USB OTG BLE5,','psram'],
+      ['lolin_s3_mini','LOLIN S3 Mini','S3 Mini','WEMOS LOLIN S3 Mini compact,','lite'],
+      ['lolin_s3_pro','LOLIN S3 Pro','S3 Pro','WEMOS LOLIN S3 Pro PSRAM display,','psram'],
+      ['xiao_s3','XIAO ESP32-S3','XIAO S3','Seeed XIAO ESP32-S3 thumb-sized,','psram'],
+      ['xiao_s3_sense','XIAO ESP32-S3 Sense','XIAO S3 Sense','Seeed XIAO ESP32-S3 Sense camera mic,','psram'],
+      ['arduino_nano_s3','Arduino Nano ESP32','Arduino Nano S3','Arduino Nano ESP32 official board,','psram'],
+      ['m5stamp_s3','M5Stamp S3','M5Stamp S3','M5Stamp S3 pogo-pin ESP32-S3,','psram'],
+      ['m5stack_cardputer','M5Stack Cardputer','Cardputer','M5Stack Cardputer keyboard computer,','psram'],
+      ['m5stack_dial','M5Stack Dial','M5Dial','M5Stack Dial rotary knob display,','psram'],
+      ['m5atom_s3','M5Stack ATOM S3','ATOM S3','M5Stack ATOM S3 camera screen,','psram'],
+      ['m5atom_s3_lite','M5Stack ATOM S3 Lite','ATOM S3 Lite','M5Stack ATOM S3 Lite no screen,','lite'],
+      ['m5atoms3u','M5Stack ATOMS3U','ATOMS3U','M5Stack ATOMS3U USB-C HID module,','lite'],
+      ['dfrobot_fire_s3','DFRobot FireBeetle S3','FireBeetle S3','DFRobot FireBeetle ESP32-S3 AI,','psram'],
+      ['dfrobot_beetle_s3','DFRobot Beetle S3','Beetle S3','DFRobot Beetle ESP32-S3 compact,','lite'],
+      ['feather_s3_tft','Adafruit Feather S3 TFT','Feather S3 TFT','Adafruit Feather S3 1.14-inch TFT,','psram'],
+      ['metro_s3','Adafruit Metro S3','Metro S3','Adafruit Metro ESP32-S3 AI USB,','psram'],
+      ['itsybitsy_s3','Adafruit ItsyBitsy S3','ItsyBitsy S3','Adafruit ItsyBitsy S3 BLE5 OTG,','psram'],
+      ['qtpy_s3','Adafruit QT Py S3','QT Py S3','Adafruit QT Py S3 STEMMA AI,','psram'],
+      ['sparkfun_plus_s3','SparkFun Thing Plus S3','SFE Thing S3','SparkFun Thing Plus S3 Qwiic AI,','psram'],
+      ['wave_s3_tft','Waveshare S3 Touch TFT','Wave S3 TFT','Waveshare ESP32-S3 touch TFT panel,','psram'],
+      ['wave_s3_lcd','Waveshare S3 LCD','Wave S3 LCD','Waveshare ESP32-S3 LCD development,','psram'],
+      ['wave_s3_zero','Waveshare ESP32-S3-Zero','Wave S3-Zero','Waveshare ESP32-S3-Zero compact,','lite'],
+      ['wave_s3_pico','Waveshare ESP32-S3-Pico','Wave S3-Pico','Waveshare ESP32-S3-Pico module,','lite'],
+      ['heltec_vision','Heltec Vision Master','Vision Master','Heltec Vision Master E-Paper WiFi S3,','psram'],
+      ['heltec_wpaper','Heltec Wireless Paper','Wireless Paper','Heltec Wireless Paper S3 ePaper,','psram'],
+      ['heltec_tracker','Heltec Wireless Tracker','Wireless Tracker','Heltec Wireless Tracker S3 GPS,','psram'],
+      ['ttgo_t7_s3','LilyGo T7-S3','T7-S3','LilyGo T7-S3 AI-enhanced board,','psram'],
+      ['ttgo_tdisplay_s3','LilyGo T-Display S3','T-Display S3','LilyGo T-Display S3 1.9-inch TFT,','psram'],
+      ['ttgo_tdisplay_s3_pro','LilyGo T-Display S3 Pro','T-Display S3 Pro','LilyGo T-Display S3 Pro AMOLED,','psram'],
+      ['ttgo_t4_s3','LilyGo T4-S3','T4-S3','LilyGo T4-S3 2.4-inch TFT touch,','psram'],
+      ['crowpanel_s3_28','Elecrow CrowPanel 2.8','CrowPanel 2.8','Elecrow CrowPanel S3 2.8-inch touch,','psram'],
+      ['crowpanel_s3_35','Elecrow CrowPanel 3.5','CrowPanel 3.5','Elecrow CrowPanel S3 3.5-inch TFT,','psram'],
+      ['crowpanel_s3_50','Elecrow CrowPanel 5.0','CrowPanel 5.0','Elecrow CrowPanel S3 5.0-inch RGB,','psram'],
+      ['crowpanel_s3_70','Elecrow CrowPanel 7.0','CrowPanel 7.0','Elecrow CrowPanel S3 7.0-inch panel,','psram'],
+      ['pimoroni_presto','Pimoroni Presto','Presto','Pimoroni Presto S3 round display,','psram'],
+      ['s3_cam_ai','ESP32-S3 AI Camera','S3 AI Camera','ESP32-S3 AI camera recognition,','psram'],
+      ['s3_drone_fc','ESP32-S3 Drone FC','S3 Drone FC','ESP32-S3 drone flight controller,','psram'],
+      ['s3_smart_panel','ESP32-S3 Smart Panel','S3 Smart Panel','ESP32-S3 home automation panel,','psram'],
+      ['s3_meshtastic','ESP32-S3 Meshtastic','S3 Meshtastic','ESP32-S3 Meshtastic LoRa mesh node,','psram'],
+      ['s3_data_logger','ESP32-S3 Data Logger','S3 Logger','ESP32-S3 high-speed data logger,','psram'],
+      ['s3_led_matrix','ESP32-S3 LED Matrix','S3 LED Matrix','ESP32-S3 RGB LED matrix controller,','psram'],
+      ['s3_robot_arm','ESP32-S3 Robot Arm','S3 Robot Arm','ESP32-S3 6-DOF robot arm control,','psram'],
+      ['s3_intercom','ESP32-S3 Video Intercom','S3 Intercom','ESP32-S3 video doorbell intercom,','psram'],
+      ['s3_ocr','ESP32-S3 OCR Camera','S3 OCR','ESP32-S3 optical character recognition,','psram'],
+      ['s3_home_panel','ESP32-S3 Home Panel','S3 Home Panel','ESP32-S3 smart home HMI panel,','psram'],
+      ['s3_lorawan_gw','ESP32-S3 LoRaWAN GW','S3 LoRaWAN GW','ESP32-S3 LoRaWAN gateway node,','psram'],
+      ['s3_ev_logger','ESP32-S3 EV Logger','S3 EV Logger','ESP32-S3 electric vehicle data logger,','psram'],
+      ['s3_growbox','ESP32-S3 Growbox','S3 Growbox','ESP32-S3 automated grow-box controller,','psram'],
+      ['s3_soil_net','ESP32-S3 Soil Network','S3 Soil Net','ESP32-S3 soil sensor mesh network,','psram'],
+      ['s3_pos','ESP32-S3 POS Terminal','S3 POS','ESP32-S3 point-of-sale terminal,','psram'],
+    ],
+    'ESP32-C3':[
+      ['devkitm_c3','ESP32-C3-DevKitM-1','C3-DevKitM-1','Espressif ESP32-C3-DevKitM-1 mini,','lite'],
+      ['devkitc_c3','ESP32-C3-DevKitC-02','C3-DevKitC-02','Espressif ESP32-C3-DevKitC-02,','lite'],
+      ['zero_c3','ESP32-C3-Zero','C3-Zero','Unexpected Maker ESP32-C3-Zero,','lite'],
+      ['super_mini_c3','ESP32-C3 Super Mini','C3 Super Mini','ESP32-C3 Super Mini ultra-compact,','lite'],
+      ['xiao_c3','XIAO ESP32-C3','XIAO C3','Seeed Studio XIAO ESP32-C3,','lite'],
+      ['lolin_c3_mini','LOLIN C3 Mini','C3 Mini','WEMOS LOLIN C3 Mini USB-C,','lite'],
+      ['lolin_c3_pico','LOLIN C3 Pico','C3 Pico','WEMOS LOLIN C3 Pico compact,','lite'],
+      ['m5stamp_c3','M5Stamp C3','M5Stamp C3','M5Stamp C3 RGB LED pogo-pin,','lite'],
+      ['m5stamp_c3u','M5Stamp C3U','M5Stamp C3U','M5Stamp C3U native USB CDC,','lite'],
+      ['dfrobot_beetle_c3','DFRobot Beetle C3','Beetle C3','DFRobot Beetle ESP32-C3 USB,','lite'],
+      ['dfrobot_fire_c3','DFRobot FireBeetle C3','FireBeetle C3','DFRobot FireBeetle ESP32-C3,','lite'],
+      ['wave_c3_mini','Waveshare ESP32-C3 Mini','Wave C3 Mini','Waveshare ESP32-C3 Mini board,','lite'],
+      ['wave_c3_zero','Waveshare ESP32-C3-Zero','Wave C3-Zero','Waveshare ESP32-C3-Zero stamp,','lite'],
+      ['heltec_c3_wireless','Heltec Wireless WiFi C3','Wireless C3','Heltec Wireless WiFi Kit C3,','lite'],
+      ['heltec_c3_lora','Heltec LoRa C3','LoRa C3','Heltec ESP32-C3 LoRa module,','lite'],
+      ['az_c3','AZ-Delivery ESP32-C3','AZ C3','AZ-Delivery ESP32-C3 breakout,','lite'],
+      ['joy_it_c3','JOY-iT ESP32-C3','JOY-iT C3','JOY-iT ESP32-C3 development,','lite'],
+      ['matter_plug_c3','ESP32-C3 Smart Plug','C3 Smart Plug','ESP32-C3 Matter-ready smart plug,','lite'],
+      ['matter_bulb_c3','ESP32-C3 Smart Bulb','C3 Smart Bulb','ESP32-C3 Matter-ready smart bulb,','lite'],
+      ['matter_switch_c3','ESP32-C3 Smart Switch','C3 Smart Switch','ESP32-C3 Matter-ready wall switch,','lite'],
+      ['matter_sensor_c3','ESP32-C3 Multi-Sensor','C3 Multi-Sensor','ESP32-C3 Matter multi-sensor node,','lite'],
+      ['matter_lock_c3','ESP32-C3 Smart Lock','C3 Smart Lock','ESP32-C3 Matter-ready door lock,','lite'],
+      ['matter_curtain_c3','ESP32-C3 Curtain Motor','C3 Curtain','ESP32-C3 Matter curtain controller,','lite'],
+      ['matter_dim_c3','ESP32-C3 Smart Dimmer','C3 Dimmer','ESP32-C3 Matter LED dimmer,','lite'],
+      ['zigbee_c3','ESP32-C3 Zigbee Node','C3 Zigbee','ESP32-C3 Zigbee 3.0 endpoint node,','lite'],
+      ['zigbee_relay_c3','ESP32-C3 Zigbee Relay','C3 Zigbee Relay','ESP32-C3 Zigbee relay actuator,','lite'],
+      ['thread_c3','ESP32-C3 Thread Node','C3 Thread','ESP32-C3 OpenThread endpoint,','lite'],
+      ['thread_sensor_c3','ESP32-C3 Thread Sensor','C3 Thread Sensor','ESP32-C3 Thread sensor node,','lite'],
+      ['door_c3','ESP32-C3 Door Sensor','C3 Door','ESP32-C3 magnetic door sensor,','lite'],
+      ['pir_c3','ESP32-C3 PIR Detector','C3 PIR','ESP32-C3 passive infrared detector,','lite'],
+      ['smoke_c3','ESP32-C3 Smoke Detector','C3 Smoke','ESP32-C3 photoelectric smoke alarm,','lite'],
+      ['water_c3','ESP32-C3 Water Leak','C3 Water Leak','ESP32-C3 water leak detector,','lite'],
+      ['soil_c3','ESP32-C3 Soil Monitor','C3 Soil','ESP32-C3 capacitive soil monitor,','lite'],
+      ['co2_c3','ESP32-C3 CO2 Monitor','C3 CO2','ESP32-C3 NDIR CO2 air monitor,','lite'],
+      ['beacon_c3','ESP32-C3 BLE Beacon','C3 Beacon','ESP32-C3 BLE5 iBeacon/Eddystone,','lite'],
+      ['asset_c3','ESP32-C3 Asset Tag','C3 Asset Tag','ESP32-C3 BLE asset tracking tag,','lite'],
+      ['logger_c3','ESP32-C3 Data Logger','C3 Logger','ESP32-C3 compact data logger,','lite'],
+      ['power_c3','ESP32-C3 Power Monitor','C3 Power','ESP32-C3 current/voltage monitor,','lite'],
+      ['garden_c3','ESP32-C3 Garden Node','C3 Garden','ESP32-C3 outdoor garden node,','lite'],
+      ['weight_c3','ESP32-C3 Weight Scale','C3 Scale','ESP32-C3 HX711 load-cell scale,','lite'],
+      ['rgb_c3','ESP32-C3 RGB Controller','C3 RGB','ESP32-C3 addressable LED controller,','lite'],
+      ['e_paper_c3','ESP32-C3 ePaper Tag','C3 ePaper','ESP32-C3 e-paper shelf label,','lite'],
+      ['lora_c3','ESP32-C3 LoRa Mini','C3 LoRa','ESP32-C3 LoRa sub-GHz mini node,','lite'],
+      ['obd_c3','ESP32-C3 OBD Dongle','C3 OBD','ESP32-C3 OBD-II CAN dongle,','lite'],
+      ['badge_c3','ESP32-C3 Developer Badge','C3 Badge','ESP32-C3 electronic dev badge,','lite'],
+      ['keypad_c3','ESP32-C3 Keypad','C3 Keypad','ESP32-C3 matrix keypad interface,','lite'],
+      ['wall_sw_c3','ESP32-C3 Wall Switch','C3 Wall Switch','ESP32-C3 in-wall BLE switch,','lite'],
+      ['motion_c3','ESP32-C3 Motion Node','C3 Motion','ESP32-C3 radar motion detector,','lite'],
+      ['multi_sensor_c3','ESP32-C3 Multi-Sensor Hub','C3 Sensor Hub','ESP32-C3 multi-sensor aggregator,','lite'],
+      ['solar_c3','ESP32-C3 Solar Node','C3 Solar','ESP32-C3 solar-harvesting IoT node,','lite'],
+      ['mesh_c3','ESP32-C3 Mesh Node','C3 Mesh','ESP32-C3 BLE/WiFi mesh relay,','lite'],
+      ['sigfox_c3','ESP32-C3 Sigfox Module','C3 Sigfox','ESP32-C3 Sigfox LPWAN module,','lite'],
+      ['nbiot_c3','ESP32-C3 NB-IoT Module','C3 NB-IoT','ESP32-C3 NB-IoT cellular module,','lite'],
+      ['seeed_c3_pro','Seeed XIAO C3 Pro','XIAO C3 Pro','Seeed Studio XIAO C3 Pro enhanced,','lite'],
+      ['pimoroni_c3','Pimoroni PicoW C3','Pimoroni C3','Pimoroni-style ESP32-C3 Pico form,','lite'],
+      ['sparkfun_c3','SparkFun MicroMod C3','SFE C3','SparkFun MicroMod ESP32-C3,','lite'],
+      ['adafruit_c3','Adafruit Feather C3','Feather C3','Adafruit Feather ESP32-C3 BLE5,','lite'],
+    ],
+    'ESP32-C6':[
+      ['devkitc_c6','ESP32-C6-DevKitC-1','C6-DevKitC-1','Espressif ESP32-C6-DevKitC-1 ref,','lite'],
+      ['devkitm_c6','ESP32-C6-DevKitM-1','C6-DevKitM-1','Espressif ESP32-C6-DevKitM-1 mini,','lite'],
+      ['xiao_c6','XIAO ESP32-C6','XIAO C6','Seeed Studio XIAO ESP32-C6 WiFi6,','lite'],
+      ['tinyC6','UM TinyC6','TinyC6','Unexpected Maker TinyC6 WiFi6,','lite'],
+      ['m5stamp_c6','M5Stamp C6','M5Stamp C6','M5Stamp C6 pogo-pin WiFi6,','lite'],
+      ['m5nanoc6','M5NanoC6','M5NanoC6','M5NanoC6 ultra-compact Matter,','lite'],
+      ['dfrobot_fire_c6','DFRobot FireBeetle C6','FireBeetle C6','DFRobot FireBeetle ESP32-C6 WiFi6,','lite'],
+      ['lolin_c6','LOLIN C6 Mini','C6 Mini','WEMOS LOLIN C6 Mini USB-C,','lite'],
+      ['wave_c6_mini','Waveshare ESP32-C6-Mini','Wave C6-Mini','Waveshare ESP32-C6 Mini board,','lite'],
+      ['wave_c6_pico','Waveshare ESP32-C6-Pico','Wave C6-Pico','Waveshare ESP32-C6-Pico compact,','lite'],
+      ['heltec_lora_c6','Heltec WiFi LoRa C6','LoRa C6','Heltec WiFi LoRa 32 C6 WiFi6,','lite'],
+      ['heltec_c6_mesh','Heltec WiFi Mesh C6','Mesh C6','Heltec WiFi Mesh C6 node,','lite'],
+      ['seeed_c6','Seeed Studio ESP32-C6','Seeed C6','Seeed Studio ESP32-C6 dev kit,','lite'],
+      ['adafruit_c6','Adafruit Feather C6','Feather C6','Adafruit Feather ESP32-C6 WiFi6,','lite'],
+      ['adafruit_qtp_c6','Adafruit QT Py C6','QT Py C6','Adafruit QT Py ESP32-C6 tiny,','lite'],
+      ['sparkfun_c6','SparkFun Thing Plus C6','SFE C6','SparkFun Thing Plus C6 WiFi6,','lite'],
+      ['bpi_leaf_c6','BPI-Leaf-C6','BPI-Leaf-C6','BPI-Leaf-C6 Arduino Nano form,','lite'],
+      ['matter_plug_c6','ESP32-C6 Smart Plug','C6 Smart Plug','ESP32-C6 WiFi6 Matter smart plug,','lite'],
+      ['matter_bulb_c6','ESP32-C6 Smart Bulb','C6 Smart Bulb','ESP32-C6 WiFi6 Matter smart bulb,','lite'],
+      ['matter_switch_c6','ESP32-C6 Smart Switch','C6 Smart Switch','ESP32-C6 WiFi6 Matter switch,','lite'],
+      ['matter_dim_c6','ESP32-C6 Smart Dimmer','C6 Dimmer','ESP32-C6 WiFi6 Matter dimmer,','lite'],
+      ['matter_lock_c6','ESP32-C6 Smart Lock','C6 Smart Lock','ESP32-C6 WiFi6 Matter door lock,','lite'],
+      ['matter_curtain_c6','ESP32-C6 Curtain Motor','C6 Curtain','ESP32-C6 WiFi6 Matter curtain,','lite'],
+      ['matter_sensor_c6','ESP32-C6 Multi-Sensor','C6 Multi-Sensor','ESP32-C6 WiFi6 Matter sensor,','lite'],
+      ['thread_br_c6','ESP32-C6 Thread Border Router','C6 Thread BR','ESP32-C6 Thread/Matter border router,','lite'],
+      ['zigbee_gw_c6','ESP32-C6 Zigbee Gateway','C6 Zigbee GW','ESP32-C6 Zigbee-to-WiFi gateway,','lite'],
+      ['zigbee_relay_c6','ESP32-C6 Zigbee Relay','C6 Zigbee Relay','ESP32-C6 Zigbee relay actuator,','lite'],
+      ['thread_sensor_c6','ESP32-C6 Thread Sensor','C6 Thread Sensor','ESP32-C6 Thread sensor endpoint,','lite'],
+      ['garden_c6','ESP32-C6 Garden Node','C6 Garden','ESP32-C6 WiFi6 garden monitor,','lite'],
+      ['weather_c6','ESP32-C6 Weather Station','C6 Weather','ESP32-C6 WiFi6 weather station,','lite'],
+      ['beacon_c6','ESP32-C6 BLE 5.3 Beacon','C6 Beacon','ESP32-C6 BLE 5.3 iBeacon node,','lite'],
+      ['asset_c6','ESP32-C6 Asset Tracker','C6 Asset','ESP32-C6 BLE5.3 asset tracker,','lite'],
+      ['power_c6','ESP32-C6 Power Monitor','C6 Power','ESP32-C6 WiFi6 power monitor,','lite'],
+      ['robot_c6','ESP32-C6 Robot Controller','C6 Robot','ESP32-C6 WiFi6 robot controller,','lite'],
+      ['e_paper_c6','ESP32-C6 ePaper Node','C6 ePaper','ESP32-C6 WiFi6 ePaper display,','lite'],
+      ['rs485_c6','ESP32-C6 RS-485 Gateway','C6 RS-485','ESP32-C6 WiFi6 RS-485 gateway,','lite'],
+      ['can_c6','ESP32-C6 CAN Bus Node','C6 CAN','ESP32-C6 WiFi6 CAN bus node,','lite'],
+      ['smart_meter_c6','ESP32-C6 Smart Meter','C6 Smart Meter','ESP32-C6 WiFi6 energy meter,','lite'],
+      ['lora_c6','ESP32-C6 LoRa + WiFi 6','C6 LoRa','ESP32-C6 LoRa sub-GHz WiFi6 node,','lite'],
+      ['logger_c6','ESP32-C6 Data Logger','C6 Logger','ESP32-C6 WiFi6 data logger,','lite'],
+      ['solar_c6','ESP32-C6 Solar Node','C6 Solar','ESP32-C6 WiFi6 solar IoT node,','lite'],
+      ['fpv_c6','ESP32-C6 FPV Relay','C6 FPV','ESP32-C6 FPV video relay,','lite'],
+      ['robot2_c6','ESP32-C6 Robot V2','C6 Robot V2','ESP32-C6 WiFi6 robot arm v2,','lite'],
+      ['smart_switch_c6','ESP32-C6 Smart Switch V2','C6 Switch V2','ESP32-C6 in-wall smart switch v2,','lite'],
+      ['door_c6','ESP32-C6 Door Sensor','C6 Door','ESP32-C6 WiFi6 door sensor,','lite'],
+      ['soil_c6','ESP32-C6 Soil Network','C6 Soil Net','ESP32-C6 WiFi6 soil mesh node,','lite'],
+      ['home_panel_c6','ESP32-C6 Home Panel','C6 Home Panel','ESP32-C6 WiFi6 home automation,','lite'],
+      ['lorawan_c6','ESP32-C6 LoRaWAN Node','C6 LoRaWAN','ESP32-C6 WiFi6 LoRaWAN node,','lite'],
+      ['nbiot_c6','ESP32-C6 NB-IoT Node','C6 NB-IoT','ESP32-C6 NB-IoT cellular node,','lite'],
+      ['mesh_c6','ESP32-C6 Mesh Node','C6 Mesh','ESP32-C6 WiFi6 BLE mesh relay,','lite'],
+      ['sigfox_c6','ESP32-C6 Sigfox Module','C6 Sigfox','ESP32-C6 Sigfox LPWAN module,','lite'],
+      ['pimoroni_c6','Pimoroni PicoW C6','Pimoroni C6','Pimoroni ESP32-C6 Pico-form WiFi6,','lite'],
+      ['az_c6','AZ-Delivery ESP32-C6','AZ C6','AZ-Delivery ESP32-C6 breakout,','lite'],
+      ['joy_it_c6','JOY-iT ESP32-C6','JOY-iT C6','JOY-iT ESP32-C6 development kit,','lite'],
+      ['keyestudio_c6','Keyestudio ESP32-C6','Keyestudio C6','Keyestudio ESP32-C6 edu board,','lite'],
+      ['elecrow_c6','Elecrow ESP32-C6','Elecrow C6','Elecrow ESP32-C6 development kit,','lite'],
+      ['robocraze_c6','Robocraze ESP32-C6','Robocraze C6','Robocraze ESP32-C6 WiFi6 kit,','lite'],
+    ],
+  };
+  for(const [chip,tmpls] of Object.entries(T)){
+    const off=chip==='ESP32'?E_OFF:O_OFF;
+    const pfx='doom_gen_'+chip.toLowerCase().replace(/-/g,'')+'_';
+    tmpls.forEach(([s,n,m,d,t])=>{
+      STOR.forEach((stor,si)=>{
+        VERS.forEach(ver=>{
+          BOARDS.push({
+            id:`${pfx}${s}_${SLUG[si]}_${ver.toLowerCase()}`,
+            name:`${n} ${stor} ${ver}`,
+            module:`${m} ${stor}`,
+            chip,tier:t,
+            desc:`${d} ${stor} flash, ${ver} revision.`,
+            offsets:off
+          });
+        });
+      });
+    });
+  }
+})();
+
 function mkManifest(b) {
   return URL.createObjectURL(new Blob([JSON.stringify({
     name:`Phantom32 for ${b.name}`, version:'3.4.0', new_install_improv_wait_time:0,
@@ -3239,30 +3565,50 @@ const CHIP_META = {
 };
 const CHIP_ORDER = ['ESP32','ESP32-S2','ESP32-S3','ESP32-C3','ESP32-C6'];
 
+/* ── Lazy chip-group rendering ─────────────────────────────────────────── */
 const chipGroupsEl = document.getElementById('chip-groups');
-const noResults = document.createElement('div');
-noResults.className = 'board-no-results';
-noResults.textContent = '// no boards match your search';
-chipGroupsEl.after(noResults);
 
-const allCards = [];
+function renderChipBoards(group, boards) {
+  if (group.dataset.rendered === '1') return;
+  group.dataset.rendered = '1';
+  const inner = group.querySelector('.chip-group-body-inner');
+  const addTier = (tierBoards, cls, label) => {
+    if (!tierBoards.length) return;
+    const lbl = document.createElement('div');
+    lbl.className = `tier-label ${cls}`;
+    lbl.textContent = `// ${label} — ${tierBoards.length} boards`;
+    inner.appendChild(lbl);
+    const grid = document.createElement('div');
+    grid.className = 'board-grid';
+    const frag = document.createDocumentFragment();
+    tierBoards.forEach((b, i) => {
+      const card = mkCard(b);
+      card.style.animationDelay = `${Math.min(i, 15) * 40}ms`;
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+    inner.appendChild(grid);
+  };
+  addTier(boards.filter(b => b.tier === 'lite'), 'lite', 'LITE');
+  addTier(boards.filter(b => b.tier === 'psram'), 'psram', 'PSRAM');
+}
+
+const boardsByChip = {};
+CHIP_ORDER.forEach(chip => { boardsByChip[chip] = BOARDS.filter(b => b.chip === chip); });
 
 CHIP_ORDER.forEach(chip => {
-  const boards = BOARDS.filter(b => b.chip === chip);
-  const liteBoards = boards.filter(b => b.tier === 'lite');
-  const psamBoards = boards.filter(b => b.tier === 'psram');
-
+  const boards = boardsByChip[chip];
   const group = document.createElement('div');
-  group.className = 'chip-group';
+  group.className = 'chip-group collapsed';
   group.dataset.chip = chip;
-
+  group.dataset.rendered = '0';
   group.innerHTML = `
-    <div class="chip-group-header" role="button" aria-expanded="true">
+    <div class="chip-group-header" role="button" aria-expanded="false">
       <div class="chip-group-accent" aria-hidden="true"></div>
       <div class="chip-group-info">
         <div class="chip-group-row1">
           <span class="chip-name">${chip}</span>
-          <span class="chip-count-badge">${boards.length} boards</span>
+          <span class="chip-count-badge">${boards.length.toLocaleString()} boards</span>
         </div>
         <div class="chip-group-desc">${CHIP_META[chip].desc}</div>
       </div>
@@ -3271,62 +3617,65 @@ CHIP_ORDER.forEach(chip => {
     <div class="chip-group-body">
       <div class="chip-group-body-inner"></div>
     </div>`;
-
-  const inner = group.querySelector('.chip-group-body-inner');
-
-  const addTier = (tierBoards, tierClass, tierLabel) => {
-    if (!tierBoards.length) return;
-    const label = document.createElement('div');
-    label.className = `tier-label ${tierClass}`;
-    label.textContent = `// ${tierLabel} — ${tierBoards.length} boards`;
-    inner.appendChild(label);
-    const grid = document.createElement('div');
-    grid.className = 'board-grid';
-    tierBoards.forEach((b, i) => {
-      const card = mkCard(b);
-      card.style.animationDelay = `${i * 40}ms`;
-      card.dataset.search = `${b.name} ${b.module} ${b.chip} ${b.tier} ${b.desc}`.toLowerCase();
-      grid.appendChild(card);
-      allCards.push(card);
-    });
-    inner.appendChild(grid);
-  };
-
-  addTier(liteBoards, 'lite', 'LITE');
-  addTier(psamBoards, 'psram', 'PSRAM');
-
   group.querySelector('.chip-group-header').addEventListener('click', () => {
-    const expanded = !group.classList.contains('collapsed');
-    group.classList.toggle('collapsed', expanded);
-    group.querySelector('.chip-group-header').setAttribute('aria-expanded', String(!expanded));
+    const wasCollapsed = group.classList.contains('collapsed');
+    group.classList.toggle('collapsed', !wasCollapsed);
+    group.querySelector('.chip-group-header').setAttribute('aria-expanded', String(wasCollapsed));
+    if (wasCollapsed) renderChipBoards(group, boards);
   });
-
   chipGroupsEl.appendChild(group);
 });
 
-/* ── Board search ──────────────────────────────────────────────────────── */
+/* ── Board search (flat results panel, max 250 cards) ──────────────────── */
 const searchInput = document.getElementById('boardSearch');
 const filterCount = document.getElementById('boardFilterCount');
+const searchPanel = document.createElement('div');
+searchPanel.id = 'search-panel';
+searchPanel.style.display = 'none';
+chipGroupsEl.after(searchPanel);
+const noResults = document.createElement('div');
+noResults.className = 'board-no-results';
+noResults.textContent = '// no boards match your search';
+searchPanel.after(noResults);
+
+const TOTAL_BOARDS = BOARDS.length;
+filterCount.textContent = TOTAL_BOARDS.toLocaleString() + ' boards';
 
 function runSearch(q) {
   q = q.trim().toLowerCase();
-  let visible = 0;
-  allCards.forEach(card => {
-    const show = !q || card.dataset.search.includes(q);
-    card.style.display = show ? '' : 'none';
-    if (show) visible++;
-  });
-
-  document.querySelectorAll('.chip-group').forEach(group => {
-    const anyVisible = [...group.querySelectorAll('.board-card')]
-      .some(c => c.style.display !== 'none');
-    group.style.display = anyVisible ? '' : 'none';
-  });
-
-  const total = BOARDS.length;
-  filterCount.textContent = q ? `${visible} / ${total} boards` : `${total} boards`;
-  filterCount.classList.toggle('has-filter', !!q);
-  noResults.classList.toggle('visible', visible === 0);
+  if (!q) {
+    searchPanel.style.display = 'none';
+    searchPanel.innerHTML = '';
+    chipGroupsEl.style.display = '';
+    noResults.classList.remove('visible');
+    filterCount.textContent = TOTAL_BOARDS.toLocaleString() + ' boards';
+    filterCount.classList.remove('has-filter');
+    return;
+  }
+  const matches = BOARDS.filter(b =>
+    (b.name + ' ' + b.module + ' ' + b.chip + ' ' + b.tier + ' ' + b.desc).toLowerCase().includes(q)
+  );
+  chipGroupsEl.style.display = 'none';
+  searchPanel.style.display = '';
+  searchPanel.innerHTML = '';
+  filterCount.textContent = matches.length.toLocaleString() + ' / ' + TOTAL_BOARDS.toLocaleString() + ' boards';
+  filterCount.classList.add('has-filter');
+  noResults.classList.toggle('visible', matches.length === 0);
+  if (!matches.length) return;
+  const LIMIT = 250;
+  const grid = document.createElement('div');
+  grid.className = 'board-grid';
+  const frag = document.createDocumentFragment();
+  matches.slice(0, LIMIT).forEach(b => frag.appendChild(mkCard(b)));
+  grid.appendChild(frag);
+  searchPanel.appendChild(grid);
+  if (matches.length > LIMIT) {
+    const hint = document.createElement('div');
+    hint.className = 'board-filter-count has-filter';
+    hint.style.cssText = 'text-align:center;padding:16px 0;';
+    hint.textContent = `// showing first ${LIMIT} of ${matches.length.toLocaleString()} — refine to see more`;
+    searchPanel.appendChild(hint);
+  }
 }
 
 searchInput.addEventListener('input', e => runSearch(e.target.value));

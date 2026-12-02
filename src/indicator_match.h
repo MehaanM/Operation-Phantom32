@@ -10,9 +10,13 @@ static uint32_t im2_count = 0;
 static uint32_t im2_errors = 0;
 
 static void im2_run(void *) {
-  im2_count = 0; im2_errors = 0;
+  im2_count = 0;
+  im2_errors = 0;
   while (im2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     im2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void im2_run(void *) {
 }
 
 static bool im2_start(const String &q) {
-  if (im2_running) return false;
+  if (im2_running)
+    return false;
   im2_running = true;
   xTaskCreate(im2_run, "indicator_match", 4096, nullptr, 5, &im2_task);
   return true;
 }
 
-static void im2_stop() { im2_running = false; }
+static void im2_stop() {
+  im2_running = false;
+}
 
 static void im2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void im2_routes() {
   });
   server.on("/api/indicator match/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(im2_running?1:0) +
-      ",\"count\":" + String(im2_count) +
-      ",\"errors\":" + String(im2_errors) + "}");
+                "{\"running\":" + String(im2_running ? 1 : 0) + ",\"count\":" + String(im2_count) +
+                    ",\"errors\":" + String(im2_errors) + "}");
   });
 }

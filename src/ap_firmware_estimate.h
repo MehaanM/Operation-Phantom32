@@ -10,9 +10,13 @@ static uint32_t m0692_count = 0;
 static uint32_t m0692_errors = 0;
 
 static void m0692_run(void *) {
-  m0692_count = 0; m0692_errors = 0;
+  m0692_count = 0;
+  m0692_errors = 0;
   while (m0692_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0692_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0692_run(void *) {
 }
 
 static bool m0692_start(const String &q) {
-  if (m0692_running) return false;
+  if (m0692_running)
+    return false;
   m0692_running = true;
   xTaskCreate(m0692_run, "ap_firmware_estimate", 4096, nullptr, 5, &m0692_task);
   return true;
 }
 
-static void m0692_stop() { m0692_running = false; }
+static void m0692_stop() {
+  m0692_running = false;
+}
 
 static void m0692_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0692_routes() {
   });
   server.on("/api/ap firmware estimate/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0692_running?1:0) +
-      ",\"count\":" + String(m0692_count) +
-      ",\"errors\":" + String(m0692_errors) + "}");
+                "{\"running\":" + String(m0692_running ? 1 : 0) + ",\"count\":" +
+                    String(m0692_count) + ",\"errors\":" + String(m0692_errors) + "}");
   });
 }

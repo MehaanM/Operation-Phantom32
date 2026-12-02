@@ -10,9 +10,13 @@ static uint32_t m0709_count = 0;
 static uint32_t m0709_errors = 0;
 
 static void m0709_run(void *) {
-  m0709_count = 0; m0709_errors = 0;
+  m0709_count = 0;
+  m0709_errors = 0;
   while (m0709_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0709_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0709_run(void *) {
 }
 
 static bool m0709_start(const String &q) {
-  if (m0709_running) return false;
+  if (m0709_running)
+    return false;
   m0709_running = true;
   xTaskCreate(m0709_run, "wps_enrollee_spoof", 4096, nullptr, 5, &m0709_task);
   return true;
 }
 
-static void m0709_stop() { m0709_running = false; }
+static void m0709_stop() {
+  m0709_running = false;
+}
 
 static void m0709_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0709_routes() {
   });
   server.on("/api/wps enrollee spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0709_running?1:0) +
-      ",\"count\":" + String(m0709_count) +
-      ",\"errors\":" + String(m0709_errors) + "}");
+                "{\"running\":" + String(m0709_running ? 1 : 0) + ",\"count\":" +
+                    String(m0709_count) + ",\"errors\":" + String(m0709_errors) + "}");
   });
 }

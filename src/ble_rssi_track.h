@@ -10,9 +10,13 @@ static uint32_t brt_count = 0;
 static uint32_t brt_errors = 0;
 
 static void brt_run(void *) {
-  brt_count = 0; brt_errors = 0;
+  brt_count = 0;
+  brt_errors = 0;
   while (brt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     brt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void brt_run(void *) {
 }
 
 static bool brt_start(const String &q) {
-  if (brt_running) return false;
+  if (brt_running)
+    return false;
   brt_running = true;
   xTaskCreate(brt_run, "ble_rssi_track", 4096, nullptr, 5, &brt_task);
   return true;
 }
 
-static void brt_stop() { brt_running = false; }
+static void brt_stop() {
+  brt_running = false;
+}
 
 static void brt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void brt_routes() {
   });
   server.on("/api/ble rssi track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(brt_running?1:0) +
-      ",\"count\":" + String(brt_count) +
-      ",\"errors\":" + String(brt_errors) + "}");
+                "{\"running\":" + String(brt_running ? 1 : 0) + ",\"count\":" + String(brt_count) +
+                    ",\"errors\":" + String(brt_errors) + "}");
   });
 }

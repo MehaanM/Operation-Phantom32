@@ -10,9 +10,13 @@ static uint32_t mgi_count = 0;
 static uint32_t mgi_errors = 0;
 
 static void mgi_run(void *) {
-  mgi_count = 0; mgi_errors = 0;
+  mgi_count = 0;
+  mgi_errors = 0;
   while (mgi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mgi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mgi_run(void *) {
 }
 
 static bool mgi_start(const String &q) {
-  if (mgi_running) return false;
+  if (mgi_running)
+    return false;
   mgi_running = true;
   xTaskCreate(mgi_run, "mesh_gate_inject", 4096, nullptr, 5, &mgi_task);
   return true;
 }
 
-static void mgi_stop() { mgi_running = false; }
+static void mgi_stop() {
+  mgi_running = false;
+}
 
 static void mgi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mgi_routes() {
   });
   server.on("/api/mesh gate inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mgi_running?1:0) +
-      ",\"count\":" + String(mgi_count) +
-      ",\"errors\":" + String(mgi_errors) + "}");
+                "{\"running\":" + String(mgi_running ? 1 : 0) + ",\"count\":" + String(mgi_count) +
+                    ",\"errors\":" + String(mgi_errors) + "}");
   });
 }

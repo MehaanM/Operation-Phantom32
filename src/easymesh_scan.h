@@ -10,9 +10,13 @@ static uint32_t es_count = 0;
 static uint32_t es_errors = 0;
 
 static void es_run(void *) {
-  es_count = 0; es_errors = 0;
+  es_count = 0;
+  es_errors = 0;
   while (es_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     es_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void es_run(void *) {
 }
 
 static bool es_start(const String &q) {
-  if (es_running) return false;
+  if (es_running)
+    return false;
   es_running = true;
   xTaskCreate(es_run, "easymesh_scan", 4096, nullptr, 5, &es_task);
   return true;
 }
 
-static void es_stop() { es_running = false; }
+static void es_stop() {
+  es_running = false;
+}
 
 static void es_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void es_routes() {
   });
   server.on("/api/easymesh scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(es_running?1:0) +
-      ",\"count\":" + String(es_count) +
-      ",\"errors\":" + String(es_errors) + "}");
+                "{\"running\":" + String(es_running ? 1 : 0) + ",\"count\":" + String(es_count) +
+                    ",\"errors\":" + String(es_errors) + "}");
   });
 }

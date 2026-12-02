@@ -10,9 +10,13 @@ static uint32_t sh1_count = 0;
 static uint32_t sh1_errors = 0;
 
 static void sh1_run(void *) {
-  sh1_count = 0; sh1_errors = 0;
+  sh1_count = 0;
+  sh1_errors = 0;
   while (sh1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sh1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sh1_run(void *) {
 }
 
 static bool sh1_start(const String &q) {
-  if (sh1_running) return false;
+  if (sh1_running)
+    return false;
   sh1_running = true;
   xTaskCreate(sh1_run, "spectrum_history", 4096, nullptr, 5, &sh1_task);
   return true;
 }
 
-static void sh1_stop() { sh1_running = false; }
+static void sh1_stop() {
+  sh1_running = false;
+}
 
 static void sh1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sh1_routes() {
   });
   server.on("/api/spectrum history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sh1_running?1:0) +
-      ",\"count\":" + String(sh1_count) +
-      ",\"errors\":" + String(sh1_errors) + "}");
+                "{\"running\":" + String(sh1_running ? 1 : 0) + ",\"count\":" + String(sh1_count) +
+                    ",\"errors\":" + String(sh1_errors) + "}");
   });
 }

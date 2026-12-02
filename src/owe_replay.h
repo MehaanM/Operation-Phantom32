@@ -10,9 +10,13 @@ static uint32_t or_count = 0;
 static uint32_t or_errors = 0;
 
 static void or_run(void *) {
-  or_count = 0; or_errors = 0;
+  or_count = 0;
+  or_errors = 0;
   while (or_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     or_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void or_run(void *) {
 }
 
 static bool or_start(const String &q) {
-  if (or_running) return false;
+  if (or_running)
+    return false;
   or_running = true;
   xTaskCreate(or_run, "owe_replay", 4096, nullptr, 5, &or_task);
   return true;
 }
 
-static void or_stop() { or_running = false; }
+static void or_stop() {
+  or_running = false;
+}
 
 static void or_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void or_routes() {
   });
   server.on("/api/owe replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(or_running?1:0) +
-      ",\"count\":" + String(or_count) +
-      ",\"errors\":" + String(or_errors) + "}");
+                "{\"running\":" + String(or_running ? 1 : 0) + ",\"count\":" + String(or_count) +
+                    ",\"errors\":" + String(or_errors) + "}");
   });
 }

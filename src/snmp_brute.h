@@ -10,9 +10,13 @@ static uint32_t c3_048_count = 0;
 static uint32_t c3_048_errors = 0;
 
 static void c3_048_run(void *) {
-  c3_048_count = 0; c3_048_errors = 0;
+  c3_048_count = 0;
+  c3_048_errors = 0;
   while (c3_048_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_048_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_048_run(void *) {
 }
 
 static bool c3_048_start(const String &q) {
-  if (c3_048_running) return false;
+  if (c3_048_running)
+    return false;
   c3_048_running = true;
   xTaskCreate(c3_048_run, "snmp_brute", 4096, nullptr, 5, &c3_048_task);
   return true;
 }
 
-static void c3_048_stop() { c3_048_running = false; }
+static void c3_048_stop() {
+  c3_048_running = false;
+}
 
 static void c3_048_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_048_routes() {
   });
   server.on("/api/snmp brute/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_048_running?1:0) +
-      ",\"count\":" + String(c3_048_count) +
-      ",\"errors\":" + String(c3_048_errors) + "}");
+                "{\"running\":" + String(c3_048_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_048_count) + ",\"errors\":" + String(c3_048_errors) + "}");
   });
 }

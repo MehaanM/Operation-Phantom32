@@ -10,9 +10,13 @@ static uint32_t wsm_count = 0;
 static uint32_t wsm_errors = 0;
 
 static void wsm_run(void *) {
-  wsm_count = 0; wsm_errors = 0;
+  wsm_count = 0;
+  wsm_errors = 0;
   while (wsm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsm_run(void *) {
 }
 
 static bool wsm_start(const String &q) {
-  if (wsm_running) return false;
+  if (wsm_running)
+    return false;
   wsm_running = true;
   xTaskCreate(wsm_run, "wifi_sensing_motion", 4096, nullptr, 5, &wsm_task);
   return true;
 }
 
-static void wsm_stop() { wsm_running = false; }
+static void wsm_stop() {
+  wsm_running = false;
+}
 
 static void wsm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsm_routes() {
   });
   server.on("/api/wifi sensing motion/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsm_running?1:0) +
-      ",\"count\":" + String(wsm_count) +
-      ",\"errors\":" + String(wsm_errors) + "}");
+                "{\"running\":" + String(wsm_running ? 1 : 0) + ",\"count\":" + String(wsm_count) +
+                    ",\"errors\":" + String(wsm_errors) + "}");
   });
 }

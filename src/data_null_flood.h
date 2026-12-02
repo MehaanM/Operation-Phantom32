@@ -10,9 +10,13 @@ static uint32_t m0618_count = 0;
 static uint32_t m0618_errors = 0;
 
 static void m0618_run(void *) {
-  m0618_count = 0; m0618_errors = 0;
+  m0618_count = 0;
+  m0618_errors = 0;
   while (m0618_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0618_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0618_run(void *) {
 }
 
 static bool m0618_start(const String &q) {
-  if (m0618_running) return false;
+  if (m0618_running)
+    return false;
   m0618_running = true;
   xTaskCreate(m0618_run, "data_null_flood", 4096, nullptr, 5, &m0618_task);
   return true;
 }
 
-static void m0618_stop() { m0618_running = false; }
+static void m0618_stop() {
+  m0618_running = false;
+}
 
 static void m0618_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0618_routes() {
   });
   server.on("/api/data null flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0618_running?1:0) +
-      ",\"count\":" + String(m0618_count) +
-      ",\"errors\":" + String(m0618_errors) + "}");
+                "{\"running\":" + String(m0618_running ? 1 : 0) + ",\"count\":" +
+                    String(m0618_count) + ",\"errors\":" + String(m0618_errors) + "}");
   });
 }

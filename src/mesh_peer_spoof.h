@@ -10,9 +10,13 @@ static uint32_t mps_count = 0;
 static uint32_t mps_errors = 0;
 
 static void mps_run(void *) {
-  mps_count = 0; mps_errors = 0;
+  mps_count = 0;
+  mps_errors = 0;
   while (mps_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mps_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mps_run(void *) {
 }
 
 static bool mps_start(const String &q) {
-  if (mps_running) return false;
+  if (mps_running)
+    return false;
   mps_running = true;
   xTaskCreate(mps_run, "mesh_peer_spoof", 4096, nullptr, 5, &mps_task);
   return true;
 }
 
-static void mps_stop() { mps_running = false; }
+static void mps_stop() {
+  mps_running = false;
+}
 
 static void mps_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mps_routes() {
   });
   server.on("/api/mesh peer spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mps_running?1:0) +
-      ",\"count\":" + String(mps_count) +
-      ",\"errors\":" + String(mps_errors) + "}");
+                "{\"running\":" + String(mps_running ? 1 : 0) + ",\"count\":" + String(mps_count) +
+                    ",\"errors\":" + String(mps_errors) + "}");
   });
 }

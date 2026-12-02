@@ -10,9 +10,13 @@ static uint32_t im1_count = 0;
 static uint32_t im1_errors = 0;
 
 static void im1_run(void *) {
-  im1_count = 0; im1_errors = 0;
+  im1_count = 0;
+  im1_errors = 0;
   while (im1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     im1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void im1_run(void *) {
 }
 
 static bool im1_start(const String &q) {
-  if (im1_running) return false;
+  if (im1_running)
+    return false;
   im1_running = true;
   xTaskCreate(im1_run, "ie_malform", 4096, nullptr, 5, &im1_task);
   return true;
 }
 
-static void im1_stop() { im1_running = false; }
+static void im1_stop() {
+  im1_running = false;
+}
 
 static void im1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void im1_routes() {
   });
   server.on("/api/ie malform/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(im1_running?1:0) +
-      ",\"count\":" + String(im1_count) +
-      ",\"errors\":" + String(im1_errors) + "}");
+                "{\"running\":" + String(im1_running ? 1 : 0) + ",\"count\":" + String(im1_count) +
+                    ",\"errors\":" + String(im1_errors) + "}");
   });
 }

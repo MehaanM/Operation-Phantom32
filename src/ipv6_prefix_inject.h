@@ -10,9 +10,13 @@ static uint32_t c3_037_count = 0;
 static uint32_t c3_037_errors = 0;
 
 static void c3_037_run(void *) {
-  c3_037_count = 0; c3_037_errors = 0;
+  c3_037_count = 0;
+  c3_037_errors = 0;
   while (c3_037_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_037_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_037_run(void *) {
 }
 
 static bool c3_037_start(const String &q) {
-  if (c3_037_running) return false;
+  if (c3_037_running)
+    return false;
   c3_037_running = true;
   xTaskCreate(c3_037_run, "ipv6_prefix_inject", 4096, nullptr, 5, &c3_037_task);
   return true;
 }
 
-static void c3_037_stop() { c3_037_running = false; }
+static void c3_037_stop() {
+  c3_037_running = false;
+}
 
 static void c3_037_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_037_routes() {
   });
   server.on("/api/ipv6 prefix inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_037_running?1:0) +
-      ",\"count\":" + String(c3_037_count) +
-      ",\"errors\":" + String(c3_037_errors) + "}");
+                "{\"running\":" + String(c3_037_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_037_count) + ",\"errors\":" + String(c3_037_errors) + "}");
   });
 }

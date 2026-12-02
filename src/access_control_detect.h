@@ -10,9 +10,13 @@ static uint32_t m0798_count = 0;
 static uint32_t m0798_errors = 0;
 
 static void m0798_run(void *) {
-  m0798_count = 0; m0798_errors = 0;
+  m0798_count = 0;
+  m0798_errors = 0;
   while (m0798_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0798_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0798_run(void *) {
 }
 
 static bool m0798_start(const String &q) {
-  if (m0798_running) return false;
+  if (m0798_running)
+    return false;
   m0798_running = true;
   xTaskCreate(m0798_run, "access_control_detect", 4096, nullptr, 5, &m0798_task);
   return true;
 }
 
-static void m0798_stop() { m0798_running = false; }
+static void m0798_stop() {
+  m0798_running = false;
+}
 
 static void m0798_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0798_routes() {
   });
   server.on("/api/access control detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0798_running?1:0) +
-      ",\"count\":" + String(m0798_count) +
-      ",\"errors\":" + String(m0798_errors) + "}");
+                "{\"running\":" + String(m0798_running ? 1 : 0) + ",\"count\":" +
+                    String(m0798_count) + ",\"errors\":" + String(m0798_errors) + "}");
   });
 }

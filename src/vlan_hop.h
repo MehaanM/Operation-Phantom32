@@ -10,9 +10,13 @@ static uint32_t vh_count = 0;
 static uint32_t vh_errors = 0;
 
 static void vh_run(void *) {
-  vh_count = 0; vh_errors = 0;
+  vh_count = 0;
+  vh_errors = 0;
   while (vh_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     vh_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void vh_run(void *) {
 }
 
 static bool vh_start(const String &q) {
-  if (vh_running) return false;
+  if (vh_running)
+    return false;
   vh_running = true;
   xTaskCreate(vh_run, "vlan_hop", 4096, nullptr, 5, &vh_task);
   return true;
 }
 
-static void vh_stop() { vh_running = false; }
+static void vh_stop() {
+  vh_running = false;
+}
 
 static void vh_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void vh_routes() {
   });
   server.on("/api/vlan hop/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(vh_running?1:0) +
-      ",\"count\":" + String(vh_count) +
-      ",\"errors\":" + String(vh_errors) + "}");
+                "{\"running\":" + String(vh_running ? 1 : 0) + ",\"count\":" + String(vh_count) +
+                    ",\"errors\":" + String(vh_errors) + "}");
   });
 }

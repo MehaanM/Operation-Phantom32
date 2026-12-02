@@ -10,9 +10,13 @@ static uint32_t md1_count = 0;
 static uint32_t md1_errors = 0;
 
 static void md1_run(void *) {
-  md1_count = 0; md1_errors = 0;
+  md1_count = 0;
+  md1_errors = 0;
   while (md1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     md1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void md1_run(void *) {
 }
 
 static bool md1_start(const String &q) {
-  if (md1_running) return false;
+  if (md1_running)
+    return false;
   md1_running = true;
   xTaskCreate(md1_run, "mcs_distribution", 4096, nullptr, 5, &md1_task);
   return true;
 }
 
-static void md1_stop() { md1_running = false; }
+static void md1_stop() {
+  md1_running = false;
+}
 
 static void md1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void md1_routes() {
   });
   server.on("/api/mcs distribution/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(md1_running?1:0) +
-      ",\"count\":" + String(md1_count) +
-      ",\"errors\":" + String(md1_errors) + "}");
+                "{\"running\":" + String(md1_running ? 1 : 0) + ",\"count\":" + String(md1_count) +
+                    ",\"errors\":" + String(md1_errors) + "}");
   });
 }

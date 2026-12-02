@@ -10,9 +10,13 @@ static uint32_t bis1_count = 0;
 static uint32_t bis1_errors = 0;
 
 static void bis1_run(void *) {
-  bis1_count = 0; bis1_errors = 0;
+  bis1_count = 0;
+  bis1_errors = 0;
   while (bis1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bis1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bis1_run(void *) {
 }
 
 static bool bis1_start(const String &q) {
-  if (bis1_running) return false;
+  if (bis1_running)
+    return false;
   bis1_running = true;
   xTaskCreate(bis1_run, "beacon_interval_spoof", 4096, nullptr, 5, &bis1_task);
   return true;
 }
 
-static void bis1_stop() { bis1_running = false; }
+static void bis1_stop() {
+  bis1_running = false;
+}
 
 static void bis1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bis1_routes() {
   });
   server.on("/api/beacon interval spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bis1_running?1:0) +
-      ",\"count\":" + String(bis1_count) +
-      ",\"errors\":" + String(bis1_errors) + "}");
+                "{\"running\":" + String(bis1_running ? 1 : 0) + ",\"count\":" +
+                    String(bis1_count) + ",\"errors\":" + String(bis1_errors) + "}");
   });
 }

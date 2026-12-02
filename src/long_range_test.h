@@ -10,9 +10,13 @@ static uint32_t lrt_count = 0;
 static uint32_t lrt_errors = 0;
 
 static void lrt_run(void *) {
-  lrt_count = 0; lrt_errors = 0;
+  lrt_count = 0;
+  lrt_errors = 0;
   while (lrt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lrt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lrt_run(void *) {
 }
 
 static bool lrt_start(const String &q) {
-  if (lrt_running) return false;
+  if (lrt_running)
+    return false;
   lrt_running = true;
   xTaskCreate(lrt_run, "long_range_test", 4096, nullptr, 5, &lrt_task);
   return true;
 }
 
-static void lrt_stop() { lrt_running = false; }
+static void lrt_stop() {
+  lrt_running = false;
+}
 
 static void lrt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lrt_routes() {
   });
   server.on("/api/long range test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lrt_running?1:0) +
-      ",\"count\":" + String(lrt_count) +
-      ",\"errors\":" + String(lrt_errors) + "}");
+                "{\"running\":" + String(lrt_running ? 1 : 0) + ",\"count\":" + String(lrt_count) +
+                    ",\"errors\":" + String(lrt_errors) + "}");
   });
 }

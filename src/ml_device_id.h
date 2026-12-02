@@ -10,9 +10,13 @@ static uint32_t mdi_count = 0;
 static uint32_t mdi_errors = 0;
 
 static void mdi_run(void *) {
-  mdi_count = 0; mdi_errors = 0;
+  mdi_count = 0;
+  mdi_errors = 0;
   while (mdi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mdi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mdi_run(void *) {
 }
 
 static bool mdi_start(const String &q) {
-  if (mdi_running) return false;
+  if (mdi_running)
+    return false;
   mdi_running = true;
   xTaskCreate(mdi_run, "ml_device_id", 4096, nullptr, 5, &mdi_task);
   return true;
 }
 
-static void mdi_stop() { mdi_running = false; }
+static void mdi_stop() {
+  mdi_running = false;
+}
 
 static void mdi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mdi_routes() {
   });
   server.on("/api/ml device id/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mdi_running?1:0) +
-      ",\"count\":" + String(mdi_count) +
-      ",\"errors\":" + String(mdi_errors) + "}");
+                "{\"running\":" + String(mdi_running ? 1 : 0) + ",\"count\":" + String(mdi_count) +
+                    ",\"errors\":" + String(mdi_errors) + "}");
   });
 }

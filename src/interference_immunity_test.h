@@ -10,9 +10,13 @@ static uint32_t iit_count = 0;
 static uint32_t iit_errors = 0;
 
 static void iit_run(void *) {
-  iit_count = 0; iit_errors = 0;
+  iit_count = 0;
+  iit_errors = 0;
   while (iit_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     iit_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void iit_run(void *) {
 }
 
 static bool iit_start(const String &q) {
-  if (iit_running) return false;
+  if (iit_running)
+    return false;
   iit_running = true;
   xTaskCreate(iit_run, "interference_immunity_test", 4096, nullptr, 5, &iit_task);
   return true;
 }
 
-static void iit_stop() { iit_running = false; }
+static void iit_stop() {
+  iit_running = false;
+}
 
 static void iit_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void iit_routes() {
   });
   server.on("/api/interference immunity test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(iit_running?1:0) +
-      ",\"count\":" + String(iit_count) +
-      ",\"errors\":" + String(iit_errors) + "}");
+                "{\"running\":" + String(iit_running ? 1 : 0) + ",\"count\":" + String(iit_count) +
+                    ",\"errors\":" + String(iit_errors) + "}");
   });
 }

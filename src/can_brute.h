@@ -10,9 +10,13 @@ static uint32_t cb1_count = 0;
 static uint32_t cb1_errors = 0;
 
 static void cb1_run(void *) {
-  cb1_count = 0; cb1_errors = 0;
+  cb1_count = 0;
+  cb1_errors = 0;
   while (cb1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cb1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cb1_run(void *) {
 }
 
 static bool cb1_start(const String &q) {
-  if (cb1_running) return false;
+  if (cb1_running)
+    return false;
   cb1_running = true;
   xTaskCreate(cb1_run, "can_brute", 4096, nullptr, 5, &cb1_task);
   return true;
 }
 
-static void cb1_stop() { cb1_running = false; }
+static void cb1_stop() {
+  cb1_running = false;
+}
 
 static void cb1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cb1_routes() {
   });
   server.on("/api/can brute/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cb1_running?1:0) +
-      ",\"count\":" + String(cb1_count) +
-      ",\"errors\":" + String(cb1_errors) + "}");
+                "{\"running\":" + String(cb1_running ? 1 : 0) + ",\"count\":" + String(cb1_count) +
+                    ",\"errors\":" + String(cb1_errors) + "}");
   });
 }

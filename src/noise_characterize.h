@@ -10,9 +10,13 @@ static uint32_t nc_count = 0;
 static uint32_t nc_errors = 0;
 
 static void nc_run(void *) {
-  nc_count = 0; nc_errors = 0;
+  nc_count = 0;
+  nc_errors = 0;
   while (nc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nc_run(void *) {
 }
 
 static bool nc_start(const String &q) {
-  if (nc_running) return false;
+  if (nc_running)
+    return false;
   nc_running = true;
   xTaskCreate(nc_run, "noise_characterize", 4096, nullptr, 5, &nc_task);
   return true;
 }
 
-static void nc_stop() { nc_running = false; }
+static void nc_stop() {
+  nc_running = false;
+}
 
 static void nc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nc_routes() {
   });
   server.on("/api/noise characterize/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nc_running?1:0) +
-      ",\"count\":" + String(nc_count) +
-      ",\"errors\":" + String(nc_errors) + "}");
+                "{\"running\":" + String(nc_running ? 1 : 0) + ",\"count\":" + String(nc_count) +
+                    ",\"errors\":" + String(nc_errors) + "}");
   });
 }

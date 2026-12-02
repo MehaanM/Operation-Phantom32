@@ -10,9 +10,13 @@ static uint32_t ad_count = 0;
 static uint32_t ad_errors = 0;
 
 static void ad_run(void *) {
-  ad_count = 0; ad_errors = 0;
+  ad_count = 0;
+  ad_errors = 0;
   while (ad_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ad_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ad_run(void *) {
 }
 
 static bool ad_start(const String &q) {
-  if (ad_running) return false;
+  if (ad_running)
+    return false;
   ad_running = true;
   xTaskCreate(ad_run, "airtag_detect", 4096, nullptr, 5, &ad_task);
   return true;
 }
 
-static void ad_stop() { ad_running = false; }
+static void ad_stop() {
+  ad_running = false;
+}
 
 static void ad_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ad_routes() {
   });
   server.on("/api/airtag detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ad_running?1:0) +
-      ",\"count\":" + String(ad_count) +
-      ",\"errors\":" + String(ad_errors) + "}");
+                "{\"running\":" + String(ad_running ? 1 : 0) + ",\"count\":" + String(ad_count) +
+                    ",\"errors\":" + String(ad_errors) + "}");
   });
 }

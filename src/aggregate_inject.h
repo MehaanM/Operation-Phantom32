@@ -10,9 +10,13 @@ static uint32_t ai3_count = 0;
 static uint32_t ai3_errors = 0;
 
 static void ai3_run(void *) {
-  ai3_count = 0; ai3_errors = 0;
+  ai3_count = 0;
+  ai3_errors = 0;
   while (ai3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ai3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ai3_run(void *) {
 }
 
 static bool ai3_start(const String &q) {
-  if (ai3_running) return false;
+  if (ai3_running)
+    return false;
   ai3_running = true;
   xTaskCreate(ai3_run, "aggregate_inject", 4096, nullptr, 5, &ai3_task);
   return true;
 }
 
-static void ai3_stop() { ai3_running = false; }
+static void ai3_stop() {
+  ai3_running = false;
+}
 
 static void ai3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ai3_routes() {
   });
   server.on("/api/aggregate inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ai3_running?1:0) +
-      ",\"count\":" + String(ai3_count) +
-      ",\"errors\":" + String(ai3_errors) + "}");
+                "{\"running\":" + String(ai3_running ? 1 : 0) + ",\"count\":" + String(ai3_count) +
+                    ",\"errors\":" + String(ai3_errors) + "}");
   });
 }

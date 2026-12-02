@@ -10,9 +10,13 @@ static uint32_t gri_count = 0;
 static uint32_t gri_errors = 0;
 
 static void gri_run(void *) {
-  gri_count = 0; gri_errors = 0;
+  gri_count = 0;
+  gri_errors = 0;
   while (gri_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     gri_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void gri_run(void *) {
 }
 
 static bool gri_start(const String &q) {
-  if (gri_running) return false;
+  if (gri_running)
+    return false;
   gri_running = true;
   xTaskCreate(gri_run, "gtk_rekey_inject", 4096, nullptr, 5, &gri_task);
   return true;
 }
 
-static void gri_stop() { gri_running = false; }
+static void gri_stop() {
+  gri_running = false;
+}
 
 static void gri_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void gri_routes() {
   });
   server.on("/api/gtk rekey inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(gri_running?1:0) +
-      ",\"count\":" + String(gri_count) +
-      ",\"errors\":" + String(gri_errors) + "}");
+                "{\"running\":" + String(gri_running ? 1 : 0) + ",\"count\":" + String(gri_count) +
+                    ",\"errors\":" + String(gri_errors) + "}");
   });
 }

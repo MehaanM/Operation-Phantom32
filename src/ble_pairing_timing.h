@@ -10,9 +10,13 @@ static uint32_t bpt_count = 0;
 static uint32_t bpt_errors = 0;
 
 static void bpt_run(void *) {
-  bpt_count = 0; bpt_errors = 0;
+  bpt_count = 0;
+  bpt_errors = 0;
   while (bpt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bpt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bpt_run(void *) {
 }
 
 static bool bpt_start(const String &q) {
-  if (bpt_running) return false;
+  if (bpt_running)
+    return false;
   bpt_running = true;
   xTaskCreate(bpt_run, "ble_pairing_timing", 4096, nullptr, 5, &bpt_task);
   return true;
 }
 
-static void bpt_stop() { bpt_running = false; }
+static void bpt_stop() {
+  bpt_running = false;
+}
 
 static void bpt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bpt_routes() {
   });
   server.on("/api/ble pairing timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bpt_running?1:0) +
-      ",\"count\":" + String(bpt_count) +
-      ",\"errors\":" + String(bpt_errors) + "}");
+                "{\"running\":" + String(bpt_running ? 1 : 0) + ",\"count\":" + String(bpt_count) +
+                    ",\"errors\":" + String(bpt_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t md_count = 0;
 static uint32_t md_errors = 0;
 
 static void md_run(void *) {
-  md_count = 0; md_errors = 0;
+  md_count = 0;
+  md_errors = 0;
   while (md_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     md_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void md_run(void *) {
 }
 
 static bool md_start(const String &q) {
-  if (md_running) return false;
+  if (md_running)
+    return false;
   md_running = true;
   xTaskCreate(md_run, "memory_dumper", 4096, nullptr, 5, &md_task);
   return true;
 }
 
-static void md_stop() { md_running = false; }
+static void md_stop() {
+  md_running = false;
+}
 
 static void md_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void md_routes() {
   });
   server.on("/api/memory dumper/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(md_running?1:0) +
-      ",\"count\":" + String(md_count) +
-      ",\"errors\":" + String(md_errors) + "}");
+                "{\"running\":" + String(md_running ? 1 : 0) + ",\"count\":" + String(md_count) +
+                    ",\"errors\":" + String(md_errors) + "}");
   });
 }

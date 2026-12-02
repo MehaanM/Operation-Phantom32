@@ -10,9 +10,13 @@ static uint32_t cf_count = 0;
 static uint32_t cf_errors = 0;
 
 static void cf_run(void *) {
-  cf_count = 0; cf_errors = 0;
+  cf_count = 0;
+  cf_errors = 0;
   while (cf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cf_run(void *) {
 }
 
 static bool cf_start(const String &q) {
-  if (cf_running) return false;
+  if (cf_running)
+    return false;
   cf_running = true;
   xTaskCreate(cf_run, "cts_flood", 4096, nullptr, 5, &cf_task);
   return true;
 }
 
-static void cf_stop() { cf_running = false; }
+static void cf_stop() {
+  cf_running = false;
+}
 
 static void cf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cf_routes() {
   });
   server.on("/api/cts flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cf_running?1:0) +
-      ",\"count\":" + String(cf_count) +
-      ",\"errors\":" + String(cf_errors) + "}");
+                "{\"running\":" + String(cf_running ? 1 : 0) + ",\"count\":" + String(cf_count) +
+                    ",\"errors\":" + String(cf_errors) + "}");
   });
 }

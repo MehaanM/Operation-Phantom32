@@ -10,9 +10,13 @@ static uint32_t bli_count = 0;
 static uint32_t bli_errors = 0;
 
 static void bli_run(void *) {
-  bli_count = 0; bli_errors = 0;
+  bli_count = 0;
+  bli_errors = 0;
   while (bli_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bli_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bli_run(void *) {
 }
 
 static bool bli_start(const String &q) {
-  if (bli_running) return false;
+  if (bli_running)
+    return false;
   bli_running = true;
   xTaskCreate(bli_run, "ble_ll_inject", 4096, nullptr, 5, &bli_task);
   return true;
 }
 
-static void bli_stop() { bli_running = false; }
+static void bli_stop() {
+  bli_running = false;
+}
 
 static void bli_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bli_routes() {
   });
   server.on("/api/ble ll inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bli_running?1:0) +
-      ",\"count\":" + String(bli_count) +
-      ",\"errors\":" + String(bli_errors) + "}");
+                "{\"running\":" + String(bli_running ? 1 : 0) + ",\"count\":" + String(bli_count) +
+                    ",\"errors\":" + String(bli_errors) + "}");
   });
 }

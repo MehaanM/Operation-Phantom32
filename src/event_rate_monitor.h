@@ -10,9 +10,13 @@ static uint32_t m0946_count = 0;
 static uint32_t m0946_errors = 0;
 
 static void m0946_run(void *) {
-  m0946_count = 0; m0946_errors = 0;
+  m0946_count = 0;
+  m0946_errors = 0;
   while (m0946_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0946_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0946_run(void *) {
 }
 
 static bool m0946_start(const String &q) {
-  if (m0946_running) return false;
+  if (m0946_running)
+    return false;
   m0946_running = true;
   xTaskCreate(m0946_run, "event_rate_monitor", 4096, nullptr, 5, &m0946_task);
   return true;
 }
 
-static void m0946_stop() { m0946_running = false; }
+static void m0946_stop() {
+  m0946_running = false;
+}
 
 static void m0946_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0946_routes() {
   });
   server.on("/api/event rate monitor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0946_running?1:0) +
-      ",\"count\":" + String(m0946_count) +
-      ",\"errors\":" + String(m0946_errors) + "}");
+                "{\"running\":" + String(m0946_running ? 1 : 0) + ",\"count\":" +
+                    String(m0946_count) + ",\"errors\":" + String(m0946_errors) + "}");
   });
 }

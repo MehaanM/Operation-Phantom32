@@ -10,9 +10,13 @@ static uint32_t fa_count = 0;
 static uint32_t fa_errors = 0;
 
 static void fa_run(void *) {
-  fa_count = 0; fa_errors = 0;
+  fa_count = 0;
+  fa_errors = 0;
   while (fa_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fa_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fa_run(void *) {
 }
 
 static bool fa_start(const String &q) {
-  if (fa_running) return false;
+  if (fa_running)
+    return false;
   fa_running = true;
   xTaskCreate(fa_run, "frequency_analysis", 4096, nullptr, 5, &fa_task);
   return true;
 }
 
-static void fa_stop() { fa_running = false; }
+static void fa_stop() {
+  fa_running = false;
+}
 
 static void fa_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fa_routes() {
   });
   server.on("/api/frequency analysis/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fa_running?1:0) +
-      ",\"count\":" + String(fa_count) +
-      ",\"errors\":" + String(fa_errors) + "}");
+                "{\"running\":" + String(fa_running ? 1 : 0) + ",\"count\":" + String(fa_count) +
+                    ",\"errors\":" + String(fa_errors) + "}");
   });
 }

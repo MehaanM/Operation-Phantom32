@@ -10,9 +10,13 @@ static uint32_t wsr_count = 0;
 static uint32_t wsr_errors = 0;
 
 static void wsr_run(void *) {
-  wsr_count = 0; wsr_errors = 0;
+  wsr_count = 0;
+  wsr_errors = 0;
   while (wsr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsr_run(void *) {
 }
 
 static bool wsr_start(const String &q) {
-  if (wsr_running) return false;
+  if (wsr_running)
+    return false;
   wsr_running = true;
   xTaskCreate(wsr_run, "wpa3_sae_replay", 4096, nullptr, 5, &wsr_task);
   return true;
 }
 
-static void wsr_stop() { wsr_running = false; }
+static void wsr_stop() {
+  wsr_running = false;
+}
 
 static void wsr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsr_routes() {
   });
   server.on("/api/wpa3 sae replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsr_running?1:0) +
-      ",\"count\":" + String(wsr_count) +
-      ",\"errors\":" + String(wsr_errors) + "}");
+                "{\"running\":" + String(wsr_running ? 1 : 0) + ",\"count\":" + String(wsr_count) +
+                    ",\"errors\":" + String(wsr_errors) + "}");
   });
 }

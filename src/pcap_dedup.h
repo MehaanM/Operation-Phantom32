@@ -10,9 +10,13 @@ static uint32_t m0671_count = 0;
 static uint32_t m0671_errors = 0;
 
 static void m0671_run(void *) {
-  m0671_count = 0; m0671_errors = 0;
+  m0671_count = 0;
+  m0671_errors = 0;
   while (m0671_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0671_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0671_run(void *) {
 }
 
 static bool m0671_start(const String &q) {
-  if (m0671_running) return false;
+  if (m0671_running)
+    return false;
   m0671_running = true;
   xTaskCreate(m0671_run, "pcap_dedup", 4096, nullptr, 5, &m0671_task);
   return true;
 }
 
-static void m0671_stop() { m0671_running = false; }
+static void m0671_stop() {
+  m0671_running = false;
+}
 
 static void m0671_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0671_routes() {
   });
   server.on("/api/pcap dedup/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0671_running?1:0) +
-      ",\"count\":" + String(m0671_count) +
-      ",\"errors\":" + String(m0671_errors) + "}");
+                "{\"running\":" + String(m0671_running ? 1 : 0) + ",\"count\":" +
+                    String(m0671_count) + ",\"errors\":" + String(m0671_errors) + "}");
   });
 }

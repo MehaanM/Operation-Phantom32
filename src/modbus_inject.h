@@ -10,9 +10,13 @@ static uint32_t mi3_count = 0;
 static uint32_t mi3_errors = 0;
 
 static void mi3_run(void *) {
-  mi3_count = 0; mi3_errors = 0;
+  mi3_count = 0;
+  mi3_errors = 0;
   while (mi3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mi3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mi3_run(void *) {
 }
 
 static bool mi3_start(const String &q) {
-  if (mi3_running) return false;
+  if (mi3_running)
+    return false;
   mi3_running = true;
   xTaskCreate(mi3_run, "modbus_inject", 4096, nullptr, 5, &mi3_task);
   return true;
 }
 
-static void mi3_stop() { mi3_running = false; }
+static void mi3_stop() {
+  mi3_running = false;
+}
 
 static void mi3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mi3_routes() {
   });
   server.on("/api/modbus inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mi3_running?1:0) +
-      ",\"count\":" + String(mi3_count) +
-      ",\"errors\":" + String(mi3_errors) + "}");
+                "{\"running\":" + String(mi3_running ? 1 : 0) + ",\"count\":" + String(mi3_count) +
+                    ",\"errors\":" + String(mi3_errors) + "}");
   });
 }

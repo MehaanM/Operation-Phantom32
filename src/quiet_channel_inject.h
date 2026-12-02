@@ -10,9 +10,13 @@ static uint32_t m0656_count = 0;
 static uint32_t m0656_errors = 0;
 
 static void m0656_run(void *) {
-  m0656_count = 0; m0656_errors = 0;
+  m0656_count = 0;
+  m0656_errors = 0;
   while (m0656_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0656_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0656_run(void *) {
 }
 
 static bool m0656_start(const String &q) {
-  if (m0656_running) return false;
+  if (m0656_running)
+    return false;
   m0656_running = true;
   xTaskCreate(m0656_run, "quiet_channel_inject", 4096, nullptr, 5, &m0656_task);
   return true;
 }
 
-static void m0656_stop() { m0656_running = false; }
+static void m0656_stop() {
+  m0656_running = false;
+}
 
 static void m0656_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0656_routes() {
   });
   server.on("/api/quiet channel inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0656_running?1:0) +
-      ",\"count\":" + String(m0656_count) +
-      ",\"errors\":" + String(m0656_errors) + "}");
+                "{\"running\":" + String(m0656_running ? 1 : 0) + ",\"count\":" +
+                    String(m0656_count) + ",\"errors\":" + String(m0656_errors) + "}");
   });
 }

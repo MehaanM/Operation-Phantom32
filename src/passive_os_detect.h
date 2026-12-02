@@ -10,9 +10,13 @@ static uint32_t m0780_count = 0;
 static uint32_t m0780_errors = 0;
 
 static void m0780_run(void *) {
-  m0780_count = 0; m0780_errors = 0;
+  m0780_count = 0;
+  m0780_errors = 0;
   while (m0780_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0780_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0780_run(void *) {
 }
 
 static bool m0780_start(const String &q) {
-  if (m0780_running) return false;
+  if (m0780_running)
+    return false;
   m0780_running = true;
   xTaskCreate(m0780_run, "passive_os_detect", 4096, nullptr, 5, &m0780_task);
   return true;
 }
 
-static void m0780_stop() { m0780_running = false; }
+static void m0780_stop() {
+  m0780_running = false;
+}
 
 static void m0780_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0780_routes() {
   });
   server.on("/api/passive os detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0780_running?1:0) +
-      ",\"count\":" + String(m0780_count) +
-      ",\"errors\":" + String(m0780_errors) + "}");
+                "{\"running\":" + String(m0780_running ? 1 : 0) + ",\"count\":" +
+                    String(m0780_count) + ",\"errors\":" + String(m0780_errors) + "}");
   });
 }

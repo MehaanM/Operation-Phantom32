@@ -10,9 +10,13 @@ static uint32_t m0743_count = 0;
 static uint32_t m0743_errors = 0;
 
 static void m0743_run(void *) {
-  m0743_count = 0; m0743_errors = 0;
+  m0743_count = 0;
+  m0743_errors = 0;
   while (m0743_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0743_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0743_run(void *) {
 }
 
 static bool m0743_start(const String &q) {
-  if (m0743_running) return false;
+  if (m0743_running)
+    return false;
   m0743_running = true;
   xTaskCreate(m0743_run, "channel_plan_audit", 4096, nullptr, 5, &m0743_task);
   return true;
 }
 
-static void m0743_stop() { m0743_running = false; }
+static void m0743_stop() {
+  m0743_running = false;
+}
 
 static void m0743_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0743_routes() {
   });
   server.on("/api/channel plan audit/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0743_running?1:0) +
-      ",\"count\":" + String(m0743_count) +
-      ",\"errors\":" + String(m0743_errors) + "}");
+                "{\"running\":" + String(m0743_running ? 1 : 0) + ",\"count\":" +
+                    String(m0743_count) + ",\"errors\":" + String(m0743_errors) + "}");
   });
 }

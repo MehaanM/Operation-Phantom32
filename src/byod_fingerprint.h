@@ -10,9 +10,13 @@ static uint32_t bf_count = 0;
 static uint32_t bf_errors = 0;
 
 static void bf_run(void *) {
-  bf_count = 0; bf_errors = 0;
+  bf_count = 0;
+  bf_errors = 0;
   while (bf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bf_run(void *) {
 }
 
 static bool bf_start(const String &q) {
-  if (bf_running) return false;
+  if (bf_running)
+    return false;
   bf_running = true;
   xTaskCreate(bf_run, "byod_fingerprint", 4096, nullptr, 5, &bf_task);
   return true;
 }
 
-static void bf_stop() { bf_running = false; }
+static void bf_stop() {
+  bf_running = false;
+}
 
 static void bf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bf_routes() {
   });
   server.on("/api/byod fingerprint/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bf_running?1:0) +
-      ",\"count\":" + String(bf_count) +
-      ",\"errors\":" + String(bf_errors) + "}");
+                "{\"running\":" + String(bf_running ? 1 : 0) + ",\"count\":" + String(bf_count) +
+                    ",\"errors\":" + String(bf_errors) + "}");
   });
 }

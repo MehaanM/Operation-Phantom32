@@ -10,9 +10,13 @@ static uint32_t rab_count = 0;
 static uint32_t rab_errors = 0;
 
 static void rab_run(void *) {
-  rab_count = 0; rab_errors = 0;
+  rab_count = 0;
+  rab_errors = 0;
   while (rab_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rab_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rab_run(void *) {
 }
 
 static bool rab_start(const String &q) {
-  if (rab_running) return false;
+  if (rab_running)
+    return false;
   rab_running = true;
   xTaskCreate(rab_run, "rogue_ap_block", 4096, nullptr, 5, &rab_task);
   return true;
 }
 
-static void rab_stop() { rab_running = false; }
+static void rab_stop() {
+  rab_running = false;
+}
 
 static void rab_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rab_routes() {
   });
   server.on("/api/rogue ap block/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rab_running?1:0) +
-      ",\"count\":" + String(rab_count) +
-      ",\"errors\":" + String(rab_errors) + "}");
+                "{\"running\":" + String(rab_running ? 1 : 0) + ",\"count\":" + String(rab_count) +
+                    ",\"errors\":" + String(rab_errors) + "}");
   });
 }

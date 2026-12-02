@@ -10,9 +10,13 @@ static uint32_t db1_count = 0;
 static uint32_t db1_errors = 0;
 
 static void db1_run(void *) {
-  db1_count = 0; db1_errors = 0;
+  db1_count = 0;
+  db1_errors = 0;
   while (db1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     db1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void db1_run(void *) {
 }
 
 static bool db1_start(const String &q) {
-  if (db1_running) return false;
+  if (db1_running)
+    return false;
   db1_running = true;
   xTaskCreate(db1_run, "dot1x_bypass", 4096, nullptr, 5, &db1_task);
   return true;
 }
 
-static void db1_stop() { db1_running = false; }
+static void db1_stop() {
+  db1_running = false;
+}
 
 static void db1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void db1_routes() {
   });
   server.on("/api/dot1x bypass/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(db1_running?1:0) +
-      ",\"count\":" + String(db1_count) +
-      ",\"errors\":" + String(db1_errors) + "}");
+                "{\"running\":" + String(db1_running ? 1 : 0) + ",\"count\":" + String(db1_count) +
+                    ",\"errors\":" + String(db1_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0889_count = 0;
 static uint32_t m0889_errors = 0;
 
 static void m0889_run(void *) {
-  m0889_count = 0; m0889_errors = 0;
+  m0889_count = 0;
+  m0889_errors = 0;
   while (m0889_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0889_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0889_run(void *) {
 }
 
 static bool m0889_start(const String &q) {
-  if (m0889_running) return false;
+  if (m0889_running)
+    return false;
   m0889_running = true;
   xTaskCreate(m0889_run, "sensing_scheduler", 4096, nullptr, 5, &m0889_task);
   return true;
 }
 
-static void m0889_stop() { m0889_running = false; }
+static void m0889_stop() {
+  m0889_running = false;
+}
 
 static void m0889_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0889_routes() {
   });
   server.on("/api/sensing scheduler/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0889_running?1:0) +
-      ",\"count\":" + String(m0889_count) +
-      ",\"errors\":" + String(m0889_errors) + "}");
+                "{\"running\":" + String(m0889_running ? 1 : 0) + ",\"count\":" +
+                    String(m0889_count) + ",\"errors\":" + String(m0889_errors) + "}");
   });
 }

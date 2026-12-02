@@ -10,9 +10,13 @@ static uint32_t pe_count = 0;
 static uint32_t pe_errors = 0;
 
 static void pe_run(void *) {
-  pe_count = 0; pe_errors = 0;
+  pe_count = 0;
+  pe_errors = 0;
   while (pe_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pe_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pe_run(void *) {
 }
 
 static bool pe_start(const String &q) {
-  if (pe_running) return false;
+  if (pe_running)
+    return false;
   pe_running = true;
   xTaskCreate(pe_run, "playbook_editor", 4096, nullptr, 5, &pe_task);
   return true;
 }
 
-static void pe_stop() { pe_running = false; }
+static void pe_stop() {
+  pe_running = false;
+}
 
 static void pe_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pe_routes() {
   });
   server.on("/api/playbook editor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pe_running?1:0) +
-      ",\"count\":" + String(pe_count) +
-      ",\"errors\":" + String(pe_errors) + "}");
+                "{\"running\":" + String(pe_running ? 1 : 0) + ",\"count\":" + String(pe_count) +
+                    ",\"errors\":" + String(pe_errors) + "}");
   });
 }

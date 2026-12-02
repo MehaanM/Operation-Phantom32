@@ -10,9 +10,13 @@ static uint32_t ki_count = 0;
 static uint32_t ki_errors = 0;
 
 static void ki_run(void *) {
-  ki_count = 0; ki_errors = 0;
+  ki_count = 0;
+  ki_errors = 0;
   while (ki_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ki_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ki_run(void *) {
 }
 
 static bool ki_start(const String &q) {
-  if (ki_running) return false;
+  if (ki_running)
+    return false;
   ki_running = true;
   xTaskCreate(ki_run, "knx_inject", 4096, nullptr, 5, &ki_task);
   return true;
 }
 
-static void ki_stop() { ki_running = false; }
+static void ki_stop() {
+  ki_running = false;
+}
 
 static void ki_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ki_routes() {
   });
   server.on("/api/knx inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ki_running?1:0) +
-      ",\"count\":" + String(ki_count) +
-      ",\"errors\":" + String(ki_errors) + "}");
+                "{\"running\":" + String(ki_running ? 1 : 0) + ",\"count\":" + String(ki_count) +
+                    ",\"errors\":" + String(ki_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ei_count = 0;
 static uint32_t ei_errors = 0;
 
 static void ei_run(void *) {
-  ei_count = 0; ei_errors = 0;
+  ei_count = 0;
+  ei_errors = 0;
   while (ei_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ei_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ei_run(void *) {
 }
 
 static bool ei_start(const String &q) {
-  if (ei_running) return false;
+  if (ei_running)
+    return false;
   ei_running = true;
   xTaskCreate(ei_run, "epcs_inject", 4096, nullptr, 5, &ei_task);
   return true;
 }
 
-static void ei_stop() { ei_running = false; }
+static void ei_stop() {
+  ei_running = false;
+}
 
 static void ei_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ei_routes() {
   });
   server.on("/api/epcs inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ei_running?1:0) +
-      ",\"count\":" + String(ei_count) +
-      ",\"errors\":" + String(ei_errors) + "}");
+                "{\"running\":" + String(ei_running ? 1 : 0) + ",\"count\":" + String(ei_count) +
+                    ",\"errors\":" + String(ei_errors) + "}");
   });
 }

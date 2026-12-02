@@ -10,9 +10,13 @@ static uint32_t vi_count = 0;
 static uint32_t vi_errors = 0;
 
 static void vi_run(void *) {
-  vi_count = 0; vi_errors = 0;
+  vi_count = 0;
+  vi_errors = 0;
   while (vi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     vi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void vi_run(void *) {
 }
 
 static bool vi_start(const String &q) {
-  if (vi_running) return false;
+  if (vi_running)
+    return false;
   vi_running = true;
   xTaskCreate(vi_run, "vlan_inject", 4096, nullptr, 5, &vi_task);
   return true;
 }
 
-static void vi_stop() { vi_running = false; }
+static void vi_stop() {
+  vi_running = false;
+}
 
 static void vi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void vi_routes() {
   });
   server.on("/api/vlan inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(vi_running?1:0) +
-      ",\"count\":" + String(vi_count) +
-      ",\"errors\":" + String(vi_errors) + "}");
+                "{\"running\":" + String(vi_running ? 1 : 0) + ",\"count\":" + String(vi_count) +
+                    ",\"errors\":" + String(vi_errors) + "}");
   });
 }

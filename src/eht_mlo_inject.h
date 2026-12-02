@@ -10,9 +10,13 @@ static uint32_t emi_count = 0;
 static uint32_t emi_errors = 0;
 
 static void emi_run(void *) {
-  emi_count = 0; emi_errors = 0;
+  emi_count = 0;
+  emi_errors = 0;
   while (emi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     emi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void emi_run(void *) {
 }
 
 static bool emi_start(const String &q) {
-  if (emi_running) return false;
+  if (emi_running)
+    return false;
   emi_running = true;
   xTaskCreate(emi_run, "eht_mlo_inject", 4096, nullptr, 5, &emi_task);
   return true;
 }
 
-static void emi_stop() { emi_running = false; }
+static void emi_stop() {
+  emi_running = false;
+}
 
 static void emi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void emi_routes() {
   });
   server.on("/api/eht mlo inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(emi_running?1:0) +
-      ",\"count\":" + String(emi_count) +
-      ",\"errors\":" + String(emi_errors) + "}");
+                "{\"running\":" + String(emi_running ? 1 : 0) + ",\"count\":" + String(emi_count) +
+                    ",\"errors\":" + String(emi_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t bdf_count = 0;
 static uint32_t bdf_errors = 0;
 
 static void bdf_run(void *) {
-  bdf_count = 0; bdf_errors = 0;
+  bdf_count = 0;
+  bdf_errors = 0;
   while (bdf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bdf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bdf_run(void *) {
 }
 
 static bool bdf_start(const String &q) {
-  if (bdf_running) return false;
+  if (bdf_running)
+    return false;
   bdf_running = true;
   xTaskCreate(bdf_run, "ble_direction_find", 4096, nullptr, 5, &bdf_task);
   return true;
 }
 
-static void bdf_stop() { bdf_running = false; }
+static void bdf_stop() {
+  bdf_running = false;
+}
 
 static void bdf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bdf_routes() {
   });
   server.on("/api/ble direction find/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bdf_running?1:0) +
-      ",\"count\":" + String(bdf_count) +
-      ",\"errors\":" + String(bdf_errors) + "}");
+                "{\"running\":" + String(bdf_running ? 1 : 0) + ",\"count\":" + String(bdf_count) +
+                    ",\"errors\":" + String(bdf_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t lc_count = 0;
 static uint32_t lc_errors = 0;
 
 static void lc_run(void *) {
-  lc_count = 0; lc_errors = 0;
+  lc_count = 0;
+  lc_errors = 0;
   while (lc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lc_run(void *) {
 }
 
 static bool lc_start(const String &q) {
-  if (lc_running) return false;
+  if (lc_running)
+    return false;
   lc_running = true;
   xTaskCreate(lc_run, "led_control", 4096, nullptr, 5, &lc_task);
   return true;
 }
 
-static void lc_stop() { lc_running = false; }
+static void lc_stop() {
+  lc_running = false;
+}
 
 static void lc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lc_routes() {
   });
   server.on("/api/led control/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lc_running?1:0) +
-      ",\"count\":" + String(lc_count) +
-      ",\"errors\":" + String(lc_errors) + "}");
+                "{\"running\":" + String(lc_running ? 1 : 0) + ",\"count\":" + String(lc_count) +
+                    ",\"errors\":" + String(lc_errors) + "}");
   });
 }

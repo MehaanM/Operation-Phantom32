@@ -10,9 +10,13 @@ static uint32_t ns_count = 0;
 static uint32_t ns_errors = 0;
 
 static void ns_run(void *) {
-  ns_count = 0; ns_errors = 0;
+  ns_count = 0;
+  ns_errors = 0;
   while (ns_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ns_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ns_run(void *) {
 }
 
 static bool ns_start(const String &q) {
-  if (ns_running) return false;
+  if (ns_running)
+    return false;
   ns_running = true;
   xTaskCreate(ns_run, "netbios_scan", 4096, nullptr, 5, &ns_task);
   return true;
 }
 
-static void ns_stop() { ns_running = false; }
+static void ns_stop() {
+  ns_running = false;
+}
 
 static void ns_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ns_routes() {
   });
   server.on("/api/netbios scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ns_running?1:0) +
-      ",\"count\":" + String(ns_count) +
-      ",\"errors\":" + String(ns_errors) + "}");
+                "{\"running\":" + String(ns_running ? 1 : 0) + ",\"count\":" + String(ns_count) +
+                    ",\"errors\":" + String(ns_errors) + "}");
   });
 }

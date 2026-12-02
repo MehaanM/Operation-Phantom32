@@ -10,9 +10,13 @@ static uint32_t m0719_count = 0;
 static uint32_t m0719_errors = 0;
 
 static void m0719_run(void *) {
-  m0719_count = 0; m0719_errors = 0;
+  m0719_count = 0;
+  m0719_errors = 0;
   while (m0719_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0719_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0719_run(void *) {
 }
 
 static bool m0719_start(const String &q) {
-  if (m0719_running) return false;
+  if (m0719_running)
+    return false;
   m0719_running = true;
   xTaskCreate(m0719_run, "gtk_derive", 4096, nullptr, 5, &m0719_task);
   return true;
 }
 
-static void m0719_stop() { m0719_running = false; }
+static void m0719_stop() {
+  m0719_running = false;
+}
 
 static void m0719_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0719_routes() {
   });
   server.on("/api/gtk derive/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0719_running?1:0) +
-      ",\"count\":" + String(m0719_count) +
-      ",\"errors\":" + String(m0719_errors) + "}");
+                "{\"running\":" + String(m0719_running ? 1 : 0) + ",\"count\":" +
+                    String(m0719_count) + ",\"errors\":" + String(m0719_errors) + "}");
   });
 }

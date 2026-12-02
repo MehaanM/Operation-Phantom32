@@ -10,9 +10,13 @@ static uint32_t hti_count = 0;
 static uint32_t hti_errors = 0;
 
 static void hti_run(void *) {
-  hti_count = 0; hti_errors = 0;
+  hti_count = 0;
+  hti_errors = 0;
   while (hti_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hti_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hti_run(void *) {
 }
 
 static bool hti_start(const String &q) {
-  if (hti_running) return false;
+  if (hti_running)
+    return false;
   hti_running = true;
   xTaskCreate(hti_run, "he_trigger_inject", 4096, nullptr, 5, &hti_task);
   return true;
 }
 
-static void hti_stop() { hti_running = false; }
+static void hti_stop() {
+  hti_running = false;
+}
 
 static void hti_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hti_routes() {
   });
   server.on("/api/he trigger inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hti_running?1:0) +
-      ",\"count\":" + String(hti_count) +
-      ",\"errors\":" + String(hti_errors) + "}");
+                "{\"running\":" + String(hti_running ? 1 : 0) + ",\"count\":" + String(hti_count) +
+                    ",\"errors\":" + String(hti_errors) + "}");
   });
 }

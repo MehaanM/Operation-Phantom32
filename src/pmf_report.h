@@ -10,9 +10,13 @@ static uint32_t m0922_count = 0;
 static uint32_t m0922_errors = 0;
 
 static void m0922_run(void *) {
-  m0922_count = 0; m0922_errors = 0;
+  m0922_count = 0;
+  m0922_errors = 0;
   while (m0922_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0922_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0922_run(void *) {
 }
 
 static bool m0922_start(const String &q) {
-  if (m0922_running) return false;
+  if (m0922_running)
+    return false;
   m0922_running = true;
   xTaskCreate(m0922_run, "pmf_report", 4096, nullptr, 5, &m0922_task);
   return true;
 }
 
-static void m0922_stop() { m0922_running = false; }
+static void m0922_stop() {
+  m0922_running = false;
+}
 
 static void m0922_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0922_routes() {
   });
   server.on("/api/pmf report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0922_running?1:0) +
-      ",\"count\":" + String(m0922_count) +
-      ",\"errors\":" + String(m0922_errors) + "}");
+                "{\"running\":" + String(m0922_running ? 1 : 0) + ",\"count\":" +
+                    String(m0922_count) + ",\"errors\":" + String(m0922_errors) + "}");
   });
 }

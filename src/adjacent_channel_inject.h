@@ -10,9 +10,13 @@ static uint32_t aci_count = 0;
 static uint32_t aci_errors = 0;
 
 static void aci_run(void *) {
-  aci_count = 0; aci_errors = 0;
+  aci_count = 0;
+  aci_errors = 0;
   while (aci_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     aci_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void aci_run(void *) {
 }
 
 static bool aci_start(const String &q) {
-  if (aci_running) return false;
+  if (aci_running)
+    return false;
   aci_running = true;
   xTaskCreate(aci_run, "adjacent_channel_inject", 4096, nullptr, 5, &aci_task);
   return true;
 }
 
-static void aci_stop() { aci_running = false; }
+static void aci_stop() {
+  aci_running = false;
+}
 
 static void aci_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void aci_routes() {
   });
   server.on("/api/adjacent channel inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(aci_running?1:0) +
-      ",\"count\":" + String(aci_count) +
-      ",\"errors\":" + String(aci_errors) + "}");
+                "{\"running\":" + String(aci_running ? 1 : 0) + ",\"count\":" + String(aci_count) +
+                    ",\"errors\":" + String(aci_errors) + "}");
   });
 }

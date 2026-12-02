@@ -10,9 +10,13 @@ static uint32_t m0701_count = 0;
 static uint32_t m0701_errors = 0;
 
 static void m0701_run(void *) {
-  m0701_count = 0; m0701_errors = 0;
+  m0701_count = 0;
+  m0701_errors = 0;
   while (m0701_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0701_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0701_run(void *) {
 }
 
 static bool m0701_start(const String &q) {
-  if (m0701_running) return false;
+  if (m0701_running)
+    return false;
   m0701_running = true;
   xTaskCreate(m0701_run, "ap_airtime_map", 4096, nullptr, 5, &m0701_task);
   return true;
 }
 
-static void m0701_stop() { m0701_running = false; }
+static void m0701_stop() {
+  m0701_running = false;
+}
 
 static void m0701_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0701_routes() {
   });
   server.on("/api/ap airtime map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0701_running?1:0) +
-      ",\"count\":" + String(m0701_count) +
-      ",\"errors\":" + String(m0701_errors) + "}");
+                "{\"running\":" + String(m0701_running ? 1 : 0) + ",\"count\":" +
+                    String(m0701_count) + ",\"errors\":" + String(m0701_errors) + "}");
   });
 }

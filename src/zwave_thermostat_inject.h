@@ -10,9 +10,13 @@ static uint32_t m0875_count = 0;
 static uint32_t m0875_errors = 0;
 
 static void m0875_run(void *) {
-  m0875_count = 0; m0875_errors = 0;
+  m0875_count = 0;
+  m0875_errors = 0;
   while (m0875_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0875_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0875_run(void *) {
 }
 
 static bool m0875_start(const String &q) {
-  if (m0875_running) return false;
+  if (m0875_running)
+    return false;
   m0875_running = true;
   xTaskCreate(m0875_run, "zwave_thermostat_inject", 4096, nullptr, 5, &m0875_task);
   return true;
 }
 
-static void m0875_stop() { m0875_running = false; }
+static void m0875_stop() {
+  m0875_running = false;
+}
 
 static void m0875_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0875_routes() {
   });
   server.on("/api/zwave thermostat inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0875_running?1:0) +
-      ",\"count\":" + String(m0875_count) +
-      ",\"errors\":" + String(m0875_errors) + "}");
+                "{\"running\":" + String(m0875_running ? 1 : 0) + ",\"count\":" +
+                    String(m0875_count) + ",\"errors\":" + String(m0875_errors) + "}");
   });
 }

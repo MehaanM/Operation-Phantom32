@@ -10,9 +10,13 @@ static uint32_t m0679_count = 0;
 static uint32_t m0679_errors = 0;
 
 static void m0679_run(void *) {
-  m0679_count = 0; m0679_errors = 0;
+  m0679_count = 0;
+  m0679_errors = 0;
   while (m0679_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0679_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0679_run(void *) {
 }
 
 static bool m0679_start(const String &q) {
-  if (m0679_running) return false;
+  if (m0679_running)
+    return false;
   m0679_running = true;
   xTaskCreate(m0679_run, "sta_vendor_history", 4096, nullptr, 5, &m0679_task);
   return true;
 }
 
-static void m0679_stop() { m0679_running = false; }
+static void m0679_stop() {
+  m0679_running = false;
+}
 
 static void m0679_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0679_routes() {
   });
   server.on("/api/sta vendor history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0679_running?1:0) +
-      ",\"count\":" + String(m0679_count) +
-      ",\"errors\":" + String(m0679_errors) + "}");
+                "{\"running\":" + String(m0679_running ? 1 : 0) + ",\"count\":" +
+                    String(m0679_count) + ",\"errors\":" + String(m0679_errors) + "}");
   });
 }

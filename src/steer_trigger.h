@@ -10,9 +10,13 @@ static uint32_t st1_count = 0;
 static uint32_t st1_errors = 0;
 
 static void st1_run(void *) {
-  st1_count = 0; st1_errors = 0;
+  st1_count = 0;
+  st1_errors = 0;
   while (st1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     st1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void st1_run(void *) {
 }
 
 static bool st1_start(const String &q) {
-  if (st1_running) return false;
+  if (st1_running)
+    return false;
   st1_running = true;
   xTaskCreate(st1_run, "steer_trigger", 4096, nullptr, 5, &st1_task);
   return true;
 }
 
-static void st1_stop() { st1_running = false; }
+static void st1_stop() {
+  st1_running = false;
+}
 
 static void st1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void st1_routes() {
   });
   server.on("/api/steer trigger/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(st1_running?1:0) +
-      ",\"count\":" + String(st1_count) +
-      ",\"errors\":" + String(st1_errors) + "}");
+                "{\"running\":" + String(st1_running ? 1 : 0) + ",\"count\":" + String(st1_count) +
+                    ",\"errors\":" + String(st1_errors) + "}");
   });
 }

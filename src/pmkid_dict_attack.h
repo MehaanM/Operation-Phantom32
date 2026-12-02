@@ -10,9 +10,13 @@ static uint32_t pda_count = 0;
 static uint32_t pda_errors = 0;
 
 static void pda_run(void *) {
-  pda_count = 0; pda_errors = 0;
+  pda_count = 0;
+  pda_errors = 0;
   while (pda_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pda_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pda_run(void *) {
 }
 
 static bool pda_start(const String &q) {
-  if (pda_running) return false;
+  if (pda_running)
+    return false;
   pda_running = true;
   xTaskCreate(pda_run, "pmkid_dict_attack", 4096, nullptr, 5, &pda_task);
   return true;
 }
 
-static void pda_stop() { pda_running = false; }
+static void pda_stop() {
+  pda_running = false;
+}
 
 static void pda_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pda_routes() {
   });
   server.on("/api/pmkid dict attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pda_running?1:0) +
-      ",\"count\":" + String(pda_count) +
-      ",\"errors\":" + String(pda_errors) + "}");
+                "{\"running\":" + String(pda_running ? 1 : 0) + ",\"count\":" + String(pda_count) +
+                    ",\"errors\":" + String(pda_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ui3_count = 0;
 static uint32_t ui3_errors = 0;
 
 static void ui3_run(void *) {
-  ui3_count = 0; ui3_errors = 0;
+  ui3_count = 0;
+  ui3_errors = 0;
   while (ui3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ui3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ui3_run(void *) {
 }
 
 static bool ui3_start(const String &q) {
-  if (ui3_running) return false;
+  if (ui3_running)
+    return false;
   ui3_running = true;
   xTaskCreate(ui3_run, "uapsd_inject", 4096, nullptr, 5, &ui3_task);
   return true;
 }
 
-static void ui3_stop() { ui3_running = false; }
+static void ui3_stop() {
+  ui3_running = false;
+}
 
 static void ui3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ui3_routes() {
   });
   server.on("/api/uapsd inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ui3_running?1:0) +
-      ",\"count\":" + String(ui3_count) +
-      ",\"errors\":" + String(ui3_errors) + "}");
+                "{\"running\":" + String(ui3_running ? 1 : 0) + ",\"count\":" + String(ui3_count) +
+                    ",\"errors\":" + String(ui3_errors) + "}");
   });
 }

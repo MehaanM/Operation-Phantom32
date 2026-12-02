@@ -10,9 +10,13 @@ static uint32_t ke_count = 0;
 static uint32_t ke_errors = 0;
 
 static void ke_run(void *) {
-  ke_count = 0; ke_errors = 0;
+  ke_count = 0;
+  ke_errors = 0;
   while (ke_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ke_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ke_run(void *) {
 }
 
 static bool ke_start(const String &q) {
-  if (ke_running) return false;
+  if (ke_running)
+    return false;
   ke_running = true;
   xTaskCreate(ke_run, "key_extractor", 4096, nullptr, 5, &ke_task);
   return true;
 }
 
-static void ke_stop() { ke_running = false; }
+static void ke_stop() {
+  ke_running = false;
+}
 
 static void ke_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ke_routes() {
   });
   server.on("/api/key extractor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ke_running?1:0) +
-      ",\"count\":" + String(ke_count) +
-      ",\"errors\":" + String(ke_errors) + "}");
+                "{\"running\":" + String(ke_running ? 1 : 0) + ",\"count\":" + String(ke_count) +
+                    ",\"errors\":" + String(ke_errors) + "}");
   });
 }

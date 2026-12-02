@@ -10,9 +10,13 @@ static uint32_t m0711_count = 0;
 static uint32_t m0711_errors = 0;
 
 static void m0711_run(void *) {
-  m0711_count = 0; m0711_errors = 0;
+  m0711_count = 0;
+  m0711_errors = 0;
   while (m0711_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0711_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0711_run(void *) {
 }
 
 static bool m0711_start(const String &q) {
-  if (m0711_running) return false;
+  if (m0711_running)
+    return false;
   m0711_running = true;
   xTaskCreate(m0711_run, "wps_nfc_inject", 4096, nullptr, 5, &m0711_task);
   return true;
 }
 
-static void m0711_stop() { m0711_running = false; }
+static void m0711_stop() {
+  m0711_running = false;
+}
 
 static void m0711_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0711_routes() {
   });
   server.on("/api/wps nfc inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0711_running?1:0) +
-      ",\"count\":" + String(m0711_count) +
-      ",\"errors\":" + String(m0711_errors) + "}");
+                "{\"running\":" + String(m0711_running ? 1 : 0) + ",\"count\":" +
+                    String(m0711_count) + ",\"errors\":" + String(m0711_errors) + "}");
   });
 }

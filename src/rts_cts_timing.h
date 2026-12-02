@@ -10,9 +10,13 @@ static uint32_t rct_count = 0;
 static uint32_t rct_errors = 0;
 
 static void rct_run(void *) {
-  rct_count = 0; rct_errors = 0;
+  rct_count = 0;
+  rct_errors = 0;
   while (rct_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rct_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rct_run(void *) {
 }
 
 static bool rct_start(const String &q) {
-  if (rct_running) return false;
+  if (rct_running)
+    return false;
   rct_running = true;
   xTaskCreate(rct_run, "rts_cts_timing", 4096, nullptr, 5, &rct_task);
   return true;
 }
 
-static void rct_stop() { rct_running = false; }
+static void rct_stop() {
+  rct_running = false;
+}
 
 static void rct_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rct_routes() {
   });
   server.on("/api/rts cts timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rct_running?1:0) +
-      ",\"count\":" + String(rct_count) +
-      ",\"errors\":" + String(rct_errors) + "}");
+                "{\"running\":" + String(rct_running ? 1 : 0) + ",\"count\":" + String(rct_count) +
+                    ",\"errors\":" + String(rct_errors) + "}");
   });
 }

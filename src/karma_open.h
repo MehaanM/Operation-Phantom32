@@ -10,9 +10,13 @@ static uint32_t m0632_count = 0;
 static uint32_t m0632_errors = 0;
 
 static void m0632_run(void *) {
-  m0632_count = 0; m0632_errors = 0;
+  m0632_count = 0;
+  m0632_errors = 0;
   while (m0632_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0632_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0632_run(void *) {
 }
 
 static bool m0632_start(const String &q) {
-  if (m0632_running) return false;
+  if (m0632_running)
+    return false;
   m0632_running = true;
   xTaskCreate(m0632_run, "karma_open", 4096, nullptr, 5, &m0632_task);
   return true;
 }
 
-static void m0632_stop() { m0632_running = false; }
+static void m0632_stop() {
+  m0632_running = false;
+}
 
 static void m0632_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0632_routes() {
   });
   server.on("/api/karma open/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0632_running?1:0) +
-      ",\"count\":" + String(m0632_count) +
-      ",\"errors\":" + String(m0632_errors) + "}");
+                "{\"running\":" + String(m0632_running ? 1 : 0) + ",\"count\":" +
+                    String(m0632_count) + ",\"errors\":" + String(m0632_errors) + "}");
   });
 }

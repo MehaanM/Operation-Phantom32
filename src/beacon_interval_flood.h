@@ -10,9 +10,13 @@ static uint32_t m0607_count = 0;
 static uint32_t m0607_errors = 0;
 
 static void m0607_run(void *) {
-  m0607_count = 0; m0607_errors = 0;
+  m0607_count = 0;
+  m0607_errors = 0;
   while (m0607_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0607_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0607_run(void *) {
 }
 
 static bool m0607_start(const String &q) {
-  if (m0607_running) return false;
+  if (m0607_running)
+    return false;
   m0607_running = true;
   xTaskCreate(m0607_run, "beacon_interval_flood", 4096, nullptr, 5, &m0607_task);
   return true;
 }
 
-static void m0607_stop() { m0607_running = false; }
+static void m0607_stop() {
+  m0607_running = false;
+}
 
 static void m0607_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0607_routes() {
   });
   server.on("/api/beacon interval flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0607_running?1:0) +
-      ",\"count\":" + String(m0607_count) +
-      ",\"errors\":" + String(m0607_errors) + "}");
+                "{\"running\":" + String(m0607_running ? 1 : 0) + ",\"count\":" +
+                    String(m0607_count) + ",\"errors\":" + String(m0607_errors) + "}");
   });
 }

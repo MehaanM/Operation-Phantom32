@@ -10,9 +10,13 @@ static uint32_t mpi1_count = 0;
 static uint32_t mpi1_errors = 0;
 
 static void mpi1_run(void *) {
-  mpi1_count = 0; mpi1_errors = 0;
+  mpi1_count = 0;
+  mpi1_errors = 0;
   while (mpi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mpi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mpi1_run(void *) {
 }
 
 static bool mpi1_start(const String &q) {
-  if (mpi1_running) return false;
+  if (mpi1_running)
+    return false;
   mpi1_running = true;
   xTaskCreate(mpi1_run, "mesh_peer_inject", 4096, nullptr, 5, &mpi1_task);
   return true;
 }
 
-static void mpi1_stop() { mpi1_running = false; }
+static void mpi1_stop() {
+  mpi1_running = false;
+}
 
 static void mpi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mpi1_routes() {
   });
   server.on("/api/mesh peer inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mpi1_running?1:0) +
-      ",\"count\":" + String(mpi1_count) +
-      ",\"errors\":" + String(mpi1_errors) + "}");
+                "{\"running\":" + String(mpi1_running ? 1 : 0) + ",\"count\":" +
+                    String(mpi1_count) + ",\"errors\":" + String(mpi1_errors) + "}");
   });
 }

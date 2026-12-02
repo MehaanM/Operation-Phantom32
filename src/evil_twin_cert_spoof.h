@@ -10,9 +10,13 @@ static uint32_t etcs_count = 0;
 static uint32_t etcs_errors = 0;
 
 static void etcs_run(void *) {
-  etcs_count = 0; etcs_errors = 0;
+  etcs_count = 0;
+  etcs_errors = 0;
   while (etcs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     etcs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void etcs_run(void *) {
 }
 
 static bool etcs_start(const String &q) {
-  if (etcs_running) return false;
+  if (etcs_running)
+    return false;
   etcs_running = true;
   xTaskCreate(etcs_run, "evil_twin_cert_spoof", 4096, nullptr, 5, &etcs_task);
   return true;
 }
 
-static void etcs_stop() { etcs_running = false; }
+static void etcs_stop() {
+  etcs_running = false;
+}
 
 static void etcs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void etcs_routes() {
   });
   server.on("/api/evil twin cert spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(etcs_running?1:0) +
-      ",\"count\":" + String(etcs_count) +
-      ",\"errors\":" + String(etcs_errors) + "}");
+                "{\"running\":" + String(etcs_running ? 1 : 0) + ",\"count\":" +
+                    String(etcs_count) + ",\"errors\":" + String(etcs_errors) + "}");
   });
 }

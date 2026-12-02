@@ -10,9 +10,13 @@ static uint32_t ps1_count = 0;
 static uint32_t ps1_errors = 0;
 
 static void ps1_run(void *) {
-  ps1_count = 0; ps1_errors = 0;
+  ps1_count = 0;
+  ps1_errors = 0;
   while (ps1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ps1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ps1_run(void *) {
 }
 
 static bool ps1_start(const String &q) {
-  if (ps1_running) return false;
+  if (ps1_running)
+    return false;
   ps1_running = true;
   xTaskCreate(ps1_run, "pspoll_spoof", 4096, nullptr, 5, &ps1_task);
   return true;
 }
 
-static void ps1_stop() { ps1_running = false; }
+static void ps1_stop() {
+  ps1_running = false;
+}
 
 static void ps1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ps1_routes() {
   });
   server.on("/api/pspoll spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ps1_running?1:0) +
-      ",\"count\":" + String(ps1_count) +
-      ",\"errors\":" + String(ps1_errors) + "}");
+                "{\"running\":" + String(ps1_running ? 1 : 0) + ",\"count\":" + String(ps1_count) +
+                    ",\"errors\":" + String(ps1_errors) + "}");
   });
 }

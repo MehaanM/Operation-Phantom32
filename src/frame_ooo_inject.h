@@ -10,9 +10,13 @@ static uint32_t m0756_count = 0;
 static uint32_t m0756_errors = 0;
 
 static void m0756_run(void *) {
-  m0756_count = 0; m0756_errors = 0;
+  m0756_count = 0;
+  m0756_errors = 0;
   while (m0756_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0756_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0756_run(void *) {
 }
 
 static bool m0756_start(const String &q) {
-  if (m0756_running) return false;
+  if (m0756_running)
+    return false;
   m0756_running = true;
   xTaskCreate(m0756_run, "frame_ooo_inject", 4096, nullptr, 5, &m0756_task);
   return true;
 }
 
-static void m0756_stop() { m0756_running = false; }
+static void m0756_stop() {
+  m0756_running = false;
+}
 
 static void m0756_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0756_routes() {
   });
   server.on("/api/frame ooo inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0756_running?1:0) +
-      ",\"count\":" + String(m0756_count) +
-      ",\"errors\":" + String(m0756_errors) + "}");
+                "{\"running\":" + String(m0756_running ? 1 : 0) + ",\"count\":" +
+                    String(m0756_count) + ",\"errors\":" + String(m0756_errors) + "}");
   });
 }

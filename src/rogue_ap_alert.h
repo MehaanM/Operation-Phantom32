@@ -10,9 +10,13 @@ static uint32_t raa_count = 0;
 static uint32_t raa_errors = 0;
 
 static void raa_run(void *) {
-  raa_count = 0; raa_errors = 0;
+  raa_count = 0;
+  raa_errors = 0;
   while (raa_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     raa_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void raa_run(void *) {
 }
 
 static bool raa_start(const String &q) {
-  if (raa_running) return false;
+  if (raa_running)
+    return false;
   raa_running = true;
   xTaskCreate(raa_run, "rogue_ap_alert", 4096, nullptr, 5, &raa_task);
   return true;
 }
 
-static void raa_stop() { raa_running = false; }
+static void raa_stop() {
+  raa_running = false;
+}
 
 static void raa_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void raa_routes() {
   });
   server.on("/api/rogue ap alert/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(raa_running?1:0) +
-      ",\"count\":" + String(raa_count) +
-      ",\"errors\":" + String(raa_errors) + "}");
+                "{\"running\":" + String(raa_running ? 1 : 0) + ",\"count\":" + String(raa_count) +
+                    ",\"errors\":" + String(raa_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t bai1_count = 0;
 static uint32_t bai1_errors = 0;
 
 static void bai1_run(void *) {
-  bai1_count = 0; bai1_errors = 0;
+  bai1_count = 0;
+  bai1_errors = 0;
   while (bai1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bai1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bai1_run(void *) {
 }
 
 static bool bai1_start(const String &q) {
-  if (bai1_running) return false;
+  if (bai1_running)
+    return false;
   bai1_running = true;
   xTaskCreate(bai1_run, "ble_att_inject", 4096, nullptr, 5, &bai1_task);
   return true;
 }
 
-static void bai1_stop() { bai1_running = false; }
+static void bai1_stop() {
+  bai1_running = false;
+}
 
 static void bai1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bai1_routes() {
   });
   server.on("/api/ble att inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bai1_running?1:0) +
-      ",\"count\":" + String(bai1_count) +
-      ",\"errors\":" + String(bai1_errors) + "}");
+                "{\"running\":" + String(bai1_running ? 1 : 0) + ",\"count\":" +
+                    String(bai1_count) + ",\"errors\":" + String(bai1_errors) + "}");
   });
 }

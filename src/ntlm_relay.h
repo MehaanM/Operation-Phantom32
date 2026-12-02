@@ -10,9 +10,13 @@ static uint32_t c3_057_count = 0;
 static uint32_t c3_057_errors = 0;
 
 static void c3_057_run(void *) {
-  c3_057_count = 0; c3_057_errors = 0;
+  c3_057_count = 0;
+  c3_057_errors = 0;
   while (c3_057_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_057_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_057_run(void *) {
 }
 
 static bool c3_057_start(const String &q) {
-  if (c3_057_running) return false;
+  if (c3_057_running)
+    return false;
   c3_057_running = true;
   xTaskCreate(c3_057_run, "ntlm_relay", 4096, nullptr, 5, &c3_057_task);
   return true;
 }
 
-static void c3_057_stop() { c3_057_running = false; }
+static void c3_057_stop() {
+  c3_057_running = false;
+}
 
 static void c3_057_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_057_routes() {
   });
   server.on("/api/ntlm relay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_057_running?1:0) +
-      ",\"count\":" + String(c3_057_count) +
-      ",\"errors\":" + String(c3_057_errors) + "}");
+                "{\"running\":" + String(c3_057_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_057_count) + ",\"errors\":" + String(c3_057_errors) + "}");
   });
 }

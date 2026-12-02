@@ -10,9 +10,13 @@ static uint32_t c3_011_count = 0;
 static uint32_t c3_011_errors = 0;
 
 static void c3_011_run(void *) {
-  c3_011_count = 0; c3_011_errors = 0;
+  c3_011_count = 0;
+  c3_011_errors = 0;
   while (c3_011_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_011_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_011_run(void *) {
 }
 
 static bool c3_011_start(const String &q) {
-  if (c3_011_running) return false;
+  if (c3_011_running)
+    return false;
   c3_011_running = true;
   xTaskCreate(c3_011_run, "gre_inject", 4096, nullptr, 5, &c3_011_task);
   return true;
 }
 
-static void c3_011_stop() { c3_011_running = false; }
+static void c3_011_stop() {
+  c3_011_running = false;
+}
 
 static void c3_011_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_011_routes() {
   });
   server.on("/api/gre inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_011_running?1:0) +
-      ",\"count\":" + String(c3_011_count) +
-      ",\"errors\":" + String(c3_011_errors) + "}");
+                "{\"running\":" + String(c3_011_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_011_count) + ",\"errors\":" + String(c3_011_errors) + "}");
   });
 }

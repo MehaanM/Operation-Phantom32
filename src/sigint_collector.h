@@ -10,9 +10,13 @@ static uint32_t sc_count = 0;
 static uint32_t sc_errors = 0;
 
 static void sc_run(void *) {
-  sc_count = 0; sc_errors = 0;
+  sc_count = 0;
+  sc_errors = 0;
   while (sc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sc_run(void *) {
 }
 
 static bool sc_start(const String &q) {
-  if (sc_running) return false;
+  if (sc_running)
+    return false;
   sc_running = true;
   xTaskCreate(sc_run, "sigint_collector", 4096, nullptr, 5, &sc_task);
   return true;
 }
 
-static void sc_stop() { sc_running = false; }
+static void sc_stop() {
+  sc_running = false;
+}
 
 static void sc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sc_routes() {
   });
   server.on("/api/sigint collector/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sc_running?1:0) +
-      ",\"count\":" + String(sc_count) +
-      ",\"errors\":" + String(sc_errors) + "}");
+                "{\"running\":" + String(sc_running ? 1 : 0) + ",\"count\":" + String(sc_count) +
+                    ",\"errors\":" + String(sc_errors) + "}");
   });
 }

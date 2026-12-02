@@ -10,9 +10,13 @@ static uint32_t m0739_count = 0;
 static uint32_t m0739_errors = 0;
 
 static void m0739_run(void *) {
-  m0739_count = 0; m0739_errors = 0;
+  m0739_count = 0;
+  m0739_errors = 0;
   while (m0739_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0739_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0739_run(void *) {
 }
 
 static bool m0739_start(const String &q) {
-  if (m0739_running) return false;
+  if (m0739_running)
+    return false;
   m0739_running = true;
   xTaskCreate(m0739_run, "client_move_track", 4096, nullptr, 5, &m0739_task);
   return true;
 }
 
-static void m0739_stop() { m0739_running = false; }
+static void m0739_stop() {
+  m0739_running = false;
+}
 
 static void m0739_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0739_routes() {
   });
   server.on("/api/client move track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0739_running?1:0) +
-      ",\"count\":" + String(m0739_count) +
-      ",\"errors\":" + String(m0739_errors) + "}");
+                "{\"running\":" + String(m0739_running ? 1 : 0) + ",\"count\":" +
+                    String(m0739_count) + ",\"errors\":" + String(m0739_errors) + "}");
   });
 }

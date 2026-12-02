@@ -10,9 +10,13 @@ static uint32_t ns1_count = 0;
 static uint32_t ns1_errors = 0;
 
 static void ns1_run(void *) {
-  ns1_count = 0; ns1_errors = 0;
+  ns1_count = 0;
+  ns1_errors = 0;
   while (ns1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ns1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ns1_run(void *) {
 }
 
 static bool ns1_start(const String &q) {
-  if (ns1_running) return false;
+  if (ns1_running)
+    return false;
   ns1_running = true;
   xTaskCreate(ns1_run, "nan_scan", 4096, nullptr, 5, &ns1_task);
   return true;
 }
 
-static void ns1_stop() { ns1_running = false; }
+static void ns1_stop() {
+  ns1_running = false;
+}
 
 static void ns1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ns1_routes() {
   });
   server.on("/api/nan scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ns1_running?1:0) +
-      ",\"count\":" + String(ns1_count) +
-      ",\"errors\":" + String(ns1_errors) + "}");
+                "{\"running\":" + String(ns1_running ? 1 : 0) + ",\"count\":" + String(ns1_count) +
+                    ",\"errors\":" + String(ns1_errors) + "}");
   });
 }

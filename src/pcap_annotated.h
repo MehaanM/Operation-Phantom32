@@ -10,9 +10,13 @@ static uint32_t m0661_count = 0;
 static uint32_t m0661_errors = 0;
 
 static void m0661_run(void *) {
-  m0661_count = 0; m0661_errors = 0;
+  m0661_count = 0;
+  m0661_errors = 0;
   while (m0661_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0661_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0661_run(void *) {
 }
 
 static bool m0661_start(const String &q) {
-  if (m0661_running) return false;
+  if (m0661_running)
+    return false;
   m0661_running = true;
   xTaskCreate(m0661_run, "pcap_annotated", 4096, nullptr, 5, &m0661_task);
   return true;
 }
 
-static void m0661_stop() { m0661_running = false; }
+static void m0661_stop() {
+  m0661_running = false;
+}
 
 static void m0661_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0661_routes() {
   });
   server.on("/api/pcap annotated/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0661_running?1:0) +
-      ",\"count\":" + String(m0661_count) +
-      ",\"errors\":" + String(m0661_errors) + "}");
+                "{\"running\":" + String(m0661_running ? 1 : 0) + ",\"count\":" +
+                    String(m0661_count) + ",\"errors\":" + String(m0661_errors) + "}");
   });
 }

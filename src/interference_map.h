@@ -10,9 +10,13 @@ static uint32_t im4_count = 0;
 static uint32_t im4_errors = 0;
 
 static void im4_run(void *) {
-  im4_count = 0; im4_errors = 0;
+  im4_count = 0;
+  im4_errors = 0;
   while (im4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     im4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void im4_run(void *) {
 }
 
 static bool im4_start(const String &q) {
-  if (im4_running) return false;
+  if (im4_running)
+    return false;
   im4_running = true;
   xTaskCreate(im4_run, "interference_map", 4096, nullptr, 5, &im4_task);
   return true;
 }
 
-static void im4_stop() { im4_running = false; }
+static void im4_stop() {
+  im4_running = false;
+}
 
 static void im4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void im4_routes() {
   });
   server.on("/api/interference map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(im4_running?1:0) +
-      ",\"count\":" + String(im4_count) +
-      ",\"errors\":" + String(im4_errors) + "}");
+                "{\"running\":" + String(im4_running ? 1 : 0) + ",\"count\":" + String(im4_count) +
+                    ",\"errors\":" + String(im4_errors) + "}");
   });
 }

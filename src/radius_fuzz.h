@@ -10,9 +10,13 @@ static uint32_t m0772_count = 0;
 static uint32_t m0772_errors = 0;
 
 static void m0772_run(void *) {
-  m0772_count = 0; m0772_errors = 0;
+  m0772_count = 0;
+  m0772_errors = 0;
   while (m0772_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0772_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0772_run(void *) {
 }
 
 static bool m0772_start(const String &q) {
-  if (m0772_running) return false;
+  if (m0772_running)
+    return false;
   m0772_running = true;
   xTaskCreate(m0772_run, "radius_fuzz", 4096, nullptr, 5, &m0772_task);
   return true;
 }
 
-static void m0772_stop() { m0772_running = false; }
+static void m0772_stop() {
+  m0772_running = false;
+}
 
 static void m0772_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0772_routes() {
   });
   server.on("/api/radius fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0772_running?1:0) +
-      ",\"count\":" + String(m0772_count) +
-      ",\"errors\":" + String(m0772_errors) + "}");
+                "{\"running\":" + String(m0772_running ? 1 : 0) + ",\"count\":" +
+                    String(m0772_count) + ",\"errors\":" + String(m0772_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ni_count = 0;
 static uint32_t ni_errors = 0;
 
 static void ni_run(void *) {
-  ni_count = 0; ni_errors = 0;
+  ni_count = 0;
+  ni_errors = 0;
   while (ni_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ni_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ni_run(void *) {
 }
 
 static bool ni_start(const String &q) {
-  if (ni_running) return false;
+  if (ni_running)
+    return false;
   ni_running = true;
   xTaskCreate(ni_run, "ndp_inject", 4096, nullptr, 5, &ni_task);
   return true;
 }
 
-static void ni_stop() { ni_running = false; }
+static void ni_stop() {
+  ni_running = false;
+}
 
 static void ni_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ni_routes() {
   });
   server.on("/api/ndp inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ni_running?1:0) +
-      ",\"count\":" + String(ni_count) +
-      ",\"errors\":" + String(ni_errors) + "}");
+                "{\"running\":" + String(ni_running ? 1 : 0) + ",\"count\":" + String(ni_count) +
+                    ",\"errors\":" + String(ni_errors) + "}");
   });
 }

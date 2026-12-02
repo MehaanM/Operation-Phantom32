@@ -10,9 +10,13 @@ static uint32_t m0771_count = 0;
 static uint32_t m0771_errors = 0;
 
 static void m0771_run(void *) {
-  m0771_count = 0; m0771_errors = 0;
+  m0771_count = 0;
+  m0771_errors = 0;
   while (m0771_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0771_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0771_run(void *) {
 }
 
 static bool m0771_start(const String &q) {
-  if (m0771_running) return false;
+  if (m0771_running)
+    return false;
   m0771_running = true;
   xTaskCreate(m0771_run, "ieee802_1x_fuzz", 4096, nullptr, 5, &m0771_task);
   return true;
 }
 
-static void m0771_stop() { m0771_running = false; }
+static void m0771_stop() {
+  m0771_running = false;
+}
 
 static void m0771_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0771_routes() {
   });
   server.on("/api/ieee802 1x fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0771_running?1:0) +
-      ",\"count\":" + String(m0771_count) +
-      ",\"errors\":" + String(m0771_errors) + "}");
+                "{\"running\":" + String(m0771_running ? 1 : 0) + ",\"count\":" +
+                    String(m0771_count) + ",\"errors\":" + String(m0771_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t drc_count = 0;
 static uint32_t drc_errors = 0;
 
 static void drc_run(void *) {
-  drc_count = 0; drc_errors = 0;
+  drc_count = 0;
+  drc_errors = 0;
   while (drc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     drc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void drc_run(void *) {
 }
 
 static bool drc_start(const String &q) {
-  if (drc_running) return false;
+  if (drc_running)
+    return false;
   drc_running = true;
   xTaskCreate(drc_run, "deauth_reason_cycle", 4096, nullptr, 5, &drc_task);
   return true;
 }
 
-static void drc_stop() { drc_running = false; }
+static void drc_stop() {
+  drc_running = false;
+}
 
 static void drc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void drc_routes() {
   });
   server.on("/api/deauth reason cycle/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(drc_running?1:0) +
-      ",\"count\":" + String(drc_count) +
-      ",\"errors\":" + String(drc_errors) + "}");
+                "{\"running\":" + String(drc_running ? 1 : 0) + ",\"count\":" + String(drc_count) +
+                    ",\"errors\":" + String(drc_errors) + "}");
   });
 }

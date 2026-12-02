@@ -10,9 +10,13 @@ static uint32_t sst_count = 0;
 static uint32_t sst_errors = 0;
 
 static void sst_run(void *) {
-  sst_count = 0; sst_errors = 0;
+  sst_count = 0;
+  sst_errors = 0;
   while (sst_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sst_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sst_run(void *) {
 }
 
 static bool sst_start(const String &q) {
-  if (sst_running) return false;
+  if (sst_running)
+    return false;
   sst_running = true;
   xTaskCreate(sst_run, "sta_stress_test", 4096, nullptr, 5, &sst_task);
   return true;
 }
 
-static void sst_stop() { sst_running = false; }
+static void sst_stop() {
+  sst_running = false;
+}
 
 static void sst_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sst_routes() {
   });
   server.on("/api/sta stress test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sst_running?1:0) +
-      ",\"count\":" + String(sst_count) +
-      ",\"errors\":" + String(sst_errors) + "}");
+                "{\"running\":" + String(sst_running ? 1 : 0) + ",\"count\":" + String(sst_count) +
+                    ",\"errors\":" + String(sst_errors) + "}");
   });
 }

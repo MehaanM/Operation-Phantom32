@@ -10,9 +10,13 @@ static uint32_t dr2_count = 0;
 static uint32_t dr2_errors = 0;
 
 static void dr2_run(void *) {
-  dr2_count = 0; dr2_errors = 0;
+  dr2_count = 0;
+  dr2_errors = 0;
   while (dr2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dr2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dr2_run(void *) {
 }
 
 static bool dr2_start(const String &q) {
-  if (dr2_running) return false;
+  if (dr2_running)
+    return false;
   dr2_running = true;
   xTaskCreate(dr2_run, "dashboard_realtime", 4096, nullptr, 5, &dr2_task);
   return true;
 }
 
-static void dr2_stop() { dr2_running = false; }
+static void dr2_stop() {
+  dr2_running = false;
+}
 
 static void dr2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dr2_routes() {
   });
   server.on("/api/dashboard realtime/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dr2_running?1:0) +
-      ",\"count\":" + String(dr2_count) +
-      ",\"errors\":" + String(dr2_errors) + "}");
+                "{\"running\":" + String(dr2_running ? 1 : 0) + ",\"count\":" + String(dr2_count) +
+                    ",\"errors\":" + String(dr2_errors) + "}");
   });
 }

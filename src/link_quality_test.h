@@ -10,9 +10,13 @@ static uint32_t lqt_count = 0;
 static uint32_t lqt_errors = 0;
 
 static void lqt_run(void *) {
-  lqt_count = 0; lqt_errors = 0;
+  lqt_count = 0;
+  lqt_errors = 0;
   while (lqt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lqt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lqt_run(void *) {
 }
 
 static bool lqt_start(const String &q) {
-  if (lqt_running) return false;
+  if (lqt_running)
+    return false;
   lqt_running = true;
   xTaskCreate(lqt_run, "link_quality_test", 4096, nullptr, 5, &lqt_task);
   return true;
 }
 
-static void lqt_stop() { lqt_running = false; }
+static void lqt_stop() {
+  lqt_running = false;
+}
 
 static void lqt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lqt_routes() {
   });
   server.on("/api/link quality test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lqt_running?1:0) +
-      ",\"count\":" + String(lqt_count) +
-      ",\"errors\":" + String(lqt_errors) + "}");
+                "{\"running\":" + String(lqt_running ? 1 : 0) + ",\"count\":" + String(lqt_count) +
+                    ",\"errors\":" + String(lqt_errors) + "}");
   });
 }

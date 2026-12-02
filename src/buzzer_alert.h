@@ -10,9 +10,13 @@ static uint32_t ba1_count = 0;
 static uint32_t ba1_errors = 0;
 
 static void ba1_run(void *) {
-  ba1_count = 0; ba1_errors = 0;
+  ba1_count = 0;
+  ba1_errors = 0;
   while (ba1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ba1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ba1_run(void *) {
 }
 
 static bool ba1_start(const String &q) {
-  if (ba1_running) return false;
+  if (ba1_running)
+    return false;
   ba1_running = true;
   xTaskCreate(ba1_run, "buzzer_alert", 4096, nullptr, 5, &ba1_task);
   return true;
 }
 
-static void ba1_stop() { ba1_running = false; }
+static void ba1_stop() {
+  ba1_running = false;
+}
 
 static void ba1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ba1_routes() {
   });
   server.on("/api/buzzer alert/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ba1_running?1:0) +
-      ",\"count\":" + String(ba1_count) +
-      ",\"errors\":" + String(ba1_errors) + "}");
+                "{\"running\":" + String(ba1_running ? 1 : 0) + ",\"count\":" + String(ba1_count) +
+                    ",\"errors\":" + String(ba1_errors) + "}");
   });
 }

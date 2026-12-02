@@ -10,9 +10,13 @@ static uint32_t bes_count = 0;
 static uint32_t bes_errors = 0;
 
 static void bes_run(void *) {
-  bes_count = 0; bes_errors = 0;
+  bes_count = 0;
+  bes_errors = 0;
   while (bes_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bes_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bes_run(void *) {
 }
 
 static bool bes_start(const String &q) {
-  if (bes_running) return false;
+  if (bes_running)
+    return false;
   bes_running = true;
   xTaskCreate(bes_run, "ble_eddystone_spoof", 4096, nullptr, 5, &bes_task);
   return true;
 }
 
-static void bes_stop() { bes_running = false; }
+static void bes_stop() {
+  bes_running = false;
+}
 
 static void bes_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bes_routes() {
   });
   server.on("/api/ble eddystone spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bes_running?1:0) +
-      ",\"count\":" + String(bes_count) +
-      ",\"errors\":" + String(bes_errors) + "}");
+                "{\"running\":" + String(bes_running ? 1 : 0) + ",\"count\":" + String(bes_count) +
+                    ",\"errors\":" + String(bes_errors) + "}");
   });
 }

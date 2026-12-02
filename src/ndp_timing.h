@@ -10,9 +10,13 @@ static uint32_t nt_count = 0;
 static uint32_t nt_errors = 0;
 
 static void nt_run(void *) {
-  nt_count = 0; nt_errors = 0;
+  nt_count = 0;
+  nt_errors = 0;
   while (nt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nt_run(void *) {
 }
 
 static bool nt_start(const String &q) {
-  if (nt_running) return false;
+  if (nt_running)
+    return false;
   nt_running = true;
   xTaskCreate(nt_run, "ndp_timing", 4096, nullptr, 5, &nt_task);
   return true;
 }
 
-static void nt_stop() { nt_running = false; }
+static void nt_stop() {
+  nt_running = false;
+}
 
 static void nt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nt_routes() {
   });
   server.on("/api/ndp timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nt_running?1:0) +
-      ",\"count\":" + String(nt_count) +
-      ",\"errors\":" + String(nt_errors) + "}");
+                "{\"running\":" + String(nt_running ? 1 : 0) + ",\"count\":" + String(nt_count) +
+                    ",\"errors\":" + String(nt_errors) + "}");
   });
 }

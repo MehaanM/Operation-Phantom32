@@ -10,9 +10,13 @@ static uint32_t ah_count = 0;
 static uint32_t ah_errors = 0;
 
 static void ah_run(void *) {
-  ah_count = 0; ah_errors = 0;
+  ah_count = 0;
+  ah_errors = 0;
   while (ah_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ah_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ah_run(void *) {
 }
 
 static bool ah_start(const String &q) {
-  if (ah_running) return false;
+  if (ah_running)
+    return false;
   ah_running = true;
   xTaskCreate(ah_run, "ap_history", 4096, nullptr, 5, &ah_task);
   return true;
 }
 
-static void ah_stop() { ah_running = false; }
+static void ah_stop() {
+  ah_running = false;
+}
 
 static void ah_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ah_routes() {
   });
   server.on("/api/ap history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ah_running?1:0) +
-      ",\"count\":" + String(ah_count) +
-      ",\"errors\":" + String(ah_errors) + "}");
+                "{\"running\":" + String(ah_running ? 1 : 0) + ",\"count\":" + String(ah_count) +
+                    ",\"errors\":" + String(ah_errors) + "}");
   });
 }

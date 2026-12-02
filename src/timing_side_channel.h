@@ -10,9 +10,13 @@ static uint32_t tsc_count = 0;
 static uint32_t tsc_errors = 0;
 
 static void tsc_run(void *) {
-  tsc_count = 0; tsc_errors = 0;
+  tsc_count = 0;
+  tsc_errors = 0;
   while (tsc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tsc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tsc_run(void *) {
 }
 
 static bool tsc_start(const String &q) {
-  if (tsc_running) return false;
+  if (tsc_running)
+    return false;
   tsc_running = true;
   xTaskCreate(tsc_run, "timing_side_channel", 4096, nullptr, 5, &tsc_task);
   return true;
 }
 
-static void tsc_stop() { tsc_running = false; }
+static void tsc_stop() {
+  tsc_running = false;
+}
 
 static void tsc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tsc_routes() {
   });
   server.on("/api/timing side channel/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tsc_running?1:0) +
-      ",\"count\":" + String(tsc_count) +
-      ",\"errors\":" + String(tsc_errors) + "}");
+                "{\"running\":" + String(tsc_running ? 1 : 0) + ",\"count\":" + String(tsc_count) +
+                    ",\"errors\":" + String(tsc_errors) + "}");
   });
 }

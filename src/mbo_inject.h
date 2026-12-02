@@ -10,9 +10,13 @@ static uint32_t mi6_count = 0;
 static uint32_t mi6_errors = 0;
 
 static void mi6_run(void *) {
-  mi6_count = 0; mi6_errors = 0;
+  mi6_count = 0;
+  mi6_errors = 0;
   while (mi6_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mi6_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mi6_run(void *) {
 }
 
 static bool mi6_start(const String &q) {
-  if (mi6_running) return false;
+  if (mi6_running)
+    return false;
   mi6_running = true;
   xTaskCreate(mi6_run, "mbo_inject", 4096, nullptr, 5, &mi6_task);
   return true;
 }
 
-static void mi6_stop() { mi6_running = false; }
+static void mi6_stop() {
+  mi6_running = false;
+}
 
 static void mi6_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mi6_routes() {
   });
   server.on("/api/mbo inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mi6_running?1:0) +
-      ",\"count\":" + String(mi6_count) +
-      ",\"errors\":" + String(mi6_errors) + "}");
+                "{\"running\":" + String(mi6_running ? 1 : 0) + ",\"count\":" + String(mi6_count) +
+                    ",\"errors\":" + String(mi6_errors) + "}");
   });
 }

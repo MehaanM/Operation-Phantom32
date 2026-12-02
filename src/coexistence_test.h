@@ -10,9 +10,13 @@ static uint32_t ct_count = 0;
 static uint32_t ct_errors = 0;
 
 static void ct_run(void *) {
-  ct_count = 0; ct_errors = 0;
+  ct_count = 0;
+  ct_errors = 0;
   while (ct_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ct_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ct_run(void *) {
 }
 
 static bool ct_start(const String &q) {
-  if (ct_running) return false;
+  if (ct_running)
+    return false;
   ct_running = true;
   xTaskCreate(ct_run, "coexistence_test", 4096, nullptr, 5, &ct_task);
   return true;
 }
 
-static void ct_stop() { ct_running = false; }
+static void ct_stop() {
+  ct_running = false;
+}
 
 static void ct_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ct_routes() {
   });
   server.on("/api/coexistence test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ct_running?1:0) +
-      ",\"count\":" + String(ct_count) +
-      ",\"errors\":" + String(ct_errors) + "}");
+                "{\"running\":" + String(ct_running ? 1 : 0) + ",\"count\":" + String(ct_count) +
+                    ",\"errors\":" + String(ct_errors) + "}");
   });
 }

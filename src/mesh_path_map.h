@@ -10,9 +10,13 @@ static uint32_t mpm_count = 0;
 static uint32_t mpm_errors = 0;
 
 static void mpm_run(void *) {
-  mpm_count = 0; mpm_errors = 0;
+  mpm_count = 0;
+  mpm_errors = 0;
   while (mpm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mpm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mpm_run(void *) {
 }
 
 static bool mpm_start(const String &q) {
-  if (mpm_running) return false;
+  if (mpm_running)
+    return false;
   mpm_running = true;
   xTaskCreate(mpm_run, "mesh_path_map", 4096, nullptr, 5, &mpm_task);
   return true;
 }
 
-static void mpm_stop() { mpm_running = false; }
+static void mpm_stop() {
+  mpm_running = false;
+}
 
 static void mpm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mpm_routes() {
   });
   server.on("/api/mesh path map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mpm_running?1:0) +
-      ",\"count\":" + String(mpm_count) +
-      ",\"errors\":" + String(mpm_errors) + "}");
+                "{\"running\":" + String(mpm_running ? 1 : 0) + ",\"count\":" + String(mpm_count) +
+                    ",\"errors\":" + String(mpm_errors) + "}");
   });
 }

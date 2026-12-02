@@ -10,9 +10,13 @@ static uint32_t c3_024_count = 0;
 static uint32_t c3_024_errors = 0;
 
 static void c3_024_run(void *) {
-  c3_024_count = 0; c3_024_errors = 0;
+  c3_024_count = 0;
+  c3_024_errors = 0;
   while (c3_024_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_024_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_024_run(void *) {
 }
 
 static bool c3_024_start(const String &q) {
-  if (c3_024_running) return false;
+  if (c3_024_running)
+    return false;
   c3_024_running = true;
   xTaskCreate(c3_024_run, "mab_bypass", 4096, nullptr, 5, &c3_024_task);
   return true;
 }
 
-static void c3_024_stop() { c3_024_running = false; }
+static void c3_024_stop() {
+  c3_024_running = false;
+}
 
 static void c3_024_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_024_routes() {
   });
   server.on("/api/mab bypass/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_024_running?1:0) +
-      ",\"count\":" + String(c3_024_count) +
-      ",\"errors\":" + String(c3_024_errors) + "}");
+                "{\"running\":" + String(c3_024_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_024_count) + ",\"errors\":" + String(c3_024_errors) + "}");
   });
 }

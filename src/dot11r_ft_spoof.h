@@ -10,9 +10,13 @@ static uint32_t dfs_count = 0;
 static uint32_t dfs_errors = 0;
 
 static void dfs_run(void *) {
-  dfs_count = 0; dfs_errors = 0;
+  dfs_count = 0;
+  dfs_errors = 0;
   while (dfs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dfs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dfs_run(void *) {
 }
 
 static bool dfs_start(const String &q) {
-  if (dfs_running) return false;
+  if (dfs_running)
+    return false;
   dfs_running = true;
   xTaskCreate(dfs_run, "dot11r_ft_spoof", 4096, nullptr, 5, &dfs_task);
   return true;
 }
 
-static void dfs_stop() { dfs_running = false; }
+static void dfs_stop() {
+  dfs_running = false;
+}
 
 static void dfs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dfs_routes() {
   });
   server.on("/api/dot11r ft spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dfs_running?1:0) +
-      ",\"count\":" + String(dfs_count) +
-      ",\"errors\":" + String(dfs_errors) + "}");
+                "{\"running\":" + String(dfs_running ? 1 : 0) + ",\"count\":" + String(dfs_count) +
+                    ",\"errors\":" + String(dfs_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t at2_count = 0;
 static uint32_t at2_errors = 0;
 
 static void at2_run(void *) {
-  at2_count = 0; at2_errors = 0;
+  at2_count = 0;
+  at2_errors = 0;
   while (at2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     at2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void at2_run(void *) {
 }
 
 static bool at2_start(const String &q) {
-  if (at2_running) return false;
+  if (at2_running)
+    return false;
   at2_running = true;
   xTaskCreate(at2_run, "action_timing", 4096, nullptr, 5, &at2_task);
   return true;
 }
 
-static void at2_stop() { at2_running = false; }
+static void at2_stop() {
+  at2_running = false;
+}
 
 static void at2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void at2_routes() {
   });
   server.on("/api/action timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(at2_running?1:0) +
-      ",\"count\":" + String(at2_count) +
-      ",\"errors\":" + String(at2_errors) + "}");
+                "{\"running\":" + String(at2_running ? 1 : 0) + ",\"count\":" + String(at2_count) +
+                    ",\"errors\":" + String(at2_errors) + "}");
   });
 }

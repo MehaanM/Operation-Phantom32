@@ -10,9 +10,13 @@ static uint32_t bs_count = 0;
 static uint32_t bs_errors = 0;
 
 static void bs_run(void *) {
-  bs_count = 0; bs_errors = 0;
+  bs_count = 0;
+  bs_errors = 0;
   while (bs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bs_run(void *) {
 }
 
 static bool bs_start(const String &q) {
-  if (bs_running) return false;
+  if (bs_running)
+    return false;
   bs_running = true;
   xTaskCreate(bs_run, "bacnet_sniffer", 4096, nullptr, 5, &bs_task);
   return true;
 }
 
-static void bs_stop() { bs_running = false; }
+static void bs_stop() {
+  bs_running = false;
+}
 
 static void bs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bs_routes() {
   });
   server.on("/api/bacnet sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bs_running?1:0) +
-      ",\"count\":" + String(bs_count) +
-      ",\"errors\":" + String(bs_errors) + "}");
+                "{\"running\":" + String(bs_running ? 1 : 0) + ",\"count\":" + String(bs_count) +
+                    ",\"errors\":" + String(bs_errors) + "}");
   });
 }

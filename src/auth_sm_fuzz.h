@@ -10,9 +10,13 @@ static uint32_t m0760_count = 0;
 static uint32_t m0760_errors = 0;
 
 static void m0760_run(void *) {
-  m0760_count = 0; m0760_errors = 0;
+  m0760_count = 0;
+  m0760_errors = 0;
   while (m0760_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0760_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0760_run(void *) {
 }
 
 static bool m0760_start(const String &q) {
-  if (m0760_running) return false;
+  if (m0760_running)
+    return false;
   m0760_running = true;
   xTaskCreate(m0760_run, "auth_sm_fuzz", 4096, nullptr, 5, &m0760_task);
   return true;
 }
 
-static void m0760_stop() { m0760_running = false; }
+static void m0760_stop() {
+  m0760_running = false;
+}
 
 static void m0760_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0760_routes() {
   });
   server.on("/api/auth sm fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0760_running?1:0) +
-      ",\"count\":" + String(m0760_count) +
-      ",\"errors\":" + String(m0760_errors) + "}");
+                "{\"running\":" + String(m0760_running ? 1 : 0) + ",\"count\":" +
+                    String(m0760_count) + ",\"errors\":" + String(m0760_errors) + "}");
   });
 }

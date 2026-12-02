@@ -10,9 +10,13 @@ static uint32_t toa_count = 0;
 static uint32_t toa_errors = 0;
 
 static void toa_run(void *) {
-  toa_count = 0; toa_errors = 0;
+  toa_count = 0;
+  toa_errors = 0;
   while (toa_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     toa_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void toa_run(void *) {
 }
 
 static bool toa_start(const String &q) {
-  if (toa_running) return false;
+  if (toa_running)
+    return false;
   toa_running = true;
   xTaskCreate(toa_run, "trigger_on_ap", 4096, nullptr, 5, &toa_task);
   return true;
 }
 
-static void toa_stop() { toa_running = false; }
+static void toa_stop() {
+  toa_running = false;
+}
 
 static void toa_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void toa_routes() {
   });
   server.on("/api/trigger on ap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(toa_running?1:0) +
-      ",\"count\":" + String(toa_count) +
-      ",\"errors\":" + String(toa_errors) + "}");
+                "{\"running\":" + String(toa_running ? 1 : 0) + ",\"count\":" + String(toa_count) +
+                    ",\"errors\":" + String(toa_errors) + "}");
   });
 }

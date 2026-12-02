@@ -10,9 +10,13 @@ static uint32_t tt_count = 0;
 static uint32_t tt_errors = 0;
 
 static void tt_run(void *) {
-  tt_count = 0; tt_errors = 0;
+  tt_count = 0;
+  tt_errors = 0;
   while (tt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tt_run(void *) {
 }
 
 static bool tt_start(const String &q) {
-  if (tt_running) return false;
+  if (tt_running)
+    return false;
   tt_running = true;
   xTaskCreate(tt_run, "t2lm_timing", 4096, nullptr, 5, &tt_task);
   return true;
 }
 
-static void tt_stop() { tt_running = false; }
+static void tt_stop() {
+  tt_running = false;
+}
 
 static void tt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tt_routes() {
   });
   server.on("/api/t2lm timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tt_running?1:0) +
-      ",\"count\":" + String(tt_count) +
-      ",\"errors\":" + String(tt_errors) + "}");
+                "{\"running\":" + String(tt_running ? 1 : 0) + ",\"count\":" + String(tt_count) +
+                    ",\"errors\":" + String(tt_errors) + "}");
   });
 }

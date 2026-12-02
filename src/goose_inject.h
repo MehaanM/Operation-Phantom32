@@ -10,9 +10,13 @@ static uint32_t gi1_count = 0;
 static uint32_t gi1_errors = 0;
 
 static void gi1_run(void *) {
-  gi1_count = 0; gi1_errors = 0;
+  gi1_count = 0;
+  gi1_errors = 0;
   while (gi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     gi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void gi1_run(void *) {
 }
 
 static bool gi1_start(const String &q) {
-  if (gi1_running) return false;
+  if (gi1_running)
+    return false;
   gi1_running = true;
   xTaskCreate(gi1_run, "goose_inject", 4096, nullptr, 5, &gi1_task);
   return true;
 }
 
-static void gi1_stop() { gi1_running = false; }
+static void gi1_stop() {
+  gi1_running = false;
+}
 
 static void gi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void gi1_routes() {
   });
   server.on("/api/goose inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(gi1_running?1:0) +
-      ",\"count\":" + String(gi1_count) +
-      ",\"errors\":" + String(gi1_errors) + "}");
+                "{\"running\":" + String(gi1_running ? 1 : 0) + ",\"count\":" + String(gi1_count) +
+                    ",\"errors\":" + String(gi1_errors) + "}");
   });
 }

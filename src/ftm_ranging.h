@@ -10,9 +10,13 @@ static uint32_t fr1_count = 0;
 static uint32_t fr1_errors = 0;
 
 static void fr1_run(void *) {
-  fr1_count = 0; fr1_errors = 0;
+  fr1_count = 0;
+  fr1_errors = 0;
   while (fr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fr1_run(void *) {
 }
 
 static bool fr1_start(const String &q) {
-  if (fr1_running) return false;
+  if (fr1_running)
+    return false;
   fr1_running = true;
   xTaskCreate(fr1_run, "ftm_ranging", 4096, nullptr, 5, &fr1_task);
   return true;
 }
 
-static void fr1_stop() { fr1_running = false; }
+static void fr1_stop() {
+  fr1_running = false;
+}
 
 static void fr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fr1_routes() {
   });
   server.on("/api/ftm ranging/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fr1_running?1:0) +
-      ",\"count\":" + String(fr1_count) +
-      ",\"errors\":" + String(fr1_errors) + "}");
+                "{\"running\":" + String(fr1_running ? 1 : 0) + ",\"count\":" + String(fr1_count) +
+                    ",\"errors\":" + String(fr1_errors) + "}");
   });
 }

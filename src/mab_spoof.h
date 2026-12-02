@@ -10,9 +10,13 @@ static uint32_t ms6_count = 0;
 static uint32_t ms6_errors = 0;
 
 static void ms6_run(void *) {
-  ms6_count = 0; ms6_errors = 0;
+  ms6_count = 0;
+  ms6_errors = 0;
   while (ms6_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ms6_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ms6_run(void *) {
 }
 
 static bool ms6_start(const String &q) {
-  if (ms6_running) return false;
+  if (ms6_running)
+    return false;
   ms6_running = true;
   xTaskCreate(ms6_run, "mab_spoof", 4096, nullptr, 5, &ms6_task);
   return true;
 }
 
-static void ms6_stop() { ms6_running = false; }
+static void ms6_stop() {
+  ms6_running = false;
+}
 
 static void ms6_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ms6_routes() {
   });
   server.on("/api/mab spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ms6_running?1:0) +
-      ",\"count\":" + String(ms6_count) +
-      ",\"errors\":" + String(ms6_errors) + "}");
+                "{\"running\":" + String(ms6_running ? 1 : 0) + ",\"count\":" + String(ms6_count) +
+                    ",\"errors\":" + String(ms6_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t opt_count = 0;
 static uint32_t opt_errors = 0;
 
 static void opt_run(void *) {
-  opt_count = 0; opt_errors = 0;
+  opt_count = 0;
+  opt_errors = 0;
   while (opt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     opt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void opt_run(void *) {
 }
 
 static bool opt_start(const String &q) {
-  if (opt_running) return false;
+  if (opt_running)
+    return false;
   opt_running = true;
   xTaskCreate(opt_run, "ofdm_pilot_track", 4096, nullptr, 5, &opt_task);
   return true;
 }
 
-static void opt_stop() { opt_running = false; }
+static void opt_stop() {
+  opt_running = false;
+}
 
 static void opt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void opt_routes() {
   });
   server.on("/api/ofdm pilot track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(opt_running?1:0) +
-      ",\"count\":" + String(opt_count) +
-      ",\"errors\":" + String(opt_errors) + "}");
+                "{\"running\":" + String(opt_running ? 1 : 0) + ",\"count\":" + String(opt_count) +
+                    ",\"errors\":" + String(opt_errors) + "}");
   });
 }

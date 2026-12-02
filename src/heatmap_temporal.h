@@ -10,9 +10,13 @@ static uint32_t ht_count = 0;
 static uint32_t ht_errors = 0;
 
 static void ht_run(void *) {
-  ht_count = 0; ht_errors = 0;
+  ht_count = 0;
+  ht_errors = 0;
   while (ht_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ht_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ht_run(void *) {
 }
 
 static bool ht_start(const String &q) {
-  if (ht_running) return false;
+  if (ht_running)
+    return false;
   ht_running = true;
   xTaskCreate(ht_run, "heatmap_temporal", 4096, nullptr, 5, &ht_task);
   return true;
 }
 
-static void ht_stop() { ht_running = false; }
+static void ht_stop() {
+  ht_running = false;
+}
 
 static void ht_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ht_routes() {
   });
   server.on("/api/heatmap temporal/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ht_running?1:0) +
-      ",\"count\":" + String(ht_count) +
-      ",\"errors\":" + String(ht_errors) + "}");
+                "{\"running\":" + String(ht_running ? 1 : 0) + ",\"count\":" + String(ht_count) +
+                    ",\"errors\":" + String(ht_errors) + "}");
   });
 }

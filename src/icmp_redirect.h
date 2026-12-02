@@ -10,9 +10,13 @@ static uint32_t ir_count = 0;
 static uint32_t ir_errors = 0;
 
 static void ir_run(void *) {
-  ir_count = 0; ir_errors = 0;
+  ir_count = 0;
+  ir_errors = 0;
   while (ir_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ir_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ir_run(void *) {
 }
 
 static bool ir_start(const String &q) {
-  if (ir_running) return false;
+  if (ir_running)
+    return false;
   ir_running = true;
   xTaskCreate(ir_run, "icmp_redirect", 4096, nullptr, 5, &ir_task);
   return true;
 }
 
-static void ir_stop() { ir_running = false; }
+static void ir_stop() {
+  ir_running = false;
+}
 
 static void ir_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ir_routes() {
   });
   server.on("/api/icmp redirect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ir_running?1:0) +
-      ",\"count\":" + String(ir_count) +
-      ",\"errors\":" + String(ir_errors) + "}");
+                "{\"running\":" + String(ir_running ? 1 : 0) + ",\"count\":" + String(ir_count) +
+                    ",\"errors\":" + String(ir_errors) + "}");
   });
 }

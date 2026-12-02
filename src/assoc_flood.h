@@ -10,9 +10,13 @@ static uint32_t af_count = 0;
 static uint32_t af_errors = 0;
 
 static void af_run(void *) {
-  af_count = 0; af_errors = 0;
+  af_count = 0;
+  af_errors = 0;
   while (af_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     af_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void af_run(void *) {
 }
 
 static bool af_start(const String &q) {
-  if (af_running) return false;
+  if (af_running)
+    return false;
   af_running = true;
   xTaskCreate(af_run, "assoc_flood", 4096, nullptr, 5, &af_task);
   return true;
 }
 
-static void af_stop() { af_running = false; }
+static void af_stop() {
+  af_running = false;
+}
 
 static void af_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void af_routes() {
   });
   server.on("/api/assoc flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(af_running?1:0) +
-      ",\"count\":" + String(af_count) +
-      ",\"errors\":" + String(af_errors) + "}");
+                "{\"running\":" + String(af_running ? 1 : 0) + ",\"count\":" + String(af_count) +
+                    ",\"errors\":" + String(af_errors) + "}");
   });
 }

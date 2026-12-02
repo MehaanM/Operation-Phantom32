@@ -10,9 +10,13 @@ static uint32_t ett_count = 0;
 static uint32_t ett_errors = 0;
 
 static void ett_run(void *) {
-  ett_count = 0; ett_errors = 0;
+  ett_count = 0;
+  ett_errors = 0;
   while (ett_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ett_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ett_run(void *) {
 }
 
 static bool ett_start(const String &q) {
-  if (ett_running) return false;
+  if (ett_running)
+    return false;
   ett_running = true;
   xTaskCreate(ett_run, "evil_twin_tls", 4096, nullptr, 5, &ett_task);
   return true;
 }
 
-static void ett_stop() { ett_running = false; }
+static void ett_stop() {
+  ett_running = false;
+}
 
 static void ett_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ett_routes() {
   });
   server.on("/api/evil twin tls/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ett_running?1:0) +
-      ",\"count\":" + String(ett_count) +
-      ",\"errors\":" + String(ett_errors) + "}");
+                "{\"running\":" + String(ett_running ? 1 : 0) + ",\"count\":" + String(ett_count) +
+                    ",\"errors\":" + String(ett_errors) + "}");
   });
 }

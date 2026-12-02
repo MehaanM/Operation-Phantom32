@@ -10,9 +10,13 @@ static uint32_t dmi_count = 0;
 static uint32_t dmi_errors = 0;
 
 static void dmi_run(void *) {
-  dmi_count = 0; dmi_errors = 0;
+  dmi_count = 0;
+  dmi_errors = 0;
   while (dmi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dmi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dmi_run(void *) {
 }
 
 static bool dmi_start(const String &q) {
-  if (dmi_running) return false;
+  if (dmi_running)
+    return false;
   dmi_running = true;
   xTaskCreate(dmi_run, "dot11s_mesh_inject", 4096, nullptr, 5, &dmi_task);
   return true;
 }
 
-static void dmi_stop() { dmi_running = false; }
+static void dmi_stop() {
+  dmi_running = false;
+}
 
 static void dmi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dmi_routes() {
   });
   server.on("/api/dot11s mesh inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dmi_running?1:0) +
-      ",\"count\":" + String(dmi_count) +
-      ",\"errors\":" + String(dmi_errors) + "}");
+                "{\"running\":" + String(dmi_running ? 1 : 0) + ",\"count\":" + String(dmi_count) +
+                    ",\"errors\":" + String(dmi_errors) + "}");
   });
 }

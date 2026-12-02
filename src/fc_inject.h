@@ -10,9 +10,13 @@ static uint32_t fi1_count = 0;
 static uint32_t fi1_errors = 0;
 
 static void fi1_run(void *) {
-  fi1_count = 0; fi1_errors = 0;
+  fi1_count = 0;
+  fi1_errors = 0;
   while (fi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fi1_run(void *) {
 }
 
 static bool fi1_start(const String &q) {
-  if (fi1_running) return false;
+  if (fi1_running)
+    return false;
   fi1_running = true;
   xTaskCreate(fi1_run, "fc_inject", 4096, nullptr, 5, &fi1_task);
   return true;
 }
 
-static void fi1_stop() { fi1_running = false; }
+static void fi1_stop() {
+  fi1_running = false;
+}
 
 static void fi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fi1_routes() {
   });
   server.on("/api/fc inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fi1_running?1:0) +
-      ",\"count\":" + String(fi1_count) +
-      ",\"errors\":" + String(fi1_errors) + "}");
+                "{\"running\":" + String(fi1_running ? 1 : 0) + ",\"count\":" + String(fi1_count) +
+                    ",\"errors\":" + String(fi1_errors) + "}");
   });
 }

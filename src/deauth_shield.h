@@ -10,9 +10,13 @@ static uint32_t ds3_count = 0;
 static uint32_t ds3_errors = 0;
 
 static void ds3_run(void *) {
-  ds3_count = 0; ds3_errors = 0;
+  ds3_count = 0;
+  ds3_errors = 0;
   while (ds3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ds3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ds3_run(void *) {
 }
 
 static bool ds3_start(const String &q) {
-  if (ds3_running) return false;
+  if (ds3_running)
+    return false;
   ds3_running = true;
   xTaskCreate(ds3_run, "deauth_shield", 4096, nullptr, 5, &ds3_task);
   return true;
 }
 
-static void ds3_stop() { ds3_running = false; }
+static void ds3_stop() {
+  ds3_running = false;
+}
 
 static void ds3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ds3_routes() {
   });
   server.on("/api/deauth shield/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ds3_running?1:0) +
-      ",\"count\":" + String(ds3_count) +
-      ",\"errors\":" + String(ds3_errors) + "}");
+                "{\"running\":" + String(ds3_running ? 1 : 0) + ",\"count\":" + String(ds3_count) +
+                    ",\"errors\":" + String(ds3_errors) + "}");
   });
 }

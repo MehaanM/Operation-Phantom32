@@ -10,9 +10,13 @@ static uint32_t gis_count = 0;
 static uint32_t gis_errors = 0;
 
 static void gis_run(void *) {
-  gis_count = 0; gis_errors = 0;
+  gis_count = 0;
+  gis_errors = 0;
   while (gis_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     gis_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void gis_run(void *) {
 }
 
 static bool gis_start(const String &q) {
-  if (gis_running) return false;
+  if (gis_running)
+    return false;
   gis_running = true;
   xTaskCreate(gis_run, "guard_interval_stats", 4096, nullptr, 5, &gis_task);
   return true;
 }
 
-static void gis_stop() { gis_running = false; }
+static void gis_stop() {
+  gis_running = false;
+}
 
 static void gis_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void gis_routes() {
   });
   server.on("/api/guard interval stats/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(gis_running?1:0) +
-      ",\"count\":" + String(gis_count) +
-      ",\"errors\":" + String(gis_errors) + "}");
+                "{\"running\":" + String(gis_running ? 1 : 0) + ",\"count\":" + String(gis_count) +
+                    ",\"errors\":" + String(gis_errors) + "}");
   });
 }

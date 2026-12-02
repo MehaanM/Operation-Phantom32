@@ -10,9 +10,13 @@ static uint32_t m0783_count = 0;
 static uint32_t m0783_errors = 0;
 
 static void m0783_run(void *) {
-  m0783_count = 0; m0783_errors = 0;
+  m0783_count = 0;
+  m0783_errors = 0;
   while (m0783_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0783_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0783_run(void *) {
 }
 
 static bool m0783_start(const String &q) {
-  if (m0783_running) return false;
+  if (m0783_running)
+    return false;
   m0783_running = true;
   xTaskCreate(m0783_run, "chipset_detect", 4096, nullptr, 5, &m0783_task);
   return true;
 }
 
-static void m0783_stop() { m0783_running = false; }
+static void m0783_stop() {
+  m0783_running = false;
+}
 
 static void m0783_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0783_routes() {
   });
   server.on("/api/chipset detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0783_running?1:0) +
-      ",\"count\":" + String(m0783_count) +
-      ",\"errors\":" + String(m0783_errors) + "}");
+                "{\"running\":" + String(m0783_running ? 1 : 0) + ",\"count\":" +
+                    String(m0783_count) + ",\"errors\":" + String(m0783_errors) + "}");
   });
 }

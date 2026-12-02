@@ -10,9 +10,13 @@ static uint32_t bb_count = 0;
 static uint32_t bb_errors = 0;
 
 static void bb_run(void *) {
-  bb_count = 0; bb_errors = 0;
+  bb_count = 0;
+  bb_errors = 0;
   while (bb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bb_run(void *) {
 }
 
 static bool bb_start(const String &q) {
-  if (bb_running) return false;
+  if (bb_running)
+    return false;
   bb_running = true;
   xTaskCreate(bb_run, "behavioral_baseline", 4096, nullptr, 5, &bb_task);
   return true;
 }
 
-static void bb_stop() { bb_running = false; }
+static void bb_stop() {
+  bb_running = false;
+}
 
 static void bb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bb_routes() {
   });
   server.on("/api/behavioral baseline/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bb_running?1:0) +
-      ",\"count\":" + String(bb_count) +
-      ",\"errors\":" + String(bb_errors) + "}");
+                "{\"running\":" + String(bb_running ? 1 : 0) + ",\"count\":" + String(bb_count) +
+                    ",\"errors\":" + String(bb_errors) + "}");
   });
 }

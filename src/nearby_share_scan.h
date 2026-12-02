@@ -10,9 +10,13 @@ static uint32_t nss_count = 0;
 static uint32_t nss_errors = 0;
 
 static void nss_run(void *) {
-  nss_count = 0; nss_errors = 0;
+  nss_count = 0;
+  nss_errors = 0;
   while (nss_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nss_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nss_run(void *) {
 }
 
 static bool nss_start(const String &q) {
-  if (nss_running) return false;
+  if (nss_running)
+    return false;
   nss_running = true;
   xTaskCreate(nss_run, "nearby_share_scan", 4096, nullptr, 5, &nss_task);
   return true;
 }
 
-static void nss_stop() { nss_running = false; }
+static void nss_stop() {
+  nss_running = false;
+}
 
 static void nss_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nss_routes() {
   });
   server.on("/api/nearby share scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nss_running?1:0) +
-      ",\"count\":" + String(nss_count) +
-      ",\"errors\":" + String(nss_errors) + "}");
+                "{\"running\":" + String(nss_running ? 1 : 0) + ",\"count\":" + String(nss_count) +
+                    ",\"errors\":" + String(nss_errors) + "}");
   });
 }

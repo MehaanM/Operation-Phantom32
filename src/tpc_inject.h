@@ -10,9 +10,13 @@ static uint32_t ti_count = 0;
 static uint32_t ti_errors = 0;
 
 static void ti_run(void *) {
-  ti_count = 0; ti_errors = 0;
+  ti_count = 0;
+  ti_errors = 0;
   while (ti_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ti_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ti_run(void *) {
 }
 
 static bool ti_start(const String &q) {
-  if (ti_running) return false;
+  if (ti_running)
+    return false;
   ti_running = true;
   xTaskCreate(ti_run, "tpc_inject", 4096, nullptr, 5, &ti_task);
   return true;
 }
 
-static void ti_stop() { ti_running = false; }
+static void ti_stop() {
+  ti_running = false;
+}
 
 static void ti_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ti_routes() {
   });
   server.on("/api/tpc inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ti_running?1:0) +
-      ",\"count\":" + String(ti_count) +
-      ",\"errors\":" + String(ti_errors) + "}");
+                "{\"running\":" + String(ti_running ? 1 : 0) + ",\"count\":" + String(ti_count) +
+                    ",\"errors\":" + String(ti_errors) + "}");
   });
 }

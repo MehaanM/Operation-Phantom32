@@ -10,9 +10,13 @@ static uint32_t m0954_count = 0;
 static uint32_t m0954_errors = 0;
 
 static void m0954_run(void *) {
-  m0954_count = 0; m0954_errors = 0;
+  m0954_count = 0;
+  m0954_errors = 0;
   while (m0954_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0954_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0954_run(void *) {
 }
 
 static bool m0954_start(const String &q) {
-  if (m0954_running) return false;
+  if (m0954_running)
+    return false;
   m0954_running = true;
   xTaskCreate(m0954_run, "debug_console", 4096, nullptr, 5, &m0954_task);
   return true;
 }
 
-static void m0954_stop() { m0954_running = false; }
+static void m0954_stop() {
+  m0954_running = false;
+}
 
 static void m0954_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0954_routes() {
   });
   server.on("/api/debug console/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0954_running?1:0) +
-      ",\"count\":" + String(m0954_count) +
-      ",\"errors\":" + String(m0954_errors) + "}");
+                "{\"running\":" + String(m0954_running ? 1 : 0) + ",\"count\":" +
+                    String(m0954_count) + ",\"errors\":" + String(m0954_errors) + "}");
   });
 }

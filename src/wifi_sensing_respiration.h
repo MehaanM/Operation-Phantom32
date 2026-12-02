@@ -10,9 +10,13 @@ static uint32_t wsr1_count = 0;
 static uint32_t wsr1_errors = 0;
 
 static void wsr1_run(void *) {
-  wsr1_count = 0; wsr1_errors = 0;
+  wsr1_count = 0;
+  wsr1_errors = 0;
   while (wsr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsr1_run(void *) {
 }
 
 static bool wsr1_start(const String &q) {
-  if (wsr1_running) return false;
+  if (wsr1_running)
+    return false;
   wsr1_running = true;
   xTaskCreate(wsr1_run, "wifi_sensing_respiration", 4096, nullptr, 5, &wsr1_task);
   return true;
 }
 
-static void wsr1_stop() { wsr1_running = false; }
+static void wsr1_stop() {
+  wsr1_running = false;
+}
 
 static void wsr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsr1_routes() {
   });
   server.on("/api/wifi sensing respiration/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsr1_running?1:0) +
-      ",\"count\":" + String(wsr1_count) +
-      ",\"errors\":" + String(wsr1_errors) + "}");
+                "{\"running\":" + String(wsr1_running ? 1 : 0) + ",\"count\":" +
+                    String(wsr1_count) + ",\"errors\":" + String(wsr1_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t emi1_count = 0;
 static uint32_t emi1_errors = 0;
 
 static void emi1_run(void *) {
-  emi1_count = 0; emi1_errors = 0;
+  emi1_count = 0;
+  emi1_errors = 0;
   while (emi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     emi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void emi1_run(void *) {
 }
 
 static bool emi1_start(const String &q) {
-  if (emi1_running) return false;
+  if (emi1_running)
+    return false;
   emi1_running = true;
   xTaskCreate(emi1_run, "eap_md5_inject", 4096, nullptr, 5, &emi1_task);
   return true;
 }
 
-static void emi1_stop() { emi1_running = false; }
+static void emi1_stop() {
+  emi1_running = false;
+}
 
 static void emi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void emi1_routes() {
   });
   server.on("/api/eap md5 inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(emi1_running?1:0) +
-      ",\"count\":" + String(emi1_count) +
-      ",\"errors\":" + String(emi1_errors) + "}");
+                "{\"running\":" + String(emi1_running ? 1 : 0) + ",\"count\":" +
+                    String(emi1_count) + ",\"errors\":" + String(emi1_errors) + "}");
   });
 }

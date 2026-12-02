@@ -10,9 +10,13 @@ static uint32_t hmti_count = 0;
 static uint32_t hmti_errors = 0;
 
 static void hmti_run(void *) {
-  hmti_count = 0; hmti_errors = 0;
+  hmti_count = 0;
+  hmti_errors = 0;
   while (hmti_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hmti_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hmti_run(void *) {
 }
 
 static bool hmti_start(const String &q) {
-  if (hmti_running) return false;
+  if (hmti_running)
+    return false;
   hmti_running = true;
   xTaskCreate(hmti_run, "he_multi_tid_inject", 4096, nullptr, 5, &hmti_task);
   return true;
 }
 
-static void hmti_stop() { hmti_running = false; }
+static void hmti_stop() {
+  hmti_running = false;
+}
 
 static void hmti_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hmti_routes() {
   });
   server.on("/api/he multi tid inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hmti_running?1:0) +
-      ",\"count\":" + String(hmti_count) +
-      ",\"errors\":" + String(hmti_errors) + "}");
+                "{\"running\":" + String(hmti_running ? 1 : 0) + ",\"count\":" +
+                    String(hmti_count) + ",\"errors\":" + String(hmti_errors) + "}");
   });
 }

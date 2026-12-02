@@ -10,9 +10,13 @@ static uint32_t ps3_count = 0;
 static uint32_t ps3_errors = 0;
 
 static void ps3_run(void *) {
-  ps3_count = 0; ps3_errors = 0;
+  ps3_count = 0;
+  ps3_errors = 0;
   while (ps3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ps3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ps3_run(void *) {
 }
 
 static bool ps3_start(const String &q) {
-  if (ps3_running) return false;
+  if (ps3_running)
+    return false;
   ps3_running = true;
   xTaskCreate(ps3_run, "p2p_scan", 4096, nullptr, 5, &ps3_task);
   return true;
 }
 
-static void ps3_stop() { ps3_running = false; }
+static void ps3_stop() {
+  ps3_running = false;
+}
 
 static void ps3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ps3_routes() {
   });
   server.on("/api/p2p scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ps3_running?1:0) +
-      ",\"count\":" + String(ps3_count) +
-      ",\"errors\":" + String(ps3_errors) + "}");
+                "{\"running\":" + String(ps3_running ? 1 : 0) + ",\"count\":" + String(ps3_count) +
+                    ",\"errors\":" + String(ps3_errors) + "}");
   });
 }

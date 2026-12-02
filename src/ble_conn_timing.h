@@ -10,9 +10,13 @@ static uint32_t bct_count = 0;
 static uint32_t bct_errors = 0;
 
 static void bct_run(void *) {
-  bct_count = 0; bct_errors = 0;
+  bct_count = 0;
+  bct_errors = 0;
   while (bct_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bct_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bct_run(void *) {
 }
 
 static bool bct_start(const String &q) {
-  if (bct_running) return false;
+  if (bct_running)
+    return false;
   bct_running = true;
   xTaskCreate(bct_run, "ble_conn_timing", 4096, nullptr, 5, &bct_task);
   return true;
 }
 
-static void bct_stop() { bct_running = false; }
+static void bct_stop() {
+  bct_running = false;
+}
 
 static void bct_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bct_routes() {
   });
   server.on("/api/ble conn timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bct_running?1:0) +
-      ",\"count\":" + String(bct_count) +
-      ",\"errors\":" + String(bct_errors) + "}");
+                "{\"running\":" + String(bct_running ? 1 : 0) + ",\"count\":" + String(bct_count) +
+                    ",\"errors\":" + String(bct_errors) + "}");
   });
 }

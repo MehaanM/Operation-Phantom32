@@ -10,9 +10,13 @@ static uint32_t fc2_count = 0;
 static uint32_t fc2_errors = 0;
 
 static void fc2_run(void *) {
-  fc2_count = 0; fc2_errors = 0;
+  fc2_count = 0;
+  fc2_errors = 0;
   while (fc2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fc2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fc2_run(void *) {
 }
 
 static bool fc2_start(const String &q) {
-  if (fc2_running) return false;
+  if (fc2_running)
+    return false;
   fc2_running = true;
   xTaskCreate(fc2_run, "fcs_corrupt", 4096, nullptr, 5, &fc2_task);
   return true;
 }
 
-static void fc2_stop() { fc2_running = false; }
+static void fc2_stop() {
+  fc2_running = false;
+}
 
 static void fc2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fc2_routes() {
   });
   server.on("/api/fcs corrupt/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fc2_running?1:0) +
-      ",\"count\":" + String(fc2_count) +
-      ",\"errors\":" + String(fc2_errors) + "}");
+                "{\"running\":" + String(fc2_running ? 1 : 0) + ",\"count\":" + String(fc2_count) +
+                    ",\"errors\":" + String(fc2_errors) + "}");
   });
 }

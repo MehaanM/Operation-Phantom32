@@ -10,9 +10,13 @@ static uint32_t m0874_count = 0;
 static uint32_t m0874_errors = 0;
 
 static void m0874_run(void *) {
-  m0874_count = 0; m0874_errors = 0;
+  m0874_count = 0;
+  m0874_errors = 0;
   while (m0874_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0874_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0874_run(void *) {
 }
 
 static bool m0874_start(const String &q) {
-  if (m0874_running) return false;
+  if (m0874_running)
+    return false;
   m0874_running = true;
   xTaskCreate(m0874_run, "zwave_lock_inject", 4096, nullptr, 5, &m0874_task);
   return true;
 }
 
-static void m0874_stop() { m0874_running = false; }
+static void m0874_stop() {
+  m0874_running = false;
+}
 
 static void m0874_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0874_routes() {
   });
   server.on("/api/zwave lock inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0874_running?1:0) +
-      ",\"count\":" + String(m0874_count) +
-      ",\"errors\":" + String(m0874_errors) + "}");
+                "{\"running\":" + String(m0874_running ? 1 : 0) + ",\"count\":" +
+                    String(m0874_count) + ",\"errors\":" + String(m0874_errors) + "}");
   });
 }

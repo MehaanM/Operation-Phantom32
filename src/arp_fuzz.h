@@ -10,9 +10,13 @@ static uint32_t m0774_count = 0;
 static uint32_t m0774_errors = 0;
 
 static void m0774_run(void *) {
-  m0774_count = 0; m0774_errors = 0;
+  m0774_count = 0;
+  m0774_errors = 0;
   while (m0774_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0774_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0774_run(void *) {
 }
 
 static bool m0774_start(const String &q) {
-  if (m0774_running) return false;
+  if (m0774_running)
+    return false;
   m0774_running = true;
   xTaskCreate(m0774_run, "arp_fuzz", 4096, nullptr, 5, &m0774_task);
   return true;
 }
 
-static void m0774_stop() { m0774_running = false; }
+static void m0774_stop() {
+  m0774_running = false;
+}
 
 static void m0774_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0774_routes() {
   });
   server.on("/api/arp fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0774_running?1:0) +
-      ",\"count\":" + String(m0774_count) +
-      ",\"errors\":" + String(m0774_errors) + "}");
+                "{\"running\":" + String(m0774_running ? 1 : 0) + ",\"count\":" +
+                    String(m0774_count) + ",\"errors\":" + String(m0774_errors) + "}");
   });
 }

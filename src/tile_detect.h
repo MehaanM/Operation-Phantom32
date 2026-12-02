@@ -10,9 +10,13 @@ static uint32_t td_count = 0;
 static uint32_t td_errors = 0;
 
 static void td_run(void *) {
-  td_count = 0; td_errors = 0;
+  td_count = 0;
+  td_errors = 0;
   while (td_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     td_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void td_run(void *) {
 }
 
 static bool td_start(const String &q) {
-  if (td_running) return false;
+  if (td_running)
+    return false;
   td_running = true;
   xTaskCreate(td_run, "tile_detect", 4096, nullptr, 5, &td_task);
   return true;
 }
 
-static void td_stop() { td_running = false; }
+static void td_stop() {
+  td_running = false;
+}
 
 static void td_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void td_routes() {
   });
   server.on("/api/tile detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(td_running?1:0) +
-      ",\"count\":" + String(td_count) +
-      ",\"errors\":" + String(td_errors) + "}");
+                "{\"running\":" + String(td_running ? 1 : 0) + ",\"count\":" + String(td_count) +
+                    ",\"errors\":" + String(td_errors) + "}");
   });
 }

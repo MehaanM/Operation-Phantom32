@@ -10,9 +10,13 @@ static uint32_t pfb_count = 0;
 static uint32_t pfb_errors = 0;
 
 static void pfb_run(void *) {
-  pfb_count = 0; pfb_errors = 0;
+  pfb_count = 0;
+  pfb_errors = 0;
   while (pfb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pfb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pfb_run(void *) {
 }
 
 static bool pfb_start(const String &q) {
-  if (pfb_running) return false;
+  if (pfb_running)
+    return false;
   pfb_running = true;
   xTaskCreate(pfb_run, "probe_flood_block", 4096, nullptr, 5, &pfb_task);
   return true;
 }
 
-static void pfb_stop() { pfb_running = false; }
+static void pfb_stop() {
+  pfb_running = false;
+}
 
 static void pfb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pfb_routes() {
   });
   server.on("/api/probe flood block/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pfb_running?1:0) +
-      ",\"count\":" + String(pfb_count) +
-      ",\"errors\":" + String(pfb_errors) + "}");
+                "{\"running\":" + String(pfb_running ? 1 : 0) + ",\"count\":" + String(pfb_count) +
+                    ",\"errors\":" + String(pfb_errors) + "}");
   });
 }

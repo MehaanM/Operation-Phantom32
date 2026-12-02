@@ -10,9 +10,13 @@ static uint32_t m0904_count = 0;
 static uint32_t m0904_errors = 0;
 
 static void m0904_run(void *) {
-  m0904_count = 0; m0904_errors = 0;
+  m0904_count = 0;
+  m0904_errors = 0;
   while (m0904_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0904_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0904_run(void *) {
 }
 
 static bool m0904_start(const String &q) {
-  if (m0904_running) return false;
+  if (m0904_running)
+    return false;
   m0904_running = true;
   xTaskCreate(m0904_run, "tx_power_distribution", 4096, nullptr, 5, &m0904_task);
   return true;
 }
 
-static void m0904_stop() { m0904_running = false; }
+static void m0904_stop() {
+  m0904_running = false;
+}
 
 static void m0904_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0904_routes() {
   });
   server.on("/api/tx power distribution/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0904_running?1:0) +
-      ",\"count\":" + String(m0904_count) +
-      ",\"errors\":" + String(m0904_errors) + "}");
+                "{\"running\":" + String(m0904_running ? 1 : 0) + ",\"count\":" +
+                    String(m0904_count) + ",\"errors\":" + String(m0904_errors) + "}");
   });
 }

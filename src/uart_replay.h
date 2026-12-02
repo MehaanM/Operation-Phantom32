@@ -10,9 +10,13 @@ static uint32_t ur_count = 0;
 static uint32_t ur_errors = 0;
 
 static void ur_run(void *) {
-  ur_count = 0; ur_errors = 0;
+  ur_count = 0;
+  ur_errors = 0;
   while (ur_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ur_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ur_run(void *) {
 }
 
 static bool ur_start(const String &q) {
-  if (ur_running) return false;
+  if (ur_running)
+    return false;
   ur_running = true;
   xTaskCreate(ur_run, "uart_replay", 4096, nullptr, 5, &ur_task);
   return true;
 }
 
-static void ur_stop() { ur_running = false; }
+static void ur_stop() {
+  ur_running = false;
+}
 
 static void ur_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ur_routes() {
   });
   server.on("/api/uart replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ur_running?1:0) +
-      ",\"count\":" + String(ur_count) +
-      ",\"errors\":" + String(ur_errors) + "}");
+                "{\"running\":" + String(ur_running ? 1 : 0) + ",\"count\":" + String(ur_count) +
+                    ",\"errors\":" + String(ur_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t di5_count = 0;
 static uint32_t di5_errors = 0;
 
 static void di5_run(void *) {
-  di5_count = 0; di5_errors = 0;
+  di5_count = 0;
+  di5_errors = 0;
   while (di5_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di5_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di5_run(void *) {
 }
 
 static bool di5_start(const String &q) {
-  if (di5_running) return false;
+  if (di5_running)
+    return false;
   di5_running = true;
   xTaskCreate(di5_run, "dns_inject", 4096, nullptr, 5, &di5_task);
   return true;
 }
 
-static void di5_stop() { di5_running = false; }
+static void di5_stop() {
+  di5_running = false;
+}
 
 static void di5_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di5_routes() {
   });
   server.on("/api/dns inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di5_running?1:0) +
-      ",\"count\":" + String(di5_count) +
-      ",\"errors\":" + String(di5_errors) + "}");
+                "{\"running\":" + String(di5_running ? 1 : 0) + ",\"count\":" + String(di5_count) +
+                    ",\"errors\":" + String(di5_errors) + "}");
   });
 }

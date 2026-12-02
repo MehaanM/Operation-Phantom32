@@ -10,9 +10,13 @@ static uint32_t bc1_count = 0;
 static uint32_t bc1_errors = 0;
 
 static void bc1_run(void *) {
-  bc1_count = 0; bc1_errors = 0;
+  bc1_count = 0;
+  bc1_errors = 0;
   while (bc1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bc1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bc1_run(void *) {
 }
 
 static bool bc1_start(const String &q) {
-  if (bc1_running) return false;
+  if (bc1_running)
+    return false;
   bc1_running = true;
   xTaskCreate(bc1_run, "baseline_capture", 4096, nullptr, 5, &bc1_task);
   return true;
 }
 
-static void bc1_stop() { bc1_running = false; }
+static void bc1_stop() {
+  bc1_running = false;
+}
 
 static void bc1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bc1_routes() {
   });
   server.on("/api/baseline capture/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bc1_running?1:0) +
-      ",\"count\":" + String(bc1_count) +
-      ",\"errors\":" + String(bc1_errors) + "}");
+                "{\"running\":" + String(bc1_running ? 1 : 0) + ",\"count\":" + String(bc1_count) +
+                    ",\"errors\":" + String(bc1_errors) + "}");
   });
 }

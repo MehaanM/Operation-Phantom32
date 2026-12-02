@@ -10,9 +10,13 @@ static uint32_t br_count = 0;
 static uint32_t br_errors = 0;
 
 static void br_run(void *) {
-  br_count = 0; br_errors = 0;
+  br_count = 0;
+  br_errors = 0;
   while (br_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     br_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void br_run(void *) {
 }
 
 static bool br_start(const String &q) {
-  if (br_running) return false;
+  if (br_running)
+    return false;
   br_running = true;
   xTaskCreate(br_run, "beacon_replay", 4096, nullptr, 5, &br_task);
   return true;
 }
 
-static void br_stop() { br_running = false; }
+static void br_stop() {
+  br_running = false;
+}
 
 static void br_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void br_routes() {
   });
   server.on("/api/beacon replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(br_running?1:0) +
-      ",\"count\":" + String(br_count) +
-      ",\"errors\":" + String(br_errors) + "}");
+                "{\"running\":" + String(br_running ? 1 : 0) + ",\"count\":" + String(br_count) +
+                    ",\"errors\":" + String(br_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t cbi_count = 0;
 static uint32_t cbi_errors = 0;
 
 static void cbi_run(void *) {
-  cbi_count = 0; cbi_errors = 0;
+  cbi_count = 0;
+  cbi_errors = 0;
   while (cbi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cbi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cbi_run(void *) {
 }
 
 static bool cbi_start(const String &q) {
-  if (cbi_running) return false;
+  if (cbi_running)
+    return false;
   cbi_running = true;
   xTaskCreate(cbi_run, "channel_bonding_inject", 4096, nullptr, 5, &cbi_task);
   return true;
 }
 
-static void cbi_stop() { cbi_running = false; }
+static void cbi_stop() {
+  cbi_running = false;
+}
 
 static void cbi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cbi_routes() {
   });
   server.on("/api/channel bonding inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cbi_running?1:0) +
-      ",\"count\":" + String(cbi_count) +
-      ",\"errors\":" + String(cbi_errors) + "}");
+                "{\"running\":" + String(cbi_running ? 1 : 0) + ",\"count\":" + String(cbi_count) +
+                    ",\"errors\":" + String(cbi_errors) + "}");
   });
 }

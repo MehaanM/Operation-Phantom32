@@ -10,9 +10,13 @@ static uint32_t lf_count = 0;
 static uint32_t lf_errors = 0;
 
 static void lf_run(void *) {
-  lf_count = 0; lf_errors = 0;
+  lf_count = 0;
+  lf_errors = 0;
   while (lf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lf_run(void *) {
 }
 
 static bool lf_start(const String &q) {
-  if (lf_running) return false;
+  if (lf_running)
+    return false;
   lf_running = true;
   xTaskCreate(lf_run, "laptop_fingerprint", 4096, nullptr, 5, &lf_task);
   return true;
 }
 
-static void lf_stop() { lf_running = false; }
+static void lf_stop() {
+  lf_running = false;
+}
 
 static void lf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lf_routes() {
   });
   server.on("/api/laptop fingerprint/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lf_running?1:0) +
-      ",\"count\":" + String(lf_count) +
-      ",\"errors\":" + String(lf_errors) + "}");
+                "{\"running\":" + String(lf_running ? 1 : 0) + ",\"count\":" + String(lf_count) +
+                    ",\"errors\":" + String(lf_errors) + "}");
   });
 }

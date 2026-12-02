@@ -10,9 +10,13 @@ static uint32_t crs_count = 0;
 static uint32_t crs_errors = 0;
 
 static void crs_run(void *) {
-  crs_count = 0; crs_errors = 0;
+  crs_count = 0;
+  crs_errors = 0;
   while (crs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     crs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void crs_run(void *) {
 }
 
 static bool crs_start(const String &q) {
-  if (crs_running) return false;
+  if (crs_running)
+    return false;
   crs_running = true;
   xTaskCreate(crs_run, "coap_resource_scan", 4096, nullptr, 5, &crs_task);
   return true;
 }
 
-static void crs_stop() { crs_running = false; }
+static void crs_stop() {
+  crs_running = false;
+}
 
 static void crs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void crs_routes() {
   });
   server.on("/api/coap resource scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(crs_running?1:0) +
-      ",\"count\":" + String(crs_count) +
-      ",\"errors\":" + String(crs_errors) + "}");
+                "{\"running\":" + String(crs_running ? 1 : 0) + ",\"count\":" + String(crs_count) +
+                    ",\"errors\":" + String(crs_errors) + "}");
   });
 }

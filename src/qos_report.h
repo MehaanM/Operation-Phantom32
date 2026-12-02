@@ -10,9 +10,13 @@ static uint32_t qr1_count = 0;
 static uint32_t qr1_errors = 0;
 
 static void qr1_run(void *) {
-  qr1_count = 0; qr1_errors = 0;
+  qr1_count = 0;
+  qr1_errors = 0;
   while (qr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     qr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void qr1_run(void *) {
 }
 
 static bool qr1_start(const String &q) {
-  if (qr1_running) return false;
+  if (qr1_running)
+    return false;
   qr1_running = true;
   xTaskCreate(qr1_run, "qos_report", 4096, nullptr, 5, &qr1_task);
   return true;
 }
 
-static void qr1_stop() { qr1_running = false; }
+static void qr1_stop() {
+  qr1_running = false;
+}
 
 static void qr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void qr1_routes() {
   });
   server.on("/api/qos report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(qr1_running?1:0) +
-      ",\"count\":" + String(qr1_count) +
-      ",\"errors\":" + String(qr1_errors) + "}");
+                "{\"running\":" + String(qr1_running ? 1 : 0) + ",\"count\":" + String(qr1_count) +
+                    ",\"errors\":" + String(qr1_errors) + "}");
   });
 }

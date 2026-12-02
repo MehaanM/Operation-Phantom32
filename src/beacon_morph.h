@@ -10,9 +10,13 @@ static uint32_t bm_count = 0;
 static uint32_t bm_errors = 0;
 
 static void bm_run(void *) {
-  bm_count = 0; bm_errors = 0;
+  bm_count = 0;
+  bm_errors = 0;
   while (bm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bm_run(void *) {
 }
 
 static bool bm_start(const String &q) {
-  if (bm_running) return false;
+  if (bm_running)
+    return false;
   bm_running = true;
   xTaskCreate(bm_run, "beacon_morph", 4096, nullptr, 5, &bm_task);
   return true;
 }
 
-static void bm_stop() { bm_running = false; }
+static void bm_stop() {
+  bm_running = false;
+}
 
 static void bm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bm_routes() {
   });
   server.on("/api/beacon morph/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bm_running?1:0) +
-      ",\"count\":" + String(bm_count) +
-      ",\"errors\":" + String(bm_errors) + "}");
+                "{\"running\":" + String(bm_running ? 1 : 0) + ",\"count\":" + String(bm_count) +
+                    ",\"errors\":" + String(bm_errors) + "}");
   });
 }

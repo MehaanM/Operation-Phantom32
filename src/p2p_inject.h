@@ -10,9 +10,13 @@ static uint32_t pi3_count = 0;
 static uint32_t pi3_errors = 0;
 
 static void pi3_run(void *) {
-  pi3_count = 0; pi3_errors = 0;
+  pi3_count = 0;
+  pi3_errors = 0;
   while (pi3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pi3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pi3_run(void *) {
 }
 
 static bool pi3_start(const String &q) {
-  if (pi3_running) return false;
+  if (pi3_running)
+    return false;
   pi3_running = true;
   xTaskCreate(pi3_run, "p2p_inject", 4096, nullptr, 5, &pi3_task);
   return true;
 }
 
-static void pi3_stop() { pi3_running = false; }
+static void pi3_stop() {
+  pi3_running = false;
+}
 
 static void pi3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pi3_routes() {
   });
   server.on("/api/p2p inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pi3_running?1:0) +
-      ",\"count\":" + String(pi3_count) +
-      ",\"errors\":" + String(pi3_errors) + "}");
+                "{\"running\":" + String(pi3_running ? 1 : 0) + ",\"count\":" + String(pi3_count) +
+                    ",\"errors\":" + String(pi3_errors) + "}");
   });
 }

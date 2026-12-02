@@ -10,9 +10,13 @@ static uint32_t ci3_count = 0;
 static uint32_t ci3_errors = 0;
 
 static void ci3_run(void *) {
-  ci3_count = 0; ci3_errors = 0;
+  ci3_count = 0;
+  ci3_errors = 0;
   while (ci3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ci3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ci3_run(void *) {
 }
 
 static bool ci3_start(const String &q) {
-  if (ci3_running) return false;
+  if (ci3_running)
+    return false;
   ci3_running = true;
   xTaskCreate(ci3_run, "can_inject", 4096, nullptr, 5, &ci3_task);
   return true;
 }
 
-static void ci3_stop() { ci3_running = false; }
+static void ci3_stop() {
+  ci3_running = false;
+}
 
 static void ci3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ci3_routes() {
   });
   server.on("/api/can inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ci3_running?1:0) +
-      ",\"count\":" + String(ci3_count) +
-      ",\"errors\":" + String(ci3_errors) + "}");
+                "{\"running\":" + String(ci3_running ? 1 : 0) + ",\"count\":" + String(ci3_count) +
+                    ",\"errors\":" + String(ci3_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0853_count = 0;
 static uint32_t m0853_errors = 0;
 
 static void m0853_run(void *) {
-  m0853_count = 0; m0853_errors = 0;
+  m0853_count = 0;
+  m0853_errors = 0;
   while (m0853_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0853_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0853_run(void *) {
 }
 
 static bool m0853_start(const String &q) {
-  if (m0853_running) return false;
+  if (m0853_running)
+    return false;
   m0853_running = true;
   xTaskCreate(m0853_run, "zigbee_touchlink_inject", 4096, nullptr, 5, &m0853_task);
   return true;
 }
 
-static void m0853_stop() { m0853_running = false; }
+static void m0853_stop() {
+  m0853_running = false;
+}
 
 static void m0853_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0853_routes() {
   });
   server.on("/api/zigbee touchlink inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0853_running?1:0) +
-      ",\"count\":" + String(m0853_count) +
-      ",\"errors\":" + String(m0853_errors) + "}");
+                "{\"running\":" + String(m0853_running ? 1 : 0) + ",\"count\":" +
+                    String(m0853_count) + ",\"errors\":" + String(m0853_errors) + "}");
   });
 }

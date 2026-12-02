@@ -10,9 +10,13 @@ static uint32_t bt2_count = 0;
 static uint32_t bt2_errors = 0;
 
 static void bt2_run(void *) {
-  bt2_count = 0; bt2_errors = 0;
+  bt2_count = 0;
+  bt2_errors = 0;
   while (bt2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bt2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bt2_run(void *) {
 }
 
 static bool bt2_start(const String &q) {
-  if (bt2_running) return false;
+  if (bt2_running)
+    return false;
   bt2_running = true;
   xTaskCreate(bt2_run, "byod_track", 4096, nullptr, 5, &bt2_task);
   return true;
 }
 
-static void bt2_stop() { bt2_running = false; }
+static void bt2_stop() {
+  bt2_running = false;
+}
 
 static void bt2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bt2_routes() {
   });
   server.on("/api/byod track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bt2_running?1:0) +
-      ",\"count\":" + String(bt2_count) +
-      ",\"errors\":" + String(bt2_errors) + "}");
+                "{\"running\":" + String(bt2_running ? 1 : 0) + ",\"count\":" + String(bt2_count) +
+                    ",\"errors\":" + String(bt2_errors) + "}");
   });
 }

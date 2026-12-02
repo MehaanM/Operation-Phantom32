@@ -10,9 +10,13 @@ static uint32_t smt_count = 0;
 static uint32_t smt_errors = 0;
 
 static void smt_run(void *) {
-  smt_count = 0; smt_errors = 0;
+  smt_count = 0;
+  smt_errors = 0;
   while (smt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     smt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void smt_run(void *) {
 }
 
 static bool smt_start(const String &q) {
-  if (smt_running) return false;
+  if (smt_running)
+    return false;
   smt_running = true;
   xTaskCreate(smt_run, "state_machine_test", 4096, nullptr, 5, &smt_task);
   return true;
 }
 
-static void smt_stop() { smt_running = false; }
+static void smt_stop() {
+  smt_running = false;
+}
 
 static void smt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void smt_routes() {
   });
   server.on("/api/state machine test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(smt_running?1:0) +
-      ",\"count\":" + String(smt_count) +
-      ",\"errors\":" + String(smt_errors) + "}");
+                "{\"running\":" + String(smt_running ? 1 : 0) + ",\"count\":" + String(smt_count) +
+                    ",\"errors\":" + String(smt_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0693_count = 0;
 static uint32_t m0693_errors = 0;
 
 static void m0693_run(void *) {
-  m0693_count = 0; m0693_errors = 0;
+  m0693_count = 0;
+  m0693_errors = 0;
   while (m0693_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0693_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0693_run(void *) {
 }
 
 static bool m0693_start(const String &q) {
-  if (m0693_running) return false;
+  if (m0693_running)
+    return false;
   m0693_running = true;
   xTaskCreate(m0693_run, "ap_load_history", 4096, nullptr, 5, &m0693_task);
   return true;
 }
 
-static void m0693_stop() { m0693_running = false; }
+static void m0693_stop() {
+  m0693_running = false;
+}
 
 static void m0693_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0693_routes() {
   });
   server.on("/api/ap load history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0693_running?1:0) +
-      ",\"count\":" + String(m0693_count) +
-      ",\"errors\":" + String(m0693_errors) + "}");
+                "{\"running\":" + String(m0693_running ? 1 : 0) + ",\"count\":" +
+                    String(m0693_count) + ",\"errors\":" + String(m0693_errors) + "}");
   });
 }

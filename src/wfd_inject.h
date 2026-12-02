@@ -10,9 +10,13 @@ static uint32_t wi1_count = 0;
 static uint32_t wi1_errors = 0;
 
 static void wi1_run(void *) {
-  wi1_count = 0; wi1_errors = 0;
+  wi1_count = 0;
+  wi1_errors = 0;
   while (wi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wi1_run(void *) {
 }
 
 static bool wi1_start(const String &q) {
-  if (wi1_running) return false;
+  if (wi1_running)
+    return false;
   wi1_running = true;
   xTaskCreate(wi1_run, "wfd_inject", 4096, nullptr, 5, &wi1_task);
   return true;
 }
 
-static void wi1_stop() { wi1_running = false; }
+static void wi1_stop() {
+  wi1_running = false;
+}
 
 static void wi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wi1_routes() {
   });
   server.on("/api/wfd inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wi1_running?1:0) +
-      ",\"count\":" + String(wi1_count) +
-      ",\"errors\":" + String(wi1_errors) + "}");
+                "{\"running\":" + String(wi1_running ? 1 : 0) + ",\"count\":" + String(wi1_count) +
+                    ",\"errors\":" + String(wi1_errors) + "}");
   });
 }

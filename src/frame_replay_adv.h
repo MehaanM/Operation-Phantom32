@@ -10,9 +10,13 @@ static uint32_t m0745_count = 0;
 static uint32_t m0745_errors = 0;
 
 static void m0745_run(void *) {
-  m0745_count = 0; m0745_errors = 0;
+  m0745_count = 0;
+  m0745_errors = 0;
   while (m0745_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0745_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0745_run(void *) {
 }
 
 static bool m0745_start(const String &q) {
-  if (m0745_running) return false;
+  if (m0745_running)
+    return false;
   m0745_running = true;
   xTaskCreate(m0745_run, "frame_replay_adv", 4096, nullptr, 5, &m0745_task);
   return true;
 }
 
-static void m0745_stop() { m0745_running = false; }
+static void m0745_stop() {
+  m0745_running = false;
+}
 
 static void m0745_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0745_routes() {
   });
   server.on("/api/frame replay adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0745_running?1:0) +
-      ",\"count\":" + String(m0745_count) +
-      ",\"errors\":" + String(m0745_errors) + "}");
+                "{\"running\":" + String(m0745_running ? 1 : 0) + ",\"count\":" +
+                    String(m0745_count) + ",\"errors\":" + String(m0745_errors) + "}");
   });
 }

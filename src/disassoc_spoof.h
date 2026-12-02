@@ -10,9 +10,13 @@ static uint32_t m0601_count = 0;
 static uint32_t m0601_errors = 0;
 
 static void m0601_run(void *) {
-  m0601_count = 0; m0601_errors = 0;
+  m0601_count = 0;
+  m0601_errors = 0;
   while (m0601_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0601_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0601_run(void *) {
 }
 
 static bool m0601_start(const String &q) {
-  if (m0601_running) return false;
+  if (m0601_running)
+    return false;
   m0601_running = true;
   xTaskCreate(m0601_run, "disassoc_spoof", 4096, nullptr, 5, &m0601_task);
   return true;
 }
 
-static void m0601_stop() { m0601_running = false; }
+static void m0601_stop() {
+  m0601_running = false;
+}
 
 static void m0601_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0601_routes() {
   });
   server.on("/api/disassoc spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0601_running?1:0) +
-      ",\"count\":" + String(m0601_count) +
-      ",\"errors\":" + String(m0601_errors) + "}");
+                "{\"running\":" + String(m0601_running ? 1 : 0) + ",\"count\":" +
+                    String(m0601_count) + ",\"errors\":" + String(m0601_errors) + "}");
   });
 }

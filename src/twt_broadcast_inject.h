@@ -10,9 +10,13 @@ static uint32_t tbi_count = 0;
 static uint32_t tbi_errors = 0;
 
 static void tbi_run(void *) {
-  tbi_count = 0; tbi_errors = 0;
+  tbi_count = 0;
+  tbi_errors = 0;
   while (tbi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tbi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tbi_run(void *) {
 }
 
 static bool tbi_start(const String &q) {
-  if (tbi_running) return false;
+  if (tbi_running)
+    return false;
   tbi_running = true;
   xTaskCreate(tbi_run, "twt_broadcast_inject", 4096, nullptr, 5, &tbi_task);
   return true;
 }
 
-static void tbi_stop() { tbi_running = false; }
+static void tbi_stop() {
+  tbi_running = false;
+}
 
 static void tbi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tbi_routes() {
   });
   server.on("/api/twt broadcast inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tbi_running?1:0) +
-      ",\"count\":" + String(tbi_count) +
-      ",\"errors\":" + String(tbi_errors) + "}");
+                "{\"running\":" + String(tbi_running ? 1 : 0) + ",\"count\":" + String(tbi_count) +
+                    ",\"errors\":" + String(tbi_errors) + "}");
   });
 }

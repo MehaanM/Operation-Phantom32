@@ -10,9 +10,13 @@ static uint32_t m0842_count = 0;
 static uint32_t m0842_errors = 0;
 
 static void m0842_run(void *) {
-  m0842_count = 0; m0842_errors = 0;
+  m0842_count = 0;
+  m0842_errors = 0;
   while (m0842_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0842_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0842_run(void *) {
 }
 
 static bool m0842_start(const String &q) {
-  if (m0842_running) return false;
+  if (m0842_running)
+    return false;
   m0842_running = true;
   xTaskCreate(m0842_run, "zigbee_key_extract", 4096, nullptr, 5, &m0842_task);
   return true;
 }
 
-static void m0842_stop() { m0842_running = false; }
+static void m0842_stop() {
+  m0842_running = false;
+}
 
 static void m0842_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0842_routes() {
   });
   server.on("/api/zigbee key extract/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0842_running?1:0) +
-      ",\"count\":" + String(m0842_count) +
-      ",\"errors\":" + String(m0842_errors) + "}");
+                "{\"running\":" + String(m0842_running ? 1 : 0) + ",\"count\":" +
+                    String(m0842_count) + ",\"errors\":" + String(m0842_errors) + "}");
   });
 }

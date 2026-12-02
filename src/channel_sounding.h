@@ -10,9 +10,13 @@ static uint32_t cs2_count = 0;
 static uint32_t cs2_errors = 0;
 
 static void cs2_run(void *) {
-  cs2_count = 0; cs2_errors = 0;
+  cs2_count = 0;
+  cs2_errors = 0;
   while (cs2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cs2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cs2_run(void *) {
 }
 
 static bool cs2_start(const String &q) {
-  if (cs2_running) return false;
+  if (cs2_running)
+    return false;
   cs2_running = true;
   xTaskCreate(cs2_run, "channel_sounding", 4096, nullptr, 5, &cs2_task);
   return true;
 }
 
-static void cs2_stop() { cs2_running = false; }
+static void cs2_stop() {
+  cs2_running = false;
+}
 
 static void cs2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cs2_routes() {
   });
   server.on("/api/channel sounding/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cs2_running?1:0) +
-      ",\"count\":" + String(cs2_count) +
-      ",\"errors\":" + String(cs2_errors) + "}");
+                "{\"running\":" + String(cs2_running ? 1 : 0) + ",\"count\":" + String(cs2_count) +
+                    ",\"errors\":" + String(cs2_errors) + "}");
   });
 }

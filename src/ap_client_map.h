@@ -10,9 +10,13 @@ static uint32_t m0697_count = 0;
 static uint32_t m0697_errors = 0;
 
 static void m0697_run(void *) {
-  m0697_count = 0; m0697_errors = 0;
+  m0697_count = 0;
+  m0697_errors = 0;
   while (m0697_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0697_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0697_run(void *) {
 }
 
 static bool m0697_start(const String &q) {
-  if (m0697_running) return false;
+  if (m0697_running)
+    return false;
   m0697_running = true;
   xTaskCreate(m0697_run, "ap_client_map", 4096, nullptr, 5, &m0697_task);
   return true;
 }
 
-static void m0697_stop() { m0697_running = false; }
+static void m0697_stop() {
+  m0697_running = false;
+}
 
 static void m0697_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0697_routes() {
   });
   server.on("/api/ap client map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0697_running?1:0) +
-      ",\"count\":" + String(m0697_count) +
-      ",\"errors\":" + String(m0697_errors) + "}");
+                "{\"running\":" + String(m0697_running ? 1 : 0) + ",\"count\":" +
+                    String(m0697_count) + ",\"errors\":" + String(m0697_errors) + "}");
   });
 }

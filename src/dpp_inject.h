@@ -10,9 +10,13 @@ static uint32_t di2_count = 0;
 static uint32_t di2_errors = 0;
 
 static void di2_run(void *) {
-  di2_count = 0; di2_errors = 0;
+  di2_count = 0;
+  di2_errors = 0;
   while (di2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di2_run(void *) {
 }
 
 static bool di2_start(const String &q) {
-  if (di2_running) return false;
+  if (di2_running)
+    return false;
   di2_running = true;
   xTaskCreate(di2_run, "dpp_inject", 4096, nullptr, 5, &di2_task);
   return true;
 }
 
-static void di2_stop() { di2_running = false; }
+static void di2_stop() {
+  di2_running = false;
+}
 
 static void di2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di2_routes() {
   });
   server.on("/api/dpp inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di2_running?1:0) +
-      ",\"count\":" + String(di2_count) +
-      ",\"errors\":" + String(di2_errors) + "}");
+                "{\"running\":" + String(di2_running ? 1 : 0) + ",\"count\":" + String(di2_count) +
+                    ",\"errors\":" + String(di2_errors) + "}");
   });
 }

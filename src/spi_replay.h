@@ -10,9 +10,13 @@ static uint32_t sr2_count = 0;
 static uint32_t sr2_errors = 0;
 
 static void sr2_run(void *) {
-  sr2_count = 0; sr2_errors = 0;
+  sr2_count = 0;
+  sr2_errors = 0;
   while (sr2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sr2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sr2_run(void *) {
 }
 
 static bool sr2_start(const String &q) {
-  if (sr2_running) return false;
+  if (sr2_running)
+    return false;
   sr2_running = true;
   xTaskCreate(sr2_run, "spi_replay", 4096, nullptr, 5, &sr2_task);
   return true;
 }
 
-static void sr2_stop() { sr2_running = false; }
+static void sr2_stop() {
+  sr2_running = false;
+}
 
 static void sr2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sr2_routes() {
   });
   server.on("/api/spi replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sr2_running?1:0) +
-      ",\"count\":" + String(sr2_count) +
-      ",\"errors\":" + String(sr2_errors) + "}");
+                "{\"running\":" + String(sr2_running ? 1 : 0) + ",\"count\":" + String(sr2_count) +
+                    ",\"errors\":" + String(sr2_errors) + "}");
   });
 }

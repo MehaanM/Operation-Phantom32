@@ -10,9 +10,13 @@ static uint32_t mp_count = 0;
 static uint32_t mp_errors = 0;
 
 static void mp_run(void *) {
-  mp_count = 0; mp_errors = 0;
+  mp_count = 0;
+  mp_errors = 0;
   while (mp_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mp_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mp_run(void *) {
 }
 
 static bool mp_start(const String &q) {
-  if (mp_running) return false;
+  if (mp_running)
+    return false;
   mp_running = true;
   xTaskCreate(mp_run, "mesh_pcap", 4096, nullptr, 5, &mp_task);
   return true;
 }
 
-static void mp_stop() { mp_running = false; }
+static void mp_stop() {
+  mp_running = false;
+}
 
 static void mp_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mp_routes() {
   });
   server.on("/api/mesh pcap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mp_running?1:0) +
-      ",\"count\":" + String(mp_count) +
-      ",\"errors\":" + String(mp_errors) + "}");
+                "{\"running\":" + String(mp_running ? 1 : 0) + ",\"count\":" + String(mp_count) +
+                    ",\"errors\":" + String(mp_errors) + "}");
   });
 }

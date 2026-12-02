@@ -10,9 +10,13 @@ static uint32_t wi_count = 0;
 static uint32_t wi_errors = 0;
 
 static void wi_run(void *) {
-  wi_count = 0; wi_errors = 0;
+  wi_count = 0;
+  wi_errors = 0;
   while (wi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wi_run(void *) {
 }
 
 static bool wi_start(const String &q) {
-  if (wi_running) return false;
+  if (wi_running)
+    return false;
   wi_running = true;
   xTaskCreate(wi_run, "wnm_inject", 4096, nullptr, 5, &wi_task);
   return true;
 }
 
-static void wi_stop() { wi_running = false; }
+static void wi_stop() {
+  wi_running = false;
+}
 
 static void wi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wi_routes() {
   });
   server.on("/api/wnm inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wi_running?1:0) +
-      ",\"count\":" + String(wi_count) +
-      ",\"errors\":" + String(wi_errors) + "}");
+                "{\"running\":" + String(wi_running ? 1 : 0) + ",\"count\":" + String(wi_count) +
+                    ",\"errors\":" + String(wi_errors) + "}");
   });
 }

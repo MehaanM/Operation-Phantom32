@@ -10,9 +10,13 @@ static uint32_t m0754_count = 0;
 static uint32_t m0754_errors = 0;
 
 static void m0754_run(void *) {
-  m0754_count = 0; m0754_errors = 0;
+  m0754_count = 0;
+  m0754_errors = 0;
   while (m0754_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0754_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0754_run(void *) {
 }
 
 static bool m0754_start(const String &q) {
-  if (m0754_running) return false;
+  if (m0754_running)
+    return false;
   m0754_running = true;
   xTaskCreate(m0754_run, "frame_length_fuzz", 4096, nullptr, 5, &m0754_task);
   return true;
 }
 
-static void m0754_stop() { m0754_running = false; }
+static void m0754_stop() {
+  m0754_running = false;
+}
 
 static void m0754_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0754_routes() {
   });
   server.on("/api/frame length fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0754_running?1:0) +
-      ",\"count\":" + String(m0754_count) +
-      ",\"errors\":" + String(m0754_errors) + "}");
+                "{\"running\":" + String(m0754_running ? 1 : 0) + ",\"count\":" +
+                    String(m0754_count) + ",\"errors\":" + String(m0754_errors) + "}");
   });
 }

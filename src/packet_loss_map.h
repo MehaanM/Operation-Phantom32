@@ -10,9 +10,13 @@ static uint32_t m0892_count = 0;
 static uint32_t m0892_errors = 0;
 
 static void m0892_run(void *) {
-  m0892_count = 0; m0892_errors = 0;
+  m0892_count = 0;
+  m0892_errors = 0;
   while (m0892_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0892_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0892_run(void *) {
 }
 
 static bool m0892_start(const String &q) {
-  if (m0892_running) return false;
+  if (m0892_running)
+    return false;
   m0892_running = true;
   xTaskCreate(m0892_run, "packet_loss_map", 4096, nullptr, 5, &m0892_task);
   return true;
 }
 
-static void m0892_stop() { m0892_running = false; }
+static void m0892_stop() {
+  m0892_running = false;
+}
 
 static void m0892_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0892_routes() {
   });
   server.on("/api/packet loss map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0892_running?1:0) +
-      ",\"count\":" + String(m0892_count) +
-      ",\"errors\":" + String(m0892_errors) + "}");
+                "{\"running\":" + String(m0892_running ? 1 : 0) + ",\"count\":" +
+                    String(m0892_count) + ",\"errors\":" + String(m0892_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0805_count = 0;
 static uint32_t m0805_errors = 0;
 
 static void m0805_run(void *) {
-  m0805_count = 0; m0805_errors = 0;
+  m0805_count = 0;
+  m0805_errors = 0;
   while (m0805_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0805_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0805_run(void *) {
 }
 
 static bool m0805_start(const String &q) {
-  if (m0805_running) return false;
+  if (m0805_running)
+    return false;
   m0805_running = true;
   xTaskCreate(m0805_run, "wpa_migration_attack", 4096, nullptr, 5, &m0805_task);
   return true;
 }
 
-static void m0805_stop() { m0805_running = false; }
+static void m0805_stop() {
+  m0805_running = false;
+}
 
 static void m0805_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0805_routes() {
   });
   server.on("/api/wpa migration attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0805_running?1:0) +
-      ",\"count\":" + String(m0805_count) +
-      ",\"errors\":" + String(m0805_errors) + "}");
+                "{\"running\":" + String(m0805_running ? 1 : 0) + ",\"count\":" +
+                    String(m0805_count) + ",\"errors\":" + String(m0805_errors) + "}");
   });
 }

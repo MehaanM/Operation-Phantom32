@@ -10,9 +10,13 @@ static uint32_t m0777_count = 0;
 static uint32_t m0777_errors = 0;
 
 static void m0777_run(void *) {
-  m0777_count = 0; m0777_errors = 0;
+  m0777_count = 0;
+  m0777_errors = 0;
   while (m0777_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0777_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0777_run(void *) {
 }
 
 static bool m0777_start(const String &q) {
-  if (m0777_running) return false;
+  if (m0777_running)
+    return false;
   m0777_running = true;
   xTaskCreate(m0777_run, "captive_portal_fuzz", 4096, nullptr, 5, &m0777_task);
   return true;
 }
 
-static void m0777_stop() { m0777_running = false; }
+static void m0777_stop() {
+  m0777_running = false;
+}
 
 static void m0777_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0777_routes() {
   });
   server.on("/api/captive portal fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0777_running?1:0) +
-      ",\"count\":" + String(m0777_count) +
-      ",\"errors\":" + String(m0777_errors) + "}");
+                "{\"running\":" + String(m0777_running ? 1 : 0) + ",\"count\":" +
+                    String(m0777_count) + ",\"errors\":" + String(m0777_errors) + "}");
   });
 }

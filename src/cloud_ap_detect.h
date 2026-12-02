@@ -10,9 +10,13 @@ static uint32_t cad_count = 0;
 static uint32_t cad_errors = 0;
 
 static void cad_run(void *) {
-  cad_count = 0; cad_errors = 0;
+  cad_count = 0;
+  cad_errors = 0;
   while (cad_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cad_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cad_run(void *) {
 }
 
 static bool cad_start(const String &q) {
-  if (cad_running) return false;
+  if (cad_running)
+    return false;
   cad_running = true;
   xTaskCreate(cad_run, "cloud_ap_detect", 4096, nullptr, 5, &cad_task);
   return true;
 }
 
-static void cad_stop() { cad_running = false; }
+static void cad_stop() {
+  cad_running = false;
+}
 
 static void cad_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cad_routes() {
   });
   server.on("/api/cloud ap detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cad_running?1:0) +
-      ",\"count\":" + String(cad_count) +
-      ",\"errors\":" + String(cad_errors) + "}");
+                "{\"running\":" + String(cad_running ? 1 : 0) + ",\"count\":" + String(cad_count) +
+                    ",\"errors\":" + String(cad_errors) + "}");
   });
 }

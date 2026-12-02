@@ -10,9 +10,13 @@ static uint32_t toa1_count = 0;
 static uint32_t toa1_errors = 0;
 
 static void toa1_run(void *) {
-  toa1_count = 0; toa1_errors = 0;
+  toa1_count = 0;
+  toa1_errors = 0;
   while (toa1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     toa1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void toa1_run(void *) {
 }
 
 static bool toa1_start(const String &q) {
-  if (toa1_running) return false;
+  if (toa1_running)
+    return false;
   toa1_running = true;
   xTaskCreate(toa1_run, "timing_oracle_attack", 4096, nullptr, 5, &toa1_task);
   return true;
 }
 
-static void toa1_stop() { toa1_running = false; }
+static void toa1_stop() {
+  toa1_running = false;
+}
 
 static void toa1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void toa1_routes() {
   });
   server.on("/api/timing oracle attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(toa1_running?1:0) +
-      ",\"count\":" + String(toa1_count) +
-      ",\"errors\":" + String(toa1_errors) + "}");
+                "{\"running\":" + String(toa1_running ? 1 : 0) + ",\"count\":" +
+                    String(toa1_count) + ",\"errors\":" + String(toa1_errors) + "}");
   });
 }

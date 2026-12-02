@@ -10,9 +10,13 @@ static uint32_t tr1_count = 0;
 static uint32_t tr1_errors = 0;
 
 static void tr1_run(void *) {
-  tr1_count = 0; tr1_errors = 0;
+  tr1_count = 0;
+  tr1_errors = 0;
   while (tr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tr1_run(void *) {
 }
 
 static bool tr1_start(const String &q) {
-  if (tr1_running) return false;
+  if (tr1_running)
+    return false;
   tr1_running = true;
   xTaskCreate(tr1_run, "threat_response", 4096, nullptr, 5, &tr1_task);
   return true;
 }
 
-static void tr1_stop() { tr1_running = false; }
+static void tr1_stop() {
+  tr1_running = false;
+}
 
 static void tr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tr1_routes() {
   });
   server.on("/api/threat response/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tr1_running?1:0) +
-      ",\"count\":" + String(tr1_count) +
-      ",\"errors\":" + String(tr1_errors) + "}");
+                "{\"running\":" + String(tr1_running ? 1 : 0) + ",\"count\":" + String(tr1_count) +
+                    ",\"errors\":" + String(tr1_errors) + "}");
   });
 }

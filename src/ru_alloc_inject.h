@@ -10,9 +10,13 @@ static uint32_t rai_count = 0;
 static uint32_t rai_errors = 0;
 
 static void rai_run(void *) {
-  rai_count = 0; rai_errors = 0;
+  rai_count = 0;
+  rai_errors = 0;
   while (rai_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rai_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rai_run(void *) {
 }
 
 static bool rai_start(const String &q) {
-  if (rai_running) return false;
+  if (rai_running)
+    return false;
   rai_running = true;
   xTaskCreate(rai_run, "ru_alloc_inject", 4096, nullptr, 5, &rai_task);
   return true;
 }
 
-static void rai_stop() { rai_running = false; }
+static void rai_stop() {
+  rai_running = false;
+}
 
 static void rai_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rai_routes() {
   });
   server.on("/api/ru alloc inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rai_running?1:0) +
-      ",\"count\":" + String(rai_count) +
-      ",\"errors\":" + String(rai_errors) + "}");
+                "{\"running\":" + String(rai_running ? 1 : 0) + ",\"count\":" + String(rai_count) +
+                    ",\"errors\":" + String(rai_errors) + "}");
   });
 }

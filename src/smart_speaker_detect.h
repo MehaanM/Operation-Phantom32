@@ -10,9 +10,13 @@ static uint32_t m0789_count = 0;
 static uint32_t m0789_errors = 0;
 
 static void m0789_run(void *) {
-  m0789_count = 0; m0789_errors = 0;
+  m0789_count = 0;
+  m0789_errors = 0;
   while (m0789_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0789_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0789_run(void *) {
 }
 
 static bool m0789_start(const String &q) {
-  if (m0789_running) return false;
+  if (m0789_running)
+    return false;
   m0789_running = true;
   xTaskCreate(m0789_run, "smart_speaker_detect", 4096, nullptr, 5, &m0789_task);
   return true;
 }
 
-static void m0789_stop() { m0789_running = false; }
+static void m0789_stop() {
+  m0789_running = false;
+}
 
 static void m0789_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0789_routes() {
   });
   server.on("/api/smart speaker detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0789_running?1:0) +
-      ",\"count\":" + String(m0789_count) +
-      ",\"errors\":" + String(m0789_errors) + "}");
+                "{\"running\":" + String(m0789_running ? 1 : 0) + ",\"count\":" +
+                    String(m0789_count) + ",\"errors\":" + String(m0789_errors) + "}");
   });
 }

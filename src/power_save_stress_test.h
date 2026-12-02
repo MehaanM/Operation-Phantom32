@@ -10,9 +10,13 @@ static uint32_t psst_count = 0;
 static uint32_t psst_errors = 0;
 
 static void psst_run(void *) {
-  psst_count = 0; psst_errors = 0;
+  psst_count = 0;
+  psst_errors = 0;
   while (psst_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     psst_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void psst_run(void *) {
 }
 
 static bool psst_start(const String &q) {
-  if (psst_running) return false;
+  if (psst_running)
+    return false;
   psst_running = true;
   xTaskCreate(psst_run, "power_save_stress_test", 4096, nullptr, 5, &psst_task);
   return true;
 }
 
-static void psst_stop() { psst_running = false; }
+static void psst_stop() {
+  psst_running = false;
+}
 
 static void psst_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void psst_routes() {
   });
   server.on("/api/power save stress test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(psst_running?1:0) +
-      ",\"count\":" + String(psst_count) +
-      ",\"errors\":" + String(psst_errors) + "}");
+                "{\"running\":" + String(psst_running ? 1 : 0) + ",\"count\":" +
+                    String(psst_count) + ",\"errors\":" + String(psst_errors) + "}");
   });
 }

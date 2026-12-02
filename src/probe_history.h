@@ -10,9 +10,13 @@ static uint32_t ph_count = 0;
 static uint32_t ph_errors = 0;
 
 static void ph_run(void *) {
-  ph_count = 0; ph_errors = 0;
+  ph_count = 0;
+  ph_errors = 0;
   while (ph_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ph_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ph_run(void *) {
 }
 
 static bool ph_start(const String &q) {
-  if (ph_running) return false;
+  if (ph_running)
+    return false;
   ph_running = true;
   xTaskCreate(ph_run, "probe_history", 4096, nullptr, 5, &ph_task);
   return true;
 }
 
-static void ph_stop() { ph_running = false; }
+static void ph_stop() {
+  ph_running = false;
+}
 
 static void ph_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ph_routes() {
   });
   server.on("/api/probe history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ph_running?1:0) +
-      ",\"count\":" + String(ph_count) +
-      ",\"errors\":" + String(ph_errors) + "}");
+                "{\"running\":" + String(ph_running ? 1 : 0) + ",\"count\":" + String(ph_count) +
+                    ",\"errors\":" + String(ph_errors) + "}");
   });
 }

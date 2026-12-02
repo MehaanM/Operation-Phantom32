@@ -10,9 +10,13 @@ static uint32_t mad_count = 0;
 static uint32_t mad_errors = 0;
 
 static void mad_run(void *) {
-  mad_count = 0; mad_errors = 0;
+  mad_count = 0;
+  mad_errors = 0;
   while (mad_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mad_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mad_run(void *) {
 }
 
 static bool mad_start(const String &q) {
-  if (mad_running) return false;
+  if (mad_running)
+    return false;
   mad_running = true;
   xTaskCreate(mad_run, "ml_anomaly_detect", 4096, nullptr, 5, &mad_task);
   return true;
 }
 
-static void mad_stop() { mad_running = false; }
+static void mad_stop() {
+  mad_running = false;
+}
 
 static void mad_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mad_routes() {
   });
   server.on("/api/ml anomaly detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mad_running?1:0) +
-      ",\"count\":" + String(mad_count) +
-      ",\"errors\":" + String(mad_errors) + "}");
+                "{\"running\":" + String(mad_running ? 1 : 0) + ",\"count\":" + String(mad_count) +
+                    ",\"errors\":" + String(mad_errors) + "}");
   });
 }

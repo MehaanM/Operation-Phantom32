@@ -10,9 +10,13 @@ static uint32_t m0725_count = 0;
 static uint32_t m0725_errors = 0;
 
 static void m0725_run(void *) {
-  m0725_count = 0; m0725_errors = 0;
+  m0725_count = 0;
+  m0725_errors = 0;
   while (m0725_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0725_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0725_run(void *) {
 }
 
 static bool m0725_start(const String &q) {
-  if (m0725_running) return false;
+  if (m0725_running)
+    return false;
   m0725_running = true;
   xTaskCreate(m0725_run, "sae_pk_inject", 4096, nullptr, 5, &m0725_task);
   return true;
 }
 
-static void m0725_stop() { m0725_running = false; }
+static void m0725_stop() {
+  m0725_running = false;
+}
 
 static void m0725_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0725_routes() {
   });
   server.on("/api/sae pk inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0725_running?1:0) +
-      ",\"count\":" + String(m0725_count) +
-      ",\"errors\":" + String(m0725_errors) + "}");
+                "{\"running\":" + String(m0725_running ? 1 : 0) + ",\"count\":" +
+                    String(m0725_count) + ",\"errors\":" + String(m0725_errors) + "}");
   });
 }

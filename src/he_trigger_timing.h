@@ -10,9 +10,13 @@ static uint32_t htt_count = 0;
 static uint32_t htt_errors = 0;
 
 static void htt_run(void *) {
-  htt_count = 0; htt_errors = 0;
+  htt_count = 0;
+  htt_errors = 0;
   while (htt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     htt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void htt_run(void *) {
 }
 
 static bool htt_start(const String &q) {
-  if (htt_running) return false;
+  if (htt_running)
+    return false;
   htt_running = true;
   xTaskCreate(htt_run, "he_trigger_timing", 4096, nullptr, 5, &htt_task);
   return true;
 }
 
-static void htt_stop() { htt_running = false; }
+static void htt_stop() {
+  htt_running = false;
+}
 
 static void htt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void htt_routes() {
   });
   server.on("/api/he trigger timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(htt_running?1:0) +
-      ",\"count\":" + String(htt_count) +
-      ",\"errors\":" + String(htt_errors) + "}");
+                "{\"running\":" + String(htt_running ? 1 : 0) + ",\"count\":" + String(htt_count) +
+                    ",\"errors\":" + String(htt_errors) + "}");
   });
 }

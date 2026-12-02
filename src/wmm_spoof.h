@@ -10,9 +10,13 @@ static uint32_t ws2_count = 0;
 static uint32_t ws2_errors = 0;
 
 static void ws2_run(void *) {
-  ws2_count = 0; ws2_errors = 0;
+  ws2_count = 0;
+  ws2_errors = 0;
   while (ws2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ws2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ws2_run(void *) {
 }
 
 static bool ws2_start(const String &q) {
-  if (ws2_running) return false;
+  if (ws2_running)
+    return false;
   ws2_running = true;
   xTaskCreate(ws2_run, "wmm_spoof", 4096, nullptr, 5, &ws2_task);
   return true;
 }
 
-static void ws2_stop() { ws2_running = false; }
+static void ws2_stop() {
+  ws2_running = false;
+}
 
 static void ws2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ws2_routes() {
   });
   server.on("/api/wmm spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ws2_running?1:0) +
-      ",\"count\":" + String(ws2_count) +
-      ",\"errors\":" + String(ws2_errors) + "}");
+                "{\"running\":" + String(ws2_running ? 1 : 0) + ",\"count\":" + String(ws2_count) +
+                    ",\"errors\":" + String(ws2_errors) + "}");
   });
 }

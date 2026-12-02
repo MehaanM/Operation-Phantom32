@@ -10,9 +10,13 @@ static uint32_t fr_count = 0;
 static uint32_t fr_errors = 0;
 
 static void fr_run(void *) {
-  fr_count = 0; fr_errors = 0;
+  fr_count = 0;
+  fr_errors = 0;
   while (fr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fr_run(void *) {
 }
 
 static bool fr_start(const String &q) {
-  if (fr_running) return false;
+  if (fr_running)
+    return false;
   fr_running = true;
   xTaskCreate(fr_run, "fils_replay", 4096, nullptr, 5, &fr_task);
   return true;
 }
 
-static void fr_stop() { fr_running = false; }
+static void fr_stop() {
+  fr_running = false;
+}
 
 static void fr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fr_routes() {
   });
   server.on("/api/fils replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fr_running?1:0) +
-      ",\"count\":" + String(fr_count) +
-      ",\"errors\":" + String(fr_errors) + "}");
+                "{\"running\":" + String(fr_running ? 1 : 0) + ",\"count\":" + String(fr_count) +
+                    ",\"errors\":" + String(fr_errors) + "}");
   });
 }

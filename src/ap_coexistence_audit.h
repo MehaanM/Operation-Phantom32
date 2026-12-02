@@ -10,9 +10,13 @@ static uint32_t m0699_count = 0;
 static uint32_t m0699_errors = 0;
 
 static void m0699_run(void *) {
-  m0699_count = 0; m0699_errors = 0;
+  m0699_count = 0;
+  m0699_errors = 0;
   while (m0699_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0699_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0699_run(void *) {
 }
 
 static bool m0699_start(const String &q) {
-  if (m0699_running) return false;
+  if (m0699_running)
+    return false;
   m0699_running = true;
   xTaskCreate(m0699_run, "ap_coexistence_audit", 4096, nullptr, 5, &m0699_task);
   return true;
 }
 
-static void m0699_stop() { m0699_running = false; }
+static void m0699_stop() {
+  m0699_running = false;
+}
 
 static void m0699_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0699_routes() {
   });
   server.on("/api/ap coexistence audit/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0699_running?1:0) +
-      ",\"count\":" + String(m0699_count) +
-      ",\"errors\":" + String(m0699_errors) + "}");
+                "{\"running\":" + String(m0699_running ? 1 : 0) + ",\"count\":" +
+                    String(m0699_count) + ",\"errors\":" + String(m0699_errors) + "}");
   });
 }

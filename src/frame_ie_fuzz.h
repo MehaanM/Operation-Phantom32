@@ -10,9 +10,13 @@ static uint32_t m0753_count = 0;
 static uint32_t m0753_errors = 0;
 
 static void m0753_run(void *) {
-  m0753_count = 0; m0753_errors = 0;
+  m0753_count = 0;
+  m0753_errors = 0;
   while (m0753_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0753_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0753_run(void *) {
 }
 
 static bool m0753_start(const String &q) {
-  if (m0753_running) return false;
+  if (m0753_running)
+    return false;
   m0753_running = true;
   xTaskCreate(m0753_run, "frame_ie_fuzz", 4096, nullptr, 5, &m0753_task);
   return true;
 }
 
-static void m0753_stop() { m0753_running = false; }
+static void m0753_stop() {
+  m0753_running = false;
+}
 
 static void m0753_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0753_routes() {
   });
   server.on("/api/frame ie fuzz/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0753_running?1:0) +
-      ",\"count\":" + String(m0753_count) +
-      ",\"errors\":" + String(m0753_errors) + "}");
+                "{\"running\":" + String(m0753_running ? 1 : 0) + ",\"count\":" +
+                    String(m0753_count) + ",\"errors\":" + String(m0753_errors) + "}");
   });
 }

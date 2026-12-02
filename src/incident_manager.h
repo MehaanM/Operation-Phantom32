@@ -10,9 +10,13 @@ static uint32_t im3_count = 0;
 static uint32_t im3_errors = 0;
 
 static void im3_run(void *) {
-  im3_count = 0; im3_errors = 0;
+  im3_count = 0;
+  im3_errors = 0;
   while (im3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     im3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void im3_run(void *) {
 }
 
 static bool im3_start(const String &q) {
-  if (im3_running) return false;
+  if (im3_running)
+    return false;
   im3_running = true;
   xTaskCreate(im3_run, "incident_manager", 4096, nullptr, 5, &im3_task);
   return true;
 }
 
-static void im3_stop() { im3_running = false; }
+static void im3_stop() {
+  im3_running = false;
+}
 
 static void im3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void im3_routes() {
   });
   server.on("/api/incident manager/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(im3_running?1:0) +
-      ",\"count\":" + String(im3_count) +
-      ",\"errors\":" + String(im3_errors) + "}");
+                "{\"running\":" + String(im3_running ? 1 : 0) + ",\"count\":" + String(im3_count) +
+                    ",\"errors\":" + String(im3_errors) + "}");
   });
 }

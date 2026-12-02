@@ -10,9 +10,13 @@ static uint32_t ps4_count = 0;
 static uint32_t ps4_errors = 0;
 
 static void ps4_run(void *) {
-  ps4_count = 0; ps4_errors = 0;
+  ps4_count = 0;
+  ps4_errors = 0;
   while (ps4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ps4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ps4_run(void *) {
 }
 
 static bool ps4_start(const String &q) {
-  if (ps4_running) return false;
+  if (ps4_running)
+    return false;
   ps4_running = true;
   xTaskCreate(ps4_run, "p2p_spoof", 4096, nullptr, 5, &ps4_task);
   return true;
 }
 
-static void ps4_stop() { ps4_running = false; }
+static void ps4_stop() {
+  ps4_running = false;
+}
 
 static void ps4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ps4_routes() {
   });
   server.on("/api/p2p spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ps4_running?1:0) +
-      ",\"count\":" + String(ps4_count) +
-      ",\"errors\":" + String(ps4_errors) + "}");
+                "{\"running\":" + String(ps4_running ? 1 : 0) + ",\"count\":" + String(ps4_count) +
+                    ",\"errors\":" + String(ps4_errors) + "}");
   });
 }

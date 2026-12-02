@@ -10,9 +10,13 @@ static uint32_t ka_count = 0;
 static uint32_t ka_errors = 0;
 
 static void ka_run(void *) {
-  ka_count = 0; ka_errors = 0;
+  ka_count = 0;
+  ka_errors = 0;
   while (ka_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ka_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ka_run(void *) {
 }
 
 static bool ka_start(const String &q) {
-  if (ka_running) return false;
+  if (ka_running)
+    return false;
   ka_running = true;
   xTaskCreate(ka_run, "krack_attack", 4096, nullptr, 5, &ka_task);
   return true;
 }
 
-static void ka_stop() { ka_running = false; }
+static void ka_stop() {
+  ka_running = false;
+}
 
 static void ka_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ka_routes() {
   });
   server.on("/api/krack attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ka_running?1:0) +
-      ",\"count\":" + String(ka_count) +
-      ",\"errors\":" + String(ka_errors) + "}");
+                "{\"running\":" + String(ka_running ? 1 : 0) + ",\"count\":" + String(ka_count) +
+                    ",\"errors\":" + String(ka_errors) + "}");
   });
 }

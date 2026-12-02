@@ -10,9 +10,13 @@ static uint32_t bgs_count = 0;
 static uint32_t bgs_errors = 0;
 
 static void bgs_run(void *) {
-  bgs_count = 0; bgs_errors = 0;
+  bgs_count = 0;
+  bgs_errors = 0;
   while (bgs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bgs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bgs_run(void *) {
 }
 
 static bool bgs_start(const String &q) {
-  if (bgs_running) return false;
+  if (bgs_running)
+    return false;
   bgs_running = true;
   xTaskCreate(bgs_run, "ble_gatt_scanner", 4096, nullptr, 5, &bgs_task);
   return true;
 }
 
-static void bgs_stop() { bgs_running = false; }
+static void bgs_stop() {
+  bgs_running = false;
+}
 
 static void bgs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bgs_routes() {
   });
   server.on("/api/ble gatt scanner/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bgs_running?1:0) +
-      ",\"count\":" + String(bgs_count) +
-      ",\"errors\":" + String(bgs_errors) + "}");
+                "{\"running\":" + String(bgs_running ? 1 : 0) + ",\"count\":" + String(bgs_count) +
+                    ",\"errors\":" + String(bgs_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t woe_count = 0;
 static uint32_t woe_errors = 0;
 
 static void woe_run(void *) {
-  woe_count = 0; woe_errors = 0;
+  woe_count = 0;
+  woe_errors = 0;
   while (woe_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     woe_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void woe_run(void *) {
 }
 
 static bool woe_start(const String &q) {
-  if (woe_running) return false;
+  if (woe_running)
+    return false;
   woe_running = true;
   xTaskCreate(woe_run, "wake_on_event", 4096, nullptr, 5, &woe_task);
   return true;
 }
 
-static void woe_stop() { woe_running = false; }
+static void woe_stop() {
+  woe_running = false;
+}
 
 static void woe_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void woe_routes() {
   });
   server.on("/api/wake on event/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(woe_running?1:0) +
-      ",\"count\":" + String(woe_count) +
-      ",\"errors\":" + String(woe_errors) + "}");
+                "{\"running\":" + String(woe_running ? 1 : 0) + ",\"count\":" + String(woe_count) +
+                    ",\"errors\":" + String(woe_errors) + "}");
   });
 }

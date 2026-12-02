@@ -10,9 +10,13 @@ static uint32_t lm_count = 0;
 static uint32_t lm_errors = 0;
 
 static void lm_run(void *) {
-  lm_count = 0; lm_errors = 0;
+  lm_count = 0;
+  lm_errors = 0;
   while (lm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lm_run(void *) {
 }
 
 static bool lm_start(const String &q) {
-  if (lm_running) return false;
+  if (lm_running)
+    return false;
   lm_running = true;
   xTaskCreate(lm_run, "learning_mode", 4096, nullptr, 5, &lm_task);
   return true;
 }
 
-static void lm_stop() { lm_running = false; }
+static void lm_stop() {
+  lm_running = false;
+}
 
 static void lm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lm_routes() {
   });
   server.on("/api/learning mode/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lm_running?1:0) +
-      ",\"count\":" + String(lm_count) +
-      ",\"errors\":" + String(lm_errors) + "}");
+                "{\"running\":" + String(lm_running ? 1 : 0) + ",\"count\":" + String(lm_count) +
+                    ",\"errors\":" + String(lm_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t pi2_count = 0;
 static uint32_t pi2_errors = 0;
 
 static void pi2_run(void *) {
-  pi2_count = 0; pi2_errors = 0;
+  pi2_count = 0;
+  pi2_errors = 0;
   while (pi2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pi2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pi2_run(void *) {
 }
 
 static bool pi2_start(const String &q) {
-  if (pi2_running) return false;
+  if (pi2_running)
+    return false;
   pi2_running = true;
   xTaskCreate(pi2_run, "profinet_inject", 4096, nullptr, 5, &pi2_task);
   return true;
 }
 
-static void pi2_stop() { pi2_running = false; }
+static void pi2_stop() {
+  pi2_running = false;
+}
 
 static void pi2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pi2_routes() {
   });
   server.on("/api/profinet inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pi2_running?1:0) +
-      ",\"count\":" + String(pi2_count) +
-      ",\"errors\":" + String(pi2_errors) + "}");
+                "{\"running\":" + String(pi2_running ? 1 : 0) + ",\"count\":" + String(pi2_count) +
+                    ",\"errors\":" + String(pi2_errors) + "}");
   });
 }

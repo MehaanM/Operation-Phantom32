@@ -10,9 +10,13 @@ static uint32_t m0678_count = 0;
 static uint32_t m0678_errors = 0;
 
 static void m0678_run(void *) {
-  m0678_count = 0; m0678_errors = 0;
+  m0678_count = 0;
+  m0678_errors = 0;
   while (m0678_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0678_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0678_run(void *) {
 }
 
 static bool m0678_start(const String &q) {
-  if (m0678_running) return false;
+  if (m0678_running)
+    return false;
   m0678_running = true;
   xTaskCreate(m0678_run, "sta_assoc_quality", 4096, nullptr, 5, &m0678_task);
   return true;
 }
 
-static void m0678_stop() { m0678_running = false; }
+static void m0678_stop() {
+  m0678_running = false;
+}
 
 static void m0678_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0678_routes() {
   });
   server.on("/api/sta assoc quality/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0678_running?1:0) +
-      ",\"count\":" + String(m0678_count) +
-      ",\"errors\":" + String(m0678_errors) + "}");
+                "{\"running\":" + String(m0678_running ? 1 : 0) + ",\"count\":" +
+                    String(m0678_count) + ",\"errors\":" + String(m0678_errors) + "}");
   });
 }

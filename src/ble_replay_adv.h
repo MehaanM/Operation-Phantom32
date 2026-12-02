@@ -10,9 +10,13 @@ static uint32_t bra1_count = 0;
 static uint32_t bra1_errors = 0;
 
 static void bra1_run(void *) {
-  bra1_count = 0; bra1_errors = 0;
+  bra1_count = 0;
+  bra1_errors = 0;
   while (bra1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bra1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bra1_run(void *) {
 }
 
 static bool bra1_start(const String &q) {
-  if (bra1_running) return false;
+  if (bra1_running)
+    return false;
   bra1_running = true;
   xTaskCreate(bra1_run, "ble_replay_adv", 4096, nullptr, 5, &bra1_task);
   return true;
 }
 
-static void bra1_stop() { bra1_running = false; }
+static void bra1_stop() {
+  bra1_running = false;
+}
 
 static void bra1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bra1_routes() {
   });
   server.on("/api/ble replay adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bra1_running?1:0) +
-      ",\"count\":" + String(bra1_count) +
-      ",\"errors\":" + String(bra1_errors) + "}");
+                "{\"running\":" + String(bra1_running ? 1 : 0) + ",\"count\":" +
+                    String(bra1_count) + ",\"errors\":" + String(bra1_errors) + "}");
   });
 }

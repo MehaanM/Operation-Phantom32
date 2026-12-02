@@ -10,9 +10,13 @@ static uint32_t ece_count = 0;
 static uint32_t ece_errors = 0;
 
 static void ece_run(void *) {
-  ece_count = 0; ece_errors = 0;
+  ece_count = 0;
+  ece_errors = 0;
   while (ece_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ece_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ece_run(void *) {
 }
 
 static bool ece_start(const String &q) {
-  if (ece_running) return false;
+  if (ece_running)
+    return false;
   ece_running = true;
   xTaskCreate(ece_run, "enterprise_cert_extract", 4096, nullptr, 5, &ece_task);
   return true;
 }
 
-static void ece_stop() { ece_running = false; }
+static void ece_stop() {
+  ece_running = false;
+}
 
 static void ece_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ece_routes() {
   });
   server.on("/api/enterprise cert extract/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ece_running?1:0) +
-      ",\"count\":" + String(ece_count) +
-      ",\"errors\":" + String(ece_errors) + "}");
+                "{\"running\":" + String(ece_running ? 1 : 0) + ",\"count\":" + String(ece_count) +
+                    ",\"errors\":" + String(ece_errors) + "}");
   });
 }

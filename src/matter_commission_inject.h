@@ -10,9 +10,13 @@ static uint32_t m0828_count = 0;
 static uint32_t m0828_errors = 0;
 
 static void m0828_run(void *) {
-  m0828_count = 0; m0828_errors = 0;
+  m0828_count = 0;
+  m0828_errors = 0;
   while (m0828_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0828_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0828_run(void *) {
 }
 
 static bool m0828_start(const String &q) {
-  if (m0828_running) return false;
+  if (m0828_running)
+    return false;
   m0828_running = true;
   xTaskCreate(m0828_run, "matter_commission_inject", 4096, nullptr, 5, &m0828_task);
   return true;
 }
 
-static void m0828_stop() { m0828_running = false; }
+static void m0828_stop() {
+  m0828_running = false;
+}
 
 static void m0828_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0828_routes() {
   });
   server.on("/api/matter commission inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0828_running?1:0) +
-      ",\"count\":" + String(m0828_count) +
-      ",\"errors\":" + String(m0828_errors) + "}");
+                "{\"running\":" + String(m0828_running ? 1 : 0) + ",\"count\":" +
+                    String(m0828_count) + ",\"errors\":" + String(m0828_errors) + "}");
   });
 }

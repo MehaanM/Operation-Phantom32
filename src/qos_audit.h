@@ -10,9 +10,13 @@ static uint32_t qa_count = 0;
 static uint32_t qa_errors = 0;
 
 static void qa_run(void *) {
-  qa_count = 0; qa_errors = 0;
+  qa_count = 0;
+  qa_errors = 0;
   while (qa_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     qa_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void qa_run(void *) {
 }
 
 static bool qa_start(const String &q) {
-  if (qa_running) return false;
+  if (qa_running)
+    return false;
   qa_running = true;
   xTaskCreate(qa_run, "qos_audit", 4096, nullptr, 5, &qa_task);
   return true;
 }
 
-static void qa_stop() { qa_running = false; }
+static void qa_stop() {
+  qa_running = false;
+}
 
 static void qa_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void qa_routes() {
   });
   server.on("/api/qos audit/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(qa_running?1:0) +
-      ",\"count\":" + String(qa_count) +
-      ",\"errors\":" + String(qa_errors) + "}");
+                "{\"running\":" + String(qa_running ? 1 : 0) + ",\"count\":" + String(qa_count) +
+                    ",\"errors\":" + String(qa_errors) + "}");
   });
 }

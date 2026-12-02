@@ -10,9 +10,13 @@ static uint32_t bcr_count = 0;
 static uint32_t bcr_errors = 0;
 
 static void bcr_run(void *) {
-  bcr_count = 0; bcr_errors = 0;
+  bcr_count = 0;
+  bcr_errors = 0;
   while (bcr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bcr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bcr_run(void *) {
 }
 
 static bool bcr_start(const String &q) {
-  if (bcr_running) return false;
+  if (bcr_running)
+    return false;
   bcr_running = true;
   xTaskCreate(bcr_run, "ble_conn_replay", 4096, nullptr, 5, &bcr_task);
   return true;
 }
 
-static void bcr_stop() { bcr_running = false; }
+static void bcr_stop() {
+  bcr_running = false;
+}
 
 static void bcr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bcr_routes() {
   });
   server.on("/api/ble conn replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bcr_running?1:0) +
-      ",\"count\":" + String(bcr_count) +
-      ",\"errors\":" + String(bcr_errors) + "}");
+                "{\"running\":" + String(bcr_running ? 1 : 0) + ",\"count\":" + String(bcr_count) +
+                    ",\"errors\":" + String(bcr_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t se_count = 0;
 static uint32_t se_errors = 0;
 
 static void se_run(void *) {
-  se_count = 0; se_errors = 0;
+  se_count = 0;
+  se_errors = 0;
   while (se_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     se_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void se_run(void *) {
 }
 
 static bool se_start(const String &q) {
-  if (se_running) return false;
+  if (se_running)
+    return false;
   se_running = true;
   xTaskCreate(se_run, "source_enumeration", 4096, nullptr, 5, &se_task);
   return true;
 }
 
-static void se_stop() { se_running = false; }
+static void se_stop() {
+  se_running = false;
+}
 
 static void se_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void se_routes() {
   });
   server.on("/api/source enumeration/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(se_running?1:0) +
-      ",\"count\":" + String(se_count) +
-      ",\"errors\":" + String(se_errors) + "}");
+                "{\"running\":" + String(se_running ? 1 : 0) + ",\"count\":" + String(se_count) +
+                    ",\"errors\":" + String(se_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ems_count = 0;
 static uint32_t ems_errors = 0;
 
 static void ems_run(void *) {
-  ems_count = 0; ems_errors = 0;
+  ems_count = 0;
+  ems_errors = 0;
   while (ems_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ems_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ems_run(void *) {
 }
 
 static bool ems_start(const String &q) {
-  if (ems_running) return false;
+  if (ems_running)
+    return false;
   ems_running = true;
   xTaskCreate(ems_run, "eht_mlo_scan", 4096, nullptr, 5, &ems_task);
   return true;
 }
 
-static void ems_stop() { ems_running = false; }
+static void ems_stop() {
+  ems_running = false;
+}
 
 static void ems_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ems_routes() {
   });
   server.on("/api/eht mlo scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ems_running?1:0) +
-      ",\"count\":" + String(ems_count) +
-      ",\"errors\":" + String(ems_errors) + "}");
+                "{\"running\":" + String(ems_running ? 1 : 0) + ",\"count\":" + String(ems_count) +
+                    ",\"errors\":" + String(ems_errors) + "}");
   });
 }

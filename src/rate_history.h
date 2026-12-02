@@ -10,9 +10,13 @@ static uint32_t m0909_count = 0;
 static uint32_t m0909_errors = 0;
 
 static void m0909_run(void *) {
-  m0909_count = 0; m0909_errors = 0;
+  m0909_count = 0;
+  m0909_errors = 0;
   while (m0909_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0909_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0909_run(void *) {
 }
 
 static bool m0909_start(const String &q) {
-  if (m0909_running) return false;
+  if (m0909_running)
+    return false;
   m0909_running = true;
   xTaskCreate(m0909_run, "rate_history", 4096, nullptr, 5, &m0909_task);
   return true;
 }
 
-static void m0909_stop() { m0909_running = false; }
+static void m0909_stop() {
+  m0909_running = false;
+}
 
 static void m0909_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0909_routes() {
   });
   server.on("/api/rate history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0909_running?1:0) +
-      ",\"count\":" + String(m0909_count) +
-      ",\"errors\":" + String(m0909_errors) + "}");
+                "{\"running\":" + String(m0909_running ? 1 : 0) + ",\"count\":" +
+                    String(m0909_count) + ",\"errors\":" + String(m0909_errors) + "}");
   });
 }

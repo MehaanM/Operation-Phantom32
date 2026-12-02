@@ -10,9 +10,13 @@ static uint32_t bcci_count = 0;
 static uint32_t bcci_errors = 0;
 
 static void bcci_run(void *) {
-  bcci_count = 0; bcci_errors = 0;
+  bcci_count = 0;
+  bcci_errors = 0;
   while (bcci_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bcci_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bcci_run(void *) {
 }
 
 static bool bcci_start(const String &q) {
-  if (bcci_running) return false;
+  if (bcci_running)
+    return false;
   bcci_running = true;
   xTaskCreate(bcci_run, "bss_color_collision_inject", 4096, nullptr, 5, &bcci_task);
   return true;
 }
 
-static void bcci_stop() { bcci_running = false; }
+static void bcci_stop() {
+  bcci_running = false;
+}
 
 static void bcci_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bcci_routes() {
   });
   server.on("/api/bss color collision inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bcci_running?1:0) +
-      ",\"count\":" + String(bcci_count) +
-      ",\"errors\":" + String(bcci_errors) + "}");
+                "{\"running\":" + String(bcci_running ? 1 : 0) + ",\"count\":" +
+                    String(bcci_count) + ",\"errors\":" + String(bcci_errors) + "}");
   });
 }

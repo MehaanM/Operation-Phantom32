@@ -10,9 +10,13 @@ static uint32_t bii_count = 0;
 static uint32_t bii_errors = 0;
 
 static void bii_run(void *) {
-  bii_count = 0; bii_errors = 0;
+  bii_count = 0;
+  bii_errors = 0;
   while (bii_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bii_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bii_run(void *) {
 }
 
 static bool bii_start(const String &q) {
-  if (bii_running) return false;
+  if (bii_running)
+    return false;
   bii_running = true;
   xTaskCreate(bii_run, "beacon_interval_inject", 4096, nullptr, 5, &bii_task);
   return true;
 }
 
-static void bii_stop() { bii_running = false; }
+static void bii_stop() {
+  bii_running = false;
+}
 
 static void bii_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bii_routes() {
   });
   server.on("/api/beacon interval inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bii_running?1:0) +
-      ",\"count\":" + String(bii_count) +
-      ",\"errors\":" + String(bii_errors) + "}");
+                "{\"running\":" + String(bii_running ? 1 : 0) + ",\"count\":" + String(bii_count) +
+                    ",\"errors\":" + String(bii_errors) + "}");
   });
 }

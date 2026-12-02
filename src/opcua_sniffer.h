@@ -10,9 +10,13 @@ static uint32_t os1_count = 0;
 static uint32_t os1_errors = 0;
 
 static void os1_run(void *) {
-  os1_count = 0; os1_errors = 0;
+  os1_count = 0;
+  os1_errors = 0;
   while (os1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     os1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void os1_run(void *) {
 }
 
 static bool os1_start(const String &q) {
-  if (os1_running) return false;
+  if (os1_running)
+    return false;
   os1_running = true;
   xTaskCreate(os1_run, "opcua_sniffer", 4096, nullptr, 5, &os1_task);
   return true;
 }
 
-static void os1_stop() { os1_running = false; }
+static void os1_stop() {
+  os1_running = false;
+}
 
 static void os1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void os1_routes() {
   });
   server.on("/api/opcua sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(os1_running?1:0) +
-      ",\"count\":" + String(os1_count) +
-      ",\"errors\":" + String(os1_errors) + "}");
+                "{\"running\":" + String(os1_running ? 1 : 0) + ",\"count\":" + String(os1_count) +
+                    ",\"errors\":" + String(os1_errors) + "}");
   });
 }

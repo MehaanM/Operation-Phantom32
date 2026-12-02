@@ -10,9 +10,13 @@ static uint32_t m0724_count = 0;
 static uint32_t m0724_errors = 0;
 
 static void m0724_run(void *) {
-  m0724_count = 0; m0724_errors = 0;
+  m0724_count = 0;
+  m0724_errors = 0;
   while (m0724_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0724_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0724_run(void *) {
 }
 
 static bool m0724_start(const String &q) {
-  if (m0724_running) return false;
+  if (m0724_running)
+    return false;
   m0724_running = true;
   xTaskCreate(m0724_run, "wpa2_enterprise_pcap", 4096, nullptr, 5, &m0724_task);
   return true;
 }
 
-static void m0724_stop() { m0724_running = false; }
+static void m0724_stop() {
+  m0724_running = false;
+}
 
 static void m0724_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0724_routes() {
   });
   server.on("/api/wpa2 enterprise pcap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0724_running?1:0) +
-      ",\"count\":" + String(m0724_count) +
-      ",\"errors\":" + String(m0724_errors) + "}");
+                "{\"running\":" + String(m0724_running ? 1 : 0) + ",\"count\":" +
+                    String(m0724_count) + ",\"errors\":" + String(m0724_errors) + "}");
   });
 }

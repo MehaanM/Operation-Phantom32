@@ -10,9 +10,13 @@ static uint32_t ai2_count = 0;
 static uint32_t ai2_errors = 0;
 
 static void ai2_run(void *) {
-  ai2_count = 0; ai2_errors = 0;
+  ai2_count = 0;
+  ai2_errors = 0;
   while (ai2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ai2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ai2_run(void *) {
 }
 
 static bool ai2_start(const String &q) {
-  if (ai2_running) return false;
+  if (ai2_running)
+    return false;
   ai2_running = true;
   xTaskCreate(ai2_run, "address_inject", 4096, nullptr, 5, &ai2_task);
   return true;
 }
 
-static void ai2_stop() { ai2_running = false; }
+static void ai2_stop() {
+  ai2_running = false;
+}
 
 static void ai2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ai2_routes() {
   });
   server.on("/api/address inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ai2_running?1:0) +
-      ",\"count\":" + String(ai2_count) +
-      ",\"errors\":" + String(ai2_errors) + "}");
+                "{\"running\":" + String(ai2_running ? 1 : 0) + ",\"count\":" + String(ai2_count) +
+                    ",\"errors\":" + String(ai2_errors) + "}");
   });
 }

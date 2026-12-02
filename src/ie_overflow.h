@@ -10,9 +10,13 @@ static uint32_t io_count = 0;
 static uint32_t io_errors = 0;
 
 static void io_run(void *) {
-  io_count = 0; io_errors = 0;
+  io_count = 0;
+  io_errors = 0;
   while (io_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     io_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void io_run(void *) {
 }
 
 static bool io_start(const String &q) {
-  if (io_running) return false;
+  if (io_running)
+    return false;
   io_running = true;
   xTaskCreate(io_run, "ie_overflow", 4096, nullptr, 5, &io_task);
   return true;
 }
 
-static void io_stop() { io_running = false; }
+static void io_stop() {
+  io_running = false;
+}
 
 static void io_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void io_routes() {
   });
   server.on("/api/ie overflow/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(io_running?1:0) +
-      ",\"count\":" + String(io_count) +
-      ",\"errors\":" + String(io_errors) + "}");
+                "{\"running\":" + String(io_running ? 1 : 0) + ",\"count\":" + String(io_count) +
+                    ",\"errors\":" + String(io_errors) + "}");
   });
 }

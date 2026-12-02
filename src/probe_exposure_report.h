@@ -10,9 +10,13 @@ static uint32_t m0930_count = 0;
 static uint32_t m0930_errors = 0;
 
 static void m0930_run(void *) {
-  m0930_count = 0; m0930_errors = 0;
+  m0930_count = 0;
+  m0930_errors = 0;
   while (m0930_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0930_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0930_run(void *) {
 }
 
 static bool m0930_start(const String &q) {
-  if (m0930_running) return false;
+  if (m0930_running)
+    return false;
   m0930_running = true;
   xTaskCreate(m0930_run, "probe_exposure_report", 4096, nullptr, 5, &m0930_task);
   return true;
 }
 
-static void m0930_stop() { m0930_running = false; }
+static void m0930_stop() {
+  m0930_running = false;
+}
 
 static void m0930_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0930_routes() {
   });
   server.on("/api/probe exposure report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0930_running?1:0) +
-      ",\"count\":" + String(m0930_count) +
-      ",\"errors\":" + String(m0930_errors) + "}");
+                "{\"running\":" + String(m0930_running ? 1 : 0) + ",\"count\":" +
+                    String(m0930_count) + ",\"errors\":" + String(m0930_errors) + "}");
   });
 }

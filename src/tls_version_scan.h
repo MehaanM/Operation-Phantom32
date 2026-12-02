@@ -10,9 +10,13 @@ static uint32_t tvs_count = 0;
 static uint32_t tvs_errors = 0;
 
 static void tvs_run(void *) {
-  tvs_count = 0; tvs_errors = 0;
+  tvs_count = 0;
+  tvs_errors = 0;
   while (tvs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tvs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tvs_run(void *) {
 }
 
 static bool tvs_start(const String &q) {
-  if (tvs_running) return false;
+  if (tvs_running)
+    return false;
   tvs_running = true;
   xTaskCreate(tvs_run, "tls_version_scan", 4096, nullptr, 5, &tvs_task);
   return true;
 }
 
-static void tvs_stop() { tvs_running = false; }
+static void tvs_stop() {
+  tvs_running = false;
+}
 
 static void tvs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tvs_routes() {
   });
   server.on("/api/tls version scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tvs_running?1:0) +
-      ",\"count\":" + String(tvs_count) +
-      ",\"errors\":" + String(tvs_errors) + "}");
+                "{\"running\":" + String(tvs_running ? 1 : 0) + ",\"count\":" + String(tvs_count) +
+                    ",\"errors\":" + String(tvs_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t mt_count = 0;
 static uint32_t mt_errors = 0;
 
 static void mt_run(void *) {
-  mt_count = 0; mt_errors = 0;
+  mt_count = 0;
+  mt_errors = 0;
   while (mt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mt_run(void *) {
 }
 
 static bool mt_start(const String &q) {
-  if (mt_running) return false;
+  if (mt_running)
+    return false;
   mt_running = true;
   xTaskCreate(mt_run, "mesh_topology", 4096, nullptr, 5, &mt_task);
   return true;
 }
 
-static void mt_stop() { mt_running = false; }
+static void mt_stop() {
+  mt_running = false;
+}
 
 static void mt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mt_routes() {
   });
   server.on("/api/mesh topology/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mt_running?1:0) +
-      ",\"count\":" + String(mt_count) +
-      ",\"errors\":" + String(mt_errors) + "}");
+                "{\"running\":" + String(mt_running ? 1 : 0) + ",\"count\":" + String(mt_count) +
+                    ",\"errors\":" + String(mt_errors) + "}");
   });
 }

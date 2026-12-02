@@ -10,9 +10,13 @@ static uint32_t qct_count = 0;
 static uint32_t qct_errors = 0;
 
 static void qct_run(void *) {
-  qct_count = 0; qct_errors = 0;
+  qct_count = 0;
+  qct_errors = 0;
   while (qct_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     qct_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void qct_run(void *) {
 }
 
 static bool qct_start(const String &q) {
-  if (qct_running) return false;
+  if (qct_running)
+    return false;
   qct_running = true;
   xTaskCreate(qct_run, "qos_conformance_test", 4096, nullptr, 5, &qct_task);
   return true;
 }
 
-static void qct_stop() { qct_running = false; }
+static void qct_stop() {
+  qct_running = false;
+}
 
 static void qct_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void qct_routes() {
   });
   server.on("/api/qos conformance test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(qct_running?1:0) +
-      ",\"count\":" + String(qct_count) +
-      ",\"errors\":" + String(qct_errors) + "}");
+                "{\"running\":" + String(qct_running ? 1 : 0) + ",\"count\":" + String(qct_count) +
+                    ",\"errors\":" + String(qct_errors) + "}");
   });
 }

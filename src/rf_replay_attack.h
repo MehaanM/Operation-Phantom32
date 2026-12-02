@@ -10,9 +10,13 @@ static uint32_t rra_count = 0;
 static uint32_t rra_errors = 0;
 
 static void rra_run(void *) {
-  rra_count = 0; rra_errors = 0;
+  rra_count = 0;
+  rra_errors = 0;
   while (rra_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rra_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rra_run(void *) {
 }
 
 static bool rra_start(const String &q) {
-  if (rra_running) return false;
+  if (rra_running)
+    return false;
   rra_running = true;
   xTaskCreate(rra_run, "rf_replay_attack", 4096, nullptr, 5, &rra_task);
   return true;
 }
 
-static void rra_stop() { rra_running = false; }
+static void rra_stop() {
+  rra_running = false;
+}
 
 static void rra_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rra_routes() {
   });
   server.on("/api/rf replay attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rra_running?1:0) +
-      ",\"count\":" + String(rra_count) +
-      ",\"errors\":" + String(rra_errors) + "}");
+                "{\"running\":" + String(rra_running ? 1 : 0) + ",\"count\":" + String(rra_count) +
+                    ",\"errors\":" + String(rra_errors) + "}");
   });
 }

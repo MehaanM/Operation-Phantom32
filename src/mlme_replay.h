@@ -10,9 +10,13 @@ static uint32_t mr_count = 0;
 static uint32_t mr_errors = 0;
 
 static void mr_run(void *) {
-  mr_count = 0; mr_errors = 0;
+  mr_count = 0;
+  mr_errors = 0;
   while (mr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mr_run(void *) {
 }
 
 static bool mr_start(const String &q) {
-  if (mr_running) return false;
+  if (mr_running)
+    return false;
   mr_running = true;
   xTaskCreate(mr_run, "mlme_replay", 4096, nullptr, 5, &mr_task);
   return true;
 }
 
-static void mr_stop() { mr_running = false; }
+static void mr_stop() {
+  mr_running = false;
+}
 
 static void mr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mr_routes() {
   });
   server.on("/api/mlme replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mr_running?1:0) +
-      ",\"count\":" + String(mr_count) +
-      ",\"errors\":" + String(mr_errors) + "}");
+                "{\"running\":" + String(mr_running ? 1 : 0) + ",\"count\":" + String(mr_count) +
+                    ",\"errors\":" + String(mr_errors) + "}");
   });
 }

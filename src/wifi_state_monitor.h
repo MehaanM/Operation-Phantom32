@@ -10,9 +10,13 @@ static uint32_t m0945_count = 0;
 static uint32_t m0945_errors = 0;
 
 static void m0945_run(void *) {
-  m0945_count = 0; m0945_errors = 0;
+  m0945_count = 0;
+  m0945_errors = 0;
   while (m0945_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0945_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0945_run(void *) {
 }
 
 static bool m0945_start(const String &q) {
-  if (m0945_running) return false;
+  if (m0945_running)
+    return false;
   m0945_running = true;
   xTaskCreate(m0945_run, "wifi_state_monitor", 4096, nullptr, 5, &m0945_task);
   return true;
 }
 
-static void m0945_stop() { m0945_running = false; }
+static void m0945_stop() {
+  m0945_running = false;
+}
 
 static void m0945_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0945_routes() {
   });
   server.on("/api/wifi state monitor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0945_running?1:0) +
-      ",\"count\":" + String(m0945_count) +
-      ",\"errors\":" + String(m0945_errors) + "}");
+                "{\"running\":" + String(m0945_running ? 1 : 0) + ",\"count\":" +
+                    String(m0945_count) + ",\"errors\":" + String(m0945_errors) + "}");
   });
 }

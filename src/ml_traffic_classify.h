@@ -10,9 +10,13 @@ static uint32_t mtc_count = 0;
 static uint32_t mtc_errors = 0;
 
 static void mtc_run(void *) {
-  mtc_count = 0; mtc_errors = 0;
+  mtc_count = 0;
+  mtc_errors = 0;
   while (mtc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mtc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mtc_run(void *) {
 }
 
 static bool mtc_start(const String &q) {
-  if (mtc_running) return false;
+  if (mtc_running)
+    return false;
   mtc_running = true;
   xTaskCreate(mtc_run, "ml_traffic_classify", 4096, nullptr, 5, &mtc_task);
   return true;
 }
 
-static void mtc_stop() { mtc_running = false; }
+static void mtc_stop() {
+  mtc_running = false;
+}
 
 static void mtc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mtc_routes() {
   });
   server.on("/api/ml traffic classify/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mtc_running?1:0) +
-      ",\"count\":" + String(mtc_count) +
-      ",\"errors\":" + String(mtc_errors) + "}");
+                "{\"running\":" + String(mtc_running ? 1 : 0) + ",\"count\":" + String(mtc_count) +
+                    ",\"errors\":" + String(mtc_errors) + "}");
   });
 }

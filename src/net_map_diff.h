@@ -10,9 +10,13 @@ static uint32_t m0732_count = 0;
 static uint32_t m0732_errors = 0;
 
 static void m0732_run(void *) {
-  m0732_count = 0; m0732_errors = 0;
+  m0732_count = 0;
+  m0732_errors = 0;
   while (m0732_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0732_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0732_run(void *) {
 }
 
 static bool m0732_start(const String &q) {
-  if (m0732_running) return false;
+  if (m0732_running)
+    return false;
   m0732_running = true;
   xTaskCreate(m0732_run, "net_map_diff", 4096, nullptr, 5, &m0732_task);
   return true;
 }
 
-static void m0732_stop() { m0732_running = false; }
+static void m0732_stop() {
+  m0732_running = false;
+}
 
 static void m0732_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0732_routes() {
   });
   server.on("/api/net map diff/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0732_running?1:0) +
-      ",\"count\":" + String(m0732_count) +
-      ",\"errors\":" + String(m0732_errors) + "}");
+                "{\"running\":" + String(m0732_running ? 1 : 0) + ",\"count\":" +
+                    String(m0732_count) + ",\"errors\":" + String(m0732_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t fc_count = 0;
 static uint32_t fc_errors = 0;
 
 static void fc_run(void *) {
-  fc_count = 0; fc_errors = 0;
+  fc_count = 0;
+  fc_errors = 0;
   while (fc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fc_run(void *) {
 }
 
 static bool fc_start(const String &q) {
-  if (fc_running) return false;
+  if (fc_running)
+    return false;
   fc_running = true;
   xTaskCreate(fc_run, "forensic_compare", 4096, nullptr, 5, &fc_task);
   return true;
 }
 
-static void fc_stop() { fc_running = false; }
+static void fc_stop() {
+  fc_running = false;
+}
 
 static void fc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fc_routes() {
   });
   server.on("/api/forensic compare/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fc_running?1:0) +
-      ",\"count\":" + String(fc_count) +
-      ",\"errors\":" + String(fc_errors) + "}");
+                "{\"running\":" + String(fc_running ? 1 : 0) + ",\"count\":" + String(fc_count) +
+                    ",\"errors\":" + String(fc_errors) + "}");
   });
 }

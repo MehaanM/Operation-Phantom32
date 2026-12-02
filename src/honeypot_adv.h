@@ -10,9 +10,13 @@ static uint32_t ha_count = 0;
 static uint32_t ha_errors = 0;
 
 static void ha_run(void *) {
-  ha_count = 0; ha_errors = 0;
+  ha_count = 0;
+  ha_errors = 0;
   while (ha_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ha_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ha_run(void *) {
 }
 
 static bool ha_start(const String &q) {
-  if (ha_running) return false;
+  if (ha_running)
+    return false;
   ha_running = true;
   xTaskCreate(ha_run, "honeypot_adv", 4096, nullptr, 5, &ha_task);
   return true;
 }
 
-static void ha_stop() { ha_running = false; }
+static void ha_stop() {
+  ha_running = false;
+}
 
 static void ha_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ha_routes() {
   });
   server.on("/api/honeypot adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ha_running?1:0) +
-      ",\"count\":" + String(ha_count) +
-      ",\"errors\":" + String(ha_errors) + "}");
+                "{\"running\":" + String(ha_running ? 1 : 0) + ",\"count\":" + String(ha_count) +
+                    ",\"errors\":" + String(ha_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t mci_count = 0;
 static uint32_t mci_errors = 0;
 
 static void mci_run(void *) {
-  mci_count = 0; mci_errors = 0;
+  mci_count = 0;
+  mci_errors = 0;
   while (mci_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mci_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mci_run(void *) {
 }
 
 static bool mci_start(const String &q) {
-  if (mci_running) return false;
+  if (mci_running)
+    return false;
   mci_running = true;
   xTaskCreate(mci_run, "mesh_config_inject", 4096, nullptr, 5, &mci_task);
   return true;
 }
 
-static void mci_stop() { mci_running = false; }
+static void mci_stop() {
+  mci_running = false;
+}
 
 static void mci_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mci_routes() {
   });
   server.on("/api/mesh config inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mci_running?1:0) +
-      ",\"count\":" + String(mci_count) +
-      ",\"errors\":" + String(mci_errors) + "}");
+                "{\"running\":" + String(mci_running ? 1 : 0) + ",\"count\":" + String(mci_count) +
+                    ",\"errors\":" + String(mci_errors) + "}");
   });
 }

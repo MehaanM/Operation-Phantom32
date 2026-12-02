@@ -10,9 +10,13 @@ static uint32_t tbs_count = 0;
 static uint32_t tbs_errors = 0;
 
 static void tbs_run(void *) {
-  tbs_count = 0; tbs_errors = 0;
+  tbs_count = 0;
+  tbs_errors = 0;
   while (tbs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tbs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tbs_run(void *) {
 }
 
 static bool tbs_start(const String &q) {
-  if (tbs_running) return false;
+  if (tbs_running)
+    return false;
   tbs_running = true;
   xTaskCreate(tbs_run, "tx_bf_sniffer", 4096, nullptr, 5, &tbs_task);
   return true;
 }
 
-static void tbs_stop() { tbs_running = false; }
+static void tbs_stop() {
+  tbs_running = false;
+}
 
 static void tbs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tbs_routes() {
   });
   server.on("/api/tx bf sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tbs_running?1:0) +
-      ",\"count\":" + String(tbs_count) +
-      ",\"errors\":" + String(tbs_errors) + "}");
+                "{\"running\":" + String(tbs_running ? 1 : 0) + ",\"count\":" + String(tbs_count) +
+                    ",\"errors\":" + String(tbs_errors) + "}");
   });
 }

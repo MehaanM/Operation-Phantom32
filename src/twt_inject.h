@@ -10,9 +10,13 @@ static uint32_t ti1_count = 0;
 static uint32_t ti1_errors = 0;
 
 static void ti1_run(void *) {
-  ti1_count = 0; ti1_errors = 0;
+  ti1_count = 0;
+  ti1_errors = 0;
   while (ti1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ti1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ti1_run(void *) {
 }
 
 static bool ti1_start(const String &q) {
-  if (ti1_running) return false;
+  if (ti1_running)
+    return false;
   ti1_running = true;
   xTaskCreate(ti1_run, "twt_inject", 4096, nullptr, 5, &ti1_task);
   return true;
 }
 
-static void ti1_stop() { ti1_running = false; }
+static void ti1_stop() {
+  ti1_running = false;
+}
 
 static void ti1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ti1_routes() {
   });
   server.on("/api/twt inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ti1_running?1:0) +
-      ",\"count\":" + String(ti1_count) +
-      ",\"errors\":" + String(ti1_errors) + "}");
+                "{\"running\":" + String(ti1_running ? 1 : 0) + ",\"count\":" + String(ti1_count) +
+                    ",\"errors\":" + String(ti1_errors) + "}");
   });
 }

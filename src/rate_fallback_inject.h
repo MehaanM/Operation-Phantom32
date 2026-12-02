@@ -10,9 +10,13 @@ static uint32_t rfi_count = 0;
 static uint32_t rfi_errors = 0;
 
 static void rfi_run(void *) {
-  rfi_count = 0; rfi_errors = 0;
+  rfi_count = 0;
+  rfi_errors = 0;
   while (rfi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rfi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rfi_run(void *) {
 }
 
 static bool rfi_start(const String &q) {
-  if (rfi_running) return false;
+  if (rfi_running)
+    return false;
   rfi_running = true;
   xTaskCreate(rfi_run, "rate_fallback_inject", 4096, nullptr, 5, &rfi_task);
   return true;
 }
 
-static void rfi_stop() { rfi_running = false; }
+static void rfi_stop() {
+  rfi_running = false;
+}
 
 static void rfi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rfi_routes() {
   });
   server.on("/api/rate fallback inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rfi_running?1:0) +
-      ",\"count\":" + String(rfi_count) +
-      ",\"errors\":" + String(rfi_errors) + "}");
+                "{\"running\":" + String(rfi_running ? 1 : 0) + ",\"count\":" + String(rfi_count) +
+                    ",\"errors\":" + String(rfi_errors) + "}");
   });
 }

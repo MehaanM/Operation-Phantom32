@@ -10,9 +10,13 @@ static uint32_t ws_count = 0;
 static uint32_t ws_errors = 0;
 
 static void ws_run(void *) {
-  ws_count = 0; ws_errors = 0;
+  ws_count = 0;
+  ws_errors = 0;
   while (ws_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ws_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ws_run(void *) {
 }
 
 static bool ws_start(const String &q) {
-  if (ws_running) return false;
+  if (ws_running)
+    return false;
   ws_running = true;
   xTaskCreate(ws_run, "wifiaware_scan", 4096, nullptr, 5, &ws_task);
   return true;
 }
 
-static void ws_stop() { ws_running = false; }
+static void ws_stop() {
+  ws_running = false;
+}
 
 static void ws_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ws_routes() {
   });
   server.on("/api/wifiaware scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ws_running?1:0) +
-      ",\"count\":" + String(ws_count) +
-      ",\"errors\":" + String(ws_errors) + "}");
+                "{\"running\":" + String(ws_running ? 1 : 0) + ",\"count\":" + String(ws_count) +
+                    ",\"errors\":" + String(ws_errors) + "}");
   });
 }

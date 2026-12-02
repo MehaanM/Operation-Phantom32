@@ -10,9 +10,13 @@ static uint32_t m0815_count = 0;
 static uint32_t m0815_errors = 0;
 
 static void m0815_run(void *) {
-  m0815_count = 0; m0815_errors = 0;
+  m0815_count = 0;
+  m0815_errors = 0;
   while (m0815_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0815_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0815_run(void *) {
 }
 
 static bool m0815_start(const String &q) {
-  if (m0815_running) return false;
+  if (m0815_running)
+    return false;
   m0815_running = true;
   xTaskCreate(m0815_run, "thread_scan", 4096, nullptr, 5, &m0815_task);
   return true;
 }
 
-static void m0815_stop() { m0815_running = false; }
+static void m0815_stop() {
+  m0815_running = false;
+}
 
 static void m0815_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0815_routes() {
   });
   server.on("/api/thread scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0815_running?1:0) +
-      ",\"count\":" + String(m0815_count) +
-      ",\"errors\":" + String(m0815_errors) + "}");
+                "{\"running\":" + String(m0815_running ? 1 : 0) + ",\"count\":" +
+                    String(m0815_count) + ",\"errors\":" + String(m0815_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t hc_count = 0;
 static uint32_t hc_errors = 0;
 
 static void hc_run(void *) {
-  hc_count = 0; hc_errors = 0;
+  hc_count = 0;
+  hc_errors = 0;
   while (hc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hc_run(void *) {
 }
 
 static bool hc_start(const String &q) {
-  if (hc_running) return false;
+  if (hc_running)
+    return false;
   hc_running = true;
   xTaskCreate(hc_run, "http_capture", 4096, nullptr, 5, &hc_task);
   return true;
 }
 
-static void hc_stop() { hc_running = false; }
+static void hc_stop() {
+  hc_running = false;
+}
 
 static void hc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hc_routes() {
   });
   server.on("/api/http capture/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hc_running?1:0) +
-      ",\"count\":" + String(hc_count) +
-      ",\"errors\":" + String(hc_errors) + "}");
+                "{\"running\":" + String(hc_running ? 1 : 0) + ",\"count\":" + String(hc_count) +
+                    ",\"errors\":" + String(hc_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t dpb_count = 0;
 static uint32_t dpb_errors = 0;
 
 static void dpb_run(void *) {
-  dpb_count = 0; dpb_errors = 0;
+  dpb_count = 0;
+  dpb_errors = 0;
   while (dpb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dpb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dpb_run(void *) {
 }
 
 static bool dpb_start(const String &q) {
-  if (dpb_running) return false;
+  if (dpb_running)
+    return false;
   dpb_running = true;
   xTaskCreate(dpb_run, "deauth_pmf_bypass", 4096, nullptr, 5, &dpb_task);
   return true;
 }
 
-static void dpb_stop() { dpb_running = false; }
+static void dpb_stop() {
+  dpb_running = false;
+}
 
 static void dpb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dpb_routes() {
   });
   server.on("/api/deauth pmf bypass/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dpb_running?1:0) +
-      ",\"count\":" + String(dpb_count) +
-      ",\"errors\":" + String(dpb_errors) + "}");
+                "{\"running\":" + String(dpb_running ? 1 : 0) + ",\"count\":" + String(dpb_count) +
+                    ",\"errors\":" + String(dpb_errors) + "}");
   });
 }

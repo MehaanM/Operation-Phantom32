@@ -10,9 +10,13 @@ static uint32_t rs_count = 0;
 static uint32_t rs_errors = 0;
 
 static void rs_run(void *) {
-  rs_count = 0; rs_errors = 0;
+  rs_count = 0;
+  rs_errors = 0;
   while (rs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rs_run(void *) {
 }
 
 static bool rs_start(const String &q) {
-  if (rs_running) return false;
+  if (rs_running)
+    return false;
   rs_running = true;
   xTaskCreate(rs_run, "rts_spoof", 4096, nullptr, 5, &rs_task);
   return true;
 }
 
-static void rs_stop() { rs_running = false; }
+static void rs_stop() {
+  rs_running = false;
+}
 
 static void rs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rs_routes() {
   });
   server.on("/api/rts spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rs_running?1:0) +
-      ",\"count\":" + String(rs_count) +
-      ",\"errors\":" + String(rs_errors) + "}");
+                "{\"running\":" + String(rs_running ? 1 : 0) + ",\"count\":" + String(rs_count) +
+                    ",\"errors\":" + String(rs_errors) + "}");
   });
 }

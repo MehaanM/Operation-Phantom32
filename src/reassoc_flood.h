@@ -10,9 +10,13 @@ static uint32_t m0603_count = 0;
 static uint32_t m0603_errors = 0;
 
 static void m0603_run(void *) {
-  m0603_count = 0; m0603_errors = 0;
+  m0603_count = 0;
+  m0603_errors = 0;
   while (m0603_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0603_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0603_run(void *) {
 }
 
 static bool m0603_start(const String &q) {
-  if (m0603_running) return false;
+  if (m0603_running)
+    return false;
   m0603_running = true;
   xTaskCreate(m0603_run, "reassoc_flood", 4096, nullptr, 5, &m0603_task);
   return true;
 }
 
-static void m0603_stop() { m0603_running = false; }
+static void m0603_stop() {
+  m0603_running = false;
+}
 
 static void m0603_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0603_routes() {
   });
   server.on("/api/reassoc flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0603_running?1:0) +
-      ",\"count\":" + String(m0603_count) +
-      ",\"errors\":" + String(m0603_errors) + "}");
+                "{\"running\":" + String(m0603_running ? 1 : 0) + ",\"count\":" +
+                    String(m0603_count) + ",\"errors\":" + String(m0603_errors) + "}");
   });
 }

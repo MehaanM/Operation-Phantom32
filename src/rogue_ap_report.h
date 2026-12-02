@@ -10,9 +10,13 @@ static uint32_t m0927_count = 0;
 static uint32_t m0927_errors = 0;
 
 static void m0927_run(void *) {
-  m0927_count = 0; m0927_errors = 0;
+  m0927_count = 0;
+  m0927_errors = 0;
   while (m0927_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0927_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0927_run(void *) {
 }
 
 static bool m0927_start(const String &q) {
-  if (m0927_running) return false;
+  if (m0927_running)
+    return false;
   m0927_running = true;
   xTaskCreate(m0927_run, "rogue_ap_report", 4096, nullptr, 5, &m0927_task);
   return true;
 }
 
-static void m0927_stop() { m0927_running = false; }
+static void m0927_stop() {
+  m0927_running = false;
+}
 
 static void m0927_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0927_routes() {
   });
   server.on("/api/rogue ap report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0927_running?1:0) +
-      ",\"count\":" + String(m0927_count) +
-      ",\"errors\":" + String(m0927_errors) + "}");
+                "{\"running\":" + String(m0927_running ? 1 : 0) + ",\"count\":" +
+                    String(m0927_count) + ",\"errors\":" + String(m0927_errors) + "}");
   });
 }

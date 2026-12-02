@@ -10,9 +10,13 @@ static uint32_t bti_count = 0;
 static uint32_t bti_errors = 0;
 
 static void bti_run(void *) {
-  bti_count = 0; bti_errors = 0;
+  bti_count = 0;
+  bti_errors = 0;
   while (bti_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bti_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bti_run(void *) {
 }
 
 static bool bti_start(const String &q) {
-  if (bti_running) return false;
+  if (bti_running)
+    return false;
   bti_running = true;
   xTaskCreate(bti_run, "bss_tm_inject", 4096, nullptr, 5, &bti_task);
   return true;
 }
 
-static void bti_stop() { bti_running = false; }
+static void bti_stop() {
+  bti_running = false;
+}
 
 static void bti_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bti_routes() {
   });
   server.on("/api/bss tm inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bti_running?1:0) +
-      ",\"count\":" + String(bti_count) +
-      ",\"errors\":" + String(bti_errors) + "}");
+                "{\"running\":" + String(bti_running ? 1 : 0) + ",\"count\":" + String(bti_count) +
+                    ",\"errors\":" + String(bti_errors) + "}");
   });
 }

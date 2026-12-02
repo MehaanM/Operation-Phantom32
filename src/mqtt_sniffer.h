@@ -10,9 +10,13 @@ static uint32_t ms1_count = 0;
 static uint32_t ms1_errors = 0;
 
 static void ms1_run(void *) {
-  ms1_count = 0; ms1_errors = 0;
+  ms1_count = 0;
+  ms1_errors = 0;
   while (ms1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ms1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ms1_run(void *) {
 }
 
 static bool ms1_start(const String &q) {
-  if (ms1_running) return false;
+  if (ms1_running)
+    return false;
   ms1_running = true;
   xTaskCreate(ms1_run, "mqtt_sniffer", 4096, nullptr, 5, &ms1_task);
   return true;
 }
 
-static void ms1_stop() { ms1_running = false; }
+static void ms1_stop() {
+  ms1_running = false;
+}
 
 static void ms1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ms1_routes() {
   });
   server.on("/api/mqtt sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ms1_running?1:0) +
-      ",\"count\":" + String(ms1_count) +
-      ",\"errors\":" + String(ms1_errors) + "}");
+                "{\"running\":" + String(ms1_running ? 1 : 0) + ",\"count\":" + String(ms1_count) +
+                    ",\"errors\":" + String(ms1_errors) + "}");
   });
 }

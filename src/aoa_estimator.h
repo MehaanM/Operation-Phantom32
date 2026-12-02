@@ -10,9 +10,13 @@ static uint32_t ae1_count = 0;
 static uint32_t ae1_errors = 0;
 
 static void ae1_run(void *) {
-  ae1_count = 0; ae1_errors = 0;
+  ae1_count = 0;
+  ae1_errors = 0;
   while (ae1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ae1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ae1_run(void *) {
 }
 
 static bool ae1_start(const String &q) {
-  if (ae1_running) return false;
+  if (ae1_running)
+    return false;
   ae1_running = true;
   xTaskCreate(ae1_run, "aoa_estimator", 4096, nullptr, 5, &ae1_task);
   return true;
 }
 
-static void ae1_stop() { ae1_running = false; }
+static void ae1_stop() {
+  ae1_running = false;
+}
 
 static void ae1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ae1_routes() {
   });
   server.on("/api/aoa estimator/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ae1_running?1:0) +
-      ",\"count\":" + String(ae1_count) +
-      ",\"errors\":" + String(ae1_errors) + "}");
+                "{\"running\":" + String(ae1_running ? 1 : 0) + ",\"count\":" + String(ae1_count) +
+                    ",\"errors\":" + String(ae1_errors) + "}");
   });
 }

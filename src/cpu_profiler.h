@@ -10,9 +10,13 @@ static uint32_t m0944_count = 0;
 static uint32_t m0944_errors = 0;
 
 static void m0944_run(void *) {
-  m0944_count = 0; m0944_errors = 0;
+  m0944_count = 0;
+  m0944_errors = 0;
   while (m0944_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0944_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0944_run(void *) {
 }
 
 static bool m0944_start(const String &q) {
-  if (m0944_running) return false;
+  if (m0944_running)
+    return false;
   m0944_running = true;
   xTaskCreate(m0944_run, "cpu_profiler", 4096, nullptr, 5, &m0944_task);
   return true;
 }
 
-static void m0944_stop() { m0944_running = false; }
+static void m0944_stop() {
+  m0944_running = false;
+}
 
 static void m0944_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0944_routes() {
   });
   server.on("/api/cpu profiler/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0944_running?1:0) +
-      ",\"count\":" + String(m0944_count) +
-      ",\"errors\":" + String(m0944_errors) + "}");
+                "{\"running\":" + String(m0944_running ? 1 : 0) + ",\"count\":" +
+                    String(m0944_count) + ",\"errors\":" + String(m0944_errors) + "}");
   });
 }

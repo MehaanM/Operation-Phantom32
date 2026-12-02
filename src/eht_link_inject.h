@@ -10,9 +10,13 @@ static uint32_t eli_count = 0;
 static uint32_t eli_errors = 0;
 
 static void eli_run(void *) {
-  eli_count = 0; eli_errors = 0;
+  eli_count = 0;
+  eli_errors = 0;
   while (eli_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     eli_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void eli_run(void *) {
 }
 
 static bool eli_start(const String &q) {
-  if (eli_running) return false;
+  if (eli_running)
+    return false;
   eli_running = true;
   xTaskCreate(eli_run, "eht_link_inject", 4096, nullptr, 5, &eli_task);
   return true;
 }
 
-static void eli_stop() { eli_running = false; }
+static void eli_stop() {
+  eli_running = false;
+}
 
 static void eli_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void eli_routes() {
   });
   server.on("/api/eht link inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(eli_running?1:0) +
-      ",\"count\":" + String(eli_count) +
-      ",\"errors\":" + String(eli_errors) + "}");
+                "{\"running\":" + String(eli_running ? 1 : 0) + ",\"count\":" + String(eli_count) +
+                    ",\"errors\":" + String(eli_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t bt_count = 0;
 static uint32_t bt_errors = 0;
 
 static void bt_run(void *) {
-  bt_count = 0; bt_errors = 0;
+  bt_count = 0;
+  bt_errors = 0;
   while (bt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bt_run(void *) {
 }
 
 static bool bt_start(const String &q) {
-  if (bt_running) return false;
+  if (bt_running)
+    return false;
   bt_running = true;
   xTaskCreate(bt_run, "beacon_timing", 4096, nullptr, 5, &bt_task);
   return true;
 }
 
-static void bt_stop() { bt_running = false; }
+static void bt_stop() {
+  bt_running = false;
+}
 
 static void bt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bt_routes() {
   });
   server.on("/api/beacon timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bt_running?1:0) +
-      ",\"count\":" + String(bt_count) +
-      ",\"errors\":" + String(bt_errors) + "}");
+                "{\"running\":" + String(bt_running ? 1 : 0) + ",\"count\":" + String(bt_count) +
+                    ",\"errors\":" + String(bt_errors) + "}");
   });
 }

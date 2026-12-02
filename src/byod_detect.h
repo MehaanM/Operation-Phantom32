@@ -10,9 +10,13 @@ static uint32_t bd_count = 0;
 static uint32_t bd_errors = 0;
 
 static void bd_run(void *) {
-  bd_count = 0; bd_errors = 0;
+  bd_count = 0;
+  bd_errors = 0;
   while (bd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bd_run(void *) {
 }
 
 static bool bd_start(const String &q) {
-  if (bd_running) return false;
+  if (bd_running)
+    return false;
   bd_running = true;
   xTaskCreate(bd_run, "byod_detect", 4096, nullptr, 5, &bd_task);
   return true;
 }
 
-static void bd_stop() { bd_running = false; }
+static void bd_stop() {
+  bd_running = false;
+}
 
 static void bd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bd_routes() {
   });
   server.on("/api/byod detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bd_running?1:0) +
-      ",\"count\":" + String(bd_count) +
-      ",\"errors\":" + String(bd_errors) + "}");
+                "{\"running\":" + String(bd_running ? 1 : 0) + ",\"count\":" + String(bd_count) +
+                    ",\"errors\":" + String(bd_errors) + "}");
   });
 }

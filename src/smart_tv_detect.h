@@ -10,9 +10,13 @@ static uint32_t m0792_count = 0;
 static uint32_t m0792_errors = 0;
 
 static void m0792_run(void *) {
-  m0792_count = 0; m0792_errors = 0;
+  m0792_count = 0;
+  m0792_errors = 0;
   while (m0792_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0792_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0792_run(void *) {
 }
 
 static bool m0792_start(const String &q) {
-  if (m0792_running) return false;
+  if (m0792_running)
+    return false;
   m0792_running = true;
   xTaskCreate(m0792_run, "smart_tv_detect", 4096, nullptr, 5, &m0792_task);
   return true;
 }
 
-static void m0792_stop() { m0792_running = false; }
+static void m0792_stop() {
+  m0792_running = false;
+}
 
 static void m0792_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0792_routes() {
   });
   server.on("/api/smart tv detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0792_running?1:0) +
-      ",\"count\":" + String(m0792_count) +
-      ",\"errors\":" + String(m0792_errors) + "}");
+                "{\"running\":" + String(m0792_running ? 1 : 0) + ",\"count\":" +
+                    String(m0792_count) + ",\"errors\":" + String(m0792_errors) + "}");
   });
 }

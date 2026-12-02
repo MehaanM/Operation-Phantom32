@@ -10,9 +10,13 @@ static uint32_t mi4_count = 0;
 static uint32_t mi4_errors = 0;
 
 static void mi4_run(void *) {
-  mi4_count = 0; mi4_errors = 0;
+  mi4_count = 0;
+  mi4_errors = 0;
   while (mi4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mi4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mi4_run(void *) {
 }
 
 static bool mi4_start(const String &q) {
-  if (mi4_running) return false;
+  if (mi4_running)
+    return false;
   mi4_running = true;
   xTaskCreate(mi4_run, "mbus_inject", 4096, nullptr, 5, &mi4_task);
   return true;
 }
 
-static void mi4_stop() { mi4_running = false; }
+static void mi4_stop() {
+  mi4_running = false;
+}
 
 static void mi4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mi4_routes() {
   });
   server.on("/api/mbus inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mi4_running?1:0) +
-      ",\"count\":" + String(mi4_count) +
-      ",\"errors\":" + String(mi4_errors) + "}");
+                "{\"running\":" + String(mi4_running ? 1 : 0) + ",\"count\":" + String(mi4_count) +
+                    ",\"errors\":" + String(mi4_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t do_count = 0;
 static uint32_t do_errors = 0;
 
 static void do_run(void *) {
-  do_count = 0; do_errors = 0;
+  do_count = 0;
+  do_errors = 0;
   while (do_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     do_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void do_run(void *) {
 }
 
 static bool do_start(const String &q) {
-  if (do_running) return false;
+  if (do_running)
+    return false;
   do_running = true;
   xTaskCreate(do_run, "display_oled", 4096, nullptr, 5, &do_task);
   return true;
 }
 
-static void do_stop() { do_running = false; }
+static void do_stop() {
+  do_running = false;
+}
 
 static void do_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void do_routes() {
   });
   server.on("/api/display oled/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(do_running?1:0) +
-      ",\"count\":" + String(do_count) +
-      ",\"errors\":" + String(do_errors) + "}");
+                "{\"running\":" + String(do_running ? 1 : 0) + ",\"count\":" + String(do_count) +
+                    ",\"errors\":" + String(do_errors) + "}");
   });
 }

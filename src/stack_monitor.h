@@ -10,9 +10,13 @@ static uint32_t m0943_count = 0;
 static uint32_t m0943_errors = 0;
 
 static void m0943_run(void *) {
-  m0943_count = 0; m0943_errors = 0;
+  m0943_count = 0;
+  m0943_errors = 0;
   while (m0943_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0943_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0943_run(void *) {
 }
 
 static bool m0943_start(const String &q) {
-  if (m0943_running) return false;
+  if (m0943_running)
+    return false;
   m0943_running = true;
   xTaskCreate(m0943_run, "stack_monitor", 4096, nullptr, 5, &m0943_task);
   return true;
 }
 
-static void m0943_stop() { m0943_running = false; }
+static void m0943_stop() {
+  m0943_running = false;
+}
 
 static void m0943_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0943_routes() {
   });
   server.on("/api/stack monitor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0943_running?1:0) +
-      ",\"count\":" + String(m0943_count) +
-      ",\"errors\":" + String(m0943_errors) + "}");
+                "{\"running\":" + String(m0943_running ? 1 : 0) + ",\"count\":" +
+                    String(m0943_count) + ",\"errors\":" + String(m0943_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0850_count = 0;
 static uint32_t m0850_errors = 0;
 
 static void m0850_run(void *) {
-  m0850_count = 0; m0850_errors = 0;
+  m0850_count = 0;
+  m0850_errors = 0;
   while (m0850_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0850_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0850_run(void *) {
 }
 
 static bool m0850_start(const String &q) {
-  if (m0850_running) return false;
+  if (m0850_running)
+    return false;
   m0850_running = true;
   xTaskCreate(m0850_run, "zigbee_cluster_scan", 4096, nullptr, 5, &m0850_task);
   return true;
 }
 
-static void m0850_stop() { m0850_running = false; }
+static void m0850_stop() {
+  m0850_running = false;
+}
 
 static void m0850_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0850_routes() {
   });
   server.on("/api/zigbee cluster scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0850_running?1:0) +
-      ",\"count\":" + String(m0850_count) +
-      ",\"errors\":" + String(m0850_errors) + "}");
+                "{\"running\":" + String(m0850_running ? 1 : 0) + ",\"count\":" +
+                    String(m0850_count) + ",\"errors\":" + String(m0850_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ui_count = 0;
 static uint32_t ui_errors = 0;
 
 static void ui_run(void *) {
-  ui_count = 0; ui_errors = 0;
+  ui_count = 0;
+  ui_errors = 0;
   while (ui_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ui_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ui_run(void *) {
 }
 
 static bool ui_start(const String &q) {
-  if (ui_running) return false;
+  if (ui_running)
+    return false;
   ui_running = true;
   xTaskCreate(ui_run, "uart_inject", 4096, nullptr, 5, &ui_task);
   return true;
 }
 
-static void ui_stop() { ui_running = false; }
+static void ui_stop() {
+  ui_running = false;
+}
 
 static void ui_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ui_routes() {
   });
   server.on("/api/uart inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ui_running?1:0) +
-      ",\"count\":" + String(ui_count) +
-      ",\"errors\":" + String(ui_errors) + "}");
+                "{\"running\":" + String(ui_running ? 1 : 0) + ",\"count\":" + String(ui_count) +
+                    ",\"errors\":" + String(ui_errors) + "}");
   });
 }

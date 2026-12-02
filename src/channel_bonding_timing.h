@@ -10,9 +10,13 @@ static uint32_t cbt_count = 0;
 static uint32_t cbt_errors = 0;
 
 static void cbt_run(void *) {
-  cbt_count = 0; cbt_errors = 0;
+  cbt_count = 0;
+  cbt_errors = 0;
   while (cbt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cbt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cbt_run(void *) {
 }
 
 static bool cbt_start(const String &q) {
-  if (cbt_running) return false;
+  if (cbt_running)
+    return false;
   cbt_running = true;
   xTaskCreate(cbt_run, "channel_bonding_timing", 4096, nullptr, 5, &cbt_task);
   return true;
 }
 
-static void cbt_stop() { cbt_running = false; }
+static void cbt_stop() {
+  cbt_running = false;
+}
 
 static void cbt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cbt_routes() {
   });
   server.on("/api/channel bonding timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cbt_running?1:0) +
-      ",\"count\":" + String(cbt_count) +
-      ",\"errors\":" + String(cbt_errors) + "}");
+                "{\"running\":" + String(cbt_running ? 1 : 0) + ",\"count\":" + String(cbt_count) +
+                    ",\"errors\":" + String(cbt_errors) + "}");
   });
 }

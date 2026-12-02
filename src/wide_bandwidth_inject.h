@@ -10,9 +10,13 @@ static uint32_t m0647_count = 0;
 static uint32_t m0647_errors = 0;
 
 static void m0647_run(void *) {
-  m0647_count = 0; m0647_errors = 0;
+  m0647_count = 0;
+  m0647_errors = 0;
   while (m0647_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0647_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0647_run(void *) {
 }
 
 static bool m0647_start(const String &q) {
-  if (m0647_running) return false;
+  if (m0647_running)
+    return false;
   m0647_running = true;
   xTaskCreate(m0647_run, "wide_bandwidth_inject", 4096, nullptr, 5, &m0647_task);
   return true;
 }
 
-static void m0647_stop() { m0647_running = false; }
+static void m0647_stop() {
+  m0647_running = false;
+}
 
 static void m0647_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0647_routes() {
   });
   server.on("/api/wide bandwidth inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0647_running?1:0) +
-      ",\"count\":" + String(m0647_count) +
-      ",\"errors\":" + String(m0647_errors) + "}");
+                "{\"running\":" + String(m0647_running ? 1 : 0) + ",\"count\":" +
+                    String(m0647_count) + ",\"errors\":" + String(m0647_errors) + "}");
   });
 }

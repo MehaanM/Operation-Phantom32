@@ -10,9 +10,13 @@ static uint32_t ks_count = 0;
 static uint32_t ks_errors = 0;
 
 static void ks_run(void *) {
-  ks_count = 0; ks_errors = 0;
+  ks_count = 0;
+  ks_errors = 0;
   while (ks_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ks_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ks_run(void *) {
 }
 
 static bool ks_start(const String &q) {
-  if (ks_running) return false;
+  if (ks_running)
+    return false;
   ks_running = true;
   xTaskCreate(ks_run, "knx_sniffer", 4096, nullptr, 5, &ks_task);
   return true;
 }
 
-static void ks_stop() { ks_running = false; }
+static void ks_stop() {
+  ks_running = false;
+}
 
 static void ks_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ks_routes() {
   });
   server.on("/api/knx sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ks_running?1:0) +
-      ",\"count\":" + String(ks_count) +
-      ",\"errors\":" + String(ks_errors) + "}");
+                "{\"running\":" + String(ks_running ? 1 : 0) + ",\"count\":" + String(ks_count) +
+                    ",\"errors\":" + String(ks_errors) + "}");
   });
 }

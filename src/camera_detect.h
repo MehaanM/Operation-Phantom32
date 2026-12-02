@@ -10,9 +10,13 @@ static uint32_t m0790_count = 0;
 static uint32_t m0790_errors = 0;
 
 static void m0790_run(void *) {
-  m0790_count = 0; m0790_errors = 0;
+  m0790_count = 0;
+  m0790_errors = 0;
   while (m0790_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0790_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0790_run(void *) {
 }
 
 static bool m0790_start(const String &q) {
-  if (m0790_running) return false;
+  if (m0790_running)
+    return false;
   m0790_running = true;
   xTaskCreate(m0790_run, "camera_detect", 4096, nullptr, 5, &m0790_task);
   return true;
 }
 
-static void m0790_stop() { m0790_running = false; }
+static void m0790_stop() {
+  m0790_running = false;
+}
 
 static void m0790_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0790_routes() {
   });
   server.on("/api/camera detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0790_running?1:0) +
-      ",\"count\":" + String(m0790_count) +
-      ",\"errors\":" + String(m0790_errors) + "}");
+                "{\"running\":" + String(m0790_running ? 1 : 0) + ",\"count\":" +
+                    String(m0790_count) + ",\"errors\":" + String(m0790_errors) + "}");
   });
 }

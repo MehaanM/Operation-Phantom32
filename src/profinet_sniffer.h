@@ -10,9 +10,13 @@ static uint32_t ps2_count = 0;
 static uint32_t ps2_errors = 0;
 
 static void ps2_run(void *) {
-  ps2_count = 0; ps2_errors = 0;
+  ps2_count = 0;
+  ps2_errors = 0;
   while (ps2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ps2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ps2_run(void *) {
 }
 
 static bool ps2_start(const String &q) {
-  if (ps2_running) return false;
+  if (ps2_running)
+    return false;
   ps2_running = true;
   xTaskCreate(ps2_run, "profinet_sniffer", 4096, nullptr, 5, &ps2_task);
   return true;
 }
 
-static void ps2_stop() { ps2_running = false; }
+static void ps2_stop() {
+  ps2_running = false;
+}
 
 static void ps2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ps2_routes() {
   });
   server.on("/api/profinet sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ps2_running?1:0) +
-      ",\"count\":" + String(ps2_count) +
-      ",\"errors\":" + String(ps2_errors) + "}");
+                "{\"running\":" + String(ps2_running ? 1 : 0) + ",\"count\":" + String(ps2_count) +
+                    ",\"errors\":" + String(ps2_errors) + "}");
   });
 }

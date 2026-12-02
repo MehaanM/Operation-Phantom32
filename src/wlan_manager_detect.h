@@ -10,9 +10,13 @@ static uint32_t m0787_count = 0;
 static uint32_t m0787_errors = 0;
 
 static void m0787_run(void *) {
-  m0787_count = 0; m0787_errors = 0;
+  m0787_count = 0;
+  m0787_errors = 0;
   while (m0787_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0787_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0787_run(void *) {
 }
 
 static bool m0787_start(const String &q) {
-  if (m0787_running) return false;
+  if (m0787_running)
+    return false;
   m0787_running = true;
   xTaskCreate(m0787_run, "wlan_manager_detect", 4096, nullptr, 5, &m0787_task);
   return true;
 }
 
-static void m0787_stop() { m0787_running = false; }
+static void m0787_stop() {
+  m0787_running = false;
+}
 
 static void m0787_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0787_routes() {
   });
   server.on("/api/wlan manager detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0787_running?1:0) +
-      ",\"count\":" + String(m0787_count) +
-      ",\"errors\":" + String(m0787_errors) + "}");
+                "{\"running\":" + String(m0787_running ? 1 : 0) + ",\"count\":" +
+                    String(m0787_count) + ",\"errors\":" + String(m0787_errors) + "}");
   });
 }

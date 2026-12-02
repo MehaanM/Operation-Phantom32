@@ -10,9 +10,13 @@ static uint32_t wsg_count = 0;
 static uint32_t wsg_errors = 0;
 
 static void wsg_run(void *) {
-  wsg_count = 0; wsg_errors = 0;
+  wsg_count = 0;
+  wsg_errors = 0;
   while (wsg_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsg_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsg_run(void *) {
 }
 
 static bool wsg_start(const String &q) {
-  if (wsg_running) return false;
+  if (wsg_running)
+    return false;
   wsg_running = true;
   xTaskCreate(wsg_run, "wifi_sensing_gesture", 4096, nullptr, 5, &wsg_task);
   return true;
 }
 
-static void wsg_stop() { wsg_running = false; }
+static void wsg_stop() {
+  wsg_running = false;
+}
 
 static void wsg_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsg_routes() {
   });
   server.on("/api/wifi sensing gesture/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsg_running?1:0) +
-      ",\"count\":" + String(wsg_count) +
-      ",\"errors\":" + String(wsg_errors) + "}");
+                "{\"running\":" + String(wsg_running ? 1 : 0) + ",\"count\":" + String(wsg_count) +
+                    ",\"errors\":" + String(wsg_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t rei_count = 0;
 static uint32_t rei_errors = 0;
 
 static void rei_run(void *) {
-  rei_count = 0; rei_errors = 0;
+  rei_count = 0;
+  rei_errors = 0;
   while (rei_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rei_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rei_run(void *) {
 }
 
 static bool rei_start(const String &q) {
-  if (rei_running) return false;
+  if (rei_running)
+    return false;
   rei_running = true;
   xTaskCreate(rei_run, "rf_emitter_id", 4096, nullptr, 5, &rei_task);
   return true;
 }
 
-static void rei_stop() { rei_running = false; }
+static void rei_stop() {
+  rei_running = false;
+}
 
 static void rei_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rei_routes() {
   });
   server.on("/api/rf emitter id/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rei_running?1:0) +
-      ",\"count\":" + String(rei_count) +
-      ",\"errors\":" + String(rei_errors) + "}");
+                "{\"running\":" + String(rei_running ? 1 : 0) + ",\"count\":" + String(rei_count) +
+                    ",\"errors\":" + String(rei_errors) + "}");
   });
 }

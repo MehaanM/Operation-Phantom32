@@ -10,9 +10,13 @@ static uint32_t c3_042_count = 0;
 static uint32_t c3_042_errors = 0;
 
 static void c3_042_run(void *) {
-  c3_042_count = 0; c3_042_errors = 0;
+  c3_042_count = 0;
+  c3_042_errors = 0;
   while (c3_042_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_042_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_042_run(void *) {
 }
 
 static bool c3_042_start(const String &q) {
-  if (c3_042_running) return false;
+  if (c3_042_running)
+    return false;
   c3_042_running = true;
   xTaskCreate(c3_042_run, "vrrp_inject", 4096, nullptr, 5, &c3_042_task);
   return true;
 }
 
-static void c3_042_stop() { c3_042_running = false; }
+static void c3_042_stop() {
+  c3_042_running = false;
+}
 
 static void c3_042_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_042_routes() {
   });
   server.on("/api/vrrp inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_042_running?1:0) +
-      ",\"count\":" + String(c3_042_count) +
-      ",\"errors\":" + String(c3_042_errors) + "}");
+                "{\"running\":" + String(c3_042_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_042_count) + ",\"errors\":" + String(c3_042_errors) + "}");
   });
 }

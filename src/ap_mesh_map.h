@@ -10,9 +10,13 @@ static uint32_t m0738_count = 0;
 static uint32_t m0738_errors = 0;
 
 static void m0738_run(void *) {
-  m0738_count = 0; m0738_errors = 0;
+  m0738_count = 0;
+  m0738_errors = 0;
   while (m0738_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0738_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0738_run(void *) {
 }
 
 static bool m0738_start(const String &q) {
-  if (m0738_running) return false;
+  if (m0738_running)
+    return false;
   m0738_running = true;
   xTaskCreate(m0738_run, "ap_mesh_map", 4096, nullptr, 5, &m0738_task);
   return true;
 }
 
-static void m0738_stop() { m0738_running = false; }
+static void m0738_stop() {
+  m0738_running = false;
+}
 
 static void m0738_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0738_routes() {
   });
   server.on("/api/ap mesh map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0738_running?1:0) +
-      ",\"count\":" + String(m0738_count) +
-      ",\"errors\":" + String(m0738_errors) + "}");
+                "{\"running\":" + String(m0738_running ? 1 : 0) + ",\"count\":" +
+                    String(m0738_count) + ",\"errors\":" + String(m0738_errors) + "}");
   });
 }

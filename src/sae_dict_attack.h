@@ -10,9 +10,13 @@ static uint32_t m0807_count = 0;
 static uint32_t m0807_errors = 0;
 
 static void m0807_run(void *) {
-  m0807_count = 0; m0807_errors = 0;
+  m0807_count = 0;
+  m0807_errors = 0;
   while (m0807_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0807_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0807_run(void *) {
 }
 
 static bool m0807_start(const String &q) {
-  if (m0807_running) return false;
+  if (m0807_running)
+    return false;
   m0807_running = true;
   xTaskCreate(m0807_run, "sae_dict_attack", 4096, nullptr, 5, &m0807_task);
   return true;
 }
 
-static void m0807_stop() { m0807_running = false; }
+static void m0807_stop() {
+  m0807_running = false;
+}
 
 static void m0807_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0807_routes() {
   });
   server.on("/api/sae dict attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0807_running?1:0) +
-      ",\"count\":" + String(m0807_count) +
-      ",\"errors\":" + String(m0807_errors) + "}");
+                "{\"running\":" + String(m0807_running ? 1 : 0) + ",\"count\":" +
+                    String(m0807_count) + ",\"errors\":" + String(m0807_errors) + "}");
   });
 }

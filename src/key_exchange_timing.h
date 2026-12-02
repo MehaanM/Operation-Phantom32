@@ -10,9 +10,13 @@ static uint32_t ket_count = 0;
 static uint32_t ket_errors = 0;
 
 static void ket_run(void *) {
-  ket_count = 0; ket_errors = 0;
+  ket_count = 0;
+  ket_errors = 0;
   while (ket_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ket_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ket_run(void *) {
 }
 
 static bool ket_start(const String &q) {
-  if (ket_running) return false;
+  if (ket_running)
+    return false;
   ket_running = true;
   xTaskCreate(ket_run, "key_exchange_timing", 4096, nullptr, 5, &ket_task);
   return true;
 }
 
-static void ket_stop() { ket_running = false; }
+static void ket_stop() {
+  ket_running = false;
+}
 
 static void ket_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ket_routes() {
   });
   server.on("/api/key exchange timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ket_running?1:0) +
-      ",\"count\":" + String(ket_count) +
-      ",\"errors\":" + String(ket_errors) + "}");
+                "{\"running\":" + String(ket_running ? 1 : 0) + ",\"count\":" + String(ket_count) +
+                    ",\"errors\":" + String(ket_errors) + "}");
   });
 }

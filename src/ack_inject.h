@@ -10,9 +10,13 @@ static uint32_t ai4_count = 0;
 static uint32_t ai4_errors = 0;
 
 static void ai4_run(void *) {
-  ai4_count = 0; ai4_errors = 0;
+  ai4_count = 0;
+  ai4_errors = 0;
   while (ai4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ai4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ai4_run(void *) {
 }
 
 static bool ai4_start(const String &q) {
-  if (ai4_running) return false;
+  if (ai4_running)
+    return false;
   ai4_running = true;
   xTaskCreate(ai4_run, "ack_inject", 4096, nullptr, 5, &ai4_task);
   return true;
 }
 
-static void ai4_stop() { ai4_running = false; }
+static void ai4_stop() {
+  ai4_running = false;
+}
 
 static void ai4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ai4_routes() {
   });
   server.on("/api/ack inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ai4_running?1:0) +
-      ",\"count\":" + String(ai4_count) +
-      ",\"errors\":" + String(ai4_errors) + "}");
+                "{\"running\":" + String(ai4_running ? 1 : 0) + ",\"count\":" + String(ai4_count) +
+                    ",\"errors\":" + String(ai4_errors) + "}");
   });
 }

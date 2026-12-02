@@ -10,9 +10,13 @@ static uint32_t ch_count = 0;
 static uint32_t ch_errors = 0;
 
 static void ch_run(void *) {
-  ch_count = 0; ch_errors = 0;
+  ch_count = 0;
+  ch_errors = 0;
   while (ch_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ch_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ch_run(void *) {
 }
 
 static bool ch_start(const String &q) {
-  if (ch_running) return false;
+  if (ch_running)
+    return false;
   ch_running = true;
   xTaskCreate(ch_run, "channel_history", 4096, nullptr, 5, &ch_task);
   return true;
 }
 
-static void ch_stop() { ch_running = false; }
+static void ch_stop() {
+  ch_running = false;
+}
 
 static void ch_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ch_routes() {
   });
   server.on("/api/channel history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ch_running?1:0) +
-      ",\"count\":" + String(ch_count) +
-      ",\"errors\":" + String(ch_errors) + "}");
+                "{\"running\":" + String(ch_running ? 1 : 0) + ",\"count\":" + String(ch_count) +
+                    ",\"errors\":" + String(ch_errors) + "}");
   });
 }

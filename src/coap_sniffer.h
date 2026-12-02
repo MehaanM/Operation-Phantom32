@@ -10,9 +10,13 @@ static uint32_t cs_count = 0;
 static uint32_t cs_errors = 0;
 
 static void cs_run(void *) {
-  cs_count = 0; cs_errors = 0;
+  cs_count = 0;
+  cs_errors = 0;
   while (cs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cs_run(void *) {
 }
 
 static bool cs_start(const String &q) {
-  if (cs_running) return false;
+  if (cs_running)
+    return false;
   cs_running = true;
   xTaskCreate(cs_run, "coap_sniffer", 4096, nullptr, 5, &cs_task);
   return true;
 }
 
-static void cs_stop() { cs_running = false; }
+static void cs_stop() {
+  cs_running = false;
+}
 
 static void cs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cs_routes() {
   });
   server.on("/api/coap sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cs_running?1:0) +
-      ",\"count\":" + String(cs_count) +
-      ",\"errors\":" + String(cs_errors) + "}");
+                "{\"running\":" + String(cs_running ? 1 : 0) + ",\"count\":" + String(cs_count) +
+                    ",\"errors\":" + String(cs_errors) + "}");
   });
 }

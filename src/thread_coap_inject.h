@@ -10,9 +10,13 @@ static uint32_t m0822_count = 0;
 static uint32_t m0822_errors = 0;
 
 static void m0822_run(void *) {
-  m0822_count = 0; m0822_errors = 0;
+  m0822_count = 0;
+  m0822_errors = 0;
   while (m0822_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0822_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0822_run(void *) {
 }
 
 static bool m0822_start(const String &q) {
-  if (m0822_running) return false;
+  if (m0822_running)
+    return false;
   m0822_running = true;
   xTaskCreate(m0822_run, "thread_coap_inject", 4096, nullptr, 5, &m0822_task);
   return true;
 }
 
-static void m0822_stop() { m0822_running = false; }
+static void m0822_stop() {
+  m0822_running = false;
+}
 
 static void m0822_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0822_routes() {
   });
   server.on("/api/thread coap inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0822_running?1:0) +
-      ",\"count\":" + String(m0822_count) +
-      ",\"errors\":" + String(m0822_errors) + "}");
+                "{\"running\":" + String(m0822_running ? 1 : 0) + ",\"count\":" +
+                    String(m0822_count) + ",\"errors\":" + String(m0822_errors) + "}");
   });
 }

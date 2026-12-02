@@ -10,9 +10,13 @@ static uint32_t rs2_count = 0;
 static uint32_t rs2_errors = 0;
 
 static void rs2_run(void *) {
-  rs2_count = 0; rs2_errors = 0;
+  rs2_count = 0;
+  rs2_errors = 0;
   while (rs2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rs2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rs2_run(void *) {
 }
 
 static bool rs2_start(const String &q) {
-  if (rs2_running) return false;
+  if (rs2_running)
+    return false;
   rs2_running = true;
   xTaskCreate(rs2_run, "radius_spoof", 4096, nullptr, 5, &rs2_task);
   return true;
 }
 
-static void rs2_stop() { rs2_running = false; }
+static void rs2_stop() {
+  rs2_running = false;
+}
 
 static void rs2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rs2_routes() {
   });
   server.on("/api/radius spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rs2_running?1:0) +
-      ",\"count\":" + String(rs2_count) +
-      ",\"errors\":" + String(rs2_errors) + "}");
+                "{\"running\":" + String(rs2_running ? 1 : 0) + ",\"count\":" + String(rs2_count) +
+                    ",\"errors\":" + String(rs2_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0729_count = 0;
 static uint32_t m0729_errors = 0;
 
 static void m0729_run(void *) {
-  m0729_count = 0; m0729_errors = 0;
+  m0729_count = 0;
+  m0729_errors = 0;
   while (m0729_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0729_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0729_run(void *) {
 }
 
 static bool m0729_start(const String &q) {
-  if (m0729_running) return false;
+  if (m0729_running)
+    return false;
   m0729_running = true;
   xTaskCreate(m0729_run, "pmf_sa_query_flood", 4096, nullptr, 5, &m0729_task);
   return true;
 }
 
-static void m0729_stop() { m0729_running = false; }
+static void m0729_stop() {
+  m0729_running = false;
+}
 
 static void m0729_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0729_routes() {
   });
   server.on("/api/pmf sa query flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0729_running?1:0) +
-      ",\"count\":" + String(m0729_count) +
-      ",\"errors\":" + String(m0729_errors) + "}");
+                "{\"running\":" + String(m0729_running ? 1 : 0) + ",\"count\":" +
+                    String(m0729_count) + ",\"errors\":" + String(m0729_errors) + "}");
   });
 }

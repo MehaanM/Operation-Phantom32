@@ -10,9 +10,13 @@ static uint32_t if1_count = 0;
 static uint32_t if1_errors = 0;
 
 static void if1_run(void *) {
-  if1_count = 0; if1_errors = 0;
+  if1_count = 0;
+  if1_errors = 0;
   while (if1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     if1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void if1_run(void *) {
 }
 
 static bool if1_start(const String &q) {
-  if (if1_running) return false;
+  if (if1_running)
+    return false;
   if1_running = true;
   xTaskCreate(if1_run, "ie_fuzzer", 4096, nullptr, 5, &if1_task);
   return true;
 }
 
-static void if1_stop() { if1_running = false; }
+static void if1_stop() {
+  if1_running = false;
+}
 
 static void if1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void if1_routes() {
   });
   server.on("/api/ie fuzzer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(if1_running?1:0) +
-      ",\"count\":" + String(if1_count) +
-      ",\"errors\":" + String(if1_errors) + "}");
+                "{\"running\":" + String(if1_running ? 1 : 0) + ",\"count\":" + String(if1_count) +
+                    ",\"errors\":" + String(if1_errors) + "}");
   });
 }

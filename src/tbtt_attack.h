@@ -10,9 +10,13 @@ static uint32_t ta2_count = 0;
 static uint32_t ta2_errors = 0;
 
 static void ta2_run(void *) {
-  ta2_count = 0; ta2_errors = 0;
+  ta2_count = 0;
+  ta2_errors = 0;
   while (ta2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ta2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ta2_run(void *) {
 }
 
 static bool ta2_start(const String &q) {
-  if (ta2_running) return false;
+  if (ta2_running)
+    return false;
   ta2_running = true;
   xTaskCreate(ta2_run, "tbtt_attack", 4096, nullptr, 5, &ta2_task);
   return true;
 }
 
-static void ta2_stop() { ta2_running = false; }
+static void ta2_stop() {
+  ta2_running = false;
+}
 
 static void ta2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ta2_routes() {
   });
   server.on("/api/tbtt attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ta2_running?1:0) +
-      ",\"count\":" + String(ta2_count) +
-      ",\"errors\":" + String(ta2_errors) + "}");
+                "{\"running\":" + String(ta2_running ? 1 : 0) + ",\"count\":" + String(ta2_count) +
+                    ",\"errors\":" + String(ta2_errors) + "}");
   });
 }

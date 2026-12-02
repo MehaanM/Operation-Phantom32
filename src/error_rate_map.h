@@ -10,9 +10,13 @@ static uint32_t m0894_count = 0;
 static uint32_t m0894_errors = 0;
 
 static void m0894_run(void *) {
-  m0894_count = 0; m0894_errors = 0;
+  m0894_count = 0;
+  m0894_errors = 0;
   while (m0894_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0894_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0894_run(void *) {
 }
 
 static bool m0894_start(const String &q) {
-  if (m0894_running) return false;
+  if (m0894_running)
+    return false;
   m0894_running = true;
   xTaskCreate(m0894_run, "error_rate_map", 4096, nullptr, 5, &m0894_task);
   return true;
 }
 
-static void m0894_stop() { m0894_running = false; }
+static void m0894_stop() {
+  m0894_running = false;
+}
 
 static void m0894_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0894_routes() {
   });
   server.on("/api/error rate map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0894_running?1:0) +
-      ",\"count\":" + String(m0894_count) +
-      ",\"errors\":" + String(m0894_errors) + "}");
+                "{\"running\":" + String(m0894_running ? 1 : 0) + ",\"count\":" +
+                    String(m0894_count) + ",\"errors\":" + String(m0894_errors) + "}");
   });
 }

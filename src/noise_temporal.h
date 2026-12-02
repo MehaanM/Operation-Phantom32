@@ -10,9 +10,13 @@ static uint32_t nt1_count = 0;
 static uint32_t nt1_errors = 0;
 
 static void nt1_run(void *) {
-  nt1_count = 0; nt1_errors = 0;
+  nt1_count = 0;
+  nt1_errors = 0;
   while (nt1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nt1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nt1_run(void *) {
 }
 
 static bool nt1_start(const String &q) {
-  if (nt1_running) return false;
+  if (nt1_running)
+    return false;
   nt1_running = true;
   xTaskCreate(nt1_run, "noise_temporal", 4096, nullptr, 5, &nt1_task);
   return true;
 }
 
-static void nt1_stop() { nt1_running = false; }
+static void nt1_stop() {
+  nt1_running = false;
+}
 
 static void nt1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nt1_routes() {
   });
   server.on("/api/noise temporal/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nt1_running?1:0) +
-      ",\"count\":" + String(nt1_count) +
-      ",\"errors\":" + String(nt1_errors) + "}");
+                "{\"running\":" + String(nt1_running ? 1 : 0) + ",\"count\":" + String(nt1_count) +
+                    ",\"errors\":" + String(nt1_errors) + "}");
   });
 }

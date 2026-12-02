@@ -10,9 +10,13 @@ static uint32_t m0834_count = 0;
 static uint32_t m0834_errors = 0;
 
 static void m0834_run(void *) {
-  m0834_count = 0; m0834_errors = 0;
+  m0834_count = 0;
+  m0834_errors = 0;
   while (m0834_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0834_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0834_run(void *) {
 }
 
 static bool m0834_start(const String &q) {
-  if (m0834_running) return false;
+  if (m0834_running)
+    return false;
   m0834_running = true;
   xTaskCreate(m0834_run, "matter_replay", 4096, nullptr, 5, &m0834_task);
   return true;
 }
 
-static void m0834_stop() { m0834_running = false; }
+static void m0834_stop() {
+  m0834_running = false;
+}
 
 static void m0834_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0834_routes() {
   });
   server.on("/api/matter replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0834_running?1:0) +
-      ",\"count\":" + String(m0834_count) +
-      ",\"errors\":" + String(m0834_errors) + "}");
+                "{\"running\":" + String(m0834_running ? 1 : 0) + ",\"count\":" +
+                    String(m0834_count) + ",\"errors\":" + String(m0834_errors) + "}");
   });
 }

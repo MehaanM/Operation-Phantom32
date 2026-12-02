@@ -10,9 +10,13 @@ static uint32_t css_count = 0;
 static uint32_t css_errors = 0;
 
 static void css_run(void *) {
-  css_count = 0; css_errors = 0;
+  css_count = 0;
+  css_errors = 0;
   while (css_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     css_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void css_run(void *) {
 }
 
 static bool css_start(const String &q) {
-  if (css_running) return false;
+  if (css_running)
+    return false;
   css_running = true;
   xTaskCreate(css_run, "cipher_suite_scan", 4096, nullptr, 5, &css_task);
   return true;
 }
 
-static void css_stop() { css_running = false; }
+static void css_stop() {
+  css_running = false;
+}
 
 static void css_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void css_routes() {
   });
   server.on("/api/cipher suite scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(css_running?1:0) +
-      ",\"count\":" + String(css_count) +
-      ",\"errors\":" + String(css_errors) + "}");
+                "{\"running\":" + String(css_running ? 1 : 0) + ",\"count\":" + String(css_count) +
+                    ",\"errors\":" + String(css_errors) + "}");
   });
 }

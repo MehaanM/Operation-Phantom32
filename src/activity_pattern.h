@@ -10,9 +10,13 @@ static uint32_t ap1_count = 0;
 static uint32_t ap1_errors = 0;
 
 static void ap1_run(void *) {
-  ap1_count = 0; ap1_errors = 0;
+  ap1_count = 0;
+  ap1_errors = 0;
   while (ap1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ap1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ap1_run(void *) {
 }
 
 static bool ap1_start(const String &q) {
-  if (ap1_running) return false;
+  if (ap1_running)
+    return false;
   ap1_running = true;
   xTaskCreate(ap1_run, "activity_pattern", 4096, nullptr, 5, &ap1_task);
   return true;
 }
 
-static void ap1_stop() { ap1_running = false; }
+static void ap1_stop() {
+  ap1_running = false;
+}
 
 static void ap1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ap1_routes() {
   });
   server.on("/api/activity pattern/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ap1_running?1:0) +
-      ",\"count\":" + String(ap1_count) +
-      ",\"errors\":" + String(ap1_errors) + "}");
+                "{\"running\":" + String(ap1_running ? 1 : 0) + ",\"count\":" + String(ap1_count) +
+                    ",\"errors\":" + String(ap1_errors) + "}");
   });
 }

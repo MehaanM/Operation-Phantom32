@@ -10,9 +10,13 @@ static uint32_t pta_count = 0;
 static uint32_t pta_errors = 0;
 
 static void pta_run(void *) {
-  pta_count = 0; pta_errors = 0;
+  pta_count = 0;
+  pta_errors = 0;
   while (pta_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pta_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pta_run(void *) {
 }
 
 static bool pta_start(const String &q) {
-  if (pta_running) return false;
+  if (pta_running)
+    return false;
   pta_running = true;
   xTaskCreate(pta_run, "probe_timing_attack", 4096, nullptr, 5, &pta_task);
   return true;
 }
 
-static void pta_stop() { pta_running = false; }
+static void pta_stop() {
+  pta_running = false;
+}
 
 static void pta_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pta_routes() {
   });
   server.on("/api/probe timing attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pta_running?1:0) +
-      ",\"count\":" + String(pta_count) +
-      ",\"errors\":" + String(pta_errors) + "}");
+                "{\"running\":" + String(pta_running ? 1 : 0) + ",\"count\":" + String(pta_count) +
+                    ",\"errors\":" + String(pta_errors) + "}");
   });
 }

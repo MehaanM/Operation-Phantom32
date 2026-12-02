@@ -10,9 +10,13 @@ static uint32_t le_count = 0;
 static uint32_t le_errors = 0;
 
 static void le_run(void *) {
-  le_count = 0; le_errors = 0;
+  le_count = 0;
+  le_errors = 0;
   while (le_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     le_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void le_run(void *) {
 }
 
 static bool le_start(const String &q) {
-  if (le_running) return false;
+  if (le_running)
+    return false;
   le_running = true;
   xTaskCreate(le_run, "ldap_enum", 4096, nullptr, 5, &le_task);
   return true;
 }
 
-static void le_stop() { le_running = false; }
+static void le_stop() {
+  le_running = false;
+}
 
 static void le_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void le_routes() {
   });
   server.on("/api/ldap enum/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(le_running?1:0) +
-      ",\"count\":" + String(le_count) +
-      ",\"errors\":" + String(le_errors) + "}");
+                "{\"running\":" + String(le_running ? 1 : 0) + ",\"count\":" + String(le_count) +
+                    ",\"errors\":" + String(le_errors) + "}");
   });
 }

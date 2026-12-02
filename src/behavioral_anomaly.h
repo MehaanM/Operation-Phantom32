@@ -10,9 +10,13 @@ static uint32_t ba_count = 0;
 static uint32_t ba_errors = 0;
 
 static void ba_run(void *) {
-  ba_count = 0; ba_errors = 0;
+  ba_count = 0;
+  ba_errors = 0;
   while (ba_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ba_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ba_run(void *) {
 }
 
 static bool ba_start(const String &q) {
-  if (ba_running) return false;
+  if (ba_running)
+    return false;
   ba_running = true;
   xTaskCreate(ba_run, "behavioral_anomaly", 4096, nullptr, 5, &ba_task);
   return true;
 }
 
-static void ba_stop() { ba_running = false; }
+static void ba_stop() {
+  ba_running = false;
+}
 
 static void ba_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ba_routes() {
   });
   server.on("/api/behavioral anomaly/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ba_running?1:0) +
-      ",\"count\":" + String(ba_count) +
-      ",\"errors\":" + String(ba_errors) + "}");
+                "{\"running\":" + String(ba_running ? 1 : 0) + ",\"count\":" + String(ba_count) +
+                    ",\"errors\":" + String(ba_errors) + "}");
   });
 }

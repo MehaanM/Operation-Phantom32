@@ -10,9 +10,13 @@ static uint32_t bcs_count = 0;
 static uint32_t bcs_errors = 0;
 
 static void bcs_run(void *) {
-  bcs_count = 0; bcs_errors = 0;
+  bcs_count = 0;
+  bcs_errors = 0;
   while (bcs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bcs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bcs_run(void *) {
 }
 
 static bool bcs_start(const String &q) {
-  if (bcs_running) return false;
+  if (bcs_running)
+    return false;
   bcs_running = true;
   xTaskCreate(bcs_run, "ble_cte_scan", 4096, nullptr, 5, &bcs_task);
   return true;
 }
 
-static void bcs_stop() { bcs_running = false; }
+static void bcs_stop() {
+  bcs_running = false;
+}
 
 static void bcs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bcs_routes() {
   });
   server.on("/api/ble cte scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bcs_running?1:0) +
-      ",\"count\":" + String(bcs_count) +
-      ",\"errors\":" + String(bcs_errors) + "}");
+                "{\"running\":" + String(bcs_running ? 1 : 0) + ",\"count\":" + String(bcs_count) +
+                    ",\"errors\":" + String(bcs_errors) + "}");
   });
 }

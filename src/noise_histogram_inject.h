@@ -10,9 +10,13 @@ static uint32_t m0651_count = 0;
 static uint32_t m0651_errors = 0;
 
 static void m0651_run(void *) {
-  m0651_count = 0; m0651_errors = 0;
+  m0651_count = 0;
+  m0651_errors = 0;
   while (m0651_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0651_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0651_run(void *) {
 }
 
 static bool m0651_start(const String &q) {
-  if (m0651_running) return false;
+  if (m0651_running)
+    return false;
   m0651_running = true;
   xTaskCreate(m0651_run, "noise_histogram_inject", 4096, nullptr, 5, &m0651_task);
   return true;
 }
 
-static void m0651_stop() { m0651_running = false; }
+static void m0651_stop() {
+  m0651_running = false;
+}
 
 static void m0651_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0651_routes() {
   });
   server.on("/api/noise histogram inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0651_running?1:0) +
-      ",\"count\":" + String(m0651_count) +
-      ",\"errors\":" + String(m0651_errors) + "}");
+                "{\"running\":" + String(m0651_running ? 1 : 0) + ",\"count\":" +
+                    String(m0651_count) + ",\"errors\":" + String(m0651_errors) + "}");
   });
 }

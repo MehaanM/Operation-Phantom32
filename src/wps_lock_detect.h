@@ -10,9 +10,13 @@ static uint32_t m0707_count = 0;
 static uint32_t m0707_errors = 0;
 
 static void m0707_run(void *) {
-  m0707_count = 0; m0707_errors = 0;
+  m0707_count = 0;
+  m0707_errors = 0;
   while (m0707_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0707_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0707_run(void *) {
 }
 
 static bool m0707_start(const String &q) {
-  if (m0707_running) return false;
+  if (m0707_running)
+    return false;
   m0707_running = true;
   xTaskCreate(m0707_run, "wps_lock_detect", 4096, nullptr, 5, &m0707_task);
   return true;
 }
 
-static void m0707_stop() { m0707_running = false; }
+static void m0707_stop() {
+  m0707_running = false;
+}
 
 static void m0707_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0707_routes() {
   });
   server.on("/api/wps lock detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0707_running?1:0) +
-      ",\"count\":" + String(m0707_count) +
-      ",\"errors\":" + String(m0707_errors) + "}");
+                "{\"running\":" + String(m0707_running ? 1 : 0) + ",\"count\":" +
+                    String(m0707_count) + ",\"errors\":" + String(m0707_errors) + "}");
   });
 }

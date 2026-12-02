@@ -10,9 +10,13 @@ static uint32_t wsp_count = 0;
 static uint32_t wsp_errors = 0;
 
 static void wsp_run(void *) {
-  wsp_count = 0; wsp_errors = 0;
+  wsp_count = 0;
+  wsp_errors = 0;
   while (wsp_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsp_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsp_run(void *) {
 }
 
 static bool wsp_start(const String &q) {
-  if (wsp_running) return false;
+  if (wsp_running)
+    return false;
   wsp_running = true;
   xTaskCreate(wsp_run, "wifi_sensing_presence", 4096, nullptr, 5, &wsp_task);
   return true;
 }
 
-static void wsp_stop() { wsp_running = false; }
+static void wsp_stop() {
+  wsp_running = false;
+}
 
 static void wsp_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsp_routes() {
   });
   server.on("/api/wifi sensing presence/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsp_running?1:0) +
-      ",\"count\":" + String(wsp_count) +
-      ",\"errors\":" + String(wsp_errors) + "}");
+                "{\"running\":" + String(wsp_running ? 1 : 0) + ",\"count\":" + String(wsp_count) +
+                    ",\"errors\":" + String(wsp_errors) + "}");
   });
 }

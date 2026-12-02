@@ -10,9 +10,13 @@ static uint32_t fs2_count = 0;
 static uint32_t fs2_errors = 0;
 
 static void fs2_run(void *) {
-  fs2_count = 0; fs2_errors = 0;
+  fs2_count = 0;
+  fs2_errors = 0;
   while (fs2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fs2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fs2_run(void *) {
 }
 
 static bool fs2_start(const String &q) {
-  if (fs2_running) return false;
+  if (fs2_running)
+    return false;
   fs2_running = true;
   xTaskCreate(fs2_run, "ftp_sniffer", 4096, nullptr, 5, &fs2_task);
   return true;
 }
 
-static void fs2_stop() { fs2_running = false; }
+static void fs2_stop() {
+  fs2_running = false;
+}
 
 static void fs2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fs2_routes() {
   });
   server.on("/api/ftp sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fs2_running?1:0) +
-      ",\"count\":" + String(fs2_count) +
-      ",\"errors\":" + String(fs2_errors) + "}");
+                "{\"running\":" + String(fs2_running ? 1 : 0) + ",\"count\":" + String(fs2_count) +
+                    ",\"errors\":" + String(fs2_errors) + "}");
   });
 }

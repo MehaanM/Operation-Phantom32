@@ -10,9 +10,13 @@ static uint32_t wi2_count = 0;
 static uint32_t wi2_errors = 0;
 
 static void wi2_run(void *) {
-  wi2_count = 0; wi2_errors = 0;
+  wi2_count = 0;
+  wi2_errors = 0;
   while (wi2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wi2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wi2_run(void *) {
 }
 
 static bool wi2_start(const String &q) {
-  if (wi2_running) return false;
+  if (wi2_running)
+    return false;
   wi2_running = true;
   xTaskCreate(wi2_run, "wmm_inject", 4096, nullptr, 5, &wi2_task);
   return true;
 }
 
-static void wi2_stop() { wi2_running = false; }
+static void wi2_stop() {
+  wi2_running = false;
+}
 
 static void wi2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wi2_routes() {
   });
   server.on("/api/wmm inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wi2_running?1:0) +
-      ",\"count\":" + String(wi2_count) +
-      ",\"errors\":" + String(wi2_errors) + "}");
+                "{\"running\":" + String(wi2_running ? 1 : 0) + ",\"count\":" + String(wi2_count) +
+                    ",\"errors\":" + String(wi2_errors) + "}");
   });
 }

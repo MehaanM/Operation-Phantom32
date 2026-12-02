@@ -10,9 +10,13 @@ static uint32_t ti5_count = 0;
 static uint32_t ti5_errors = 0;
 
 static void ti5_run(void *) {
-  ti5_count = 0; ti5_errors = 0;
+  ti5_count = 0;
+  ti5_errors = 0;
   while (ti5_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ti5_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ti5_run(void *) {
 }
 
 static bool ti5_start(const String &q) {
-  if (ti5_running) return false;
+  if (ti5_running)
+    return false;
   ti5_running = true;
   xTaskCreate(ti5_run, "tsf_inject", 4096, nullptr, 5, &ti5_task);
   return true;
 }
 
-static void ti5_stop() { ti5_running = false; }
+static void ti5_stop() {
+  ti5_running = false;
+}
 
 static void ti5_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ti5_routes() {
   });
   server.on("/api/tsf inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ti5_running?1:0) +
-      ",\"count\":" + String(ti5_count) +
-      ",\"errors\":" + String(ti5_errors) + "}");
+                "{\"running\":" + String(ti5_running ? 1 : 0) + ",\"count\":" + String(ti5_count) +
+                    ",\"errors\":" + String(ti5_errors) + "}");
   });
 }

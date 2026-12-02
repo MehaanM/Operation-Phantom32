@@ -10,9 +10,13 @@ static uint32_t csw_count = 0;
 static uint32_t csw_errors = 0;
 
 static void csw_run(void *) {
-  csw_count = 0; csw_errors = 0;
+  csw_count = 0;
+  csw_errors = 0;
   while (csw_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     csw_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void csw_run(void *) {
 }
 
 static bool csw_start(const String &q) {
-  if (csw_running) return false;
+  if (csw_running)
+    return false;
   csw_running = true;
   xTaskCreate(csw_run, "chain_scan_wps", 4096, nullptr, 5, &csw_task);
   return true;
 }
 
-static void csw_stop() { csw_running = false; }
+static void csw_stop() {
+  csw_running = false;
+}
 
 static void csw_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void csw_routes() {
   });
   server.on("/api/chain scan wps/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(csw_running?1:0) +
-      ",\"count\":" + String(csw_count) +
-      ",\"errors\":" + String(csw_errors) + "}");
+                "{\"running\":" + String(csw_running ? 1 : 0) + ",\"count\":" + String(csw_count) +
+                    ",\"errors\":" + String(csw_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t tos_count = 0;
 static uint32_t tos_errors = 0;
 
 static void tos_run(void *) {
-  tos_count = 0; tos_errors = 0;
+  tos_count = 0;
+  tos_errors = 0;
   while (tos_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tos_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tos_run(void *) {
 }
 
 static bool tos_start(const String &q) {
-  if (tos_running) return false;
+  if (tos_running)
+    return false;
   tos_running = true;
   xTaskCreate(tos_run, "trigger_on_sta", 4096, nullptr, 5, &tos_task);
   return true;
 }
 
-static void tos_stop() { tos_running = false; }
+static void tos_stop() {
+  tos_running = false;
+}
 
 static void tos_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tos_routes() {
   });
   server.on("/api/trigger on sta/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tos_running?1:0) +
-      ",\"count\":" + String(tos_count) +
-      ",\"errors\":" + String(tos_errors) + "}");
+                "{\"running\":" + String(tos_running ? 1 : 0) + ",\"count\":" + String(tos_count) +
+                    ",\"errors\":" + String(tos_errors) + "}");
   });
 }

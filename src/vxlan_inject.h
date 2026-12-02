@@ -10,9 +10,13 @@ static uint32_t c3_012_count = 0;
 static uint32_t c3_012_errors = 0;
 
 static void c3_012_run(void *) {
-  c3_012_count = 0; c3_012_errors = 0;
+  c3_012_count = 0;
+  c3_012_errors = 0;
   while (c3_012_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_012_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_012_run(void *) {
 }
 
 static bool c3_012_start(const String &q) {
-  if (c3_012_running) return false;
+  if (c3_012_running)
+    return false;
   c3_012_running = true;
   xTaskCreate(c3_012_run, "vxlan_inject", 4096, nullptr, 5, &c3_012_task);
   return true;
 }
 
-static void c3_012_stop() { c3_012_running = false; }
+static void c3_012_stop() {
+  c3_012_running = false;
+}
 
 static void c3_012_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_012_routes() {
   });
   server.on("/api/vxlan inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_012_running?1:0) +
-      ",\"count\":" + String(c3_012_count) +
-      ",\"errors\":" + String(c3_012_errors) + "}");
+                "{\"running\":" + String(c3_012_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_012_count) + ",\"errors\":" + String(c3_012_errors) + "}");
   });
 }

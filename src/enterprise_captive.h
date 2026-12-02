@@ -10,9 +10,13 @@ static uint32_t ec_count = 0;
 static uint32_t ec_errors = 0;
 
 static void ec_run(void *) {
-  ec_count = 0; ec_errors = 0;
+  ec_count = 0;
+  ec_errors = 0;
   while (ec_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ec_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ec_run(void *) {
 }
 
 static bool ec_start(const String &q) {
-  if (ec_running) return false;
+  if (ec_running)
+    return false;
   ec_running = true;
   xTaskCreate(ec_run, "enterprise_captive", 4096, nullptr, 5, &ec_task);
   return true;
 }
 
-static void ec_stop() { ec_running = false; }
+static void ec_stop() {
+  ec_running = false;
+}
 
 static void ec_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ec_routes() {
   });
   server.on("/api/enterprise captive/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ec_running?1:0) +
-      ",\"count\":" + String(ec_count) +
-      ",\"errors\":" + String(ec_errors) + "}");
+                "{\"running\":" + String(ec_running ? 1 : 0) + ",\"count\":" + String(ec_count) +
+                    ",\"errors\":" + String(ec_errors) + "}");
   });
 }

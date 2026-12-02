@@ -10,9 +10,13 @@ static uint32_t as4_count = 0;
 static uint32_t as4_errors = 0;
 
 static void as4_run(void *) {
-  as4_count = 0; as4_errors = 0;
+  as4_count = 0;
+  as4_errors = 0;
   while (as4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     as4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void as4_run(void *) {
 }
 
 static bool as4_start(const String &q) {
-  if (as4_running) return false;
+  if (as4_running)
+    return false;
   as4_running = true;
   xTaskCreate(as4_run, "arp_spoof", 4096, nullptr, 5, &as4_task);
   return true;
 }
 
-static void as4_stop() { as4_running = false; }
+static void as4_stop() {
+  as4_running = false;
+}
 
 static void as4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void as4_routes() {
   });
   server.on("/api/arp spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(as4_running?1:0) +
-      ",\"count\":" + String(as4_count) +
-      ",\"errors\":" + String(as4_errors) + "}");
+                "{\"running\":" + String(as4_running ? 1 : 0) + ",\"count\":" + String(as4_count) +
+                    ",\"errors\":" + String(as4_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t pi_count = 0;
 static uint32_t pi_errors = 0;
 
 static void pi_run(void *) {
-  pi_count = 0; pi_errors = 0;
+  pi_count = 0;
+  pi_errors = 0;
   while (pi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pi_run(void *) {
 }
 
 static bool pi_start(const String &q) {
-  if (pi_running) return false;
+  if (pi_running)
+    return false;
   pi_running = true;
   xTaskCreate(pi_run, "probe_inject", 4096, nullptr, 5, &pi_task);
   return true;
 }
 
-static void pi_stop() { pi_running = false; }
+static void pi_stop() {
+  pi_running = false;
+}
 
 static void pi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pi_routes() {
   });
   server.on("/api/probe inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pi_running?1:0) +
-      ",\"count\":" + String(pi_count) +
-      ",\"errors\":" + String(pi_errors) + "}");
+                "{\"running\":" + String(pi_running ? 1 : 0) + ",\"count\":" + String(pi_count) +
+                    ",\"errors\":" + String(pi_errors) + "}");
   });
 }

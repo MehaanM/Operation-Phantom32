@@ -10,9 +10,13 @@ static uint32_t m0734_count = 0;
 static uint32_t m0734_errors = 0;
 
 static void m0734_run(void *) {
-  m0734_count = 0; m0734_errors = 0;
+  m0734_count = 0;
+  m0734_errors = 0;
   while (m0734_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0734_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0734_run(void *) {
 }
 
 static bool m0734_start(const String &q) {
-  if (m0734_running) return false;
+  if (m0734_running)
+    return false;
   m0734_running = true;
   xTaskCreate(m0734_run, "topology_export", 4096, nullptr, 5, &m0734_task);
   return true;
 }
 
-static void m0734_stop() { m0734_running = false; }
+static void m0734_stop() {
+  m0734_running = false;
+}
 
 static void m0734_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0734_routes() {
   });
   server.on("/api/topology export/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0734_running?1:0) +
-      ",\"count\":" + String(m0734_count) +
-      ",\"errors\":" + String(m0734_errors) + "}");
+                "{\"running\":" + String(m0734_running ? 1 : 0) + ",\"count\":" +
+                    String(m0734_count) + ",\"errors\":" + String(m0734_errors) + "}");
   });
 }

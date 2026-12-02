@@ -10,9 +10,13 @@ static uint32_t qi_count = 0;
 static uint32_t qi_errors = 0;
 
 static void qi_run(void *) {
-  qi_count = 0; qi_errors = 0;
+  qi_count = 0;
+  qi_errors = 0;
   while (qi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     qi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void qi_run(void *) {
 }
 
 static bool qi_start(const String &q) {
-  if (qi_running) return false;
+  if (qi_running)
+    return false;
   qi_running = true;
   xTaskCreate(qi_run, "qos_inject", 4096, nullptr, 5, &qi_task);
   return true;
 }
 
-static void qi_stop() { qi_running = false; }
+static void qi_stop() {
+  qi_running = false;
+}
 
 static void qi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void qi_routes() {
   });
   server.on("/api/qos inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(qi_running?1:0) +
-      ",\"count\":" + String(qi_count) +
-      ",\"errors\":" + String(qi_errors) + "}");
+                "{\"running\":" + String(qi_running ? 1 : 0) + ",\"count\":" + String(qi_count) +
+                    ",\"errors\":" + String(qi_errors) + "}");
   });
 }

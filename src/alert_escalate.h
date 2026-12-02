@@ -10,9 +10,13 @@ static uint32_t ae_count = 0;
 static uint32_t ae_errors = 0;
 
 static void ae_run(void *) {
-  ae_count = 0; ae_errors = 0;
+  ae_count = 0;
+  ae_errors = 0;
   while (ae_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ae_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ae_run(void *) {
 }
 
 static bool ae_start(const String &q) {
-  if (ae_running) return false;
+  if (ae_running)
+    return false;
   ae_running = true;
   xTaskCreate(ae_run, "alert_escalate", 4096, nullptr, 5, &ae_task);
   return true;
 }
 
-static void ae_stop() { ae_running = false; }
+static void ae_stop() {
+  ae_running = false;
+}
 
 static void ae_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ae_routes() {
   });
   server.on("/api/alert escalate/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ae_running?1:0) +
-      ",\"count\":" + String(ae_count) +
-      ",\"errors\":" + String(ae_errors) + "}");
+                "{\"running\":" + String(ae_running ? 1 : 0) + ",\"count\":" + String(ae_count) +
+                    ",\"errors\":" + String(ae_errors) + "}");
   });
 }

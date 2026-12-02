@@ -10,9 +10,13 @@ static uint32_t m0868_count = 0;
 static uint32_t m0868_errors = 0;
 
 static void m0868_run(void *) {
-  m0868_count = 0; m0868_errors = 0;
+  m0868_count = 0;
+  m0868_errors = 0;
   while (m0868_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0868_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0868_run(void *) {
 }
 
 static bool m0868_start(const String &q) {
-  if (m0868_running) return false;
+  if (m0868_running)
+    return false;
   m0868_running = true;
   xTaskCreate(m0868_run, "zwave_beam_inject", 4096, nullptr, 5, &m0868_task);
   return true;
 }
 
-static void m0868_stop() { m0868_running = false; }
+static void m0868_stop() {
+  m0868_running = false;
+}
 
 static void m0868_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0868_routes() {
   });
   server.on("/api/zwave beam inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0868_running?1:0) +
-      ",\"count\":" + String(m0868_count) +
-      ",\"errors\":" + String(m0868_errors) + "}");
+                "{\"running\":" + String(m0868_running ? 1 : 0) + ",\"count\":" +
+                    String(m0868_count) + ",\"errors\":" + String(m0868_errors) + "}");
   });
 }

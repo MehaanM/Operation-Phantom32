@@ -10,9 +10,13 @@ static uint32_t bms1_count = 0;
 static uint32_t bms1_errors = 0;
 
 static void bms1_run(void *) {
-  bms1_count = 0; bms1_errors = 0;
+  bms1_count = 0;
+  bms1_errors = 0;
   while (bms1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bms1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bms1_run(void *) {
 }
 
 static bool bms1_start(const String &q) {
-  if (bms1_running) return false;
+  if (bms1_running)
+    return false;
   bms1_running = true;
   xTaskCreate(bms1_run, "ble_manufacturer_spoof", 4096, nullptr, 5, &bms1_task);
   return true;
 }
 
-static void bms1_stop() { bms1_running = false; }
+static void bms1_stop() {
+  bms1_running = false;
+}
 
 static void bms1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bms1_routes() {
   });
   server.on("/api/ble manufacturer spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bms1_running?1:0) +
-      ",\"count\":" + String(bms1_count) +
-      ",\"errors\":" + String(bms1_errors) + "}");
+                "{\"running\":" + String(bms1_running ? 1 : 0) + ",\"count\":" +
+                    String(bms1_count) + ",\"errors\":" + String(bms1_errors) + "}");
   });
 }

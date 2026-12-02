@@ -10,9 +10,13 @@ static uint32_t mts_count = 0;
 static uint32_t mts_errors = 0;
 
 static void mts_run(void *) {
-  mts_count = 0; mts_errors = 0;
+  mts_count = 0;
+  mts_errors = 0;
   while (mts_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mts_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mts_run(void *) {
 }
 
 static bool mts_start(const String &q) {
-  if (mts_running) return false;
+  if (mts_running)
+    return false;
   mts_running = true;
   xTaskCreate(mts_run, "mqtt_topic_scan", 4096, nullptr, 5, &mts_task);
   return true;
 }
 
-static void mts_stop() { mts_running = false; }
+static void mts_stop() {
+  mts_running = false;
+}
 
 static void mts_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mts_routes() {
   });
   server.on("/api/mqtt topic scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mts_running?1:0) +
-      ",\"count\":" + String(mts_count) +
-      ",\"errors\":" + String(mts_errors) + "}");
+                "{\"running\":" + String(mts_running ? 1 : 0) + ",\"count\":" + String(mts_count) +
+                    ",\"errors\":" + String(mts_errors) + "}");
   });
 }

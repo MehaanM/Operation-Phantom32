@@ -10,9 +10,13 @@ static uint32_t ta1_count = 0;
 static uint32_t ta1_errors = 0;
 
 static void ta1_run(void *) {
-  ta1_count = 0; ta1_errors = 0;
+  ta1_count = 0;
+  ta1_errors = 0;
   while (ta1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ta1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ta1_run(void *) {
 }
 
 static bool ta1_start(const String &q) {
-  if (ta1_running) return false;
+  if (ta1_running)
+    return false;
   ta1_running = true;
   xTaskCreate(ta1_run, "trend_analyzer", 4096, nullptr, 5, &ta1_task);
   return true;
 }
 
-static void ta1_stop() { ta1_running = false; }
+static void ta1_stop() {
+  ta1_running = false;
+}
 
 static void ta1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ta1_routes() {
   });
   server.on("/api/trend analyzer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ta1_running?1:0) +
-      ",\"count\":" + String(ta1_count) +
-      ",\"errors\":" + String(ta1_errors) + "}");
+                "{\"running\":" + String(ta1_running ? 1 : 0) + ",\"count\":" + String(ta1_count) +
+                    ",\"errors\":" + String(ta1_errors) + "}");
   });
 }

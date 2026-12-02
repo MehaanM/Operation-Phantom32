@@ -10,9 +10,13 @@ static uint32_t it1_count = 0;
 static uint32_t it1_errors = 0;
 
 static void it1_run(void *) {
-  it1_count = 0; it1_errors = 0;
+  it1_count = 0;
+  it1_errors = 0;
   while (it1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     it1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void it1_run(void *) {
 }
 
 static bool it1_start(const String &q) {
-  if (it1_running) return false;
+  if (it1_running)
+    return false;
   it1_running = true;
   xTaskCreate(it1_run, "interference_track", 4096, nullptr, 5, &it1_task);
   return true;
 }
 
-static void it1_stop() { it1_running = false; }
+static void it1_stop() {
+  it1_running = false;
+}
 
 static void it1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void it1_routes() {
   });
   server.on("/api/interference track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(it1_running?1:0) +
-      ",\"count\":" + String(it1_count) +
-      ",\"errors\":" + String(it1_errors) + "}");
+                "{\"running\":" + String(it1_running ? 1 : 0) + ",\"count\":" + String(it1_count) +
+                    ",\"errors\":" + String(it1_errors) + "}");
   });
 }

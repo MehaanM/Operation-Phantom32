@@ -10,9 +10,13 @@ static uint32_t hda_count = 0;
 static uint32_t hda_errors = 0;
 
 static void hda_run(void *) {
-  hda_count = 0; hda_errors = 0;
+  hda_count = 0;
+  hda_errors = 0;
   while (hda_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hda_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hda_run(void *) {
 }
 
 static bool hda_start(const String &q) {
-  if (hda_running) return false;
+  if (hda_running)
+    return false;
   hda_running = true;
   xTaskCreate(hda_run, "handshake_dict_attack", 4096, nullptr, 5, &hda_task);
   return true;
 }
 
-static void hda_stop() { hda_running = false; }
+static void hda_stop() {
+  hda_running = false;
+}
 
 static void hda_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hda_routes() {
   });
   server.on("/api/handshake dict attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hda_running?1:0) +
-      ",\"count\":" + String(hda_count) +
-      ",\"errors\":" + String(hda_errors) + "}");
+                "{\"running\":" + String(hda_running ? 1 : 0) + ",\"count\":" + String(hda_count) +
+                    ",\"errors\":" + String(hda_errors) + "}");
   });
 }

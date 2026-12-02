@@ -10,9 +10,13 @@ static uint32_t cs1_count = 0;
 static uint32_t cs1_errors = 0;
 
 static void cs1_run(void *) {
-  cs1_count = 0; cs1_errors = 0;
+  cs1_count = 0;
+  cs1_errors = 0;
   while (cs1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cs1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cs1_run(void *) {
 }
 
 static bool cs1_start(const String &q) {
-  if (cs1_running) return false;
+  if (cs1_running)
+    return false;
   cs1_running = true;
   xTaskCreate(cs1_run, "can_sniffer", 4096, nullptr, 5, &cs1_task);
   return true;
 }
 
-static void cs1_stop() { cs1_running = false; }
+static void cs1_stop() {
+  cs1_running = false;
+}
 
 static void cs1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cs1_routes() {
   });
   server.on("/api/can sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cs1_running?1:0) +
-      ",\"count\":" + String(cs1_count) +
-      ",\"errors\":" + String(cs1_errors) + "}");
+                "{\"running\":" + String(cs1_running ? 1 : 0) + ",\"count\":" + String(cs1_count) +
+                    ",\"errors\":" + String(cs1_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t er_count = 0;
 static uint32_t er_errors = 0;
 
 static void er_run(void *) {
-  er_count = 0; er_errors = 0;
+  er_count = 0;
+  er_errors = 0;
   while (er_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     er_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void er_run(void *) {
 }
 
 static bool er_start(const String &q) {
-  if (er_running) return false;
+  if (er_running)
+    return false;
   er_running = true;
   xTaskCreate(er_run, "eap_replay", 4096, nullptr, 5, &er_task);
   return true;
 }
 
-static void er_stop() { er_running = false; }
+static void er_stop() {
+  er_running = false;
+}
 
 static void er_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void er_routes() {
   });
   server.on("/api/eap replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(er_running?1:0) +
-      ",\"count\":" + String(er_count) +
-      ",\"errors\":" + String(er_errors) + "}");
+                "{\"running\":" + String(er_running ? 1 : 0) + ",\"count\":" + String(er_count) +
+                    ",\"errors\":" + String(er_errors) + "}");
   });
 }

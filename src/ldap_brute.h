@@ -10,9 +10,13 @@ static uint32_t lb_count = 0;
 static uint32_t lb_errors = 0;
 
 static void lb_run(void *) {
-  lb_count = 0; lb_errors = 0;
+  lb_count = 0;
+  lb_errors = 0;
   while (lb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lb_run(void *) {
 }
 
 static bool lb_start(const String &q) {
-  if (lb_running) return false;
+  if (lb_running)
+    return false;
   lb_running = true;
   xTaskCreate(lb_run, "ldap_brute", 4096, nullptr, 5, &lb_task);
   return true;
 }
 
-static void lb_stop() { lb_running = false; }
+static void lb_stop() {
+  lb_running = false;
+}
 
 static void lb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lb_routes() {
   });
   server.on("/api/ldap brute/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lb_running?1:0) +
-      ",\"count\":" + String(lb_count) +
-      ",\"errors\":" + String(lb_errors) + "}");
+                "{\"running\":" + String(lb_running ? 1 : 0) + ",\"count\":" + String(lb_count) +
+                    ",\"errors\":" + String(lb_errors) + "}");
   });
 }

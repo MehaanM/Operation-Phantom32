@@ -10,9 +10,13 @@ static uint32_t pol_count = 0;
 static uint32_t pol_errors = 0;
 
 static void pol_run(void *) {
-  pol_count = 0; pol_errors = 0;
+  pol_count = 0;
+  pol_errors = 0;
   while (pol_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pol_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pol_run(void *) {
 }
 
 static bool pol_start(const String &q) {
-  if (pol_running) return false;
+  if (pol_running)
+    return false;
   pol_running = true;
   xTaskCreate(pol_run, "pattern_of_life", 4096, nullptr, 5, &pol_task);
   return true;
 }
 
-static void pol_stop() { pol_running = false; }
+static void pol_stop() {
+  pol_running = false;
+}
 
 static void pol_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pol_routes() {
   });
   server.on("/api/pattern of life/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pol_running?1:0) +
-      ",\"count\":" + String(pol_count) +
-      ",\"errors\":" + String(pol_errors) + "}");
+                "{\"running\":" + String(pol_running ? 1 : 0) + ",\"count\":" + String(pol_count) +
+                    ",\"errors\":" + String(pol_errors) + "}");
   });
 }

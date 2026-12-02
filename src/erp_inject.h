@@ -10,9 +10,13 @@ static uint32_t ei2_count = 0;
 static uint32_t ei2_errors = 0;
 
 static void ei2_run(void *) {
-  ei2_count = 0; ei2_errors = 0;
+  ei2_count = 0;
+  ei2_errors = 0;
   while (ei2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ei2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ei2_run(void *) {
 }
 
 static bool ei2_start(const String &q) {
-  if (ei2_running) return false;
+  if (ei2_running)
+    return false;
   ei2_running = true;
   xTaskCreate(ei2_run, "erp_inject", 4096, nullptr, 5, &ei2_task);
   return true;
 }
 
-static void ei2_stop() { ei2_running = false; }
+static void ei2_stop() {
+  ei2_running = false;
+}
 
 static void ei2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ei2_routes() {
   });
   server.on("/api/erp inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ei2_running?1:0) +
-      ",\"count\":" + String(ei2_count) +
-      ",\"errors\":" + String(ei2_errors) + "}");
+                "{\"running\":" + String(ei2_running ? 1 : 0) + ",\"count\":" + String(ei2_count) +
+                    ",\"errors\":" + String(ei2_errors) + "}");
   });
 }

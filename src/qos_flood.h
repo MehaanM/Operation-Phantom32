@@ -10,9 +10,13 @@ static uint32_t qf_count = 0;
 static uint32_t qf_errors = 0;
 
 static void qf_run(void *) {
-  qf_count = 0; qf_errors = 0;
+  qf_count = 0;
+  qf_errors = 0;
   while (qf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     qf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void qf_run(void *) {
 }
 
 static bool qf_start(const String &q) {
-  if (qf_running) return false;
+  if (qf_running)
+    return false;
   qf_running = true;
   xTaskCreate(qf_run, "qos_flood", 4096, nullptr, 5, &qf_task);
   return true;
 }
 
-static void qf_stop() { qf_running = false; }
+static void qf_stop() {
+  qf_running = false;
+}
 
 static void qf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void qf_routes() {
   });
   server.on("/api/qos flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(qf_running?1:0) +
-      ",\"count\":" + String(qf_count) +
-      ",\"errors\":" + String(qf_errors) + "}");
+                "{\"running\":" + String(qf_running ? 1 : 0) + ",\"count\":" + String(qf_count) +
+                    ",\"errors\":" + String(qf_errors) + "}");
   });
 }

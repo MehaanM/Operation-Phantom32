@@ -10,9 +10,13 @@ static uint32_t i1s1_count = 0;
 static uint32_t i1s1_errors = 0;
 
 static void i1s1_run(void *) {
-  i1s1_count = 0; i1s1_errors = 0;
+  i1s1_count = 0;
+  i1s1_errors = 0;
   while (i1s1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     i1s1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void i1s1_run(void *) {
 }
 
 static bool i1s1_start(const String &q) {
-  if (i1s1_running) return false;
+  if (i1s1_running)
+    return false;
   i1s1_running = true;
   xTaskCreate(i1s1_run, "ieee802_11k_scan", 4096, nullptr, 5, &i1s1_task);
   return true;
 }
 
-static void i1s1_stop() { i1s1_running = false; }
+static void i1s1_stop() {
+  i1s1_running = false;
+}
 
 static void i1s1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void i1s1_routes() {
   });
   server.on("/api/ieee802 11k scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(i1s1_running?1:0) +
-      ",\"count\":" + String(i1s1_count) +
-      ",\"errors\":" + String(i1s1_errors) + "}");
+                "{\"running\":" + String(i1s1_running ? 1 : 0) + ",\"count\":" +
+                    String(i1s1_count) + ",\"errors\":" + String(i1s1_errors) + "}");
   });
 }

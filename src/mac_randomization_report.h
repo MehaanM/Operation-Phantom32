@@ -10,9 +10,13 @@ static uint32_t m0931_count = 0;
 static uint32_t m0931_errors = 0;
 
 static void m0931_run(void *) {
-  m0931_count = 0; m0931_errors = 0;
+  m0931_count = 0;
+  m0931_errors = 0;
   while (m0931_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0931_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0931_run(void *) {
 }
 
 static bool m0931_start(const String &q) {
-  if (m0931_running) return false;
+  if (m0931_running)
+    return false;
   m0931_running = true;
   xTaskCreate(m0931_run, "mac_randomization_report", 4096, nullptr, 5, &m0931_task);
   return true;
 }
 
-static void m0931_stop() { m0931_running = false; }
+static void m0931_stop() {
+  m0931_running = false;
+}
 
 static void m0931_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0931_routes() {
   });
   server.on("/api/mac randomization report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0931_running?1:0) +
-      ",\"count\":" + String(m0931_count) +
-      ",\"errors\":" + String(m0931_errors) + "}");
+                "{\"running\":" + String(m0931_running ? 1 : 0) + ",\"count\":" +
+                    String(m0931_count) + ",\"errors\":" + String(m0931_errors) + "}");
   });
 }

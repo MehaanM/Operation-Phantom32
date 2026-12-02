@@ -10,9 +10,13 @@ static uint32_t di7_count = 0;
 static uint32_t di7_errors = 0;
 
 static void di7_run(void *) {
-  di7_count = 0; di7_errors = 0;
+  di7_count = 0;
+  di7_errors = 0;
   while (di7_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di7_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di7_run(void *) {
 }
 
 static bool di7_start(const String &q) {
-  if (di7_running) return false;
+  if (di7_running)
+    return false;
   di7_running = true;
   xTaskCreate(di7_run, "duration_inject", 4096, nullptr, 5, &di7_task);
   return true;
 }
 
-static void di7_stop() { di7_running = false; }
+static void di7_stop() {
+  di7_running = false;
+}
 
 static void di7_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di7_routes() {
   });
   server.on("/api/duration inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di7_running?1:0) +
-      ",\"count\":" + String(di7_count) +
-      ",\"errors\":" + String(di7_errors) + "}");
+                "{\"running\":" + String(di7_running ? 1 : 0) + ",\"count\":" + String(di7_count) +
+                    ",\"errors\":" + String(di7_errors) + "}");
   });
 }

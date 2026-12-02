@@ -10,9 +10,13 @@ static uint32_t met_count = 0;
 static uint32_t met_errors = 0;
 
 static void met_run(void *) {
-  met_count = 0; met_errors = 0;
+  met_count = 0;
+  met_errors = 0;
   while (met_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     met_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void met_run(void *) {
 }
 
 static bool met_start(const String &q) {
-  if (met_running) return false;
+  if (met_running)
+    return false;
   met_running = true;
   xTaskCreate(met_run, "memory_exhaustion_test", 4096, nullptr, 5, &met_task);
   return true;
 }
 
-static void met_stop() { met_running = false; }
+static void met_stop() {
+  met_running = false;
+}
 
 static void met_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void met_routes() {
   });
   server.on("/api/memory exhaustion test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(met_running?1:0) +
-      ",\"count\":" + String(met_count) +
-      ",\"errors\":" + String(met_errors) + "}");
+                "{\"running\":" + String(met_running ? 1 : 0) + ",\"count\":" + String(met_count) +
+                    ",\"errors\":" + String(met_errors) + "}");
   });
 }

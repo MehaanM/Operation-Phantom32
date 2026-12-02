@@ -10,9 +10,13 @@ static uint32_t eh_count = 0;
 static uint32_t eh_errors = 0;
 
 static void eh_run(void *) {
-  eh_count = 0; eh_errors = 0;
+  eh_count = 0;
+  eh_errors = 0;
   while (eh_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     eh_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void eh_run(void *) {
 }
 
 static bool eh_start(const String &q) {
-  if (eh_running) return false;
+  if (eh_running)
+    return false;
   eh_running = true;
   xTaskCreate(eh_run, "evidence_hash", 4096, nullptr, 5, &eh_task);
   return true;
 }
 
-static void eh_stop() { eh_running = false; }
+static void eh_stop() {
+  eh_running = false;
+}
 
 static void eh_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void eh_routes() {
   });
   server.on("/api/evidence hash/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(eh_running?1:0) +
-      ",\"count\":" + String(eh_count) +
-      ",\"errors\":" + String(eh_errors) + "}");
+                "{\"running\":" + String(eh_running ? 1 : 0) + ",\"count\":" + String(eh_count) +
+                    ",\"errors\":" + String(eh_errors) + "}");
   });
 }

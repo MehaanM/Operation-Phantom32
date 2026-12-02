@@ -10,9 +10,13 @@ static uint32_t nr_count = 0;
 static uint32_t nr_errors = 0;
 
 static void nr_run(void *) {
-  nr_count = 0; nr_errors = 0;
+  nr_count = 0;
+  nr_errors = 0;
   while (nr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nr_run(void *) {
 }
 
 static bool nr_start(const String &q) {
-  if (nr_running) return false;
+  if (nr_running)
+    return false;
   nr_running = true;
   xTaskCreate(nr_run, "ndp_replay", 4096, nullptr, 5, &nr_task);
   return true;
 }
 
-static void nr_stop() { nr_running = false; }
+static void nr_stop() {
+  nr_running = false;
+}
 
 static void nr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nr_routes() {
   });
   server.on("/api/ndp replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nr_running?1:0) +
-      ",\"count\":" + String(nr_count) +
-      ",\"errors\":" + String(nr_errors) + "}");
+                "{\"running\":" + String(nr_running ? 1 : 0) + ",\"count\":" + String(nr_count) +
+                    ",\"errors\":" + String(nr_errors) + "}");
   });
 }

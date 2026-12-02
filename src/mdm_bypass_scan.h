@@ -10,9 +10,13 @@ static uint32_t mbs_count = 0;
 static uint32_t mbs_errors = 0;
 
 static void mbs_run(void *) {
-  mbs_count = 0; mbs_errors = 0;
+  mbs_count = 0;
+  mbs_errors = 0;
   while (mbs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mbs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mbs_run(void *) {
 }
 
 static bool mbs_start(const String &q) {
-  if (mbs_running) return false;
+  if (mbs_running)
+    return false;
   mbs_running = true;
   xTaskCreate(mbs_run, "mdm_bypass_scan", 4096, nullptr, 5, &mbs_task);
   return true;
 }
 
-static void mbs_stop() { mbs_running = false; }
+static void mbs_stop() {
+  mbs_running = false;
+}
 
 static void mbs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mbs_routes() {
   });
   server.on("/api/mdm bypass scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mbs_running?1:0) +
-      ",\"count\":" + String(mbs_count) +
-      ",\"errors\":" + String(mbs_errors) + "}");
+                "{\"running\":" + String(mbs_running ? 1 : 0) + ",\"count\":" + String(mbs_count) +
+                    ",\"errors\":" + String(mbs_errors) + "}");
   });
 }

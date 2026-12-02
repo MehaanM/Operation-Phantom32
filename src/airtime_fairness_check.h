@@ -10,9 +10,13 @@ static uint32_t afc_count = 0;
 static uint32_t afc_errors = 0;
 
 static void afc_run(void *) {
-  afc_count = 0; afc_errors = 0;
+  afc_count = 0;
+  afc_errors = 0;
   while (afc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     afc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void afc_run(void *) {
 }
 
 static bool afc_start(const String &q) {
-  if (afc_running) return false;
+  if (afc_running)
+    return false;
   afc_running = true;
   xTaskCreate(afc_run, "airtime_fairness_check", 4096, nullptr, 5, &afc_task);
   return true;
 }
 
-static void afc_stop() { afc_running = false; }
+static void afc_stop() {
+  afc_running = false;
+}
 
 static void afc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void afc_routes() {
   });
   server.on("/api/airtime fairness check/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(afc_running?1:0) +
-      ",\"count\":" + String(afc_count) +
-      ",\"errors\":" + String(afc_errors) + "}");
+                "{\"running\":" + String(afc_running ? 1 : 0) + ",\"count\":" + String(afc_count) +
+                    ",\"errors\":" + String(afc_errors) + "}");
   });
 }

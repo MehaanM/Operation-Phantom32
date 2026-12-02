@@ -10,9 +10,13 @@ static uint32_t m0664_count = 0;
 static uint32_t m0664_errors = 0;
 
 static void m0664_run(void *) {
-  m0664_count = 0; m0664_errors = 0;
+  m0664_count = 0;
+  m0664_errors = 0;
   while (m0664_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0664_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0664_run(void *) {
 }
 
 static bool m0664_start(const String &q) {
-  if (m0664_running) return false;
+  if (m0664_running)
+    return false;
   m0664_running = true;
   xTaskCreate(m0664_run, "pcap_diff", 4096, nullptr, 5, &m0664_task);
   return true;
 }
 
-static void m0664_stop() { m0664_running = false; }
+static void m0664_stop() {
+  m0664_running = false;
+}
 
 static void m0664_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0664_routes() {
   });
   server.on("/api/pcap diff/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0664_running?1:0) +
-      ",\"count\":" + String(m0664_count) +
-      ",\"errors\":" + String(m0664_errors) + "}");
+                "{\"running\":" + String(m0664_running ? 1 : 0) + ",\"count\":" +
+                    String(m0664_count) + ",\"errors\":" + String(m0664_errors) + "}");
   });
 }

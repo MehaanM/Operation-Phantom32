@@ -10,9 +10,13 @@ static uint32_t m0830_count = 0;
 static uint32_t m0830_errors = 0;
 
 static void m0830_run(void *) {
-  m0830_count = 0; m0830_errors = 0;
+  m0830_count = 0;
+  m0830_errors = 0;
   while (m0830_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0830_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0830_run(void *) {
 }
 
 static bool m0830_start(const String &q) {
-  if (m0830_running) return false;
+  if (m0830_running)
+    return false;
   m0830_running = true;
   xTaskCreate(m0830_run, "matter_attribute_scan", 4096, nullptr, 5, &m0830_task);
   return true;
 }
 
-static void m0830_stop() { m0830_running = false; }
+static void m0830_stop() {
+  m0830_running = false;
+}
 
 static void m0830_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0830_routes() {
   });
   server.on("/api/matter attribute scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0830_running?1:0) +
-      ",\"count\":" + String(m0830_count) +
-      ",\"errors\":" + String(m0830_errors) + "}");
+                "{\"running\":" + String(m0830_running ? 1 : 0) + ",\"count\":" +
+                    String(m0830_count) + ",\"errors\":" + String(m0830_errors) + "}");
   });
 }

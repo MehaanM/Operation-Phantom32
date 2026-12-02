@@ -10,9 +10,13 @@ static uint32_t li_count = 0;
 static uint32_t li_errors = 0;
 
 static void li_run(void *) {
-  li_count = 0; li_errors = 0;
+  li_count = 0;
+  li_errors = 0;
   while (li_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     li_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void li_run(void *) {
 }
 
 static bool li_start(const String &q) {
-  if (li_running) return false;
+  if (li_running)
+    return false;
   li_running = true;
   xTaskCreate(li_run, "ldap_inject", 4096, nullptr, 5, &li_task);
   return true;
 }
 
-static void li_stop() { li_running = false; }
+static void li_stop() {
+  li_running = false;
+}
 
 static void li_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void li_routes() {
   });
   server.on("/api/ldap inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(li_running?1:0) +
-      ",\"count\":" + String(li_count) +
-      ",\"errors\":" + String(li_errors) + "}");
+                "{\"running\":" + String(li_running ? 1 : 0) + ",\"count\":" + String(li_count) +
+                    ",\"errors\":" + String(li_errors) + "}");
   });
 }

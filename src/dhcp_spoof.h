@@ -10,9 +10,13 @@ static uint32_t ds7_count = 0;
 static uint32_t ds7_errors = 0;
 
 static void ds7_run(void *) {
-  ds7_count = 0; ds7_errors = 0;
+  ds7_count = 0;
+  ds7_errors = 0;
   while (ds7_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ds7_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ds7_run(void *) {
 }
 
 static bool ds7_start(const String &q) {
-  if (ds7_running) return false;
+  if (ds7_running)
+    return false;
   ds7_running = true;
   xTaskCreate(ds7_run, "dhcp_spoof", 4096, nullptr, 5, &ds7_task);
   return true;
 }
 
-static void ds7_stop() { ds7_running = false; }
+static void ds7_stop() {
+  ds7_running = false;
+}
 
 static void ds7_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ds7_routes() {
   });
   server.on("/api/dhcp spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ds7_running?1:0) +
-      ",\"count\":" + String(ds7_count) +
-      ",\"errors\":" + String(ds7_errors) + "}");
+                "{\"running\":" + String(ds7_running ? 1 : 0) + ",\"count\":" + String(ds7_count) +
+                    ",\"errors\":" + String(ds7_errors) + "}");
   });
 }

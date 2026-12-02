@@ -10,9 +10,13 @@ static uint32_t sf_count = 0;
 static uint32_t sf_errors = 0;
 
 static void sf_run(void *) {
-  sf_count = 0; sf_errors = 0;
+  sf_count = 0;
+  sf_errors = 0;
   while (sf_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sf_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sf_run(void *) {
 }
 
 static bool sf_start(const String &q) {
-  if (sf_running) return false;
+  if (sf_running)
+    return false;
   sf_running = true;
   xTaskCreate(sf_run, "smartwatch_fingerprint", 4096, nullptr, 5, &sf_task);
   return true;
 }
 
-static void sf_stop() { sf_running = false; }
+static void sf_stop() {
+  sf_running = false;
+}
 
 static void sf_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sf_routes() {
   });
   server.on("/api/smartwatch fingerprint/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sf_running?1:0) +
-      ",\"count\":" + String(sf_count) +
-      ",\"errors\":" + String(sf_errors) + "}");
+                "{\"running\":" + String(sf_running ? 1 : 0) + ",\"count\":" + String(sf_count) +
+                    ",\"errors\":" + String(sf_errors) + "}");
   });
 }

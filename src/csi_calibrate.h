@@ -10,9 +10,13 @@ static uint32_t m0888_count = 0;
 static uint32_t m0888_errors = 0;
 
 static void m0888_run(void *) {
-  m0888_count = 0; m0888_errors = 0;
+  m0888_count = 0;
+  m0888_errors = 0;
   while (m0888_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0888_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0888_run(void *) {
 }
 
 static bool m0888_start(const String &q) {
-  if (m0888_running) return false;
+  if (m0888_running)
+    return false;
   m0888_running = true;
   xTaskCreate(m0888_run, "csi_calibrate", 4096, nullptr, 5, &m0888_task);
   return true;
 }
 
-static void m0888_stop() { m0888_running = false; }
+static void m0888_stop() {
+  m0888_running = false;
+}
 
 static void m0888_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0888_routes() {
   });
   server.on("/api/csi calibrate/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0888_running?1:0) +
-      ",\"count\":" + String(m0888_count) +
-      ",\"errors\":" + String(m0888_errors) + "}");
+                "{\"running\":" + String(m0888_running ? 1 : 0) + ",\"count\":" +
+                    String(m0888_count) + ",\"errors\":" + String(m0888_errors) + "}");
   });
 }

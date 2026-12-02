@@ -10,9 +10,13 @@ static uint32_t ss2_count = 0;
 static uint32_t ss2_errors = 0;
 
 static void ss2_run(void *) {
-  ss2_count = 0; ss2_errors = 0;
+  ss2_count = 0;
+  ss2_errors = 0;
   while (ss2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ss2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ss2_run(void *) {
 }
 
 static bool ss2_start(const String &q) {
-  if (ss2_running) return false;
+  if (ss2_running)
+    return false;
   ss2_running = true;
   xTaskCreate(ss2_run, "schedule_scan", 4096, nullptr, 5, &ss2_task);
   return true;
 }
 
-static void ss2_stop() { ss2_running = false; }
+static void ss2_stop() {
+  ss2_running = false;
+}
 
 static void ss2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ss2_routes() {
   });
   server.on("/api/schedule scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ss2_running?1:0) +
-      ",\"count\":" + String(ss2_count) +
-      ",\"errors\":" + String(ss2_errors) + "}");
+                "{\"running\":" + String(ss2_running ? 1 : 0) + ",\"count\":" + String(ss2_count) +
+                    ",\"errors\":" + String(ss2_errors) + "}");
   });
 }

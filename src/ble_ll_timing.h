@@ -10,9 +10,13 @@ static uint32_t blt_count = 0;
 static uint32_t blt_errors = 0;
 
 static void blt_run(void *) {
-  blt_count = 0; blt_errors = 0;
+  blt_count = 0;
+  blt_errors = 0;
   while (blt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     blt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void blt_run(void *) {
 }
 
 static bool blt_start(const String &q) {
-  if (blt_running) return false;
+  if (blt_running)
+    return false;
   blt_running = true;
   xTaskCreate(blt_run, "ble_ll_timing", 4096, nullptr, 5, &blt_task);
   return true;
 }
 
-static void blt_stop() { blt_running = false; }
+static void blt_stop() {
+  blt_running = false;
+}
 
 static void blt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void blt_routes() {
   });
   server.on("/api/ble ll timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(blt_running?1:0) +
-      ",\"count\":" + String(blt_count) +
-      ",\"errors\":" + String(blt_errors) + "}");
+                "{\"running\":" + String(blt_running ? 1 : 0) + ",\"count\":" + String(blt_count) +
+                    ",\"errors\":" + String(blt_errors) + "}");
   });
 }

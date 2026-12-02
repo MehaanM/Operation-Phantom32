@@ -10,9 +10,13 @@ static uint32_t m0646_count = 0;
 static uint32_t m0646_errors = 0;
 
 static void m0646_run(void *) {
-  m0646_count = 0; m0646_errors = 0;
+  m0646_count = 0;
+  m0646_errors = 0;
   while (m0646_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0646_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0646_run(void *) {
 }
 
 static bool m0646_start(const String &q) {
-  if (m0646_running) return false;
+  if (m0646_running)
+    return false;
   m0646_running = true;
   xTaskCreate(m0646_run, "secondary_channel_inject", 4096, nullptr, 5, &m0646_task);
   return true;
 }
 
-static void m0646_stop() { m0646_running = false; }
+static void m0646_stop() {
+  m0646_running = false;
+}
 
 static void m0646_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0646_routes() {
   });
   server.on("/api/secondary channel inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0646_running?1:0) +
-      ",\"count\":" + String(m0646_count) +
-      ",\"errors\":" + String(m0646_errors) + "}");
+                "{\"running\":" + String(m0646_running ? 1 : 0) + ",\"count\":" +
+                    String(m0646_count) + ",\"errors\":" + String(m0646_errors) + "}");
   });
 }

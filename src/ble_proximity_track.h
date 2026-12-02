@@ -10,9 +10,13 @@ static uint32_t bpt1_count = 0;
 static uint32_t bpt1_errors = 0;
 
 static void bpt1_run(void *) {
-  bpt1_count = 0; bpt1_errors = 0;
+  bpt1_count = 0;
+  bpt1_errors = 0;
   while (bpt1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bpt1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bpt1_run(void *) {
 }
 
 static bool bpt1_start(const String &q) {
-  if (bpt1_running) return false;
+  if (bpt1_running)
+    return false;
   bpt1_running = true;
   xTaskCreate(bpt1_run, "ble_proximity_track", 4096, nullptr, 5, &bpt1_task);
   return true;
 }
 
-static void bpt1_stop() { bpt1_running = false; }
+static void bpt1_stop() {
+  bpt1_running = false;
+}
 
 static void bpt1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bpt1_routes() {
   });
   server.on("/api/ble proximity track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bpt1_running?1:0) +
-      ",\"count\":" + String(bpt1_count) +
-      ",\"errors\":" + String(bpt1_errors) + "}");
+                "{\"running\":" + String(bpt1_running ? 1 : 0) + ",\"count\":" +
+                    String(bpt1_count) + ",\"errors\":" + String(bpt1_errors) + "}");
   });
 }

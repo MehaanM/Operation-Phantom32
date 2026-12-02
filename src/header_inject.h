@@ -10,9 +10,13 @@ static uint32_t hi1_count = 0;
 static uint32_t hi1_errors = 0;
 
 static void hi1_run(void *) {
-  hi1_count = 0; hi1_errors = 0;
+  hi1_count = 0;
+  hi1_errors = 0;
   while (hi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hi1_run(void *) {
 }
 
 static bool hi1_start(const String &q) {
-  if (hi1_running) return false;
+  if (hi1_running)
+    return false;
   hi1_running = true;
   xTaskCreate(hi1_run, "header_inject", 4096, nullptr, 5, &hi1_task);
   return true;
 }
 
-static void hi1_stop() { hi1_running = false; }
+static void hi1_stop() {
+  hi1_running = false;
+}
 
 static void hi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hi1_routes() {
   });
   server.on("/api/header inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hi1_running?1:0) +
-      ",\"count\":" + String(hi1_count) +
-      ",\"errors\":" + String(hi1_errors) + "}");
+                "{\"running\":" + String(hi1_running ? 1 : 0) + ",\"count\":" + String(hi1_count) +
+                    ",\"errors\":" + String(hi1_errors) + "}");
   });
 }

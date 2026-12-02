@@ -10,9 +10,13 @@ static uint32_t ms4_count = 0;
 static uint32_t ms4_errors = 0;
 
 static void ms4_run(void *) {
-  ms4_count = 0; ms4_errors = 0;
+  ms4_count = 0;
+  ms4_errors = 0;
   while (ms4_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ms4_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ms4_run(void *) {
 }
 
 static bool ms4_start(const String &q) {
-  if (ms4_running) return false;
+  if (ms4_running)
+    return false;
   ms4_running = true;
   xTaskCreate(ms4_run, "mdns_spoof", 4096, nullptr, 5, &ms4_task);
   return true;
 }
 
-static void ms4_stop() { ms4_running = false; }
+static void ms4_stop() {
+  ms4_running = false;
+}
 
 static void ms4_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ms4_routes() {
   });
   server.on("/api/mdns spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ms4_running?1:0) +
-      ",\"count\":" + String(ms4_count) +
-      ",\"errors\":" + String(ms4_errors) + "}");
+                "{\"running\":" + String(ms4_running ? 1 : 0) + ",\"count\":" + String(ms4_count) +
+                    ",\"errors\":" + String(ms4_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t fil_count = 0;
 static uint32_t fil_errors = 0;
 
 static void fil_run(void *) {
-  fil_count = 0; fil_errors = 0;
+  fil_count = 0;
+  fil_errors = 0;
   while (fil_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fil_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fil_run(void *) {
 }
 
 static bool fil_start(const String &q) {
-  if (fil_running) return false;
+  if (fil_running)
+    return false;
   fil_running = true;
   xTaskCreate(fil_run, "ftm_indoor_location", 4096, nullptr, 5, &fil_task);
   return true;
 }
 
-static void fil_stop() { fil_running = false; }
+static void fil_stop() {
+  fil_running = false;
+}
 
 static void fil_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fil_routes() {
   });
   server.on("/api/ftm indoor location/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fil_running?1:0) +
-      ",\"count\":" + String(fil_count) +
-      ",\"errors\":" + String(fil_errors) + "}");
+                "{\"running\":" + String(fil_running ? 1 : 0) + ",\"count\":" + String(fil_count) +
+                    ",\"errors\":" + String(fil_errors) + "}");
   });
 }

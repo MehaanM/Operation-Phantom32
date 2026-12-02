@@ -10,9 +10,13 @@ static uint32_t frt_count = 0;
 static uint32_t frt_errors = 0;
 
 static void frt_run(void *) {
-  frt_count = 0; frt_errors = 0;
+  frt_count = 0;
+  frt_errors = 0;
   while (frt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     frt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void frt_run(void *) {
 }
 
 static bool frt_start(const String &q) {
-  if (frt_running) return false;
+  if (frt_running)
+    return false;
   frt_running = true;
   xTaskCreate(frt_run, "fast_roaming_test", 4096, nullptr, 5, &frt_task);
   return true;
 }
 
-static void frt_stop() { frt_running = false; }
+static void frt_stop() {
+  frt_running = false;
+}
 
 static void frt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void frt_routes() {
   });
   server.on("/api/fast roaming test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(frt_running?1:0) +
-      ",\"count\":" + String(frt_count) +
-      ",\"errors\":" + String(frt_errors) + "}");
+                "{\"running\":" + String(frt_running ? 1 : 0) + ",\"count\":" + String(frt_count) +
+                    ",\"errors\":" + String(frt_errors) + "}");
   });
 }

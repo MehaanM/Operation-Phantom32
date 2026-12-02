@@ -10,9 +10,13 @@ static uint32_t mrs_count = 0;
 static uint32_t mrs_errors = 0;
 
 static void mrs_run(void *) {
-  mrs_count = 0; mrs_errors = 0;
+  mrs_count = 0;
+  mrs_errors = 0;
   while (mrs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mrs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mrs_run(void *) {
 }
 
 static bool mrs_start(const String &q) {
-  if (mrs_running) return false;
+  if (mrs_running)
+    return false;
   mrs_running = true;
   xTaskCreate(mrs_run, "modbus_register_scan", 4096, nullptr, 5, &mrs_task);
   return true;
 }
 
-static void mrs_stop() { mrs_running = false; }
+static void mrs_stop() {
+  mrs_running = false;
+}
 
 static void mrs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mrs_routes() {
   });
   server.on("/api/modbus register scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mrs_running?1:0) +
-      ",\"count\":" + String(mrs_count) +
-      ",\"errors\":" + String(mrs_errors) + "}");
+                "{\"running\":" + String(mrs_running ? 1 : 0) + ",\"count\":" + String(mrs_count) +
+                    ",\"errors\":" + String(mrs_errors) + "}");
   });
 }

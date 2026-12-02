@@ -10,9 +10,13 @@ static uint32_t mh_count = 0;
 static uint32_t mh_errors = 0;
 
 static void mh_run(void *) {
-  mh_count = 0; mh_errors = 0;
+  mh_count = 0;
+  mh_errors = 0;
   while (mh_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mh_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mh_run(void *) {
 }
 
 static bool mh_start(const String &q) {
-  if (mh_running) return false;
+  if (mh_running)
+    return false;
   mh_running = true;
   xTaskCreate(mh_run, "mac_history", 4096, nullptr, 5, &mh_task);
   return true;
 }
 
-static void mh_stop() { mh_running = false; }
+static void mh_stop() {
+  mh_running = false;
+}
 
 static void mh_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mh_routes() {
   });
   server.on("/api/mac history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mh_running?1:0) +
-      ",\"count\":" + String(mh_count) +
-      ",\"errors\":" + String(mh_errors) + "}");
+                "{\"running\":" + String(mh_running ? 1 : 0) + ",\"count\":" + String(mh_count) +
+                    ",\"errors\":" + String(mh_errors) + "}");
   });
 }

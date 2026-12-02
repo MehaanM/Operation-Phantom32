@@ -10,9 +10,13 @@ static uint32_t sp_count = 0;
 static uint32_t sp_errors = 0;
 
 static void sp_run(void *) {
-  sp_count = 0; sp_errors = 0;
+  sp_count = 0;
+  sp_errors = 0;
   while (sp_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sp_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sp_run(void *) {
 }
 
 static bool sp_start(const String &q) {
-  if (sp_running) return false;
+  if (sp_running)
+    return false;
   sp_running = true;
   xTaskCreate(sp_run, "sdcard_pcap", 4096, nullptr, 5, &sp_task);
   return true;
 }
 
-static void sp_stop() { sp_running = false; }
+static void sp_stop() {
+  sp_running = false;
+}
 
 static void sp_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sp_routes() {
   });
   server.on("/api/sdcard pcap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sp_running?1:0) +
-      ",\"count\":" + String(sp_count) +
-      ",\"errors\":" + String(sp_errors) + "}");
+                "{\"running\":" + String(sp_running ? 1 : 0) + ",\"count\":" + String(sp_count) +
+                    ",\"errors\":" + String(sp_errors) + "}");
   });
 }

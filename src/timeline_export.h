@@ -10,9 +10,13 @@ static uint32_t te_count = 0;
 static uint32_t te_errors = 0;
 
 static void te_run(void *) {
-  te_count = 0; te_errors = 0;
+  te_count = 0;
+  te_errors = 0;
   while (te_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     te_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void te_run(void *) {
 }
 
 static bool te_start(const String &q) {
-  if (te_running) return false;
+  if (te_running)
+    return false;
   te_running = true;
   xTaskCreate(te_run, "timeline_export", 4096, nullptr, 5, &te_task);
   return true;
 }
 
-static void te_stop() { te_running = false; }
+static void te_stop() {
+  te_running = false;
+}
 
 static void te_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void te_routes() {
   });
   server.on("/api/timeline export/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(te_running?1:0) +
-      ",\"count\":" + String(te_count) +
-      ",\"errors\":" + String(te_errors) + "}");
+                "{\"running\":" + String(te_running ? 1 : 0) + ",\"count\":" + String(te_count) +
+                    ",\"errors\":" + String(te_errors) + "}");
   });
 }

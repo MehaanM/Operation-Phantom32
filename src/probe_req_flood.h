@@ -10,9 +10,13 @@ static uint32_t m0613_count = 0;
 static uint32_t m0613_errors = 0;
 
 static void m0613_run(void *) {
-  m0613_count = 0; m0613_errors = 0;
+  m0613_count = 0;
+  m0613_errors = 0;
   while (m0613_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0613_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0613_run(void *) {
 }
 
 static bool m0613_start(const String &q) {
-  if (m0613_running) return false;
+  if (m0613_running)
+    return false;
   m0613_running = true;
   xTaskCreate(m0613_run, "probe_req_flood", 4096, nullptr, 5, &m0613_task);
   return true;
 }
 
-static void m0613_stop() { m0613_running = false; }
+static void m0613_stop() {
+  m0613_running = false;
+}
 
 static void m0613_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0613_routes() {
   });
   server.on("/api/probe req flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0613_running?1:0) +
-      ",\"count\":" + String(m0613_count) +
-      ",\"errors\":" + String(m0613_errors) + "}");
+                "{\"running\":" + String(m0613_running ? 1 : 0) + ",\"count\":" +
+                    String(m0613_count) + ",\"errors\":" + String(m0613_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t st2_count = 0;
 static uint32_t st2_errors = 0;
 
 static void st2_run(void *) {
-  st2_count = 0; st2_errors = 0;
+  st2_count = 0;
+  st2_errors = 0;
   while (st2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     st2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void st2_run(void *) {
 }
 
 static bool st2_start(const String &q) {
-  if (st2_running) return false;
+  if (st2_running)
+    return false;
   st2_running = true;
   xTaskCreate(st2_run, "sdn_topology", 4096, nullptr, 5, &st2_task);
   return true;
 }
 
-static void st2_stop() { st2_running = false; }
+static void st2_stop() {
+  st2_running = false;
+}
 
 static void st2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void st2_routes() {
   });
   server.on("/api/sdn topology/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(st2_running?1:0) +
-      ",\"count\":" + String(st2_count) +
-      ",\"errors\":" + String(st2_errors) + "}");
+                "{\"running\":" + String(st2_running ? 1 : 0) + ",\"count\":" + String(st2_count) +
+                    ",\"errors\":" + String(st2_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t nr1_count = 0;
 static uint32_t nr1_errors = 0;
 
 static void nr1_run(void *) {
-  nr1_count = 0; nr1_errors = 0;
+  nr1_count = 0;
+  nr1_errors = 0;
   while (nr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nr1_run(void *) {
 }
 
 static bool nr1_start(const String &q) {
-  if (nr1_running) return false;
+  if (nr1_running)
+    return false;
   nr1_running = true;
   xTaskCreate(nr1_run, "nvs_reader", 4096, nullptr, 5, &nr1_task);
   return true;
 }
 
-static void nr1_stop() { nr1_running = false; }
+static void nr1_stop() {
+  nr1_running = false;
+}
 
 static void nr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nr1_routes() {
   });
   server.on("/api/nvs reader/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nr1_running?1:0) +
-      ",\"count\":" + String(nr1_count) +
-      ",\"errors\":" + String(nr1_errors) + "}");
+                "{\"running\":" + String(nr1_running ? 1 : 0) + ",\"count\":" + String(nr1_count) +
+                    ",\"errors\":" + String(nr1_errors) + "}");
   });
 }

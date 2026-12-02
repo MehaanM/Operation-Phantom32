@@ -10,9 +10,13 @@ static uint32_t m0631_count = 0;
 static uint32_t m0631_errors = 0;
 
 static void m0631_run(void *) {
-  m0631_count = 0; m0631_errors = 0;
+  m0631_count = 0;
+  m0631_errors = 0;
   while (m0631_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0631_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0631_run(void *) {
 }
 
 static bool m0631_start(const String &q) {
-  if (m0631_running) return false;
+  if (m0631_running)
+    return false;
   m0631_running = true;
   xTaskCreate(m0631_run, "karma_wpa2", 4096, nullptr, 5, &m0631_task);
   return true;
 }
 
-static void m0631_stop() { m0631_running = false; }
+static void m0631_stop() {
+  m0631_running = false;
+}
 
 static void m0631_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0631_routes() {
   });
   server.on("/api/karma wpa2/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0631_running?1:0) +
-      ",\"count\":" + String(m0631_count) +
-      ",\"errors\":" + String(m0631_errors) + "}");
+                "{\"running\":" + String(m0631_running ? 1 : 0) + ",\"count\":" +
+                    String(m0631_count) + ",\"errors\":" + String(m0631_errors) + "}");
   });
 }

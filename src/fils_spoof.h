@@ -10,9 +10,13 @@ static uint32_t fs_count = 0;
 static uint32_t fs_errors = 0;
 
 static void fs_run(void *) {
-  fs_count = 0; fs_errors = 0;
+  fs_count = 0;
+  fs_errors = 0;
   while (fs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fs_run(void *) {
 }
 
 static bool fs_start(const String &q) {
-  if (fs_running) return false;
+  if (fs_running)
+    return false;
   fs_running = true;
   xTaskCreate(fs_run, "fils_spoof", 4096, nullptr, 5, &fs_task);
   return true;
 }
 
-static void fs_stop() { fs_running = false; }
+static void fs_stop() {
+  fs_running = false;
+}
 
 static void fs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fs_routes() {
   });
   server.on("/api/fils spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fs_running?1:0) +
-      ",\"count\":" + String(fs_count) +
-      ",\"errors\":" + String(fs_errors) + "}");
+                "{\"running\":" + String(fs_running ? 1 : 0) + ",\"count\":" + String(fs_count) +
+                    ",\"errors\":" + String(fs_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ba2_count = 0;
 static uint32_t ba2_errors = 0;
 
 static void ba2_run(void *) {
-  ba2_count = 0; ba2_errors = 0;
+  ba2_count = 0;
+  ba2_errors = 0;
   while (ba2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ba2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ba2_run(void *) {
 }
 
 static bool ba2_start(const String &q) {
-  if (ba2_running) return false;
+  if (ba2_running)
+    return false;
   ba2_running = true;
   xTaskCreate(ba2_run, "batch_attack", 4096, nullptr, 5, &ba2_task);
   return true;
 }
 
-static void ba2_stop() { ba2_running = false; }
+static void ba2_stop() {
+  ba2_running = false;
+}
 
 static void ba2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ba2_routes() {
   });
   server.on("/api/batch attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ba2_running?1:0) +
-      ",\"count\":" + String(ba2_count) +
-      ",\"errors\":" + String(ba2_errors) + "}");
+                "{\"running\":" + String(ba2_running ? 1 : 0) + ",\"count\":" + String(ba2_count) +
+                    ",\"errors\":" + String(ba2_errors) + "}");
   });
 }

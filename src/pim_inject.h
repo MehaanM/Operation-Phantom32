@@ -10,9 +10,13 @@ static uint32_t c3_044_count = 0;
 static uint32_t c3_044_errors = 0;
 
 static void c3_044_run(void *) {
-  c3_044_count = 0; c3_044_errors = 0;
+  c3_044_count = 0;
+  c3_044_errors = 0;
   while (c3_044_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_044_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_044_run(void *) {
 }
 
 static bool c3_044_start(const String &q) {
-  if (c3_044_running) return false;
+  if (c3_044_running)
+    return false;
   c3_044_running = true;
   xTaskCreate(c3_044_run, "pim_inject", 4096, nullptr, 5, &c3_044_task);
   return true;
 }
 
-static void c3_044_stop() { c3_044_running = false; }
+static void c3_044_stop() {
+  c3_044_running = false;
+}
 
 static void c3_044_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_044_routes() {
   });
   server.on("/api/pim inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_044_running?1:0) +
-      ",\"count\":" + String(c3_044_count) +
-      ",\"errors\":" + String(c3_044_errors) + "}");
+                "{\"running\":" + String(c3_044_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_044_count) + ",\"errors\":" + String(c3_044_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0633_count = 0;
 static uint32_t m0633_errors = 0;
 
 static void m0633_run(void *) {
-  m0633_count = 0; m0633_errors = 0;
+  m0633_count = 0;
+  m0633_errors = 0;
   while (m0633_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0633_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0633_run(void *) {
 }
 
 static bool m0633_start(const String &q) {
-  if (m0633_running) return false;
+  if (m0633_running)
+    return false;
   m0633_running = true;
   xTaskCreate(m0633_run, "ssid_clone_attack", 4096, nullptr, 5, &m0633_task);
   return true;
 }
 
-static void m0633_stop() { m0633_running = false; }
+static void m0633_stop() {
+  m0633_running = false;
+}
 
 static void m0633_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0633_routes() {
   });
   server.on("/api/ssid clone attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0633_running?1:0) +
-      ",\"count\":" + String(m0633_count) +
-      ",\"errors\":" + String(m0633_errors) + "}");
+                "{\"running\":" + String(m0633_running ? 1 : 0) + ",\"count\":" +
+                    String(m0633_count) + ",\"errors\":" + String(m0633_errors) + "}");
   });
 }

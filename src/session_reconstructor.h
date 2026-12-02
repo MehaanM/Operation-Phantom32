@@ -10,9 +10,13 @@ static uint32_t sr_count = 0;
 static uint32_t sr_errors = 0;
 
 static void sr_run(void *) {
-  sr_count = 0; sr_errors = 0;
+  sr_count = 0;
+  sr_errors = 0;
   while (sr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sr_run(void *) {
 }
 
 static bool sr_start(const String &q) {
-  if (sr_running) return false;
+  if (sr_running)
+    return false;
   sr_running = true;
   xTaskCreate(sr_run, "session_reconstructor", 4096, nullptr, 5, &sr_task);
   return true;
 }
 
-static void sr_stop() { sr_running = false; }
+static void sr_stop() {
+  sr_running = false;
+}
 
 static void sr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sr_routes() {
   });
   server.on("/api/session reconstructor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sr_running?1:0) +
-      ",\"count\":" + String(sr_count) +
-      ",\"errors\":" + String(sr_errors) + "}");
+                "{\"running\":" + String(sr_running ? 1 : 0) + ",\"count\":" + String(sr_count) +
+                    ",\"errors\":" + String(sr_errors) + "}");
   });
 }

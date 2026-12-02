@@ -10,9 +10,13 @@ static uint32_t m0609_count = 0;
 static uint32_t m0609_errors = 0;
 
 static void m0609_run(void *) {
-  m0609_count = 0; m0609_errors = 0;
+  m0609_count = 0;
+  m0609_errors = 0;
   while (m0609_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0609_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0609_run(void *) {
 }
 
 static bool m0609_start(const String &q) {
-  if (m0609_running) return false;
+  if (m0609_running)
+    return false;
   m0609_running = true;
   xTaskCreate(m0609_run, "beacon_wpa_inject", 4096, nullptr, 5, &m0609_task);
   return true;
 }
 
-static void m0609_stop() { m0609_running = false; }
+static void m0609_stop() {
+  m0609_running = false;
+}
 
 static void m0609_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0609_routes() {
   });
   server.on("/api/beacon wpa inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0609_running?1:0) +
-      ",\"count\":" + String(m0609_count) +
-      ",\"errors\":" + String(m0609_errors) + "}");
+                "{\"running\":" + String(m0609_running ? 1 : 0) + ",\"count\":" +
+                    String(m0609_count) + ",\"errors\":" + String(m0609_errors) + "}");
   });
 }

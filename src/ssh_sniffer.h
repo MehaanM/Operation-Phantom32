@@ -10,9 +10,13 @@ static uint32_t ss_count = 0;
 static uint32_t ss_errors = 0;
 
 static void ss_run(void *) {
-  ss_count = 0; ss_errors = 0;
+  ss_count = 0;
+  ss_errors = 0;
   while (ss_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ss_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ss_run(void *) {
 }
 
 static bool ss_start(const String &q) {
-  if (ss_running) return false;
+  if (ss_running)
+    return false;
   ss_running = true;
   xTaskCreate(ss_run, "ssh_sniffer", 4096, nullptr, 5, &ss_task);
   return true;
 }
 
-static void ss_stop() { ss_running = false; }
+static void ss_stop() {
+  ss_running = false;
+}
 
 static void ss_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ss_routes() {
   });
   server.on("/api/ssh sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ss_running?1:0) +
-      ",\"count\":" + String(ss_count) +
-      ",\"errors\":" + String(ss_errors) + "}");
+                "{\"running\":" + String(ss_running ? 1 : 0) + ",\"count\":" + String(ss_count) +
+                    ",\"errors\":" + String(ss_errors) + "}");
   });
 }

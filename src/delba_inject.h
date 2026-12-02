@@ -10,9 +10,13 @@ static uint32_t di1_count = 0;
 static uint32_t di1_errors = 0;
 
 static void di1_run(void *) {
-  di1_count = 0; di1_errors = 0;
+  di1_count = 0;
+  di1_errors = 0;
   while (di1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di1_run(void *) {
 }
 
 static bool di1_start(const String &q) {
-  if (di1_running) return false;
+  if (di1_running)
+    return false;
   di1_running = true;
   xTaskCreate(di1_run, "delba_inject", 4096, nullptr, 5, &di1_task);
   return true;
 }
 
-static void di1_stop() { di1_running = false; }
+static void di1_stop() {
+  di1_running = false;
+}
 
 static void di1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di1_routes() {
   });
   server.on("/api/delba inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di1_running?1:0) +
-      ",\"count\":" + String(di1_count) +
-      ",\"errors\":" + String(di1_errors) + "}");
+                "{\"running\":" + String(di1_running ? 1 : 0) + ",\"count\":" + String(di1_count) +
+                    ",\"errors\":" + String(di1_errors) + "}");
   });
 }

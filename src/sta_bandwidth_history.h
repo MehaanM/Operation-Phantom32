@@ -10,9 +10,13 @@ static uint32_t m0682_count = 0;
 static uint32_t m0682_errors = 0;
 
 static void m0682_run(void *) {
-  m0682_count = 0; m0682_errors = 0;
+  m0682_count = 0;
+  m0682_errors = 0;
   while (m0682_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0682_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0682_run(void *) {
 }
 
 static bool m0682_start(const String &q) {
-  if (m0682_running) return false;
+  if (m0682_running)
+    return false;
   m0682_running = true;
   xTaskCreate(m0682_run, "sta_bandwidth_history", 4096, nullptr, 5, &m0682_task);
   return true;
 }
 
-static void m0682_stop() { m0682_running = false; }
+static void m0682_stop() {
+  m0682_running = false;
+}
 
 static void m0682_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0682_routes() {
   });
   server.on("/api/sta bandwidth history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0682_running?1:0) +
-      ",\"count\":" + String(m0682_count) +
-      ",\"errors\":" + String(m0682_errors) + "}");
+                "{\"running\":" + String(m0682_running ? 1 : 0) + ",\"count\":" +
+                    String(m0682_count) + ",\"errors\":" + String(m0682_errors) + "}");
   });
 }

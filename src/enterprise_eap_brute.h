@@ -10,9 +10,13 @@ static uint32_t eeb_count = 0;
 static uint32_t eeb_errors = 0;
 
 static void eeb_run(void *) {
-  eeb_count = 0; eeb_errors = 0;
+  eeb_count = 0;
+  eeb_errors = 0;
   while (eeb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     eeb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void eeb_run(void *) {
 }
 
 static bool eeb_start(const String &q) {
-  if (eeb_running) return false;
+  if (eeb_running)
+    return false;
   eeb_running = true;
   xTaskCreate(eeb_run, "enterprise_eap_brute", 4096, nullptr, 5, &eeb_task);
   return true;
 }
 
-static void eeb_stop() { eeb_running = false; }
+static void eeb_stop() {
+  eeb_running = false;
+}
 
 static void eeb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void eeb_routes() {
   });
   server.on("/api/enterprise eap brute/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(eeb_running?1:0) +
-      ",\"count\":" + String(eeb_count) +
-      ",\"errors\":" + String(eeb_errors) + "}");
+                "{\"running\":" + String(eeb_running ? 1 : 0) + ",\"count\":" + String(eeb_count) +
+                    ",\"errors\":" + String(eeb_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ws3_count = 0;
 static uint32_t ws3_errors = 0;
 
 static void ws3_run(void *) {
-  ws3_count = 0; ws3_errors = 0;
+  ws3_count = 0;
+  ws3_errors = 0;
   while (ws3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ws3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ws3_run(void *) {
 }
 
 static bool ws3_start(const String &q) {
-  if (ws3_running) return false;
+  if (ws3_running)
+    return false;
   ws3_running = true;
   xTaskCreate(ws3_run, "wearable_scan", 4096, nullptr, 5, &ws3_task);
   return true;
 }
 
-static void ws3_stop() { ws3_running = false; }
+static void ws3_stop() {
+  ws3_running = false;
+}
 
 static void ws3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ws3_routes() {
   });
   server.on("/api/wearable scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ws3_running?1:0) +
-      ",\"count\":" + String(ws3_count) +
-      ",\"errors\":" + String(ws3_errors) + "}");
+                "{\"running\":" + String(ws3_running ? 1 : 0) + ",\"count\":" + String(ws3_count) +
+                    ",\"errors\":" + String(ws3_errors) + "}");
   });
 }

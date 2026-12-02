@@ -10,9 +10,13 @@ static uint32_t id_count = 0;
 static uint32_t id_errors = 0;
 
 static void id_run(void *) {
-  id_count = 0; id_errors = 0;
+  id_count = 0;
+  id_errors = 0;
   while (id_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     id_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void id_run(void *) {
 }
 
 static bool id_start(const String &q) {
-  if (id_running) return false;
+  if (id_running)
+    return false;
   id_running = true;
   xTaskCreate(id_run, "inject_detect", 4096, nullptr, 5, &id_task);
   return true;
 }
 
-static void id_stop() { id_running = false; }
+static void id_stop() {
+  id_running = false;
+}
 
 static void id_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void id_routes() {
   });
   server.on("/api/inject detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(id_running?1:0) +
-      ",\"count\":" + String(id_count) +
-      ",\"errors\":" + String(id_errors) + "}");
+                "{\"running\":" + String(id_running ? 1 : 0) + ",\"count\":" + String(id_count) +
+                    ",\"errors\":" + String(id_errors) + "}");
   });
 }

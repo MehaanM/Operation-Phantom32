@@ -10,9 +10,13 @@ static uint32_t hs_count = 0;
 static uint32_t hs_errors = 0;
 
 static void hs_run(void *) {
-  hs_count = 0; hs_errors = 0;
+  hs_count = 0;
+  hs_errors = 0;
   while (hs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hs_run(void *) {
 }
 
 static bool hs_start(const String &q) {
-  if (hs_running) return false;
+  if (hs_running)
+    return false;
   hs_running = true;
   xTaskCreate(hs_run, "hart_sniffer", 4096, nullptr, 5, &hs_task);
   return true;
 }
 
-static void hs_stop() { hs_running = false; }
+static void hs_stop() {
+  hs_running = false;
+}
 
 static void hs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hs_routes() {
   });
   server.on("/api/hart sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hs_running?1:0) +
-      ",\"count\":" + String(hs_count) +
-      ",\"errors\":" + String(hs_errors) + "}");
+                "{\"running\":" + String(hs_running ? 1 : 0) + ",\"count\":" + String(hs_count) +
+                    ",\"errors\":" + String(hs_errors) + "}");
   });
 }

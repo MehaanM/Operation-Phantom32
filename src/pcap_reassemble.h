@@ -10,9 +10,13 @@ static uint32_t m0670_count = 0;
 static uint32_t m0670_errors = 0;
 
 static void m0670_run(void *) {
-  m0670_count = 0; m0670_errors = 0;
+  m0670_count = 0;
+  m0670_errors = 0;
   while (m0670_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0670_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0670_run(void *) {
 }
 
 static bool m0670_start(const String &q) {
-  if (m0670_running) return false;
+  if (m0670_running)
+    return false;
   m0670_running = true;
   xTaskCreate(m0670_run, "pcap_reassemble", 4096, nullptr, 5, &m0670_task);
   return true;
 }
 
-static void m0670_stop() { m0670_running = false; }
+static void m0670_stop() {
+  m0670_running = false;
+}
 
 static void m0670_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0670_routes() {
   });
   server.on("/api/pcap reassemble/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0670_running?1:0) +
-      ",\"count\":" + String(m0670_count) +
-      ",\"errors\":" + String(m0670_errors) + "}");
+                "{\"running\":" + String(m0670_running ? 1 : 0) + ",\"count\":" +
+                    String(m0670_count) + ",\"errors\":" + String(m0670_errors) + "}");
   });
 }

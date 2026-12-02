@@ -10,9 +10,13 @@ static uint32_t ivt_count = 0;
 static uint32_t ivt_errors = 0;
 
 static void ivt_run(void *) {
-  ivt_count = 0; ivt_errors = 0;
+  ivt_count = 0;
+  ivt_errors = 0;
   while (ivt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ivt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ivt_run(void *) {
 }
 
 static bool ivt_start(const String &q) {
-  if (ivt_running) return false;
+  if (ivt_running)
+    return false;
   ivt_running = true;
   xTaskCreate(ivt_run, "input_validation_test", 4096, nullptr, 5, &ivt_task);
   return true;
 }
 
-static void ivt_stop() { ivt_running = false; }
+static void ivt_stop() {
+  ivt_running = false;
+}
 
 static void ivt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ivt_routes() {
   });
   server.on("/api/input validation test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ivt_running?1:0) +
-      ",\"count\":" + String(ivt_count) +
-      ",\"errors\":" + String(ivt_errors) + "}");
+                "{\"running\":" + String(ivt_running ? 1 : 0) + ",\"count\":" + String(ivt_count) +
+                    ",\"errors\":" + String(ivt_errors) + "}");
   });
 }

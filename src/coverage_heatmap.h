@@ -10,9 +10,13 @@ static uint32_t m0895_count = 0;
 static uint32_t m0895_errors = 0;
 
 static void m0895_run(void *) {
-  m0895_count = 0; m0895_errors = 0;
+  m0895_count = 0;
+  m0895_errors = 0;
   while (m0895_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0895_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0895_run(void *) {
 }
 
 static bool m0895_start(const String &q) {
-  if (m0895_running) return false;
+  if (m0895_running)
+    return false;
   m0895_running = true;
   xTaskCreate(m0895_run, "coverage_heatmap", 4096, nullptr, 5, &m0895_task);
   return true;
 }
 
-static void m0895_stop() { m0895_running = false; }
+static void m0895_stop() {
+  m0895_running = false;
+}
 
 static void m0895_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0895_routes() {
   });
   server.on("/api/coverage heatmap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0895_running?1:0) +
-      ",\"count\":" + String(m0895_count) +
-      ",\"errors\":" + String(m0895_errors) + "}");
+                "{\"running\":" + String(m0895_running ? 1 : 0) + ",\"count\":" +
+                    String(m0895_count) + ",\"errors\":" + String(m0895_errors) + "}");
   });
 }

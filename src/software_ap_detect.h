@@ -10,9 +10,13 @@ static uint32_t sad_count = 0;
 static uint32_t sad_errors = 0;
 
 static void sad_run(void *) {
-  sad_count = 0; sad_errors = 0;
+  sad_count = 0;
+  sad_errors = 0;
   while (sad_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sad_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sad_run(void *) {
 }
 
 static bool sad_start(const String &q) {
-  if (sad_running) return false;
+  if (sad_running)
+    return false;
   sad_running = true;
   xTaskCreate(sad_run, "software_ap_detect", 4096, nullptr, 5, &sad_task);
   return true;
 }
 
-static void sad_stop() { sad_running = false; }
+static void sad_stop() {
+  sad_running = false;
+}
 
 static void sad_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sad_routes() {
   });
   server.on("/api/software ap detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sad_running?1:0) +
-      ",\"count\":" + String(sad_count) +
-      ",\"errors\":" + String(sad_errors) + "}");
+                "{\"running\":" + String(sad_running ? 1 : 0) + ",\"count\":" + String(sad_count) +
+                    ",\"errors\":" + String(sad_errors) + "}");
   });
 }

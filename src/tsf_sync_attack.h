@@ -10,9 +10,13 @@ static uint32_t tsa_count = 0;
 static uint32_t tsa_errors = 0;
 
 static void tsa_run(void *) {
-  tsa_count = 0; tsa_errors = 0;
+  tsa_count = 0;
+  tsa_errors = 0;
   while (tsa_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tsa_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tsa_run(void *) {
 }
 
 static bool tsa_start(const String &q) {
-  if (tsa_running) return false;
+  if (tsa_running)
+    return false;
   tsa_running = true;
   xTaskCreate(tsa_run, "tsf_sync_attack", 4096, nullptr, 5, &tsa_task);
   return true;
 }
 
-static void tsa_stop() { tsa_running = false; }
+static void tsa_stop() {
+  tsa_running = false;
+}
 
 static void tsa_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tsa_routes() {
   });
   server.on("/api/tsf sync attack/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tsa_running?1:0) +
-      ",\"count\":" + String(tsa_count) +
-      ",\"errors\":" + String(tsa_errors) + "}");
+                "{\"running\":" + String(tsa_running ? 1 : 0) + ",\"count\":" + String(tsa_count) +
+                    ",\"errors\":" + String(tsa_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0837_count = 0;
 static uint32_t m0837_errors = 0;
 
 static void m0837_run(void *) {
-  m0837_count = 0; m0837_errors = 0;
+  m0837_count = 0;
+  m0837_errors = 0;
   while (m0837_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0837_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0837_run(void *) {
 }
 
 static bool m0837_start(const String &q) {
-  if (m0837_running) return false;
+  if (m0837_running)
+    return false;
   m0837_running = true;
   xTaskCreate(m0837_run, "zigbee_replay", 4096, nullptr, 5, &m0837_task);
   return true;
 }
 
-static void m0837_stop() { m0837_running = false; }
+static void m0837_stop() {
+  m0837_running = false;
+}
 
 static void m0837_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0837_routes() {
   });
   server.on("/api/zigbee replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0837_running?1:0) +
-      ",\"count\":" + String(m0837_count) +
-      ",\"errors\":" + String(m0837_errors) + "}");
+                "{\"running\":" + String(m0837_running ? 1 : 0) + ",\"count\":" +
+                    String(m0837_count) + ",\"errors\":" + String(m0837_errors) + "}");
   });
 }

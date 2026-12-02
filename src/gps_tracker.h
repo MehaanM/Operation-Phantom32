@@ -10,9 +10,13 @@ static uint32_t gt_count = 0;
 static uint32_t gt_errors = 0;
 
 static void gt_run(void *) {
-  gt_count = 0; gt_errors = 0;
+  gt_count = 0;
+  gt_errors = 0;
   while (gt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     gt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void gt_run(void *) {
 }
 
 static bool gt_start(const String &q) {
-  if (gt_running) return false;
+  if (gt_running)
+    return false;
   gt_running = true;
   xTaskCreate(gt_run, "gps_tracker", 4096, nullptr, 5, &gt_task);
   return true;
 }
 
-static void gt_stop() { gt_running = false; }
+static void gt_stop() {
+  gt_running = false;
+}
 
 static void gt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void gt_routes() {
   });
   server.on("/api/gps tracker/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(gt_running?1:0) +
-      ",\"count\":" + String(gt_count) +
-      ",\"errors\":" + String(gt_errors) + "}");
+                "{\"running\":" + String(gt_running ? 1 : 0) + ",\"count\":" + String(gt_count) +
+                    ",\"errors\":" + String(gt_errors) + "}");
   });
 }

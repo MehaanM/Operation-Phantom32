@@ -10,9 +10,13 @@ static uint32_t hbd_count = 0;
 static uint32_t hbd_errors = 0;
 
 static void hbd_run(void *) {
-  hbd_count = 0; hbd_errors = 0;
+  hbd_count = 0;
+  hbd_errors = 0;
   while (hbd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     hbd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void hbd_run(void *) {
 }
 
 static bool hbd_start(const String &q) {
-  if (hbd_running) return false;
+  if (hbd_running)
+    return false;
   hbd_running = true;
   xTaskCreate(hbd_run, "hsts_bypass_detect", 4096, nullptr, 5, &hbd_task);
   return true;
 }
 
-static void hbd_stop() { hbd_running = false; }
+static void hbd_stop() {
+  hbd_running = false;
+}
 
 static void hbd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void hbd_routes() {
   });
   server.on("/api/hsts bypass detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(hbd_running?1:0) +
-      ",\"count\":" + String(hbd_count) +
-      ",\"errors\":" + String(hbd_errors) + "}");
+                "{\"running\":" + String(hbd_running ? 1 : 0) + ",\"count\":" + String(hbd_count) +
+                    ",\"errors\":" + String(hbd_errors) + "}");
   });
 }

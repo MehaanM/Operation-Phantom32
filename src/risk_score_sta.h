@@ -10,9 +10,13 @@ static uint32_t rss_count = 0;
 static uint32_t rss_errors = 0;
 
 static void rss_run(void *) {
-  rss_count = 0; rss_errors = 0;
+  rss_count = 0;
+  rss_errors = 0;
   while (rss_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rss_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rss_run(void *) {
 }
 
 static bool rss_start(const String &q) {
-  if (rss_running) return false;
+  if (rss_running)
+    return false;
   rss_running = true;
   xTaskCreate(rss_run, "risk_score_sta", 4096, nullptr, 5, &rss_task);
   return true;
 }
 
-static void rss_stop() { rss_running = false; }
+static void rss_stop() {
+  rss_running = false;
+}
 
 static void rss_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rss_routes() {
   });
   server.on("/api/risk score sta/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rss_running?1:0) +
-      ",\"count\":" + String(rss_count) +
-      ",\"errors\":" + String(rss_errors) + "}");
+                "{\"running\":" + String(rss_running ? 1 : 0) + ",\"count\":" + String(rss_count) +
+                    ",\"errors\":" + String(rss_errors) + "}");
   });
 }

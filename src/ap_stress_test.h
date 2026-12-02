@@ -10,9 +10,13 @@ static uint32_t ast_count = 0;
 static uint32_t ast_errors = 0;
 
 static void ast_run(void *) {
-  ast_count = 0; ast_errors = 0;
+  ast_count = 0;
+  ast_errors = 0;
   while (ast_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ast_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ast_run(void *) {
 }
 
 static bool ast_start(const String &q) {
-  if (ast_running) return false;
+  if (ast_running)
+    return false;
   ast_running = true;
   xTaskCreate(ast_run, "ap_stress_test", 4096, nullptr, 5, &ast_task);
   return true;
 }
 
-static void ast_stop() { ast_running = false; }
+static void ast_stop() {
+  ast_running = false;
+}
 
 static void ast_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ast_routes() {
   });
   server.on("/api/ap stress test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ast_running?1:0) +
-      ",\"count\":" + String(ast_count) +
-      ",\"errors\":" + String(ast_errors) + "}");
+                "{\"running\":" + String(ast_running ? 1 : 0) + ",\"count\":" + String(ast_count) +
+                    ",\"errors\":" + String(ast_errors) + "}");
   });
 }

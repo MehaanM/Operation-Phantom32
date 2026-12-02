@@ -10,9 +10,13 @@ static uint32_t dpt_count = 0;
 static uint32_t dpt_errors = 0;
 
 static void dpt_run(void *) {
-  dpt_count = 0; dpt_errors = 0;
+  dpt_count = 0;
+  dpt_errors = 0;
   while (dpt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dpt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dpt_run(void *) {
 }
 
 static bool dpt_start(const String &q) {
-  if (dpt_running) return false;
+  if (dpt_running)
+    return false;
   dpt_running = true;
   xTaskCreate(dpt_run, "data_plane_test", 4096, nullptr, 5, &dpt_task);
   return true;
 }
 
-static void dpt_stop() { dpt_running = false; }
+static void dpt_stop() {
+  dpt_running = false;
+}
 
 static void dpt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dpt_routes() {
   });
   server.on("/api/data plane test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dpt_running?1:0) +
-      ",\"count\":" + String(dpt_count) +
-      ",\"errors\":" + String(dpt_errors) + "}");
+                "{\"running\":" + String(dpt_running ? 1 : 0) + ",\"count\":" + String(dpt_count) +
+                    ",\"errors\":" + String(dpt_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0878_count = 0;
 static uint32_t m0878_errors = 0;
 
 static void m0878_run(void *) {
-  m0878_count = 0; m0878_errors = 0;
+  m0878_count = 0;
+  m0878_errors = 0;
   while (m0878_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0878_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0878_run(void *) {
 }
 
 static bool m0878_start(const String &q) {
-  if (m0878_running) return false;
+  if (m0878_running)
+    return false;
   m0878_running = true;
   xTaskCreate(m0878_run, "zwave_vendor_map", 4096, nullptr, 5, &m0878_task);
   return true;
 }
 
-static void m0878_stop() { m0878_running = false; }
+static void m0878_stop() {
+  m0878_running = false;
+}
 
 static void m0878_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0878_routes() {
   });
   server.on("/api/zwave vendor map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0878_running?1:0) +
-      ",\"count\":" + String(m0878_count) +
-      ",\"errors\":" + String(m0878_errors) + "}");
+                "{\"running\":" + String(m0878_running ? 1 : 0) + ",\"count\":" +
+                    String(m0878_count) + ",\"errors\":" + String(m0878_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t coc_count = 0;
 static uint32_t coc_errors = 0;
 
 static void coc_run(void *) {
-  coc_count = 0; coc_errors = 0;
+  coc_count = 0;
+  coc_errors = 0;
   while (coc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     coc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void coc_run(void *) {
 }
 
 static bool coc_start(const String &q) {
-  if (coc_running) return false;
+  if (coc_running)
+    return false;
   coc_running = true;
   xTaskCreate(coc_run, "chain_of_custody", 4096, nullptr, 5, &coc_task);
   return true;
 }
 
-static void coc_stop() { coc_running = false; }
+static void coc_stop() {
+  coc_running = false;
+}
 
 static void coc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void coc_routes() {
   });
   server.on("/api/chain of custody/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(coc_running?1:0) +
-      ",\"count\":" + String(coc_count) +
-      ",\"errors\":" + String(coc_errors) + "}");
+                "{\"running\":" + String(coc_running ? 1 : 0) + ",\"count\":" + String(coc_count) +
+                    ",\"errors\":" + String(coc_errors) + "}");
   });
 }

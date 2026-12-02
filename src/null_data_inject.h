@@ -10,9 +10,13 @@ static uint32_t ndi_count = 0;
 static uint32_t ndi_errors = 0;
 
 static void ndi_run(void *) {
-  ndi_count = 0; ndi_errors = 0;
+  ndi_count = 0;
+  ndi_errors = 0;
   while (ndi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ndi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ndi_run(void *) {
 }
 
 static bool ndi_start(const String &q) {
-  if (ndi_running) return false;
+  if (ndi_running)
+    return false;
   ndi_running = true;
   xTaskCreate(ndi_run, "null_data_inject", 4096, nullptr, 5, &ndi_task);
   return true;
 }
 
-static void ndi_stop() { ndi_running = false; }
+static void ndi_stop() {
+  ndi_running = false;
+}
 
 static void ndi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ndi_routes() {
   });
   server.on("/api/null data inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ndi_running?1:0) +
-      ",\"count\":" + String(ndi_count) +
-      ",\"errors\":" + String(ndi_errors) + "}");
+                "{\"running\":" + String(ndi_running ? 1 : 0) + ",\"count\":" + String(ndi_count) +
+                    ",\"errors\":" + String(ndi_errors) + "}");
   });
 }

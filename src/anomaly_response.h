@@ -10,9 +10,13 @@ static uint32_t ar5_count = 0;
 static uint32_t ar5_errors = 0;
 
 static void ar5_run(void *) {
-  ar5_count = 0; ar5_errors = 0;
+  ar5_count = 0;
+  ar5_errors = 0;
   while (ar5_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ar5_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ar5_run(void *) {
 }
 
 static bool ar5_start(const String &q) {
-  if (ar5_running) return false;
+  if (ar5_running)
+    return false;
   ar5_running = true;
   xTaskCreate(ar5_run, "anomaly_response", 4096, nullptr, 5, &ar5_task);
   return true;
 }
 
-static void ar5_stop() { ar5_running = false; }
+static void ar5_stop() {
+  ar5_running = false;
+}
 
 static void ar5_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ar5_routes() {
   });
   server.on("/api/anomaly response/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ar5_running?1:0) +
-      ",\"count\":" + String(ar5_count) +
-      ",\"errors\":" + String(ar5_errors) + "}");
+                "{\"running\":" + String(ar5_running ? 1 : 0) + ",\"count\":" + String(ar5_count) +
+                    ",\"errors\":" + String(ar5_errors) + "}");
   });
 }

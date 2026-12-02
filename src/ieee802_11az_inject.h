@@ -10,9 +10,13 @@ static uint32_t i1i6_count = 0;
 static uint32_t i1i6_errors = 0;
 
 static void i1i6_run(void *) {
-  i1i6_count = 0; i1i6_errors = 0;
+  i1i6_count = 0;
+  i1i6_errors = 0;
   while (i1i6_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     i1i6_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void i1i6_run(void *) {
 }
 
 static bool i1i6_start(const String &q) {
-  if (i1i6_running) return false;
+  if (i1i6_running)
+    return false;
   i1i6_running = true;
   xTaskCreate(i1i6_run, "ieee802_11az_inject", 4096, nullptr, 5, &i1i6_task);
   return true;
 }
 
-static void i1i6_stop() { i1i6_running = false; }
+static void i1i6_stop() {
+  i1i6_running = false;
+}
 
 static void i1i6_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void i1i6_routes() {
   });
   server.on("/api/ieee802 11az inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(i1i6_running?1:0) +
-      ",\"count\":" + String(i1i6_count) +
-      ",\"errors\":" + String(i1i6_errors) + "}");
+                "{\"running\":" + String(i1i6_running ? 1 : 0) + ",\"count\":" +
+                    String(i1i6_count) + ",\"errors\":" + String(i1i6_errors) + "}");
   });
 }

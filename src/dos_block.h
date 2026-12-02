@@ -10,9 +10,13 @@ static uint32_t db_count = 0;
 static uint32_t db_errors = 0;
 
 static void db_run(void *) {
-  db_count = 0; db_errors = 0;
+  db_count = 0;
+  db_errors = 0;
   while (db_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     db_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void db_run(void *) {
 }
 
 static bool db_start(const String &q) {
-  if (db_running) return false;
+  if (db_running)
+    return false;
   db_running = true;
   xTaskCreate(db_run, "dos_block", 4096, nullptr, 5, &db_task);
   return true;
 }
 
-static void db_stop() { db_running = false; }
+static void db_stop() {
+  db_running = false;
+}
 
 static void db_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void db_routes() {
   });
   server.on("/api/dos block/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(db_running?1:0) +
-      ",\"count\":" + String(db_count) +
-      ",\"errors\":" + String(db_errors) + "}");
+                "{\"running\":" + String(db_running ? 1 : 0) + ",\"count\":" + String(db_count) +
+                    ",\"errors\":" + String(db_errors) + "}");
   });
 }

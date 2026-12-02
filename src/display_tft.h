@@ -10,9 +10,13 @@ static uint32_t dt_count = 0;
 static uint32_t dt_errors = 0;
 
 static void dt_run(void *) {
-  dt_count = 0; dt_errors = 0;
+  dt_count = 0;
+  dt_errors = 0;
   while (dt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dt_run(void *) {
 }
 
 static bool dt_start(const String &q) {
-  if (dt_running) return false;
+  if (dt_running)
+    return false;
   dt_running = true;
   xTaskCreate(dt_run, "display_tft", 4096, nullptr, 5, &dt_task);
   return true;
 }
 
-static void dt_stop() { dt_running = false; }
+static void dt_stop() {
+  dt_running = false;
+}
 
 static void dt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dt_routes() {
   });
   server.on("/api/display tft/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dt_running?1:0) +
-      ",\"count\":" + String(dt_count) +
-      ",\"errors\":" + String(dt_errors) + "}");
+                "{\"running\":" + String(dt_running ? 1 : 0) + ",\"count\":" + String(dt_count) +
+                    ",\"errors\":" + String(dt_errors) + "}");
   });
 }

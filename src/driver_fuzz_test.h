@@ -10,9 +10,13 @@ static uint32_t dft_count = 0;
 static uint32_t dft_errors = 0;
 
 static void dft_run(void *) {
-  dft_count = 0; dft_errors = 0;
+  dft_count = 0;
+  dft_errors = 0;
   while (dft_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dft_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dft_run(void *) {
 }
 
 static bool dft_start(const String &q) {
-  if (dft_running) return false;
+  if (dft_running)
+    return false;
   dft_running = true;
   xTaskCreate(dft_run, "driver_fuzz_test", 4096, nullptr, 5, &dft_task);
   return true;
 }
 
-static void dft_stop() { dft_running = false; }
+static void dft_stop() {
+  dft_running = false;
+}
 
 static void dft_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dft_routes() {
   });
   server.on("/api/driver fuzz test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dft_running?1:0) +
-      ",\"count\":" + String(dft_count) +
-      ",\"errors\":" + String(dft_errors) + "}");
+                "{\"running\":" + String(dft_running ? 1 : 0) + ",\"count\":" + String(dft_count) +
+                    ",\"errors\":" + String(dft_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t fms_count = 0;
 static uint32_t fms_errors = 0;
 
 static void fms_run(void *) {
-  fms_count = 0; fms_errors = 0;
+  fms_count = 0;
+  fms_errors = 0;
   while (fms_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fms_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fms_run(void *) {
 }
 
 static bool fms_start(const String &q) {
-  if (fms_running) return false;
+  if (fms_running)
+    return false;
   fms_running = true;
   xTaskCreate(fms_run, "find_my_scan", 4096, nullptr, 5, &fms_task);
   return true;
 }
 
-static void fms_stop() { fms_running = false; }
+static void fms_stop() {
+  fms_running = false;
+}
 
 static void fms_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fms_routes() {
   });
   server.on("/api/find my scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fms_running?1:0) +
-      ",\"count\":" + String(fms_count) +
-      ",\"errors\":" + String(fms_errors) + "}");
+                "{\"running\":" + String(fms_running ? 1 : 0) + ",\"count\":" + String(fms_count) +
+                    ",\"errors\":" + String(fms_errors) + "}");
   });
 }

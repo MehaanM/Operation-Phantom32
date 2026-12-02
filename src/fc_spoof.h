@@ -10,9 +10,13 @@ static uint32_t fs3_count = 0;
 static uint32_t fs3_errors = 0;
 
 static void fs3_run(void *) {
-  fs3_count = 0; fs3_errors = 0;
+  fs3_count = 0;
+  fs3_errors = 0;
   while (fs3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fs3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fs3_run(void *) {
 }
 
 static bool fs3_start(const String &q) {
-  if (fs3_running) return false;
+  if (fs3_running)
+    return false;
   fs3_running = true;
   xTaskCreate(fs3_run, "fc_spoof", 4096, nullptr, 5, &fs3_task);
   return true;
 }
 
-static void fs3_stop() { fs3_running = false; }
+static void fs3_stop() {
+  fs3_running = false;
+}
 
 static void fs3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fs3_routes() {
   });
   server.on("/api/fc spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fs3_running?1:0) +
-      ",\"count\":" + String(fs3_count) +
-      ",\"errors\":" + String(fs3_errors) + "}");
+                "{\"running\":" + String(fs3_running ? 1 : 0) + ",\"count\":" + String(fs3_count) +
+                    ",\"errors\":" + String(fs3_errors) + "}");
   });
 }

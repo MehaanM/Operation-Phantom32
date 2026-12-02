@@ -10,9 +10,13 @@ static uint32_t ng_count = 0;
 static uint32_t ng_errors = 0;
 
 static void ng_run(void *) {
-  ng_count = 0; ng_errors = 0;
+  ng_count = 0;
+  ng_errors = 0;
   while (ng_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ng_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ng_run(void *) {
 }
 
 static bool ng_start(const String &q) {
-  if (ng_running) return false;
+  if (ng_running)
+    return false;
   ng_running = true;
   xTaskCreate(ng_run, "network_graph", 4096, nullptr, 5, &ng_task);
   return true;
 }
 
-static void ng_stop() { ng_running = false; }
+static void ng_stop() {
+  ng_running = false;
+}
 
 static void ng_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ng_routes() {
   });
   server.on("/api/network graph/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ng_running?1:0) +
-      ",\"count\":" + String(ng_count) +
-      ",\"errors\":" + String(ng_errors) + "}");
+                "{\"running\":" + String(ng_running ? 1 : 0) + ",\"count\":" + String(ng_count) +
+                    ",\"errors\":" + String(ng_errors) + "}");
   });
 }

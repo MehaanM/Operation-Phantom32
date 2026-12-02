@@ -10,9 +10,13 @@ static uint32_t sr1_count = 0;
 static uint32_t sr1_errors = 0;
 
 static void sr1_run(void *) {
-  sr1_count = 0; sr1_errors = 0;
+  sr1_count = 0;
+  sr1_errors = 0;
   while (sr1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sr1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sr1_run(void *) {
 }
 
 static bool sr1_start(const String &q) {
-  if (sr1_running) return false;
+  if (sr1_running)
+    return false;
   sr1_running = true;
   xTaskCreate(sr1_run, "sdcard_reports", 4096, nullptr, 5, &sr1_task);
   return true;
 }
 
-static void sr1_stop() { sr1_running = false; }
+static void sr1_stop() {
+  sr1_running = false;
+}
 
 static void sr1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sr1_routes() {
   });
   server.on("/api/sdcard reports/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sr1_running?1:0) +
-      ",\"count\":" + String(sr1_count) +
-      ",\"errors\":" + String(sr1_errors) + "}");
+                "{\"running\":" + String(sr1_running ? 1 : 0) + ",\"count\":" + String(sr1_count) +
+                    ",\"errors\":" + String(sr1_errors) + "}");
   });
 }

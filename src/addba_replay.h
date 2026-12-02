@@ -10,9 +10,13 @@ static uint32_t ar3_count = 0;
 static uint32_t ar3_errors = 0;
 
 static void ar3_run(void *) {
-  ar3_count = 0; ar3_errors = 0;
+  ar3_count = 0;
+  ar3_errors = 0;
   while (ar3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ar3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ar3_run(void *) {
 }
 
 static bool ar3_start(const String &q) {
-  if (ar3_running) return false;
+  if (ar3_running)
+    return false;
   ar3_running = true;
   xTaskCreate(ar3_run, "addba_replay", 4096, nullptr, 5, &ar3_task);
   return true;
 }
 
-static void ar3_stop() { ar3_running = false; }
+static void ar3_stop() {
+  ar3_running = false;
+}
 
 static void ar3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ar3_routes() {
   });
   server.on("/api/addba replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ar3_running?1:0) +
-      ",\"count\":" + String(ar3_count) +
-      ",\"errors\":" + String(ar3_errors) + "}");
+                "{\"running\":" + String(ar3_running ? 1 : 0) + ",\"count\":" + String(ar3_count) +
+                    ",\"errors\":" + String(ar3_errors) + "}");
   });
 }

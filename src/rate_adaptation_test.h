@@ -10,9 +10,13 @@ static uint32_t rat_count = 0;
 static uint32_t rat_errors = 0;
 
 static void rat_run(void *) {
-  rat_count = 0; rat_errors = 0;
+  rat_count = 0;
+  rat_errors = 0;
   while (rat_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rat_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rat_run(void *) {
 }
 
 static bool rat_start(const String &q) {
-  if (rat_running) return false;
+  if (rat_running)
+    return false;
   rat_running = true;
   xTaskCreate(rat_run, "rate_adaptation_test", 4096, nullptr, 5, &rat_task);
   return true;
 }
 
-static void rat_stop() { rat_running = false; }
+static void rat_stop() {
+  rat_running = false;
+}
 
 static void rat_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rat_routes() {
   });
   server.on("/api/rate adaptation test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rat_running?1:0) +
-      ",\"count\":" + String(rat_count) +
-      ",\"errors\":" + String(rat_errors) + "}");
+                "{\"running\":" + String(rat_running ? 1 : 0) + ",\"count\":" + String(rat_count) +
+                    ",\"errors\":" + String(rat_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ss1_count = 0;
 static uint32_t ss1_errors = 0;
 
 static void ss1_run(void *) {
-  ss1_count = 0; ss1_errors = 0;
+  ss1_count = 0;
+  ss1_errors = 0;
   while (ss1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ss1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ss1_run(void *) {
 }
 
 static bool ss1_start(const String &q) {
-  if (ss1_running) return false;
+  if (ss1_running)
+    return false;
   ss1_running = true;
   xTaskCreate(ss1_run, "smb_sniffer", 4096, nullptr, 5, &ss1_task);
   return true;
 }
 
-static void ss1_stop() { ss1_running = false; }
+static void ss1_stop() {
+  ss1_running = false;
+}
 
 static void ss1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ss1_routes() {
   });
   server.on("/api/smb sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ss1_running?1:0) +
-      ",\"count\":" + String(ss1_count) +
-      ",\"errors\":" + String(ss1_errors) + "}");
+                "{\"running\":" + String(ss1_running ? 1 : 0) + ",\"count\":" + String(ss1_count) +
+                    ",\"errors\":" + String(ss1_errors) + "}");
   });
 }

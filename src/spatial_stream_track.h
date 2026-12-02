@@ -10,9 +10,13 @@ static uint32_t sst1_count = 0;
 static uint32_t sst1_errors = 0;
 
 static void sst1_run(void *) {
-  sst1_count = 0; sst1_errors = 0;
+  sst1_count = 0;
+  sst1_errors = 0;
   while (sst1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sst1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sst1_run(void *) {
 }
 
 static bool sst1_start(const String &q) {
-  if (sst1_running) return false;
+  if (sst1_running)
+    return false;
   sst1_running = true;
   xTaskCreate(sst1_run, "spatial_stream_track", 4096, nullptr, 5, &sst1_task);
   return true;
 }
 
-static void sst1_stop() { sst1_running = false; }
+static void sst1_stop() {
+  sst1_running = false;
+}
 
 static void sst1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sst1_routes() {
   });
   server.on("/api/spatial stream track/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sst1_running?1:0) +
-      ",\"count\":" + String(sst1_count) +
-      ",\"errors\":" + String(sst1_errors) + "}");
+                "{\"running\":" + String(sst1_running ? 1 : 0) + ",\"count\":" +
+                    String(sst1_count) + ",\"errors\":" + String(sst1_errors) + "}");
   });
 }

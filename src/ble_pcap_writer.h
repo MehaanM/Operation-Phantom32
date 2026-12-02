@@ -10,9 +10,13 @@ static uint32_t bpw_count = 0;
 static uint32_t bpw_errors = 0;
 
 static void bpw_run(void *) {
-  bpw_count = 0; bpw_errors = 0;
+  bpw_count = 0;
+  bpw_errors = 0;
   while (bpw_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bpw_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bpw_run(void *) {
 }
 
 static bool bpw_start(const String &q) {
-  if (bpw_running) return false;
+  if (bpw_running)
+    return false;
   bpw_running = true;
   xTaskCreate(bpw_run, "ble_pcap_writer", 4096, nullptr, 5, &bpw_task);
   return true;
 }
 
-static void bpw_stop() { bpw_running = false; }
+static void bpw_stop() {
+  bpw_running = false;
+}
 
 static void bpw_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bpw_routes() {
   });
   server.on("/api/ble pcap writer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bpw_running?1:0) +
-      ",\"count\":" + String(bpw_count) +
-      ",\"errors\":" + String(bpw_errors) + "}");
+                "{\"running\":" + String(bpw_running ? 1 : 0) + ",\"count\":" + String(bpw_count) +
+                    ",\"errors\":" + String(bpw_errors) + "}");
   });
 }

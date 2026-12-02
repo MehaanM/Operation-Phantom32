@@ -10,9 +10,13 @@ static uint32_t fsi_count = 0;
 static uint32_t fsi_errors = 0;
 
 static void fsi_run(void *) {
-  fsi_count = 0; fsi_errors = 0;
+  fsi_count = 0;
+  fsi_errors = 0;
   while (fsi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fsi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fsi_run(void *) {
 }
 
 static bool fsi_start(const String &q) {
-  if (fsi_running) return false;
+  if (fsi_running)
+    return false;
   fsi_running = true;
   xTaskCreate(fsi_run, "frequency_shift_inject", 4096, nullptr, 5, &fsi_task);
   return true;
 }
 
-static void fsi_stop() { fsi_running = false; }
+static void fsi_stop() {
+  fsi_running = false;
+}
 
 static void fsi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fsi_routes() {
   });
   server.on("/api/frequency shift inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fsi_running?1:0) +
-      ",\"count\":" + String(fsi_count) +
-      ",\"errors\":" + String(fsi_errors) + "}");
+                "{\"running\":" + String(fsi_running ? 1 : 0) + ",\"count\":" + String(fsi_count) +
+                    ",\"errors\":" + String(fsi_errors) + "}");
   });
 }

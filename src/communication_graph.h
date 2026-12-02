@@ -10,9 +10,13 @@ static uint32_t cg_count = 0;
 static uint32_t cg_errors = 0;
 
 static void cg_run(void *) {
-  cg_count = 0; cg_errors = 0;
+  cg_count = 0;
+  cg_errors = 0;
   while (cg_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cg_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cg_run(void *) {
 }
 
 static bool cg_start(const String &q) {
-  if (cg_running) return false;
+  if (cg_running)
+    return false;
   cg_running = true;
   xTaskCreate(cg_run, "communication_graph", 4096, nullptr, 5, &cg_task);
   return true;
 }
 
-static void cg_stop() { cg_running = false; }
+static void cg_stop() {
+  cg_running = false;
+}
 
 static void cg_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cg_routes() {
   });
   server.on("/api/communication graph/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cg_running?1:0) +
-      ",\"count\":" + String(cg_count) +
-      ",\"errors\":" + String(cg_errors) + "}");
+                "{\"running\":" + String(cg_running ? 1 : 0) + ",\"count\":" + String(cg_count) +
+                    ",\"errors\":" + String(cg_errors) + "}");
   });
 }

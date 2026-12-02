@@ -10,9 +10,13 @@ static uint32_t m0628_count = 0;
 static uint32_t m0628_errors = 0;
 
 static void m0628_run(void *) {
-  m0628_count = 0; m0628_errors = 0;
+  m0628_count = 0;
+  m0628_errors = 0;
   while (m0628_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0628_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0628_run(void *) {
 }
 
 static bool m0628_start(const String &q) {
-  if (m0628_running) return false;
+  if (m0628_running)
+    return false;
   m0628_running = true;
   xTaskCreate(m0628_run, "evil_twin_wpa", 4096, nullptr, 5, &m0628_task);
   return true;
 }
 
-static void m0628_stop() { m0628_running = false; }
+static void m0628_stop() {
+  m0628_running = false;
+}
 
 static void m0628_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0628_routes() {
   });
   server.on("/api/evil twin wpa/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0628_running?1:0) +
-      ",\"count\":" + String(m0628_count) +
-      ",\"errors\":" + String(m0628_errors) + "}");
+                "{\"running\":" + String(m0628_running ? 1 : 0) + ",\"count\":" +
+                    String(m0628_count) + ",\"errors\":" + String(m0628_errors) + "}");
   });
 }

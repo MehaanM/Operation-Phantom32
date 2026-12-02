@@ -10,9 +10,13 @@ static uint32_t m0690_count = 0;
 static uint32_t m0690_errors = 0;
 
 static void m0690_run(void *) {
-  m0690_count = 0; m0690_errors = 0;
+  m0690_count = 0;
+  m0690_errors = 0;
   while (m0690_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0690_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0690_run(void *) {
 }
 
 static bool m0690_start(const String &q) {
-  if (m0690_running) return false;
+  if (m0690_running)
+    return false;
   m0690_running = true;
   xTaskCreate(m0690_run, "ap_capability_adv", 4096, nullptr, 5, &m0690_task);
   return true;
 }
 
-static void m0690_stop() { m0690_running = false; }
+static void m0690_stop() {
+  m0690_running = false;
+}
 
 static void m0690_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0690_routes() {
   });
   server.on("/api/ap capability adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0690_running?1:0) +
-      ",\"count\":" + String(m0690_count) +
-      ",\"errors\":" + String(m0690_errors) + "}");
+                "{\"running\":" + String(m0690_running ? 1 : 0) + ",\"count\":" +
+                    String(m0690_count) + ",\"errors\":" + String(m0690_errors) + "}");
   });
 }

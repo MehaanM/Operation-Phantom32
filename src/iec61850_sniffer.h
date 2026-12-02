@@ -10,9 +10,13 @@ static uint32_t is_count = 0;
 static uint32_t is_errors = 0;
 
 static void is_run(void *) {
-  is_count = 0; is_errors = 0;
+  is_count = 0;
+  is_errors = 0;
   while (is_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     is_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void is_run(void *) {
 }
 
 static bool is_start(const String &q) {
-  if (is_running) return false;
+  if (is_running)
+    return false;
   is_running = true;
   xTaskCreate(is_run, "iec61850_sniffer", 4096, nullptr, 5, &is_task);
   return true;
 }
 
-static void is_stop() { is_running = false; }
+static void is_stop() {
+  is_running = false;
+}
 
 static void is_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void is_routes() {
   });
   server.on("/api/iec61850 sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(is_running?1:0) +
-      ",\"count\":" + String(is_count) +
-      ",\"errors\":" + String(is_errors) + "}");
+                "{\"running\":" + String(is_running ? 1 : 0) + ",\"count\":" + String(is_count) +
+                    ",\"errors\":" + String(is_errors) + "}");
   });
 }

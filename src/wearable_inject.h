@@ -10,9 +10,13 @@ static uint32_t wi3_count = 0;
 static uint32_t wi3_errors = 0;
 
 static void wi3_run(void *) {
-  wi3_count = 0; wi3_errors = 0;
+  wi3_count = 0;
+  wi3_errors = 0;
   while (wi3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wi3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wi3_run(void *) {
 }
 
 static bool wi3_start(const String &q) {
-  if (wi3_running) return false;
+  if (wi3_running)
+    return false;
   wi3_running = true;
   xTaskCreate(wi3_run, "wearable_inject", 4096, nullptr, 5, &wi3_task);
   return true;
 }
 
-static void wi3_stop() { wi3_running = false; }
+static void wi3_stop() {
+  wi3_running = false;
+}
 
 static void wi3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wi3_routes() {
   });
   server.on("/api/wearable inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wi3_running?1:0) +
-      ",\"count\":" + String(wi3_count) +
-      ",\"errors\":" + String(wi3_errors) + "}");
+                "{\"running\":" + String(wi3_running ? 1 : 0) + ",\"count\":" + String(wi3_count) +
+                    ",\"errors\":" + String(wi3_errors) + "}");
   });
 }

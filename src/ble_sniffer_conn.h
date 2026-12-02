@@ -10,9 +10,13 @@ static uint32_t bsc_count = 0;
 static uint32_t bsc_errors = 0;
 
 static void bsc_run(void *) {
-  bsc_count = 0; bsc_errors = 0;
+  bsc_count = 0;
+  bsc_errors = 0;
   while (bsc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bsc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bsc_run(void *) {
 }
 
 static bool bsc_start(const String &q) {
-  if (bsc_running) return false;
+  if (bsc_running)
+    return false;
   bsc_running = true;
   xTaskCreate(bsc_run, "ble_sniffer_conn", 4096, nullptr, 5, &bsc_task);
   return true;
 }
 
-static void bsc_stop() { bsc_running = false; }
+static void bsc_stop() {
+  bsc_running = false;
+}
 
 static void bsc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bsc_routes() {
   });
   server.on("/api/ble sniffer conn/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bsc_running?1:0) +
-      ",\"count\":" + String(bsc_count) +
-      ",\"errors\":" + String(bsc_errors) + "}");
+                "{\"running\":" + String(bsc_running ? 1 : 0) + ",\"count\":" + String(bsc_count) +
+                    ",\"errors\":" + String(bsc_errors) + "}");
   });
 }

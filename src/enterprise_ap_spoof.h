@@ -10,9 +10,13 @@ static uint32_t eas_count = 0;
 static uint32_t eas_errors = 0;
 
 static void eas_run(void *) {
-  eas_count = 0; eas_errors = 0;
+  eas_count = 0;
+  eas_errors = 0;
   while (eas_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     eas_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void eas_run(void *) {
 }
 
 static bool eas_start(const String &q) {
-  if (eas_running) return false;
+  if (eas_running)
+    return false;
   eas_running = true;
   xTaskCreate(eas_run, "enterprise_ap_spoof", 4096, nullptr, 5, &eas_task);
   return true;
 }
 
-static void eas_stop() { eas_running = false; }
+static void eas_stop() {
+  eas_running = false;
+}
 
 static void eas_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void eas_routes() {
   });
   server.on("/api/enterprise ap spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(eas_running?1:0) +
-      ",\"count\":" + String(eas_count) +
-      ",\"errors\":" + String(eas_errors) + "}");
+                "{\"running\":" + String(eas_running ? 1 : 0) + ",\"count\":" + String(eas_count) +
+                    ",\"errors\":" + String(eas_errors) + "}");
   });
 }

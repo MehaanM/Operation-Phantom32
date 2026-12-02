@@ -10,9 +10,13 @@ static uint32_t m0793_count = 0;
 static uint32_t m0793_errors = 0;
 
 static void m0793_run(void *) {
-  m0793_count = 0; m0793_errors = 0;
+  m0793_count = 0;
+  m0793_errors = 0;
   while (m0793_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0793_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0793_run(void *) {
 }
 
 static bool m0793_start(const String &q) {
-  if (m0793_running) return false;
+  if (m0793_running)
+    return false;
   m0793_running = true;
   xTaskCreate(m0793_run, "gaming_device_detect", 4096, nullptr, 5, &m0793_task);
   return true;
 }
 
-static void m0793_stop() { m0793_running = false; }
+static void m0793_stop() {
+  m0793_running = false;
+}
 
 static void m0793_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0793_routes() {
   });
   server.on("/api/gaming device detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0793_running?1:0) +
-      ",\"count\":" + String(m0793_count) +
-      ",\"errors\":" + String(m0793_errors) + "}");
+                "{\"running\":" + String(m0793_running ? 1 : 0) + ",\"count\":" +
+                    String(m0793_count) + ",\"errors\":" + String(m0793_errors) + "}");
   });
 }

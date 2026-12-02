@@ -10,9 +10,13 @@ static uint32_t dt1_count = 0;
 static uint32_t dt1_errors = 0;
 
 static void dt1_run(void *) {
-  dt1_count = 0; dt1_errors = 0;
+  dt1_count = 0;
+  dt1_errors = 0;
   while (dt1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dt1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dt1_run(void *) {
 }
 
 static bool dt1_start(const String &q) {
-  if (dt1_running) return false;
+  if (dt1_running)
+    return false;
   dt1_running = true;
   xTaskCreate(dt1_run, "dtim_timing", 4096, nullptr, 5, &dt1_task);
   return true;
 }
 
-static void dt1_stop() { dt1_running = false; }
+static void dt1_stop() {
+  dt1_running = false;
+}
 
 static void dt1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dt1_routes() {
   });
   server.on("/api/dtim timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dt1_running?1:0) +
-      ",\"count\":" + String(dt1_count) +
-      ",\"errors\":" + String(dt1_errors) + "}");
+                "{\"running\":" + String(dt1_running ? 1 : 0) + ",\"count\":" + String(dt1_count) +
+                    ",\"errors\":" + String(dt1_errors) + "}");
   });
 }

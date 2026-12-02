@@ -10,9 +10,13 @@ static uint32_t sr3_count = 0;
 static uint32_t sr3_errors = 0;
 
 static void sr3_run(void *) {
-  sr3_count = 0; sr3_errors = 0;
+  sr3_count = 0;
+  sr3_errors = 0;
   while (sr3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sr3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sr3_run(void *) {
 }
 
 static bool sr3_start(const String &q) {
-  if (sr3_running) return false;
+  if (sr3_running)
+    return false;
   sr3_running = true;
   xTaskCreate(sr3_run, "sigint_reporter", 4096, nullptr, 5, &sr3_task);
   return true;
 }
 
-static void sr3_stop() { sr3_running = false; }
+static void sr3_stop() {
+  sr3_running = false;
+}
 
 static void sr3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sr3_routes() {
   });
   server.on("/api/sigint reporter/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sr3_running?1:0) +
-      ",\"count\":" + String(sr3_count) +
-      ",\"errors\":" + String(sr3_errors) + "}");
+                "{\"running\":" + String(sr3_running ? 1 : 0) + ",\"count\":" + String(sr3_count) +
+                    ",\"errors\":" + String(sr3_errors) + "}");
   });
 }

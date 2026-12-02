@@ -10,9 +10,13 @@ static uint32_t m0635_count = 0;
 static uint32_t m0635_errors = 0;
 
 static void m0635_run(void *) {
-  m0635_count = 0; m0635_errors = 0;
+  m0635_count = 0;
+  m0635_errors = 0;
   while (m0635_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0635_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0635_run(void *) {
 }
 
 static bool m0635_start(const String &q) {
-  if (m0635_running) return false;
+  if (m0635_running)
+    return false;
   m0635_running = true;
   xTaskCreate(m0635_run, "ssid_permutation", 4096, nullptr, 5, &m0635_task);
   return true;
 }
 
-static void m0635_stop() { m0635_running = false; }
+static void m0635_stop() {
+  m0635_running = false;
+}
 
 static void m0635_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0635_routes() {
   });
   server.on("/api/ssid permutation/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0635_running?1:0) +
-      ",\"count\":" + String(m0635_count) +
-      ",\"errors\":" + String(m0635_errors) + "}");
+                "{\"running\":" + String(m0635_running ? 1 : 0) + ",\"count\":" +
+                    String(m0635_count) + ",\"errors\":" + String(m0635_errors) + "}");
   });
 }

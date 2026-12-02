@@ -10,9 +10,13 @@ static uint32_t m0910_count = 0;
 static uint32_t m0910_errors = 0;
 
 static void m0910_run(void *) {
-  m0910_count = 0; m0910_errors = 0;
+  m0910_count = 0;
+  m0910_errors = 0;
   while (m0910_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0910_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0910_run(void *) {
 }
 
 static bool m0910_start(const String &q) {
-  if (m0910_running) return false;
+  if (m0910_running)
+    return false;
   m0910_running = true;
   xTaskCreate(m0910_run, "association_history_adv", 4096, nullptr, 5, &m0910_task);
   return true;
 }
 
-static void m0910_stop() { m0910_running = false; }
+static void m0910_stop() {
+  m0910_running = false;
+}
 
 static void m0910_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0910_routes() {
   });
   server.on("/api/association history adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0910_running?1:0) +
-      ",\"count\":" + String(m0910_count) +
-      ",\"errors\":" + String(m0910_errors) + "}");
+                "{\"running\":" + String(m0910_running ? 1 : 0) + ",\"count\":" +
+                    String(m0910_count) + ",\"errors\":" + String(m0910_errors) + "}");
   });
 }

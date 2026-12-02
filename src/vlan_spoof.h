@@ -10,9 +10,13 @@ static uint32_t vs_count = 0;
 static uint32_t vs_errors = 0;
 
 static void vs_run(void *) {
-  vs_count = 0; vs_errors = 0;
+  vs_count = 0;
+  vs_errors = 0;
   while (vs_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     vs_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void vs_run(void *) {
 }
 
 static bool vs_start(const String &q) {
-  if (vs_running) return false;
+  if (vs_running)
+    return false;
   vs_running = true;
   xTaskCreate(vs_run, "vlan_spoof", 4096, nullptr, 5, &vs_task);
   return true;
 }
 
-static void vs_stop() { vs_running = false; }
+static void vs_stop() {
+  vs_running = false;
+}
 
 static void vs_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void vs_routes() {
   });
   server.on("/api/vlan spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(vs_running?1:0) +
-      ",\"count\":" + String(vs_count) +
-      ",\"errors\":" + String(vs_errors) + "}");
+                "{\"running\":" + String(vs_running ? 1 : 0) + ",\"count\":" + String(vs_count) +
+                    ",\"errors\":" + String(vs_errors) + "}");
   });
 }

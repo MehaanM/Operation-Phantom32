@@ -10,9 +10,13 @@ static uint32_t ci_count = 0;
 static uint32_t ci_errors = 0;
 
 static void ci_run(void *) {
-  ci_count = 0; ci_errors = 0;
+  ci_count = 0;
+  ci_errors = 0;
   while (ci_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ci_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ci_run(void *) {
 }
 
 static bool ci_start(const String &q) {
-  if (ci_running) return false;
+  if (ci_running)
+    return false;
   ci_running = true;
   xTaskCreate(ci_run, "cts_inject", 4096, nullptr, 5, &ci_task);
   return true;
 }
 
-static void ci_stop() { ci_running = false; }
+static void ci_stop() {
+  ci_running = false;
+}
 
 static void ci_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ci_routes() {
   });
   server.on("/api/cts inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ci_running?1:0) +
-      ",\"count\":" + String(ci_count) +
-      ",\"errors\":" + String(ci_errors) + "}");
+                "{\"running\":" + String(ci_running ? 1 : 0) + ",\"count\":" + String(ci_count) +
+                    ",\"errors\":" + String(ci_errors) + "}");
   });
 }

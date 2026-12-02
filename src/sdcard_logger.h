@@ -10,9 +10,13 @@ static uint32_t sl_count = 0;
 static uint32_t sl_errors = 0;
 
 static void sl_run(void *) {
-  sl_count = 0; sl_errors = 0;
+  sl_count = 0;
+  sl_errors = 0;
   while (sl_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sl_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sl_run(void *) {
 }
 
 static bool sl_start(const String &q) {
-  if (sl_running) return false;
+  if (sl_running)
+    return false;
   sl_running = true;
   xTaskCreate(sl_run, "sdcard_logger", 4096, nullptr, 5, &sl_task);
   return true;
 }
 
-static void sl_stop() { sl_running = false; }
+static void sl_stop() {
+  sl_running = false;
+}
 
 static void sl_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sl_routes() {
   });
   server.on("/api/sdcard logger/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sl_running?1:0) +
-      ",\"count\":" + String(sl_count) +
-      ",\"errors\":" + String(sl_errors) + "}");
+                "{\"running\":" + String(sl_running ? 1 : 0) + ",\"count\":" + String(sl_count) +
+                    ",\"errors\":" + String(sl_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0696_count = 0;
 static uint32_t m0696_errors = 0;
 
 static void m0696_run(void *) {
-  m0696_count = 0; m0696_errors = 0;
+  m0696_count = 0;
+  m0696_errors = 0;
   while (m0696_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0696_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0696_run(void *) {
 }
 
 static bool m0696_start(const String &q) {
-  if (m0696_running) return false;
+  if (m0696_running)
+    return false;
   m0696_running = true;
   xTaskCreate(m0696_run, "ap_coverage_map", 4096, nullptr, 5, &m0696_task);
   return true;
 }
 
-static void m0696_stop() { m0696_running = false; }
+static void m0696_stop() {
+  m0696_running = false;
+}
 
 static void m0696_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0696_routes() {
   });
   server.on("/api/ap coverage map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0696_running?1:0) +
-      ",\"count\":" + String(m0696_count) +
-      ",\"errors\":" + String(m0696_errors) + "}");
+                "{\"running\":" + String(m0696_running ? 1 : 0) + ",\"count\":" +
+                    String(m0696_count) + ",\"errors\":" + String(m0696_errors) + "}");
   });
 }

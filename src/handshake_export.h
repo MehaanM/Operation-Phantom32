@@ -10,9 +10,13 @@ static uint32_t m0722_count = 0;
 static uint32_t m0722_errors = 0;
 
 static void m0722_run(void *) {
-  m0722_count = 0; m0722_errors = 0;
+  m0722_count = 0;
+  m0722_errors = 0;
   while (m0722_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0722_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0722_run(void *) {
 }
 
 static bool m0722_start(const String &q) {
-  if (m0722_running) return false;
+  if (m0722_running)
+    return false;
   m0722_running = true;
   xTaskCreate(m0722_run, "handshake_export", 4096, nullptr, 5, &m0722_task);
   return true;
 }
 
-static void m0722_stop() { m0722_running = false; }
+static void m0722_stop() {
+  m0722_running = false;
+}
 
 static void m0722_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0722_routes() {
   });
   server.on("/api/handshake export/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0722_running?1:0) +
-      ",\"count\":" + String(m0722_count) +
-      ",\"errors\":" + String(m0722_errors) + "}");
+                "{\"running\":" + String(m0722_running ? 1 : 0) + ",\"count\":" +
+                    String(m0722_count) + ",\"errors\":" + String(m0722_errors) + "}");
   });
 }

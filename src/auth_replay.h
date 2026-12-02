@@ -10,9 +10,13 @@ static uint32_t ar_count = 0;
 static uint32_t ar_errors = 0;
 
 static void ar_run(void *) {
-  ar_count = 0; ar_errors = 0;
+  ar_count = 0;
+  ar_errors = 0;
   while (ar_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ar_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ar_run(void *) {
 }
 
 static bool ar_start(const String &q) {
-  if (ar_running) return false;
+  if (ar_running)
+    return false;
   ar_running = true;
   xTaskCreate(ar_run, "auth_replay", 4096, nullptr, 5, &ar_task);
   return true;
 }
 
-static void ar_stop() { ar_running = false; }
+static void ar_stop() {
+  ar_running = false;
+}
 
 static void ar_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ar_routes() {
   });
   server.on("/api/auth replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ar_running?1:0) +
-      ",\"count\":" + String(ar_count) +
-      ",\"errors\":" + String(ar_errors) + "}");
+                "{\"running\":" + String(ar_running ? 1 : 0) + ",\"count\":" + String(ar_count) +
+                    ",\"errors\":" + String(ar_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t sh_count = 0;
 static uint32_t sh_errors = 0;
 
 static void sh_run(void *) {
-  sh_count = 0; sh_errors = 0;
+  sh_count = 0;
+  sh_errors = 0;
   while (sh_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sh_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sh_run(void *) {
 }
 
 static bool sh_start(const String &q) {
-  if (sh_running) return false;
+  if (sh_running)
+    return false;
   sh_running = true;
   xTaskCreate(sh_run, "sta_history", 4096, nullptr, 5, &sh_task);
   return true;
 }
 
-static void sh_stop() { sh_running = false; }
+static void sh_stop() {
+  sh_running = false;
+}
 
 static void sh_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sh_routes() {
   });
   server.on("/api/sta history/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sh_running?1:0) +
-      ",\"count\":" + String(sh_count) +
-      ",\"errors\":" + String(sh_errors) + "}");
+                "{\"running\":" + String(sh_running ? 1 : 0) + ",\"count\":" + String(sh_count) +
+                    ",\"errors\":" + String(sh_errors) + "}");
   });
 }

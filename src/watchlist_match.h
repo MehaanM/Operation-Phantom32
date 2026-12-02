@@ -10,9 +10,13 @@ static uint32_t wm_count = 0;
 static uint32_t wm_errors = 0;
 
 static void wm_run(void *) {
-  wm_count = 0; wm_errors = 0;
+  wm_count = 0;
+  wm_errors = 0;
   while (wm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wm_run(void *) {
 }
 
 static bool wm_start(const String &q) {
-  if (wm_running) return false;
+  if (wm_running)
+    return false;
   wm_running = true;
   xTaskCreate(wm_run, "watchlist_match", 4096, nullptr, 5, &wm_task);
   return true;
 }
 
-static void wm_stop() { wm_running = false; }
+static void wm_stop() {
+  wm_running = false;
+}
 
 static void wm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wm_routes() {
   });
   server.on("/api/watchlist match/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wm_running?1:0) +
-      ",\"count\":" + String(wm_count) +
-      ",\"errors\":" + String(wm_errors) + "}");
+                "{\"running\":" + String(wm_running ? 1 : 0) + ",\"count\":" + String(wm_count) +
+                    ",\"errors\":" + String(wm_errors) + "}");
   });
 }

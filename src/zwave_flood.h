@@ -10,9 +10,13 @@ static uint32_t m0864_count = 0;
 static uint32_t m0864_errors = 0;
 
 static void m0864_run(void *) {
-  m0864_count = 0; m0864_errors = 0;
+  m0864_count = 0;
+  m0864_errors = 0;
   while (m0864_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0864_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0864_run(void *) {
 }
 
 static bool m0864_start(const String &q) {
-  if (m0864_running) return false;
+  if (m0864_running)
+    return false;
   m0864_running = true;
   xTaskCreate(m0864_run, "zwave_flood", 4096, nullptr, 5, &m0864_task);
   return true;
 }
 
-static void m0864_stop() { m0864_running = false; }
+static void m0864_stop() {
+  m0864_running = false;
+}
 
 static void m0864_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0864_routes() {
   });
   server.on("/api/zwave flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0864_running?1:0) +
-      ",\"count\":" + String(m0864_count) +
-      ",\"errors\":" + String(m0864_errors) + "}");
+                "{\"running\":" + String(m0864_running ? 1 : 0) + ",\"count\":" +
+                    String(m0864_count) + ",\"errors\":" + String(m0864_errors) + "}");
   });
 }

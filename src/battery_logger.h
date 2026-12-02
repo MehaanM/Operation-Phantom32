@@ -10,9 +10,13 @@ static uint32_t bl_count = 0;
 static uint32_t bl_errors = 0;
 
 static void bl_run(void *) {
-  bl_count = 0; bl_errors = 0;
+  bl_count = 0;
+  bl_errors = 0;
   while (bl_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bl_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bl_run(void *) {
 }
 
 static bool bl_start(const String &q) {
-  if (bl_running) return false;
+  if (bl_running)
+    return false;
   bl_running = true;
   xTaskCreate(bl_run, "battery_logger", 4096, nullptr, 5, &bl_task);
   return true;
 }
 
-static void bl_stop() { bl_running = false; }
+static void bl_stop() {
+  bl_running = false;
+}
 
 static void bl_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bl_routes() {
   });
   server.on("/api/battery logger/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bl_running?1:0) +
-      ",\"count\":" + String(bl_count) +
-      ",\"errors\":" + String(bl_errors) + "}");
+                "{\"running\":" + String(bl_running ? 1 : 0) + ",\"count\":" + String(bl_count) +
+                    ",\"errors\":" + String(bl_errors) + "}");
   });
 }

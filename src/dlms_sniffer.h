@@ -10,9 +10,13 @@ static uint32_t ds2_count = 0;
 static uint32_t ds2_errors = 0;
 
 static void ds2_run(void *) {
-  ds2_count = 0; ds2_errors = 0;
+  ds2_count = 0;
+  ds2_errors = 0;
   while (ds2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ds2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ds2_run(void *) {
 }
 
 static bool ds2_start(const String &q) {
-  if (ds2_running) return false;
+  if (ds2_running)
+    return false;
   ds2_running = true;
   xTaskCreate(ds2_run, "dlms_sniffer", 4096, nullptr, 5, &ds2_task);
   return true;
 }
 
-static void ds2_stop() { ds2_running = false; }
+static void ds2_stop() {
+  ds2_running = false;
+}
 
 static void ds2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ds2_routes() {
   });
   server.on("/api/dlms sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ds2_running?1:0) +
-      ",\"count\":" + String(ds2_count) +
-      ",\"errors\":" + String(ds2_errors) + "}");
+                "{\"running\":" + String(ds2_running ? 1 : 0) + ",\"count\":" + String(ds2_count) +
+                    ",\"errors\":" + String(ds2_errors) + "}");
   });
 }

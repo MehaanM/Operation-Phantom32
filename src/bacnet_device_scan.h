@@ -10,9 +10,13 @@ static uint32_t bds_count = 0;
 static uint32_t bds_errors = 0;
 
 static void bds_run(void *) {
-  bds_count = 0; bds_errors = 0;
+  bds_count = 0;
+  bds_errors = 0;
   while (bds_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bds_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bds_run(void *) {
 }
 
 static bool bds_start(const String &q) {
-  if (bds_running) return false;
+  if (bds_running)
+    return false;
   bds_running = true;
   xTaskCreate(bds_run, "bacnet_device_scan", 4096, nullptr, 5, &bds_task);
   return true;
 }
 
-static void bds_stop() { bds_running = false; }
+static void bds_stop() {
+  bds_running = false;
+}
 
 static void bds_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bds_routes() {
   });
   server.on("/api/bacnet device scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bds_running?1:0) +
-      ",\"count\":" + String(bds_count) +
-      ",\"errors\":" + String(bds_errors) + "}");
+                "{\"running\":" + String(bds_running ? 1 : 0) + ",\"count\":" + String(bds_count) +
+                    ",\"errors\":" + String(bds_errors) + "}");
   });
 }

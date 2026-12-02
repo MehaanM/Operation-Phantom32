@@ -10,9 +10,13 @@ static uint32_t ka1_count = 0;
 static uint32_t ka1_errors = 0;
 
 static void ka1_run(void *) {
-  ka1_count = 0; ka1_errors = 0;
+  ka1_count = 0;
+  ka1_errors = 0;
   while (ka1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ka1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ka1_run(void *) {
 }
 
 static bool ka1_start(const String &q) {
-  if (ka1_running) return false;
+  if (ka1_running)
+    return false;
   ka1_running = true;
   xTaskCreate(ka1_run, "kpi_alert", 4096, nullptr, 5, &ka1_task);
   return true;
 }
 
-static void ka1_stop() { ka1_running = false; }
+static void ka1_stop() {
+  ka1_running = false;
+}
 
 static void ka1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ka1_routes() {
   });
   server.on("/api/kpi alert/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ka1_running?1:0) +
-      ",\"count\":" + String(ka1_count) +
-      ",\"errors\":" + String(ka1_errors) + "}");
+                "{\"running\":" + String(ka1_running ? 1 : 0) + ",\"count\":" + String(ka1_count) +
+                    ",\"errors\":" + String(ka1_errors) + "}");
   });
 }

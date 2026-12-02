@@ -10,9 +10,13 @@ static uint32_t bm1_count = 0;
 static uint32_t bm1_errors = 0;
 
 static void bm1_run(void *) {
-  bm1_count = 0; bm1_errors = 0;
+  bm1_count = 0;
+  bm1_errors = 0;
   while (bm1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bm1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bm1_run(void *) {
 }
 
 static bool bm1_start(const String &q) {
-  if (bm1_running) return false;
+  if (bm1_running)
+    return false;
   bm1_running = true;
   xTaskCreate(bm1_run, "battery_monitor", 4096, nullptr, 5, &bm1_task);
   return true;
 }
 
-static void bm1_stop() { bm1_running = false; }
+static void bm1_stop() {
+  bm1_running = false;
+}
 
 static void bm1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bm1_routes() {
   });
   server.on("/api/battery monitor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bm1_running?1:0) +
-      ",\"count\":" + String(bm1_count) +
-      ",\"errors\":" + String(bm1_errors) + "}");
+                "{\"running\":" + String(bm1_running ? 1 : 0) + ",\"count\":" + String(bm1_count) +
+                    ",\"errors\":" + String(bm1_errors) + "}");
   });
 }

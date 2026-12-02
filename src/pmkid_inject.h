@@ -10,9 +10,13 @@ static uint32_t pi1_count = 0;
 static uint32_t pi1_errors = 0;
 
 static void pi1_run(void *) {
-  pi1_count = 0; pi1_errors = 0;
+  pi1_count = 0;
+  pi1_errors = 0;
   while (pi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pi1_run(void *) {
 }
 
 static bool pi1_start(const String &q) {
-  if (pi1_running) return false;
+  if (pi1_running)
+    return false;
   pi1_running = true;
   xTaskCreate(pi1_run, "pmkid_inject", 4096, nullptr, 5, &pi1_task);
   return true;
 }
 
-static void pi1_stop() { pi1_running = false; }
+static void pi1_stop() {
+  pi1_running = false;
+}
 
 static void pi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pi1_routes() {
   });
   server.on("/api/pmkid inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pi1_running?1:0) +
-      ",\"count\":" + String(pi1_count) +
-      ",\"errors\":" + String(pi1_errors) + "}");
+                "{\"running\":" + String(pi1_running ? 1 : 0) + ",\"count\":" + String(pi1_count) +
+                    ",\"errors\":" + String(pi1_errors) + "}");
   });
 }

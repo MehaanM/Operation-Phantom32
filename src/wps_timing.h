@@ -10,9 +10,13 @@ static uint32_t m0710_count = 0;
 static uint32_t m0710_errors = 0;
 
 static void m0710_run(void *) {
-  m0710_count = 0; m0710_errors = 0;
+  m0710_count = 0;
+  m0710_errors = 0;
   while (m0710_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0710_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0710_run(void *) {
 }
 
 static bool m0710_start(const String &q) {
-  if (m0710_running) return false;
+  if (m0710_running)
+    return false;
   m0710_running = true;
   xTaskCreate(m0710_run, "wps_timing", 4096, nullptr, 5, &m0710_task);
   return true;
 }
 
-static void m0710_stop() { m0710_running = false; }
+static void m0710_stop() {
+  m0710_running = false;
+}
 
 static void m0710_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0710_routes() {
   });
   server.on("/api/wps timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0710_running?1:0) +
-      ",\"count\":" + String(m0710_count) +
-      ",\"errors\":" + String(m0710_errors) + "}");
+                "{\"running\":" + String(m0710_running ? 1 : 0) + ",\"count\":" +
+                    String(m0710_count) + ",\"errors\":" + String(m0710_errors) + "}");
   });
 }

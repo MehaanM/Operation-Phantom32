@@ -10,9 +10,13 @@ static uint32_t ri_count = 0;
 static uint32_t ri_errors = 0;
 
 static void ri_run(void *) {
-  ri_count = 0; ri_errors = 0;
+  ri_count = 0;
+  ri_errors = 0;
   while (ri_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ri_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ri_run(void *) {
 }
 
 static bool ri_start(const String &q) {
-  if (ri_running) return false;
+  if (ri_running)
+    return false;
   ri_running = true;
   xTaskCreate(ri_run, "radius_inject", 4096, nullptr, 5, &ri_task);
   return true;
 }
 
-static void ri_stop() { ri_running = false; }
+static void ri_stop() {
+  ri_running = false;
+}
 
 static void ri_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ri_routes() {
   });
   server.on("/api/radius inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ri_running?1:0) +
-      ",\"count\":" + String(ri_count) +
-      ",\"errors\":" + String(ri_errors) + "}");
+                "{\"running\":" + String(ri_running ? 1 : 0) + ",\"count\":" + String(ri_count) +
+                    ",\"errors\":" + String(ri_errors) + "}");
   });
 }

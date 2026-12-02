@@ -10,9 +10,13 @@ static uint32_t pr3_count = 0;
 static uint32_t pr3_errors = 0;
 
 static void pr3_run(void *) {
-  pr3_count = 0; pr3_errors = 0;
+  pr3_count = 0;
+  pr3_errors = 0;
   while (pr3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pr3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pr3_run(void *) {
 }
 
 static bool pr3_start(const String &q) {
-  if (pr3_running) return false;
+  if (pr3_running)
+    return false;
   pr3_running = true;
   xTaskCreate(pr3_run, "playbook_runner", 4096, nullptr, 5, &pr3_task);
   return true;
 }
 
-static void pr3_stop() { pr3_running = false; }
+static void pr3_stop() {
+  pr3_running = false;
+}
 
 static void pr3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pr3_routes() {
   });
   server.on("/api/playbook runner/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pr3_running?1:0) +
-      ",\"count\":" + String(pr3_count) +
-      ",\"errors\":" + String(pr3_errors) + "}");
+                "{\"running\":" + String(pr3_running ? 1 : 0) + ",\"count\":" + String(pr3_count) +
+                    ",\"errors\":" + String(pr3_errors) + "}");
   });
 }

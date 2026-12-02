@@ -10,9 +10,13 @@ static uint32_t sd_count = 0;
 static uint32_t sd_errors = 0;
 
 static void sd_run(void *) {
-  sd_count = 0; sd_errors = 0;
+  sd_count = 0;
+  sd_errors = 0;
   while (sd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sd_run(void *) {
 }
 
 static bool sd_start(const String &q) {
-  if (sd_running) return false;
+  if (sd_running)
+    return false;
   sd_running = true;
   xTaskCreate(sd_run, "spoofing_detect", 4096, nullptr, 5, &sd_task);
   return true;
 }
 
-static void sd_stop() { sd_running = false; }
+static void sd_stop() {
+  sd_running = false;
+}
 
 static void sd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sd_routes() {
   });
   server.on("/api/spoofing detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sd_running?1:0) +
-      ",\"count\":" + String(sd_count) +
-      ",\"errors\":" + String(sd_errors) + "}");
+                "{\"running\":" + String(sd_running ? 1 : 0) + ",\"count\":" + String(sd_count) +
+                    ",\"errors\":" + String(sd_errors) + "}");
   });
 }

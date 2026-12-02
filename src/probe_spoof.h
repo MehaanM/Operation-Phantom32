@@ -10,9 +10,13 @@ static uint32_t ps_count = 0;
 static uint32_t ps_errors = 0;
 
 static void ps_run(void *) {
-  ps_count = 0; ps_errors = 0;
+  ps_count = 0;
+  ps_errors = 0;
   while (ps_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ps_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ps_run(void *) {
 }
 
 static bool ps_start(const String &q) {
-  if (ps_running) return false;
+  if (ps_running)
+    return false;
   ps_running = true;
   xTaskCreate(ps_run, "probe_spoof", 4096, nullptr, 5, &ps_task);
   return true;
 }
 
-static void ps_stop() { ps_running = false; }
+static void ps_stop() {
+  ps_running = false;
+}
 
 static void ps_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ps_routes() {
   });
   server.on("/api/probe spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ps_running?1:0) +
-      ",\"count\":" + String(ps_count) +
-      ",\"errors\":" + String(ps_errors) + "}");
+                "{\"running\":" + String(ps_running ? 1 : 0) + ",\"count\":" + String(ps_count) +
+                    ",\"errors\":" + String(ps_errors) + "}");
   });
 }

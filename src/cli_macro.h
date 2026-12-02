@@ -10,9 +10,13 @@ static uint32_t m0939_count = 0;
 static uint32_t m0939_errors = 0;
 
 static void m0939_run(void *) {
-  m0939_count = 0; m0939_errors = 0;
+  m0939_count = 0;
+  m0939_errors = 0;
   while (m0939_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0939_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0939_run(void *) {
 }
 
 static bool m0939_start(const String &q) {
-  if (m0939_running) return false;
+  if (m0939_running)
+    return false;
   m0939_running = true;
   xTaskCreate(m0939_run, "cli_macro", 4096, nullptr, 5, &m0939_task);
   return true;
 }
 
-static void m0939_stop() { m0939_running = false; }
+static void m0939_stop() {
+  m0939_running = false;
+}
 
 static void m0939_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0939_routes() {
   });
   server.on("/api/cli macro/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0939_running?1:0) +
-      ",\"count\":" + String(m0939_count) +
-      ",\"errors\":" + String(m0939_errors) + "}");
+                "{\"running\":" + String(m0939_running ? 1 : 0) + ",\"count\":" +
+                    String(m0939_count) + ",\"errors\":" + String(m0939_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t ds6_count = 0;
 static uint32_t ds6_errors = 0;
 
 static void ds6_run(void *) {
-  ds6_count = 0; ds6_errors = 0;
+  ds6_count = 0;
+  ds6_errors = 0;
   while (ds6_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ds6_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ds6_run(void *) {
 }
 
 static bool ds6_start(const String &q) {
-  if (ds6_running) return false;
+  if (ds6_running)
+    return false;
   ds6_running = true;
   xTaskCreate(ds6_run, "dhcp_starvation", 4096, nullptr, 5, &ds6_task);
   return true;
 }
 
-static void ds6_stop() { ds6_running = false; }
+static void ds6_stop() {
+  ds6_running = false;
+}
 
 static void ds6_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ds6_routes() {
   });
   server.on("/api/dhcp starvation/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ds6_running?1:0) +
-      ",\"count\":" + String(ds6_count) +
-      ",\"errors\":" + String(ds6_errors) + "}");
+                "{\"running\":" + String(ds6_running ? 1 : 0) + ",\"count\":" + String(ds6_count) +
+                    ",\"errors\":" + String(ds6_errors) + "}");
   });
 }

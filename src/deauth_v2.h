@@ -10,9 +10,13 @@ static uint32_t dv_count = 0;
 static uint32_t dv_errors = 0;
 
 static void dv_run(void *) {
-  dv_count = 0; dv_errors = 0;
+  dv_count = 0;
+  dv_errors = 0;
   while (dv_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dv_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dv_run(void *) {
 }
 
 static bool dv_start(const String &q) {
-  if (dv_running) return false;
+  if (dv_running)
+    return false;
   dv_running = true;
   xTaskCreate(dv_run, "deauth_v2", 4096, nullptr, 5, &dv_task);
   return true;
 }
 
-static void dv_stop() { dv_running = false; }
+static void dv_stop() {
+  dv_running = false;
+}
 
 static void dv_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dv_routes() {
   });
   server.on("/api/deauth v2/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dv_running?1:0) +
-      ",\"count\":" + String(dv_count) +
-      ",\"errors\":" + String(dv_errors) + "}");
+                "{\"running\":" + String(dv_running ? 1 : 0) + ",\"count\":" + String(dv_count) +
+                    ",\"errors\":" + String(dv_errors) + "}");
   });
 }

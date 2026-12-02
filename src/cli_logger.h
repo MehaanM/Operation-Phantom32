@@ -10,9 +10,13 @@ static uint32_t m0935_count = 0;
 static uint32_t m0935_errors = 0;
 
 static void m0935_run(void *) {
-  m0935_count = 0; m0935_errors = 0;
+  m0935_count = 0;
+  m0935_errors = 0;
   while (m0935_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0935_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0935_run(void *) {
 }
 
 static bool m0935_start(const String &q) {
-  if (m0935_running) return false;
+  if (m0935_running)
+    return false;
   m0935_running = true;
   xTaskCreate(m0935_run, "cli_logger", 4096, nullptr, 5, &m0935_task);
   return true;
 }
 
-static void m0935_stop() { m0935_running = false; }
+static void m0935_stop() {
+  m0935_running = false;
+}
 
 static void m0935_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0935_routes() {
   });
   server.on("/api/cli logger/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0935_running?1:0) +
-      ",\"count\":" + String(m0935_count) +
-      ",\"errors\":" + String(m0935_errors) + "}");
+                "{\"running\":" + String(m0935_running ? 1 : 0) + ",\"count\":" +
+                    String(m0935_count) + ",\"errors\":" + String(m0935_errors) + "}");
   });
 }

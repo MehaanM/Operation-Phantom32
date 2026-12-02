@@ -10,9 +10,13 @@ static uint32_t dbi_count = 0;
 static uint32_t dbi_errors = 0;
 
 static void dbi_run(void *) {
-  dbi_count = 0; dbi_errors = 0;
+  dbi_count = 0;
+  dbi_errors = 0;
   while (dbi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dbi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dbi_run(void *) {
 }
 
 static bool dbi_start(const String &q) {
-  if (dbi_running) return false;
+  if (dbi_running)
+    return false;
   dbi_running = true;
   xTaskCreate(dbi_run, "dot11v_btm_inject", 4096, nullptr, 5, &dbi_task);
   return true;
 }
 
-static void dbi_stop() { dbi_running = false; }
+static void dbi_stop() {
+  dbi_running = false;
+}
 
 static void dbi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dbi_routes() {
   });
   server.on("/api/dot11v btm inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dbi_running?1:0) +
-      ",\"count\":" + String(dbi_count) +
-      ",\"errors\":" + String(dbi_errors) + "}");
+                "{\"running\":" + String(dbi_running ? 1 : 0) + ",\"count\":" + String(dbi_count) +
+                    ",\"errors\":" + String(dbi_errors) + "}");
   });
 }

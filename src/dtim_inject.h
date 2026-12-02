@@ -10,9 +10,13 @@ static uint32_t di8_count = 0;
 static uint32_t di8_errors = 0;
 
 static void di8_run(void *) {
-  di8_count = 0; di8_errors = 0;
+  di8_count = 0;
+  di8_errors = 0;
   while (di8_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di8_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di8_run(void *) {
 }
 
 static bool di8_start(const String &q) {
-  if (di8_running) return false;
+  if (di8_running)
+    return false;
   di8_running = true;
   xTaskCreate(di8_run, "dtim_inject", 4096, nullptr, 5, &di8_task);
   return true;
 }
 
-static void di8_stop() { di8_running = false; }
+static void di8_stop() {
+  di8_running = false;
+}
 
 static void di8_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di8_routes() {
   });
   server.on("/api/dtim inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di8_running?1:0) +
-      ",\"count\":" + String(di8_count) +
-      ",\"errors\":" + String(di8_errors) + "}");
+                "{\"running\":" + String(di8_running ? 1 : 0) + ",\"count\":" + String(di8_count) +
+                    ",\"errors\":" + String(di8_errors) + "}");
   });
 }

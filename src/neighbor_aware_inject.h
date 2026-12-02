@@ -10,9 +10,13 @@ static uint32_t nai_count = 0;
 static uint32_t nai_errors = 0;
 
 static void nai_run(void *) {
-  nai_count = 0; nai_errors = 0;
+  nai_count = 0;
+  nai_errors = 0;
   while (nai_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     nai_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void nai_run(void *) {
 }
 
 static bool nai_start(const String &q) {
-  if (nai_running) return false;
+  if (nai_running)
+    return false;
   nai_running = true;
   xTaskCreate(nai_run, "neighbor_aware_inject", 4096, nullptr, 5, &nai_task);
   return true;
 }
 
-static void nai_stop() { nai_running = false; }
+static void nai_stop() {
+  nai_running = false;
+}
 
 static void nai_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void nai_routes() {
   });
   server.on("/api/neighbor aware inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(nai_running?1:0) +
-      ",\"count\":" + String(nai_count) +
-      ",\"errors\":" + String(nai_errors) + "}");
+                "{\"running\":" + String(nai_running ? 1 : 0) + ",\"count\":" + String(nai_count) +
+                    ",\"errors\":" + String(nai_errors) + "}");
   });
 }

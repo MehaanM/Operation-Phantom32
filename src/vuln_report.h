@@ -10,9 +10,13 @@ static uint32_t m0912_count = 0;
 static uint32_t m0912_errors = 0;
 
 static void m0912_run(void *) {
-  m0912_count = 0; m0912_errors = 0;
+  m0912_count = 0;
+  m0912_errors = 0;
   while (m0912_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0912_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0912_run(void *) {
 }
 
 static bool m0912_start(const String &q) {
-  if (m0912_running) return false;
+  if (m0912_running)
+    return false;
   m0912_running = true;
   xTaskCreate(m0912_run, "vuln_report", 4096, nullptr, 5, &m0912_task);
   return true;
 }
 
-static void m0912_stop() { m0912_running = false; }
+static void m0912_stop() {
+  m0912_running = false;
+}
 
 static void m0912_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0912_routes() {
   });
   server.on("/api/vuln report/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0912_running?1:0) +
-      ",\"count\":" + String(m0912_count) +
-      ",\"errors\":" + String(m0912_errors) + "}");
+                "{\"running\":" + String(m0912_running ? 1 : 0) + ",\"count\":" +
+                    String(m0912_count) + ",\"errors\":" + String(m0912_errors) + "}");
   });
 }

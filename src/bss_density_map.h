@@ -10,9 +10,13 @@ static uint32_t m0744_count = 0;
 static uint32_t m0744_errors = 0;
 
 static void m0744_run(void *) {
-  m0744_count = 0; m0744_errors = 0;
+  m0744_count = 0;
+  m0744_errors = 0;
   while (m0744_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0744_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0744_run(void *) {
 }
 
 static bool m0744_start(const String &q) {
-  if (m0744_running) return false;
+  if (m0744_running)
+    return false;
   m0744_running = true;
   xTaskCreate(m0744_run, "bss_density_map", 4096, nullptr, 5, &m0744_task);
   return true;
 }
 
-static void m0744_stop() { m0744_running = false; }
+static void m0744_stop() {
+  m0744_running = false;
+}
 
 static void m0744_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0744_routes() {
   });
   server.on("/api/bss density map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0744_running?1:0) +
-      ",\"count\":" + String(m0744_count) +
-      ",\"errors\":" + String(m0744_errors) + "}");
+                "{\"running\":" + String(m0744_running ? 1 : 0) + ",\"count\":" +
+                    String(m0744_count) + ",\"errors\":" + String(m0744_errors) + "}");
   });
 }

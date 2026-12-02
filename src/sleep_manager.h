@@ -10,9 +10,13 @@ static uint32_t sm_count = 0;
 static uint32_t sm_errors = 0;
 
 static void sm_run(void *) {
-  sm_count = 0; sm_errors = 0;
+  sm_count = 0;
+  sm_errors = 0;
   while (sm_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     sm_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void sm_run(void *) {
 }
 
 static bool sm_start(const String &q) {
-  if (sm_running) return false;
+  if (sm_running)
+    return false;
   sm_running = true;
   xTaskCreate(sm_run, "sleep_manager", 4096, nullptr, 5, &sm_task);
   return true;
 }
 
-static void sm_stop() { sm_running = false; }
+static void sm_stop() {
+  sm_running = false;
+}
 
 static void sm_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void sm_routes() {
   });
   server.on("/api/sleep manager/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(sm_running?1:0) +
-      ",\"count\":" + String(sm_count) +
-      ",\"errors\":" + String(sm_errors) + "}");
+                "{\"running\":" + String(sm_running ? 1 : 0) + ",\"count\":" + String(sm_count) +
+                    ",\"errors\":" + String(sm_errors) + "}");
   });
 }

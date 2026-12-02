@@ -10,9 +10,13 @@ static uint32_t bs2_count = 0;
 static uint32_t bs2_errors = 0;
 
 static void bs2_run(void *) {
-  bs2_count = 0; bs2_errors = 0;
+  bs2_count = 0;
+  bs2_errors = 0;
   while (bs2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bs2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bs2_run(void *) {
 }
 
 static bool bs2_start(const String &q) {
-  if (bs2_running) return false;
+  if (bs2_running)
+    return false;
   bs2_running = true;
   xTaskCreate(bs2_run, "backhaul_scan", 4096, nullptr, 5, &bs2_task);
   return true;
 }
 
-static void bs2_stop() { bs2_running = false; }
+static void bs2_stop() {
+  bs2_running = false;
+}
 
 static void bs2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bs2_routes() {
   });
   server.on("/api/backhaul scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bs2_running?1:0) +
-      ",\"count\":" + String(bs2_count) +
-      ",\"errors\":" + String(bs2_errors) + "}");
+                "{\"running\":" + String(bs2_running ? 1 : 0) + ",\"count\":" + String(bs2_count) +
+                    ",\"errors\":" + String(bs2_errors) + "}");
   });
 }

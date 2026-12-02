@@ -10,9 +10,13 @@ static uint32_t dfr_count = 0;
 static uint32_t dfr_errors = 0;
 
 static void dfr_run(void *) {
-  dfr_count = 0; dfr_errors = 0;
+  dfr_count = 0;
+  dfr_errors = 0;
   while (dfr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dfr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dfr_run(void *) {
 }
 
 static bool dfr_start(const String &q) {
-  if (dfr_running) return false;
+  if (dfr_running)
+    return false;
   dfr_running = true;
   xTaskCreate(dfr_run, "dot11r_ft_replay", 4096, nullptr, 5, &dfr_task);
   return true;
 }
 
-static void dfr_stop() { dfr_running = false; }
+static void dfr_stop() {
+  dfr_running = false;
+}
 
 static void dfr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dfr_routes() {
   });
   server.on("/api/dot11r ft replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dfr_running?1:0) +
-      ",\"count\":" + String(dfr_count) +
-      ",\"errors\":" + String(dfr_errors) + "}");
+                "{\"running\":" + String(dfr_running ? 1 : 0) + ",\"count\":" + String(dfr_count) +
+                    ",\"errors\":" + String(dfr_errors) + "}");
   });
 }

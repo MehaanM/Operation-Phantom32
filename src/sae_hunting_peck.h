@@ -10,9 +10,13 @@ static uint32_t m0727_count = 0;
 static uint32_t m0727_errors = 0;
 
 static void m0727_run(void *) {
-  m0727_count = 0; m0727_errors = 0;
+  m0727_count = 0;
+  m0727_errors = 0;
   while (m0727_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0727_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0727_run(void *) {
 }
 
 static bool m0727_start(const String &q) {
-  if (m0727_running) return false;
+  if (m0727_running)
+    return false;
   m0727_running = true;
   xTaskCreate(m0727_run, "sae_hunting_peck", 4096, nullptr, 5, &m0727_task);
   return true;
 }
 
-static void m0727_stop() { m0727_running = false; }
+static void m0727_stop() {
+  m0727_running = false;
+}
 
 static void m0727_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0727_routes() {
   });
   server.on("/api/sae hunting peck/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0727_running?1:0) +
-      ",\"count\":" + String(m0727_count) +
-      ",\"errors\":" + String(m0727_errors) + "}");
+                "{\"running\":" + String(m0727_running ? 1 : 0) + ",\"count\":" +
+                    String(m0727_count) + ",\"errors\":" + String(m0727_errors) + "}");
   });
 }

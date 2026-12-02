@@ -10,9 +10,13 @@ static uint32_t m0808_count = 0;
 static uint32_t m0808_errors = 0;
 
 static void m0808_run(void *) {
-  m0808_count = 0; m0808_errors = 0;
+  m0808_count = 0;
+  m0808_errors = 0;
   while (m0808_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0808_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0808_run(void *) {
 }
 
 static bool m0808_start(const String &q) {
-  if (m0808_running) return false;
+  if (m0808_running)
+    return false;
   m0808_running = true;
   xTaskCreate(m0808_run, "sae_replay_adv", 4096, nullptr, 5, &m0808_task);
   return true;
 }
 
-static void m0808_stop() { m0808_running = false; }
+static void m0808_stop() {
+  m0808_running = false;
+}
 
 static void m0808_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0808_routes() {
   });
   server.on("/api/sae replay adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0808_running?1:0) +
-      ",\"count\":" + String(m0808_count) +
-      ",\"errors\":" + String(m0808_errors) + "}");
+                "{\"running\":" + String(m0808_running ? 1 : 0) + ",\"count\":" +
+                    String(m0808_count) + ",\"errors\":" + String(m0808_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t tmd_count = 0;
 static uint32_t tmd_errors = 0;
 
 static void tmd_run(void *) {
-  tmd_count = 0; tmd_errors = 0;
+  tmd_count = 0;
+  tmd_errors = 0;
   while (tmd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     tmd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void tmd_run(void *) {
 }
 
 static bool tmd_start(const String &q) {
-  if (tmd_running) return false;
+  if (tmd_running)
+    return false;
   tmd_running = true;
   xTaskCreate(tmd_run, "transition_mode_detect", 4096, nullptr, 5, &tmd_task);
   return true;
 }
 
-static void tmd_stop() { tmd_running = false; }
+static void tmd_stop() {
+  tmd_running = false;
+}
 
 static void tmd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void tmd_routes() {
   });
   server.on("/api/transition mode detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(tmd_running?1:0) +
-      ",\"count\":" + String(tmd_count) +
-      ",\"errors\":" + String(tmd_errors) + "}");
+                "{\"running\":" + String(tmd_running ? 1 : 0) + ",\"count\":" + String(tmd_count) +
+                    ",\"errors\":" + String(tmd_errors) + "}");
   });
 }

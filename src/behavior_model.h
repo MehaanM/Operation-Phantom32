@@ -10,9 +10,13 @@ static uint32_t bm2_count = 0;
 static uint32_t bm2_errors = 0;
 
 static void bm2_run(void *) {
-  bm2_count = 0; bm2_errors = 0;
+  bm2_count = 0;
+  bm2_errors = 0;
   while (bm2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bm2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bm2_run(void *) {
 }
 
 static bool bm2_start(const String &q) {
-  if (bm2_running) return false;
+  if (bm2_running)
+    return false;
   bm2_running = true;
   xTaskCreate(bm2_run, "behavior_model", 4096, nullptr, 5, &bm2_task);
   return true;
 }
 
-static void bm2_stop() { bm2_running = false; }
+static void bm2_stop() {
+  bm2_running = false;
+}
 
 static void bm2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bm2_routes() {
   });
   server.on("/api/behavior model/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bm2_running?1:0) +
-      ",\"count\":" + String(bm2_count) +
-      ",\"errors\":" + String(bm2_errors) + "}");
+                "{\"running\":" + String(bm2_running ? 1 : 0) + ",\"count\":" + String(bm2_count) +
+                    ",\"errors\":" + String(bm2_errors) + "}");
   });
 }

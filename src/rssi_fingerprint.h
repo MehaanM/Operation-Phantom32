@@ -10,9 +10,13 @@ static uint32_t m0881_count = 0;
 static uint32_t m0881_errors = 0;
 
 static void m0881_run(void *) {
-  m0881_count = 0; m0881_errors = 0;
+  m0881_count = 0;
+  m0881_errors = 0;
   while (m0881_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0881_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0881_run(void *) {
 }
 
 static bool m0881_start(const String &q) {
-  if (m0881_running) return false;
+  if (m0881_running)
+    return false;
   m0881_running = true;
   xTaskCreate(m0881_run, "rssi_fingerprint", 4096, nullptr, 5, &m0881_task);
   return true;
 }
 
-static void m0881_stop() { m0881_running = false; }
+static void m0881_stop() {
+  m0881_running = false;
+}
 
 static void m0881_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0881_routes() {
   });
   server.on("/api/rssi fingerprint/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0881_running?1:0) +
-      ",\"count\":" + String(m0881_count) +
-      ",\"errors\":" + String(m0881_errors) + "}");
+                "{\"running\":" + String(m0881_running ? 1 : 0) + ",\"count\":" +
+                    String(m0881_count) + ",\"errors\":" + String(m0881_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t bc2_count = 0;
 static uint32_t bc2_errors = 0;
 
 static void bc2_run(void *) {
-  bc2_count = 0; bc2_errors = 0;
+  bc2_count = 0;
+  bc2_errors = 0;
   while (bc2_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bc2_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bc2_run(void *) {
 }
 
 static bool bc2_start(const String &q) {
-  if (bc2_running) return false;
+  if (bc2_running)
+    return false;
   bc2_running = true;
   xTaskCreate(bc2_run, "beamforming_capture", 4096, nullptr, 5, &bc2_task);
   return true;
 }
 
-static void bc2_stop() { bc2_running = false; }
+static void bc2_stop() {
+  bc2_running = false;
+}
 
 static void bc2_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bc2_routes() {
   });
   server.on("/api/beamforming capture/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bc2_running?1:0) +
-      ",\"count\":" + String(bc2_count) +
-      ",\"errors\":" + String(bc2_errors) + "}");
+                "{\"running\":" + String(bc2_running ? 1 : 0) + ",\"count\":" + String(bc2_count) +
+                    ",\"errors\":" + String(bc2_errors) + "}");
   });
 }

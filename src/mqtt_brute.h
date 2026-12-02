@@ -10,9 +10,13 @@ static uint32_t mb_count = 0;
 static uint32_t mb_errors = 0;
 
 static void mb_run(void *) {
-  mb_count = 0; mb_errors = 0;
+  mb_count = 0;
+  mb_errors = 0;
   while (mb_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mb_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mb_run(void *) {
 }
 
 static bool mb_start(const String &q) {
-  if (mb_running) return false;
+  if (mb_running)
+    return false;
   mb_running = true;
   xTaskCreate(mb_run, "mqtt_brute", 4096, nullptr, 5, &mb_task);
   return true;
 }
 
-static void mb_stop() { mb_running = false; }
+static void mb_stop() {
+  mb_running = false;
+}
 
 static void mb_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mb_routes() {
   });
   server.on("/api/mqtt brute/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mb_running?1:0) +
-      ",\"count\":" + String(mb_count) +
-      ",\"errors\":" + String(mb_errors) + "}");
+                "{\"running\":" + String(mb_running ? 1 : 0) + ",\"count\":" + String(mb_count) +
+                    ",\"errors\":" + String(mb_errors) + "}");
   });
 }

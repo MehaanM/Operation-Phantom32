@@ -10,9 +10,13 @@ static uint32_t gl_count = 0;
 static uint32_t gl_errors = 0;
 
 static void gl_run(void *) {
-  gl_count = 0; gl_errors = 0;
+  gl_count = 0;
+  gl_errors = 0;
   while (gl_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     gl_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void gl_run(void *) {
 }
 
 static bool gl_start(const String &q) {
-  if (gl_running) return false;
+  if (gl_running)
+    return false;
   gl_running = true;
   xTaskCreate(gl_run, "gps_logger", 4096, nullptr, 5, &gl_task);
   return true;
 }
 
-static void gl_stop() { gl_running = false; }
+static void gl_stop() {
+  gl_running = false;
+}
 
 static void gl_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void gl_routes() {
   });
   server.on("/api/gps logger/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(gl_running?1:0) +
-      ",\"count\":" + String(gl_count) +
-      ",\"errors\":" + String(gl_errors) + "}");
+                "{\"running\":" + String(gl_running ? 1 : 0) + ",\"count\":" + String(gl_count) +
+                    ",\"errors\":" + String(gl_errors) + "}");
   });
 }

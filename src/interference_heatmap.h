@@ -10,9 +10,13 @@ static uint32_t m0900_count = 0;
 static uint32_t m0900_errors = 0;
 
 static void m0900_run(void *) {
-  m0900_count = 0; m0900_errors = 0;
+  m0900_count = 0;
+  m0900_errors = 0;
   while (m0900_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0900_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0900_run(void *) {
 }
 
 static bool m0900_start(const String &q) {
-  if (m0900_running) return false;
+  if (m0900_running)
+    return false;
   m0900_running = true;
   xTaskCreate(m0900_run, "interference_heatmap", 4096, nullptr, 5, &m0900_task);
   return true;
 }
 
-static void m0900_stop() { m0900_running = false; }
+static void m0900_stop() {
+  m0900_running = false;
+}
 
 static void m0900_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0900_routes() {
   });
   server.on("/api/interference heatmap/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0900_running?1:0) +
-      ",\"count\":" + String(m0900_count) +
-      ",\"errors\":" + String(m0900_errors) + "}");
+                "{\"running\":" + String(m0900_running ? 1 : 0) + ",\"count\":" +
+                    String(m0900_count) + ",\"errors\":" + String(m0900_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t lt_count = 0;
 static uint32_t lt_errors = 0;
 
 static void lt_run(void *) {
-  lt_count = 0; lt_errors = 0;
+  lt_count = 0;
+  lt_errors = 0;
   while (lt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lt_run(void *) {
 }
 
 static bool lt_start(const String &q) {
-  if (lt_running) return false;
+  if (lt_running)
+    return false;
   lt_running = true;
   xTaskCreate(lt_run, "latency_test", 4096, nullptr, 5, &lt_task);
   return true;
 }
 
-static void lt_stop() { lt_running = false; }
+static void lt_stop() {
+  lt_running = false;
+}
 
 static void lt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lt_routes() {
   });
   server.on("/api/latency test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lt_running?1:0) +
-      ",\"count\":" + String(lt_count) +
-      ",\"errors\":" + String(lt_errors) + "}");
+                "{\"running\":" + String(lt_running ? 1 : 0) + ",\"count\":" + String(lt_count) +
+                    ",\"errors\":" + String(lt_errors) + "}");
   });
 }

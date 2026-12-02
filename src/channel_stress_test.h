@@ -10,9 +10,13 @@ static uint32_t cst_count = 0;
 static uint32_t cst_errors = 0;
 
 static void cst_run(void *) {
-  cst_count = 0; cst_errors = 0;
+  cst_count = 0;
+  cst_errors = 0;
   while (cst_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     cst_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void cst_run(void *) {
 }
 
 static bool cst_start(const String &q) {
-  if (cst_running) return false;
+  if (cst_running)
+    return false;
   cst_running = true;
   xTaskCreate(cst_run, "channel_stress_test", 4096, nullptr, 5, &cst_task);
   return true;
 }
 
-static void cst_stop() { cst_running = false; }
+static void cst_stop() {
+  cst_running = false;
+}
 
 static void cst_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void cst_routes() {
   });
   server.on("/api/channel stress test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(cst_running?1:0) +
-      ",\"count\":" + String(cst_count) +
-      ",\"errors\":" + String(cst_errors) + "}");
+                "{\"running\":" + String(cst_running ? 1 : 0) + ",\"count\":" + String(cst_count) +
+                    ",\"errors\":" + String(cst_errors) + "}");
   });
 }

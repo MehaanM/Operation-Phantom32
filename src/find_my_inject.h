@@ -10,9 +10,13 @@ static uint32_t fmi_count = 0;
 static uint32_t fmi_errors = 0;
 
 static void fmi_run(void *) {
-  fmi_count = 0; fmi_errors = 0;
+  fmi_count = 0;
+  fmi_errors = 0;
   while (fmi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     fmi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void fmi_run(void *) {
 }
 
 static bool fmi_start(const String &q) {
-  if (fmi_running) return false;
+  if (fmi_running)
+    return false;
   fmi_running = true;
   xTaskCreate(fmi_run, "find_my_inject", 4096, nullptr, 5, &fmi_task);
   return true;
 }
 
-static void fmi_stop() { fmi_running = false; }
+static void fmi_stop() {
+  fmi_running = false;
+}
 
 static void fmi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void fmi_routes() {
   });
   server.on("/api/find my inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(fmi_running?1:0) +
-      ",\"count\":" + String(fmi_count) +
-      ",\"errors\":" + String(fmi_errors) + "}");
+                "{\"running\":" + String(fmi_running ? 1 : 0) + ",\"count\":" + String(fmi_count) +
+                    ",\"errors\":" + String(fmi_errors) + "}");
   });
 }

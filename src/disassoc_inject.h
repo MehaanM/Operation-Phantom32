@@ -10,9 +10,13 @@ static uint32_t di_count = 0;
 static uint32_t di_errors = 0;
 
 static void di_run(void *) {
-  di_count = 0; di_errors = 0;
+  di_count = 0;
+  di_errors = 0;
   while (di_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     di_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void di_run(void *) {
 }
 
 static bool di_start(const String &q) {
-  if (di_running) return false;
+  if (di_running)
+    return false;
   di_running = true;
   xTaskCreate(di_run, "disassoc_inject", 4096, nullptr, 5, &di_task);
   return true;
 }
 
-static void di_stop() { di_running = false; }
+static void di_stop() {
+  di_running = false;
+}
 
 static void di_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void di_routes() {
   });
   server.on("/api/disassoc inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(di_running?1:0) +
-      ",\"count\":" + String(di_count) +
-      ",\"errors\":" + String(di_errors) + "}");
+                "{\"running\":" + String(di_running ? 1 : 0) + ",\"count\":" + String(di_count) +
+                    ",\"errors\":" + String(di_errors) + "}");
   });
 }

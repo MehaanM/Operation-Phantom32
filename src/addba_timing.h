@@ -10,9 +10,13 @@ static uint32_t at3_count = 0;
 static uint32_t at3_errors = 0;
 
 static void at3_run(void *) {
-  at3_count = 0; at3_errors = 0;
+  at3_count = 0;
+  at3_errors = 0;
   while (at3_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     at3_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void at3_run(void *) {
 }
 
 static bool at3_start(const String &q) {
-  if (at3_running) return false;
+  if (at3_running)
+    return false;
   at3_running = true;
   xTaskCreate(at3_run, "addba_timing", 4096, nullptr, 5, &at3_task);
   return true;
 }
 
-static void at3_stop() { at3_running = false; }
+static void at3_stop() {
+  at3_running = false;
+}
 
 static void at3_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void at3_routes() {
   });
   server.on("/api/addba timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(at3_running?1:0) +
-      ",\"count\":" + String(at3_count) +
-      ",\"errors\":" + String(at3_errors) + "}");
+                "{\"running\":" + String(at3_running ? 1 : 0) + ",\"count\":" + String(at3_count) +
+                    ",\"errors\":" + String(at3_errors) + "}");
   });
 }

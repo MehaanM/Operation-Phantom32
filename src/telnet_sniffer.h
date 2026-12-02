@@ -10,9 +10,13 @@ static uint32_t ts_count = 0;
 static uint32_t ts_errors = 0;
 
 static void ts_run(void *) {
-  ts_count = 0; ts_errors = 0;
+  ts_count = 0;
+  ts_errors = 0;
   while (ts_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ts_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ts_run(void *) {
 }
 
 static bool ts_start(const String &q) {
-  if (ts_running) return false;
+  if (ts_running)
+    return false;
   ts_running = true;
   xTaskCreate(ts_run, "telnet_sniffer", 4096, nullptr, 5, &ts_task);
   return true;
 }
 
-static void ts_stop() { ts_running = false; }
+static void ts_stop() {
+  ts_running = false;
+}
 
 static void ts_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ts_routes() {
   });
   server.on("/api/telnet sniffer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ts_running?1:0) +
-      ",\"count\":" + String(ts_count) +
-      ",\"errors\":" + String(ts_errors) + "}");
+                "{\"running\":" + String(ts_running ? 1 : 0) + ",\"count\":" + String(ts_count) +
+                    ",\"errors\":" + String(ts_errors) + "}");
   });
 }

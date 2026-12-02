@@ -10,9 +10,13 @@ static uint32_t m0788_count = 0;
 static uint32_t m0788_errors = 0;
 
 static void m0788_run(void *) {
-  m0788_count = 0; m0788_errors = 0;
+  m0788_count = 0;
+  m0788_errors = 0;
   while (m0788_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0788_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0788_run(void *) {
 }
 
 static bool m0788_start(const String &q) {
-  if (m0788_running) return false;
+  if (m0788_running)
+    return false;
   m0788_running = true;
   xTaskCreate(m0788_run, "iot_model_detect", 4096, nullptr, 5, &m0788_task);
   return true;
 }
 
-static void m0788_stop() { m0788_running = false; }
+static void m0788_stop() {
+  m0788_running = false;
+}
 
 static void m0788_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0788_routes() {
   });
   server.on("/api/iot model detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0788_running?1:0) +
-      ",\"count\":" + String(m0788_count) +
-      ",\"errors\":" + String(m0788_errors) + "}");
+                "{\"running\":" + String(m0788_running ? 1 : 0) + ",\"count\":" +
+                    String(m0788_count) + ",\"errors\":" + String(m0788_errors) + "}");
   });
 }

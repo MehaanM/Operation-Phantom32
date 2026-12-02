@@ -10,9 +10,13 @@ static uint32_t ccd_count = 0;
 static uint32_t ccd_errors = 0;
 
 static void ccd_run(void *) {
-  ccd_count = 0; ccd_errors = 0;
+  ccd_count = 0;
+  ccd_errors = 0;
   while (ccd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ccd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ccd_run(void *) {
 }
 
 static bool ccd_start(const String &q) {
-  if (ccd_running) return false;
+  if (ccd_running)
+    return false;
   ccd_running = true;
   xTaskCreate(ccd_run, "cloud_captive_detect", 4096, nullptr, 5, &ccd_task);
   return true;
 }
 
-static void ccd_stop() { ccd_running = false; }
+static void ccd_stop() {
+  ccd_running = false;
+}
 
 static void ccd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ccd_routes() {
   });
   server.on("/api/cloud captive detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ccd_running?1:0) +
-      ",\"count\":" + String(ccd_count) +
-      ",\"errors\":" + String(ccd_errors) + "}");
+                "{\"running\":" + String(ccd_running ? 1 : 0) + ",\"count\":" + String(ccd_count) +
+                    ",\"errors\":" + String(ccd_errors) + "}");
   });
 }

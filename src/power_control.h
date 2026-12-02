@@ -10,9 +10,13 @@ static uint32_t pc_count = 0;
 static uint32_t pc_errors = 0;
 
 static void pc_run(void *) {
-  pc_count = 0; pc_errors = 0;
+  pc_count = 0;
+  pc_errors = 0;
   while (pc_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     pc_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void pc_run(void *) {
 }
 
 static bool pc_start(const String &q) {
-  if (pc_running) return false;
+  if (pc_running)
+    return false;
   pc_running = true;
   xTaskCreate(pc_run, "power_control", 4096, nullptr, 5, &pc_task);
   return true;
 }
 
-static void pc_stop() { pc_running = false; }
+static void pc_stop() {
+  pc_running = false;
+}
 
 static void pc_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void pc_routes() {
   });
   server.on("/api/power control/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(pc_running?1:0) +
-      ",\"count\":" + String(pc_count) +
-      ",\"errors\":" + String(pc_errors) + "}");
+                "{\"running\":" + String(pc_running ? 1 : 0) + ",\"count\":" + String(pc_count) +
+                    ",\"errors\":" + String(pc_errors) + "}");
   });
 }

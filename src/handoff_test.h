@@ -10,9 +10,13 @@ static uint32_t ht1_count = 0;
 static uint32_t ht1_errors = 0;
 
 static void ht1_run(void *) {
-  ht1_count = 0; ht1_errors = 0;
+  ht1_count = 0;
+  ht1_errors = 0;
   while (ht1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ht1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ht1_run(void *) {
 }
 
 static bool ht1_start(const String &q) {
-  if (ht1_running) return false;
+  if (ht1_running)
+    return false;
   ht1_running = true;
   xTaskCreate(ht1_run, "handoff_test", 4096, nullptr, 5, &ht1_task);
   return true;
 }
 
-static void ht1_stop() { ht1_running = false; }
+static void ht1_stop() {
+  ht1_running = false;
+}
 
 static void ht1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ht1_routes() {
   });
   server.on("/api/handoff test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ht1_running?1:0) +
-      ",\"count\":" + String(ht1_count) +
-      ",\"errors\":" + String(ht1_errors) + "}");
+                "{\"running\":" + String(ht1_running ? 1 : 0) + ",\"count\":" + String(ht1_count) +
+                    ",\"errors\":" + String(ht1_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t m0899_count = 0;
 static uint32_t m0899_errors = 0;
 
 static void m0899_run(void *) {
-  m0899_count = 0; m0899_errors = 0;
+  m0899_count = 0;
+  m0899_errors = 0;
   while (m0899_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0899_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0899_run(void *) {
 }
 
 static bool m0899_start(const String &q) {
-  if (m0899_running) return false;
+  if (m0899_running)
+    return false;
   m0899_running = true;
   xTaskCreate(m0899_run, "congestion_map", 4096, nullptr, 5, &m0899_task);
   return true;
 }
 
-static void m0899_stop() { m0899_running = false; }
+static void m0899_stop() {
+  m0899_running = false;
+}
 
 static void m0899_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0899_routes() {
   });
   server.on("/api/congestion map/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0899_running?1:0) +
-      ",\"count\":" + String(m0899_count) +
-      ",\"errors\":" + String(m0899_errors) + "}");
+                "{\"running\":" + String(m0899_running ? 1 : 0) + ",\"count\":" +
+                    String(m0899_count) + ",\"errors\":" + String(m0899_errors) + "}");
   });
 }

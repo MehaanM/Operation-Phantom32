@@ -10,9 +10,13 @@ static uint32_t wst_count = 0;
 static uint32_t wst_errors = 0;
 
 static void wst_run(void *) {
-  wst_count = 0; wst_errors = 0;
+  wst_count = 0;
+  wst_errors = 0;
   while (wst_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wst_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wst_run(void *) {
 }
 
 static bool wst_start(const String &q) {
-  if (wst_running) return false;
+  if (wst_running)
+    return false;
   wst_running = true;
   xTaskCreate(wst_run, "wpa3_sae_timing", 4096, nullptr, 5, &wst_task);
   return true;
 }
 
-static void wst_stop() { wst_running = false; }
+static void wst_stop() {
+  wst_running = false;
+}
 
 static void wst_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wst_routes() {
   });
   server.on("/api/wpa3 sae timing/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wst_running?1:0) +
-      ",\"count\":" + String(wst_count) +
-      ",\"errors\":" + String(wst_errors) + "}");
+                "{\"running\":" + String(wst_running ? 1 : 0) + ",\"count\":" + String(wst_count) +
+                    ",\"errors\":" + String(wst_errors) + "}");
   });
 }

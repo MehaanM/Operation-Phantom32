@@ -10,9 +10,13 @@ static uint32_t bas_count = 0;
 static uint32_t bas_errors = 0;
 
 static void bas_run(void *) {
-  bas_count = 0; bas_errors = 0;
+  bas_count = 0;
+  bas_errors = 0;
   while (bas_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     bas_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void bas_run(void *) {
 }
 
 static bool bas_start(const String &q) {
-  if (bas_running) return false;
+  if (bas_running)
+    return false;
   bas_running = true;
   xTaskCreate(bas_run, "ble_adv_spoof", 4096, nullptr, 5, &bas_task);
   return true;
 }
 
-static void bas_stop() { bas_running = false; }
+static void bas_stop() {
+  bas_running = false;
+}
 
 static void bas_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void bas_routes() {
   });
   server.on("/api/ble adv spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(bas_running?1:0) +
-      ",\"count\":" + String(bas_count) +
-      ",\"errors\":" + String(bas_errors) + "}");
+                "{\"running\":" + String(bas_running ? 1 : 0) + ",\"count\":" + String(bas_count) +
+                    ",\"errors\":" + String(bas_errors) + "}");
   });
 }

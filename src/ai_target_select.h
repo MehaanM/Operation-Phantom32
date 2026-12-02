@@ -10,9 +10,13 @@ static uint32_t ats_count = 0;
 static uint32_t ats_errors = 0;
 
 static void ats_run(void *) {
-  ats_count = 0; ats_errors = 0;
+  ats_count = 0;
+  ats_errors = 0;
   while (ats_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ats_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ats_run(void *) {
 }
 
 static bool ats_start(const String &q) {
-  if (ats_running) return false;
+  if (ats_running)
+    return false;
   ats_running = true;
   xTaskCreate(ats_run, "ai_target_select", 4096, nullptr, 5, &ats_task);
   return true;
 }
 
-static void ats_stop() { ats_running = false; }
+static void ats_stop() {
+  ats_running = false;
+}
 
 static void ats_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ats_routes() {
   });
   server.on("/api/ai target select/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ats_running?1:0) +
-      ",\"count\":" + String(ats_count) +
-      ",\"errors\":" + String(ats_errors) + "}");
+                "{\"running\":" + String(ats_running ? 1 : 0) + ",\"count\":" + String(ats_count) +
+                    ",\"errors\":" + String(ats_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t he_count = 0;
 static uint32_t he_errors = 0;
 
 static void he_run(void *) {
-  he_count = 0; he_errors = 0;
+  he_count = 0;
+  he_errors = 0;
   while (he_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     he_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void he_run(void *) {
 }
 
 static bool he_start(const String &q) {
-  if (he_running) return false;
+  if (he_running)
+    return false;
   he_running = true;
   xTaskCreate(he_run, "handshake_extractor", 4096, nullptr, 5, &he_task);
   return true;
 }
 
-static void he_stop() { he_running = false; }
+static void he_stop() {
+  he_running = false;
+}
 
 static void he_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void he_routes() {
   });
   server.on("/api/handshake extractor/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(he_running?1:0) +
-      ",\"count\":" + String(he_count) +
-      ",\"errors\":" + String(he_errors) + "}");
+                "{\"running\":" + String(he_running ? 1 : 0) + ",\"count\":" + String(he_count) +
+                    ",\"errors\":" + String(he_errors) + "}");
   });
 }

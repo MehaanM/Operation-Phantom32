@@ -10,9 +10,13 @@ static uint32_t voi_count = 0;
 static uint32_t voi_errors = 0;
 
 static void voi_run(void *) {
-  voi_count = 0; voi_errors = 0;
+  voi_count = 0;
+  voi_errors = 0;
   while (voi_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     voi_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void voi_run(void *) {
 }
 
 static bool voi_start(const String &q) {
-  if (voi_running) return false;
+  if (voi_running)
+    return false;
   voi_running = true;
   xTaskCreate(voi_run, "vht_op_inject", 4096, nullptr, 5, &voi_task);
   return true;
 }
 
-static void voi_stop() { voi_running = false; }
+static void voi_stop() {
+  voi_running = false;
+}
 
 static void voi_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void voi_routes() {
   });
   server.on("/api/vht op inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(voi_running?1:0) +
-      ",\"count\":" + String(voi_count) +
-      ",\"errors\":" + String(voi_errors) + "}");
+                "{\"running\":" + String(voi_running ? 1 : 0) + ",\"count\":" + String(voi_count) +
+                    ",\"errors\":" + String(voi_errors) + "}");
   });
 }

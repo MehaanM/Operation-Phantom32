@@ -10,9 +10,13 @@ static uint32_t wsi1_count = 0;
 static uint32_t wsi1_errors = 0;
 
 static void wsi1_run(void *) {
-  wsi1_count = 0; wsi1_errors = 0;
+  wsi1_count = 0;
+  wsi1_errors = 0;
   while (wsi1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     wsi1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void wsi1_run(void *) {
 }
 
 static bool wsi1_start(const String &q) {
-  if (wsi1_running) return false;
+  if (wsi1_running)
+    return false;
   wsi1_running = true;
   xTaskCreate(wsi1_run, "wpa3_sae_inject", 4096, nullptr, 5, &wsi1_task);
   return true;
 }
 
-static void wsi1_stop() { wsi1_running = false; }
+static void wsi1_stop() {
+  wsi1_running = false;
+}
 
 static void wsi1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void wsi1_routes() {
   });
   server.on("/api/wpa3 sae inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(wsi1_running?1:0) +
-      ",\"count\":" + String(wsi1_count) +
-      ",\"errors\":" + String(wsi1_errors) + "}");
+                "{\"running\":" + String(wsi1_running ? 1 : 0) + ",\"count\":" +
+                    String(wsi1_count) + ",\"errors\":" + String(wsi1_errors) + "}");
   });
 }

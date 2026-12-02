@@ -10,9 +10,13 @@ static uint32_t rw_count = 0;
 static uint32_t rw_errors = 0;
 
 static void rw_run(void *) {
-  rw_count = 0; rw_errors = 0;
+  rw_count = 0;
+  rw_errors = 0;
   while (rw_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rw_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rw_run(void *) {
 }
 
 static bool rw_start(const String &q) {
-  if (rw_running) return false;
+  if (rw_running)
+    return false;
   rw_running = true;
   xTaskCreate(rw_run, "report_webhook", 4096, nullptr, 5, &rw_task);
   return true;
 }
 
-static void rw_stop() { rw_running = false; }
+static void rw_stop() {
+  rw_running = false;
+}
 
 static void rw_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rw_routes() {
   });
   server.on("/api/report webhook/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rw_running?1:0) +
-      ",\"count\":" + String(rw_count) +
-      ",\"errors\":" + String(rw_errors) + "}");
+                "{\"running\":" + String(rw_running ? 1 : 0) + ",\"count\":" + String(rw_count) +
+                    ",\"errors\":" + String(rw_errors) + "}");
   });
 }

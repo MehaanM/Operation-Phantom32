@@ -10,9 +10,13 @@ static uint32_t m0715_count = 0;
 static uint32_t m0715_errors = 0;
 
 static void m0715_run(void *) {
-  m0715_count = 0; m0715_errors = 0;
+  m0715_count = 0;
+  m0715_errors = 0;
   while (m0715_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0715_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0715_run(void *) {
 }
 
 static bool m0715_start(const String &q) {
-  if (m0715_running) return false;
+  if (m0715_running)
+    return false;
   m0715_running = true;
   xTaskCreate(m0715_run, "pmkid_capture_adv", 4096, nullptr, 5, &m0715_task);
   return true;
 }
 
-static void m0715_stop() { m0715_running = false; }
+static void m0715_stop() {
+  m0715_running = false;
+}
 
 static void m0715_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0715_routes() {
   });
   server.on("/api/pmkid capture adv/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0715_running?1:0) +
-      ",\"count\":" + String(m0715_count) +
-      ",\"errors\":" + String(m0715_errors) + "}");
+                "{\"running\":" + String(m0715_running ? 1 : 0) + ",\"count\":" +
+                    String(m0715_count) + ",\"errors\":" + String(m0715_errors) + "}");
   });
 }

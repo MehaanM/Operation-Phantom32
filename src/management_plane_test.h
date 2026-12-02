@@ -10,9 +10,13 @@ static uint32_t mpt1_count = 0;
 static uint32_t mpt1_errors = 0;
 
 static void mpt1_run(void *) {
-  mpt1_count = 0; mpt1_errors = 0;
+  mpt1_count = 0;
+  mpt1_errors = 0;
   while (mpt1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mpt1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mpt1_run(void *) {
 }
 
 static bool mpt1_start(const String &q) {
-  if (mpt1_running) return false;
+  if (mpt1_running)
+    return false;
   mpt1_running = true;
   xTaskCreate(mpt1_run, "management_plane_test", 4096, nullptr, 5, &mpt1_task);
   return true;
 }
 
-static void mpt1_stop() { mpt1_running = false; }
+static void mpt1_stop() {
+  mpt1_running = false;
+}
 
 static void mpt1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mpt1_routes() {
   });
   server.on("/api/management plane test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mpt1_running?1:0) +
-      ",\"count\":" + String(mpt1_count) +
-      ",\"errors\":" + String(mpt1_errors) + "}");
+                "{\"running\":" + String(mpt1_running ? 1 : 0) + ",\"count\":" +
+                    String(mpt1_count) + ",\"errors\":" + String(mpt1_errors) + "}");
   });
 }

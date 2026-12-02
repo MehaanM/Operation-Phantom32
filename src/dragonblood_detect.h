@@ -10,9 +10,13 @@ static uint32_t dd_count = 0;
 static uint32_t dd_errors = 0;
 
 static void dd_run(void *) {
-  dd_count = 0; dd_errors = 0;
+  dd_count = 0;
+  dd_errors = 0;
   while (dd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     dd_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void dd_run(void *) {
 }
 
 static bool dd_start(const String &q) {
-  if (dd_running) return false;
+  if (dd_running)
+    return false;
   dd_running = true;
   xTaskCreate(dd_run, "dragonblood_detect", 4096, nullptr, 5, &dd_task);
   return true;
 }
 
-static void dd_stop() { dd_running = false; }
+static void dd_stop() {
+  dd_running = false;
+}
 
 static void dd_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void dd_routes() {
   });
   server.on("/api/dragonblood detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(dd_running?1:0) +
-      ",\"count\":" + String(dd_count) +
-      ",\"errors\":" + String(dd_errors) + "}");
+                "{\"running\":" + String(dd_running ? 1 : 0) + ",\"count\":" + String(dd_count) +
+                    ",\"errors\":" + String(dd_errors) + "}");
   });
 }

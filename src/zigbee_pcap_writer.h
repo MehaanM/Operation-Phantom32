@@ -10,9 +10,13 @@ static uint32_t m0858_count = 0;
 static uint32_t m0858_errors = 0;
 
 static void m0858_run(void *) {
-  m0858_count = 0; m0858_errors = 0;
+  m0858_count = 0;
+  m0858_errors = 0;
   while (m0858_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0858_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0858_run(void *) {
 }
 
 static bool m0858_start(const String &q) {
-  if (m0858_running) return false;
+  if (m0858_running)
+    return false;
   m0858_running = true;
   xTaskCreate(m0858_run, "zigbee_pcap_writer", 4096, nullptr, 5, &m0858_task);
   return true;
 }
 
-static void m0858_stop() { m0858_running = false; }
+static void m0858_stop() {
+  m0858_running = false;
+}
 
 static void m0858_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0858_routes() {
   });
   server.on("/api/zigbee pcap writer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0858_running?1:0) +
-      ",\"count\":" + String(m0858_count) +
-      ",\"errors\":" + String(m0858_errors) + "}");
+                "{\"running\":" + String(m0858_running ? 1 : 0) + ",\"count\":" +
+                    String(m0858_count) + ",\"errors\":" + String(m0858_errors) + "}");
   });
 }

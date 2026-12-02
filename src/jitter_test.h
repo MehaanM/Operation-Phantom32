@@ -10,9 +10,13 @@ static uint32_t jt_count = 0;
 static uint32_t jt_errors = 0;
 
 static void jt_run(void *) {
-  jt_count = 0; jt_errors = 0;
+  jt_count = 0;
+  jt_errors = 0;
   while (jt_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     jt_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void jt_run(void *) {
 }
 
 static bool jt_start(const String &q) {
-  if (jt_running) return false;
+  if (jt_running)
+    return false;
   jt_running = true;
   xTaskCreate(jt_run, "jitter_test", 4096, nullptr, 5, &jt_task);
   return true;
 }
 
-static void jt_stop() { jt_running = false; }
+static void jt_stop() {
+  jt_running = false;
+}
 
 static void jt_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void jt_routes() {
   });
   server.on("/api/jitter test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(jt_running?1:0) +
-      ",\"count\":" + String(jt_count) +
-      ",\"errors\":" + String(jt_errors) + "}");
+                "{\"running\":" + String(jt_running ? 1 : 0) + ",\"count\":" + String(jt_count) +
+                    ",\"errors\":" + String(jt_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t mas_count = 0;
 static uint32_t mas_errors = 0;
 
 static void mas_run(void *) {
-  mas_count = 0; mas_errors = 0;
+  mas_count = 0;
+  mas_errors = 0;
   while (mas_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     mas_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void mas_run(void *) {
 }
 
 static bool mas_start(const String &q) {
-  if (mas_running) return false;
+  if (mas_running)
+    return false;
   mas_running = true;
   xTaskCreate(mas_run, "multi_ap_scan", 4096, nullptr, 5, &mas_task);
   return true;
 }
 
-static void mas_stop() { mas_running = false; }
+static void mas_stop() {
+  mas_running = false;
+}
 
 static void mas_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void mas_routes() {
   });
   server.on("/api/multi ap scan/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(mas_running?1:0) +
-      ",\"count\":" + String(mas_count) +
-      ",\"errors\":" + String(mas_errors) + "}");
+                "{\"running\":" + String(mas_running ? 1 : 0) + ",\"count\":" + String(mas_count) +
+                    ",\"errors\":" + String(mas_errors) + "}");
   });
 }

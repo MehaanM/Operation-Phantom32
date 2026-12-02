@@ -10,9 +10,13 @@ static uint32_t os_count = 0;
 static uint32_t os_errors = 0;
 
 static void os_run(void *) {
-  os_count = 0; os_errors = 0;
+  os_count = 0;
+  os_errors = 0;
   while (os_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     os_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void os_run(void *) {
 }
 
 static bool os_start(const String &q) {
-  if (os_running) return false;
+  if (os_running)
+    return false;
   os_running = true;
   xTaskCreate(os_run, "owe_spoof", 4096, nullptr, 5, &os_task);
   return true;
 }
 
-static void os_stop() { os_running = false; }
+static void os_stop() {
+  os_running = false;
+}
 
 static void os_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void os_routes() {
   });
   server.on("/api/owe spoof/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(os_running?1:0) +
-      ",\"count\":" + String(os_count) +
-      ",\"errors\":" + String(os_errors) + "}");
+                "{\"running\":" + String(os_running ? 1 : 0) + ",\"count\":" + String(os_count) +
+                    ",\"errors\":" + String(os_errors) + "}");
   });
 }

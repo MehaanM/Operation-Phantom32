@@ -10,9 +10,13 @@ static uint32_t rr_count = 0;
 static uint32_t rr_errors = 0;
 
 static void rr_run(void *) {
-  rr_count = 0; rr_errors = 0;
+  rr_count = 0;
+  rr_errors = 0;
   while (rr_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rr_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rr_run(void *) {
 }
 
 static bool rr_start(const String &q) {
-  if (rr_running) return false;
+  if (rr_running)
+    return false;
   rr_running = true;
   xTaskCreate(rr_run, "radius_replay", 4096, nullptr, 5, &rr_task);
   return true;
 }
 
-static void rr_stop() { rr_running = false; }
+static void rr_stop() {
+  rr_running = false;
+}
 
 static void rr_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rr_routes() {
   });
   server.on("/api/radius replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rr_running?1:0) +
-      ",\"count\":" + String(rr_count) +
-      ",\"errors\":" + String(rr_errors) + "}");
+                "{\"running\":" + String(rr_running ? 1 : 0) + ",\"count\":" + String(rr_count) +
+                    ",\"errors\":" + String(rr_errors) + "}");
   });
 }

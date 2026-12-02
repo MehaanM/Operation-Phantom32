@@ -10,9 +10,13 @@ static uint32_t m0602_count = 0;
 static uint32_t m0602_errors = 0;
 
 static void m0602_run(void *) {
-  m0602_count = 0; m0602_errors = 0;
+  m0602_count = 0;
+  m0602_errors = 0;
   while (m0602_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0602_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0602_run(void *) {
 }
 
 static bool m0602_start(const String &q) {
-  if (m0602_running) return false;
+  if (m0602_running)
+    return false;
   m0602_running = true;
   xTaskCreate(m0602_run, "disassoc_replay", 4096, nullptr, 5, &m0602_task);
   return true;
 }
 
-static void m0602_stop() { m0602_running = false; }
+static void m0602_stop() {
+  m0602_running = false;
+}
 
 static void m0602_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0602_routes() {
   });
   server.on("/api/disassoc replay/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0602_running?1:0) +
-      ",\"count\":" + String(m0602_count) +
-      ",\"errors\":" + String(m0602_errors) + "}");
+                "{\"running\":" + String(m0602_running ? 1 : 0) + ",\"count\":" +
+                    String(m0602_count) + ",\"errors\":" + String(m0602_errors) + "}");
   });
 }

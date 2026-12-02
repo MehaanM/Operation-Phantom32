@@ -10,9 +10,13 @@ static uint32_t m0932_count = 0;
 static uint32_t m0932_errors = 0;
 
 static void m0932_run(void *) {
-  m0932_count = 0; m0932_errors = 0;
+  m0932_count = 0;
+  m0932_errors = 0;
   while (m0932_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0932_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0932_run(void *) {
 }
 
 static bool m0932_start(const String &q) {
-  if (m0932_running) return false;
+  if (m0932_running)
+    return false;
   m0932_running = true;
   xTaskCreate(m0932_run, "cli_scheduler", 4096, nullptr, 5, &m0932_task);
   return true;
 }
 
-static void m0932_stop() { m0932_running = false; }
+static void m0932_stop() {
+  m0932_running = false;
+}
 
 static void m0932_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0932_routes() {
   });
   server.on("/api/cli scheduler/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0932_running?1:0) +
-      ",\"count\":" + String(m0932_count) +
-      ",\"errors\":" + String(m0932_errors) + "}");
+                "{\"running\":" + String(m0932_running ? 1 : 0) + ",\"count\":" +
+                    String(m0932_count) + ",\"errors\":" + String(m0932_errors) + "}");
   });
 }

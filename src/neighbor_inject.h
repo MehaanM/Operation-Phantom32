@@ -10,9 +10,13 @@ static uint32_t ni1_count = 0;
 static uint32_t ni1_errors = 0;
 
 static void ni1_run(void *) {
-  ni1_count = 0; ni1_errors = 0;
+  ni1_count = 0;
+  ni1_errors = 0;
   while (ni1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ni1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ni1_run(void *) {
 }
 
 static bool ni1_start(const String &q) {
-  if (ni1_running) return false;
+  if (ni1_running)
+    return false;
   ni1_running = true;
   xTaskCreate(ni1_run, "neighbor_inject", 4096, nullptr, 5, &ni1_task);
   return true;
 }
 
-static void ni1_stop() { ni1_running = false; }
+static void ni1_stop() {
+  ni1_running = false;
+}
 
 static void ni1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ni1_routes() {
   });
   server.on("/api/neighbor inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ni1_running?1:0) +
-      ",\"count\":" + String(ni1_count) +
-      ",\"errors\":" + String(ni1_errors) + "}");
+                "{\"running\":" + String(ni1_running ? 1 : 0) + ",\"count\":" + String(ni1_count) +
+                    ",\"errors\":" + String(ni1_errors) + "}");
   });
 }

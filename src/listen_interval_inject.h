@@ -10,9 +10,13 @@ static uint32_t lii_count = 0;
 static uint32_t lii_errors = 0;
 
 static void lii_run(void *) {
-  lii_count = 0; lii_errors = 0;
+  lii_count = 0;
+  lii_errors = 0;
   while (lii_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     lii_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void lii_run(void *) {
 }
 
 static bool lii_start(const String &q) {
-  if (lii_running) return false;
+  if (lii_running)
+    return false;
   lii_running = true;
   xTaskCreate(lii_run, "listen_interval_inject", 4096, nullptr, 5, &lii_task);
   return true;
 }
 
-static void lii_stop() { lii_running = false; }
+static void lii_stop() {
+  lii_running = false;
+}
 
 static void lii_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void lii_routes() {
   });
   server.on("/api/listen interval inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(lii_running?1:0) +
-      ",\"count\":" + String(lii_count) +
-      ",\"errors\":" + String(lii_errors) + "}");
+                "{\"running\":" + String(lii_running ? 1 : 0) + ",\"count\":" + String(lii_count) +
+                    ",\"errors\":" + String(lii_errors) + "}");
   });
 }

@@ -10,9 +10,13 @@ static uint32_t rst_count = 0;
 static uint32_t rst_errors = 0;
 
 static void rst_run(void *) {
-  rst_count = 0; rst_errors = 0;
+  rst_count = 0;
+  rst_errors = 0;
   while (rst_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rst_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rst_run(void *) {
 }
 
 static bool rst_start(const String &q) {
-  if (rst_running) return false;
+  if (rst_running)
+    return false;
   rst_running = true;
   xTaskCreate(rst_run, "roaming_stress_test", 4096, nullptr, 5, &rst_task);
   return true;
 }
 
-static void rst_stop() { rst_running = false; }
+static void rst_stop() {
+  rst_running = false;
+}
 
 static void rst_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rst_routes() {
   });
   server.on("/api/roaming stress test/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rst_running?1:0) +
-      ",\"count\":" + String(rst_count) +
-      ",\"errors\":" + String(rst_errors) + "}");
+                "{\"running\":" + String(rst_running ? 1 : 0) + ",\"count\":" + String(rst_count) +
+                    ",\"errors\":" + String(rst_errors) + "}");
   });
 }

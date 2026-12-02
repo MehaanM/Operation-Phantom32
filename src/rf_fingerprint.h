@@ -10,9 +10,13 @@ static uint32_t rf1_count = 0;
 static uint32_t rf1_errors = 0;
 
 static void rf1_run(void *) {
-  rf1_count = 0; rf1_errors = 0;
+  rf1_count = 0;
+  rf1_errors = 0;
   while (rf1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rf1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rf1_run(void *) {
 }
 
 static bool rf1_start(const String &q) {
-  if (rf1_running) return false;
+  if (rf1_running)
+    return false;
   rf1_running = true;
   xTaskCreate(rf1_run, "rf_fingerprint", 4096, nullptr, 5, &rf1_task);
   return true;
 }
 
-static void rf1_stop() { rf1_running = false; }
+static void rf1_stop() {
+  rf1_running = false;
+}
 
 static void rf1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rf1_routes() {
   });
   server.on("/api/rf fingerprint/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rf1_running?1:0) +
-      ",\"count\":" + String(rf1_count) +
-      ",\"errors\":" + String(rf1_errors) + "}");
+                "{\"running\":" + String(rf1_running ? 1 : 0) + ",\"count\":" + String(rf1_count) +
+                    ",\"errors\":" + String(rf1_errors) + "}");
   });
 }

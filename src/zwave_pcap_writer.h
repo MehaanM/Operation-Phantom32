@@ -10,9 +10,13 @@ static uint32_t m0876_count = 0;
 static uint32_t m0876_errors = 0;
 
 static void m0876_run(void *) {
-  m0876_count = 0; m0876_errors = 0;
+  m0876_count = 0;
+  m0876_errors = 0;
   while (m0876_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0876_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0876_run(void *) {
 }
 
 static bool m0876_start(const String &q) {
-  if (m0876_running) return false;
+  if (m0876_running)
+    return false;
   m0876_running = true;
   xTaskCreate(m0876_run, "zwave_pcap_writer", 4096, nullptr, 5, &m0876_task);
   return true;
 }
 
-static void m0876_stop() { m0876_running = false; }
+static void m0876_stop() {
+  m0876_running = false;
+}
 
 static void m0876_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0876_routes() {
   });
   server.on("/api/zwave pcap writer/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0876_running?1:0) +
-      ",\"count\":" + String(m0876_count) +
-      ",\"errors\":" + String(m0876_errors) + "}");
+                "{\"running\":" + String(m0876_running ? 1 : 0) + ",\"count\":" +
+                    String(m0876_count) + ",\"errors\":" + String(m0876_errors) + "}");
   });
 }

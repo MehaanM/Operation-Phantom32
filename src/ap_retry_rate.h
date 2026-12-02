@@ -10,9 +10,13 @@ static uint32_t m0702_count = 0;
 static uint32_t m0702_errors = 0;
 
 static void m0702_run(void *) {
-  m0702_count = 0; m0702_errors = 0;
+  m0702_count = 0;
+  m0702_errors = 0;
   while (m0702_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0702_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0702_run(void *) {
 }
 
 static bool m0702_start(const String &q) {
-  if (m0702_running) return false;
+  if (m0702_running)
+    return false;
   m0702_running = true;
   xTaskCreate(m0702_run, "ap_retry_rate", 4096, nullptr, 5, &m0702_task);
   return true;
 }
 
-static void m0702_stop() { m0702_running = false; }
+static void m0702_stop() {
+  m0702_running = false;
+}
 
 static void m0702_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0702_routes() {
   });
   server.on("/api/ap retry rate/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0702_running?1:0) +
-      ",\"count\":" + String(m0702_count) +
-      ",\"errors\":" + String(m0702_errors) + "}");
+                "{\"running\":" + String(m0702_running ? 1 : 0) + ",\"count\":" +
+                    String(m0702_count) + ",\"errors\":" + String(m0702_errors) + "}");
   });
 }

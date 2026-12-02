@@ -10,9 +10,13 @@ static uint32_t rad_count = 0;
 static uint32_t rad_errors = 0;
 
 static void rad_run(void *) {
-  rad_count = 0; rad_errors = 0;
+  rad_count = 0;
+  rad_errors = 0;
   while (rad_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     rad_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void rad_run(void *) {
 }
 
 static bool rad_start(const String &q) {
-  if (rad_running) return false;
+  if (rad_running)
+    return false;
   rad_running = true;
   xTaskCreate(rad_run, "rf_anomaly_detect", 4096, nullptr, 5, &rad_task);
   return true;
 }
 
-static void rad_stop() { rad_running = false; }
+static void rad_stop() {
+  rad_running = false;
+}
 
 static void rad_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void rad_routes() {
   });
   server.on("/api/rf anomaly detect/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(rad_running?1:0) +
-      ",\"count\":" + String(rad_count) +
-      ",\"errors\":" + String(rad_errors) + "}");
+                "{\"running\":" + String(rad_running ? 1 : 0) + ",\"count\":" + String(rad_count) +
+                    ",\"errors\":" + String(rad_errors) + "}");
   });
 }

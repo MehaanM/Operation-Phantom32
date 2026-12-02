@@ -10,9 +10,13 @@ static uint32_t m0636_count = 0;
 static uint32_t m0636_errors = 0;
 
 static void m0636_run(void *) {
-  m0636_count = 0; m0636_errors = 0;
+  m0636_count = 0;
+  m0636_errors = 0;
   while (m0636_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     m0636_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void m0636_run(void *) {
 }
 
 static bool m0636_start(const String &q) {
-  if (m0636_running) return false;
+  if (m0636_running)
+    return false;
   m0636_running = true;
   xTaskCreate(m0636_run, "ssid_unicode_inject", 4096, nullptr, 5, &m0636_task);
   return true;
 }
 
-static void m0636_stop() { m0636_running = false; }
+static void m0636_stop() {
+  m0636_running = false;
+}
 
 static void m0636_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void m0636_routes() {
   });
   server.on("/api/ssid unicode inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(m0636_running?1:0) +
-      ",\"count\":" + String(m0636_count) +
-      ",\"errors\":" + String(m0636_errors) + "}");
+                "{\"running\":" + String(m0636_running ? 1 : 0) + ",\"count\":" +
+                    String(m0636_count) + ",\"errors\":" + String(m0636_errors) + "}");
   });
 }

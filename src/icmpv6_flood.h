@@ -10,9 +10,13 @@ static uint32_t c3_034_count = 0;
 static uint32_t c3_034_errors = 0;
 
 static void c3_034_run(void *) {
-  c3_034_count = 0; c3_034_errors = 0;
+  c3_034_count = 0;
+  c3_034_errors = 0;
   while (c3_034_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     c3_034_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void c3_034_run(void *) {
 }
 
 static bool c3_034_start(const String &q) {
-  if (c3_034_running) return false;
+  if (c3_034_running)
+    return false;
   c3_034_running = true;
   xTaskCreate(c3_034_run, "icmpv6_flood", 4096, nullptr, 5, &c3_034_task);
   return true;
 }
 
-static void c3_034_stop() { c3_034_running = false; }
+static void c3_034_stop() {
+  c3_034_running = false;
+}
 
 static void c3_034_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void c3_034_routes() {
   });
   server.on("/api/icmpv6 flood/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(c3_034_running?1:0) +
-      ",\"count\":" + String(c3_034_count) +
-      ",\"errors\":" + String(c3_034_errors) + "}");
+                "{\"running\":" + String(c3_034_running ? 1 : 0) + ",\"count\":" +
+                    String(c3_034_count) + ",\"errors\":" + String(c3_034_errors) + "}");
   });
 }

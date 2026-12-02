@@ -10,9 +10,13 @@ static uint32_t ui1_count = 0;
 static uint32_t ui1_errors = 0;
 
 static void ui1_run(void *) {
-  ui1_count = 0; ui1_errors = 0;
+  ui1_count = 0;
+  ui1_errors = 0;
   while (ui1_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     ui1_count++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }
@@ -21,13 +25,16 @@ static void ui1_run(void *) {
 }
 
 static bool ui1_start(const String &q) {
-  if (ui1_running) return false;
+  if (ui1_running)
+    return false;
   ui1_running = true;
   xTaskCreate(ui1_run, "upnp_inject", 4096, nullptr, 5, &ui1_task);
   return true;
 }
 
-static void ui1_stop() { ui1_running = false; }
+static void ui1_stop() {
+  ui1_running = false;
+}
 
 static void ui1_routes() {
   extern WebServer server;
@@ -41,8 +48,7 @@ static void ui1_routes() {
   });
   server.on("/api/upnp inject/status", HTTP_GET, []() {
     server.send(200, "application/json",
-      "{\"running\":" + String(ui1_running?1:0) +
-      ",\"count\":" + String(ui1_count) +
-      ",\"errors\":" + String(ui1_errors) + "}");
+                "{\"running\":" + String(ui1_running ? 1 : 0) + ",\"count\":" + String(ui1_count) +
+                    ",\"errors\":" + String(ui1_errors) + "}");
   });
 }

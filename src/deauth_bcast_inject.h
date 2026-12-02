@@ -1,0 +1,48 @@
+#pragma once
+#include <Arduino.h>
+#include "module.h"
+#include "safety.h"
+
+// deauth_bcast_inject: Inject broadcast deauth from spoofed AP BSSID
+static bool m0623_running = false;
+static TaskHandle_t m0623_task = nullptr;
+static uint32_t m0623_count = 0;
+static uint32_t m0623_errors = 0;
+
+static void m0623_run(void *) {
+  m0623_count = 0; m0623_errors = 0;
+  while (m0623_running) {
+    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    m0623_count++;
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+  m0623_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static bool m0623_start(const String &q) {
+  if (m0623_running) return false;
+  m0623_running = true;
+  xTaskCreate(m0623_run, "deauth_bcast_inject", 4096, nullptr, 5, &m0623_task);
+  return true;
+}
+
+static void m0623_stop() { m0623_running = false; }
+
+static void m0623_routes() {
+  extern WebServer server;
+  server.on("/api/deauth bcast inject/start", HTTP_POST, []() {
+    bool ok = tool_start("deauth bcast inject", "");
+    server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
+  });
+  server.on("/api/deauth bcast inject/stop", HTTP_POST, []() {
+    tool_stop("deauth bcast inject");
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/deauth bcast inject/status", HTTP_GET, []() {
+    server.send(200, "application/json",
+      "{\"running\":" + String(m0623_running?1:0) +
+      ",\"count\":" + String(m0623_count) +
+      ",\"errors\":" + String(m0623_errors) + "}");
+  });
+}

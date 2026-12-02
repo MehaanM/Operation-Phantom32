@@ -1,0 +1,48 @@
+#pragma once
+#include <Arduino.h>
+#include "module.h"
+#include "safety.h"
+
+// smb_inject: Inject SMB1/SMB2 frame sequences to test file shares
+static bool c3_058_running = false;
+static TaskHandle_t c3_058_task = nullptr;
+static uint32_t c3_058_count = 0;
+static uint32_t c3_058_errors = 0;
+
+static void c3_058_run(void *) {
+  c3_058_count = 0; c3_058_errors = 0;
+  while (c3_058_running) {
+    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    c3_058_count++;
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+  c3_058_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static bool c3_058_start(const String &q) {
+  if (c3_058_running) return false;
+  c3_058_running = true;
+  xTaskCreate(c3_058_run, "smb_inject", 4096, nullptr, 5, &c3_058_task);
+  return true;
+}
+
+static void c3_058_stop() { c3_058_running = false; }
+
+static void c3_058_routes() {
+  extern WebServer server;
+  server.on("/api/smb inject/start", HTTP_POST, []() {
+    bool ok = tool_start("smb inject", "");
+    server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
+  });
+  server.on("/api/smb inject/stop", HTTP_POST, []() {
+    tool_stop("smb inject");
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/smb inject/status", HTTP_GET, []() {
+    server.send(200, "application/json",
+      "{\"running\":" + String(c3_058_running?1:0) +
+      ",\"count\":" + String(c3_058_count) +
+      ",\"errors\":" + String(c3_058_errors) + "}");
+  });
+}

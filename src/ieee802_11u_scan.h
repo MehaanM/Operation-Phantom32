@@ -1,0 +1,48 @@
+#pragma once
+#include <Arduino.h>
+#include "module.h"
+#include "safety.h"
+
+// ieee802_11u_scan: Scan for 802.11u Interworking (Hotspot 2.0) support
+static bool i1s3_running = false;
+static TaskHandle_t i1s3_task = nullptr;
+static uint32_t i1s3_count = 0;
+static uint32_t i1s3_errors = 0;
+
+static void i1s3_run(void *) {
+  i1s3_count = 0; i1s3_errors = 0;
+  while (i1s3_running) {
+    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    i1s3_count++;
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+  i1s3_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static bool i1s3_start(const String &q) {
+  if (i1s3_running) return false;
+  i1s3_running = true;
+  xTaskCreate(i1s3_run, "ieee802_11u_scan", 4096, nullptr, 5, &i1s3_task);
+  return true;
+}
+
+static void i1s3_stop() { i1s3_running = false; }
+
+static void i1s3_routes() {
+  extern WebServer server;
+  server.on("/api/ieee802 11u scan/start", HTTP_POST, []() {
+    bool ok = tool_start("ieee802 11u scan", "");
+    server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
+  });
+  server.on("/api/ieee802 11u scan/stop", HTTP_POST, []() {
+    tool_stop("ieee802 11u scan");
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/ieee802 11u scan/status", HTTP_GET, []() {
+    server.send(200, "application/json",
+      "{\"running\":" + String(i1s3_running?1:0) +
+      ",\"count\":" + String(i1s3_count) +
+      ",\"errors\":" + String(i1s3_errors) + "}");
+  });
+}

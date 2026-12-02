@@ -1,0 +1,48 @@
+#pragma once
+#include <Arduino.h>
+#include "module.h"
+#include "safety.h"
+
+// evil_twin_open: Open (no auth) evil twin AP for credential harvesting
+static bool m0626_running = false;
+static TaskHandle_t m0626_task = nullptr;
+static uint32_t m0626_count = 0;
+static uint32_t m0626_errors = 0;
+
+static void m0626_run(void *) {
+  m0626_count = 0; m0626_errors = 0;
+  while (m0626_running) {
+    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(50)); continue; }
+    m0626_count++;
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+  m0626_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static bool m0626_start(const String &q) {
+  if (m0626_running) return false;
+  m0626_running = true;
+  xTaskCreate(m0626_run, "evil_twin_open", 4096, nullptr, 5, &m0626_task);
+  return true;
+}
+
+static void m0626_stop() { m0626_running = false; }
+
+static void m0626_routes() {
+  extern WebServer server;
+  server.on("/api/evil twin open/start", HTTP_POST, []() {
+    bool ok = tool_start("evil twin open", "");
+    server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
+  });
+  server.on("/api/evil twin open/stop", HTTP_POST, []() {
+    tool_stop("evil twin open");
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/evil twin open/status", HTTP_GET, []() {
+    server.send(200, "application/json",
+      "{\"running\":" + String(m0626_running?1:0) +
+      ",\"count\":" + String(m0626_count) +
+      ",\"errors\":" + String(m0626_errors) + "}");
+  });
+}

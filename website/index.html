@@ -821,6 +821,220 @@ img { max-width: 100%; }
   .board-grid { grid-template-columns: 1fr; }
   .hero { padding-top: 60px; padding-bottom: 50px; }
 }
+
+/* ── WebUI Terminal ──────────────────────────────────────────────── */
+.webui-section-bg {
+  background: var(--bg1);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.webui-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 32px;
+}
+.terminal-wrap {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.terminal-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+.terminal-topbar .db-dot.r { background: #ff5f57; }
+.terminal-topbar .db-dot.y { background: #febc2e; }
+.terminal-topbar .db-dot.g { background: #28c840; }
+.terminal-title {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--fg3);
+  margin-left: 4px;
+  flex: 1;
+}
+.terminal-status {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+.terminal-status.disconnected {
+  color: var(--fg3);
+  border-color: var(--border);
+  background: transparent;
+}
+.terminal-status.connected {
+  color: var(--green);
+  border-color: rgba(57,211,83,.3);
+  background: var(--green-dim);
+  animation: blink 2s infinite;
+}
+.terminal-output {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #c9d1d9;
+  padding: 16px;
+  min-height: 320px;
+  max-height: 460px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.terminal-output .t-green { color: var(--green); }
+.terminal-output .t-dim { color: var(--fg3); }
+.terminal-output .t-yellow { color: #e3b341; }
+.terminal-output .t-red { color: #ff7b72; }
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+  background: #0d1117;
+}
+.terminal-prompt {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  color: var(--green);
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  color: #c9d1d9;
+  padding: 12px 0;
+}
+.terminal-input::placeholder { color: var(--fg3); }
+.terminal-send-btn {
+  background: transparent;
+  border: none;
+  color: var(--fg3);
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  padding: 8px 4px 8px 12px;
+  cursor: pointer;
+  transition: color .12s;
+  flex-shrink: 0;
+}
+.terminal-send-btn:hover { color: var(--green); }
+.webui-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.webui-connect-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  font-family: var(--ff-head);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .15s;
+  border: none;
+}
+.webui-connect-btn.connect {
+  background: var(--green);
+  color: #0a0a0a;
+}
+.webui-connect-btn.connect:hover { background: #48e363; box-shadow: 0 0 24px var(--green-dim); }
+.webui-connect-btn.disconnect {
+  background: transparent;
+  color: #ff7b72;
+  border: 1px solid rgba(255,123,114,.3);
+}
+.webui-connect-btn.disconnect:hover { background: rgba(255,123,114,.08); }
+.webui-info-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.webui-info-title {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--fg3);
+  letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+.webui-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.webui-info-row:last-child { border-bottom: none; }
+.webui-info-row span:first-child { color: var(--fg3); }
+.webui-info-row span:last-child { color: var(--fg); }
+.webui-info-row span.green { color: var(--green); }
+.webui-quickcmds {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.webui-quickcmds-title {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--fg3);
+  letter-spacing: .08em;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.quickcmd-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 9px 14px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--fg2);
+  cursor: pointer;
+  transition: background .1s, color .1s;
+}
+.quickcmd-btn:last-child { border-bottom: none; }
+.quickcmd-btn:hover { background: var(--bg3); color: var(--green); }
+.quickcmd-btn:disabled { opacity: .35; cursor: not-allowed; }
+.webui-no-serial {
+  background: rgba(255,123,114,.05);
+  border: 1px solid rgba(255,123,114,.2);
+  border-radius: var(--radius);
+  padding: 14px;
+  font-size: 13px;
+  color: var(--fg2);
+  line-height: 1.5;
+}
+.webui-no-serial strong { color: #ff7b72; }
+@media (max-width: 768px) {
+  .webui-layout { grid-template-columns: 1fr; }
+  .webui-sidebar { order: -1; }
+  .terminal-output { min-height: 220px; max-height: 300px; }
+}
 </style>
 </head>
 <body>
@@ -839,7 +1053,7 @@ img { max-width: 100%; }
     </a>
     <ul class="nav-links">
       <li><a href="#features">Features</a></li>
-      <li><a href="#dashboard">Web UI</a></li>
+      <li><a href="#webui">Web UI</a></li>
       <li><a href="#flash">Flash</a></li>
       <li><a href="#how">How it Works</a></li>
       <li><a href="#about">About</a></li>
@@ -1033,6 +1247,70 @@ img { max-width: 100%; }
 
     <div id="chip-groups"></div>
 
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ── WebUI Terminal ─────────────────────────────────────────────────── -->
+<section id="webui" class="webui-section-bg">
+  <div class="section">
+    <div class="section-label">Web Control Terminal</div>
+    <h2 class="section-title">Control your ESP32 from here</h2>
+    <p class="section-sub">Plug in your flashed ESP32 via USB, click Connect, and control it directly from this page — no WiFi, no app, no second network. Requires Chrome or Edge.</p>
+
+    <div id="webui-no-serial" class="webui-no-serial" style="display:none;margin-top:20px;">
+      <strong>Web Serial not available.</strong> This feature requires Google Chrome or Microsoft Edge. Open this page in Chrome to use the terminal.
+    </div>
+
+    <div id="webui-main" class="webui-layout">
+      <!-- Terminal -->
+      <div class="terminal-wrap">
+        <div class="terminal-topbar">
+          <div class="db-dot r"></div>
+          <div class="db-dot y"></div>
+          <div class="db-dot g"></div>
+          <span class="terminal-title">phantom32 — serial terminal</span>
+          <span class="terminal-status disconnected" id="terminal-status-pill">● DISCONNECTED</span>
+        </div>
+        <div class="terminal-output" id="terminal-output"><span class="t-dim">Phantom32 Web Terminal — connect your ESP32 to begin.
+Requires Chrome or Edge with Web Serial support.
+
+</span></div>
+        <div class="terminal-input-row">
+          <span class="terminal-prompt">❯</span>
+          <input type="text" class="terminal-input" id="terminal-input" placeholder="type a command and press Enter…" disabled autocomplete="off" spellcheck="false">
+          <button class="terminal-send-btn" id="terminal-send-btn" disabled>SEND ↵</button>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="webui-sidebar">
+        <button class="webui-connect-btn connect" id="webui-connect-btn">⚡ Connect to ESP32</button>
+
+        <div class="webui-info-box">
+          <div class="webui-info-title">// CONNECTION</div>
+          <div class="webui-info-row"><span>Status</span><span class="green" id="webui-status-text">Disconnected</span></div>
+          <div class="webui-info-row"><span>Baud</span><span id="webui-baud">115200</span></div>
+          <div class="webui-info-row"><span>Mode</span><span id="webui-mode">—</span></div>
+          <div class="webui-info-row"><span>Bytes Rx</span><span id="webui-rx">0</span></div>
+          <div class="webui-info-row"><span>Bytes Tx</span><span id="webui-tx">0</span></div>
+        </div>
+
+        <div class="webui-quickcmds">
+          <div class="webui-quickcmds-title">// QUICK COMMANDS</div>
+          <button class="quickcmd-btn" disabled data-cmd="help">help</button>
+          <button class="quickcmd-btn" disabled data-cmd="scan wifi">scan wifi</button>
+          <button class="quickcmd-btn" disabled data-cmd="scan ble">scan ble</button>
+          <button class="quickcmd-btn" disabled data-cmd="deauth start">deauth start</button>
+          <button class="quickcmd-btn" disabled data-cmd="deauth stop">deauth stop</button>
+          <button class="quickcmd-btn" disabled data-cmd="beacon spam start">beacon spam start</button>
+          <button class="quickcmd-btn" disabled data-cmd="beacon spam stop">beacon spam stop</button>
+          <button class="quickcmd-btn" disabled data-cmd="status">status</button>
+          <button class="quickcmd-btn" disabled data-cmd="reboot">reboot</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -2742,6 +3020,148 @@ document.querySelectorAll('esp-web-install-button').forEach(el => {
     document.querySelectorAll('ewt-install-dialog').forEach(styleEwtDialog);
   });
 });
+
+/* ── Web Serial Terminal ─────────────────────────────────────────────────── */
+(function() {
+  const connectBtn   = document.getElementById('webui-connect-btn');
+  const termOutput   = document.getElementById('terminal-output');
+  const termInput    = document.getElementById('terminal-input');
+  const termSendBtn  = document.getElementById('terminal-send-btn');
+  const statusPill   = document.getElementById('terminal-status-pill');
+  const statusText   = document.getElementById('webui-status-text');
+  const webUiMode    = document.getElementById('webui-mode');
+  const rxCount      = document.getElementById('webui-rx');
+  const txCount      = document.getElementById('webui-tx');
+  const noSerialDiv  = document.getElementById('webui-no-serial');
+  const webUiMain    = document.getElementById('webui-main');
+
+  // Check Web Serial support
+  if (!('serial' in navigator)) {
+    noSerialDiv.style.display = 'block';
+    webUiMain.style.display = 'none';
+    return;
+  }
+
+  let port = null, reader = null, writer = null;
+  let rxBytes = 0, txBytes = 0;
+  let connected = false;
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let lineBuffer = '';
+
+  function appendLine(html) {
+    termOutput.innerHTML += html;
+    termOutput.scrollTop = termOutput.scrollHeight;
+  }
+
+  function termLog(text, cls) {
+    const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    appendLine(cls ? `<span class="${cls}">${escaped}</span>` : escaped);
+  }
+
+  function setConnected(state) {
+    connected = state;
+    termInput.disabled = !state;
+    termSendBtn.disabled = !state;
+    document.querySelectorAll('.quickcmd-btn').forEach(b => b.disabled = !state);
+    statusPill.textContent = state ? '● CONNECTED' : '● DISCONNECTED';
+    statusPill.className   = 'terminal-status ' + (state ? 'connected' : 'disconnected');
+    statusText.textContent = state ? 'Connected' : 'Disconnected';
+    statusText.style.color = state ? 'var(--green)' : 'var(--fg3)';
+    webUiMode.textContent  = state ? 'Serial' : '—';
+    connectBtn.textContent = state ? '✕ Disconnect' : '⚡ Connect to ESP32';
+    connectBtn.className   = 'webui-connect-btn ' + (state ? 'disconnect' : 'connect');
+  }
+
+  async function readLoop() {
+    try {
+      while (port && port.readable) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            rxBytes += value.length;
+            rxCount.textContent = rxBytes;
+            lineBuffer += decoder.decode(value, { stream: true });
+            const lines = lineBuffer.split('\n');
+            lineBuffer = lines.pop();
+            lines.forEach(ln => termLog(ln + '\n'));
+          }
+        } finally {
+          reader.releaseLock();
+          reader = null;
+        }
+      }
+    } catch(e) {
+      if (connected) {
+        termLog('\n[serial error: ' + e.message + ']\n', 't-red');
+        await doDisconnect();
+      }
+    }
+  }
+
+  async function doConnect() {
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      setConnected(true);
+      termLog('\n[connected at 115200 baud]\n', 't-green');
+      termInput.focus();
+      readLoop();
+    } catch(e) {
+      if (e.name !== 'NotFoundError') {
+        termLog('[connection failed: ' + e.message + ']\n', 't-red');
+      }
+      port = null;
+    }
+  }
+
+  async function doDisconnect() {
+    if (reader) { try { await reader.cancel(); } catch(_){} reader = null; }
+    if (writer) { try { writer.releaseLock(); } catch(_){} writer = null; }
+    if (port)   { try { await port.close(); }  catch(_){} port = null; }
+    setConnected(false);
+    termLog('[disconnected]\n', 't-dim');
+  }
+
+  async function sendCmd(cmd) {
+    if (!connected || !port || !port.writable) return;
+    try {
+      const wr = port.writable.getWriter();
+      const data = encoder.encode(cmd + '\n');
+      await wr.write(data);
+      wr.releaseLock();
+      txBytes += data.length;
+      txCount.textContent = txBytes;
+      termLog('❯ ' + cmd + '\n', 't-green');
+    } catch(e) {
+      termLog('[send error: ' + e.message + ']\n', 't-red');
+    }
+  }
+
+  connectBtn.addEventListener('click', () => connected ? doDisconnect() : doConnect());
+
+  termInput.addEventListener('keydown', async e => {
+    if (e.key === 'Enter') {
+      const cmd = termInput.value.trim();
+      if (cmd) { await sendCmd(cmd); termInput.value = ''; }
+    }
+  });
+
+  termSendBtn.addEventListener('click', async () => {
+    const cmd = termInput.value.trim();
+    if (cmd) { await sendCmd(cmd); termInput.value = ''; }
+  });
+
+  document.querySelectorAll('.quickcmd-btn').forEach(btn => {
+    btn.addEventListener('click', () => sendCmd(btn.dataset.cmd));
+  });
+
+  navigator.serial.addEventListener('disconnect', () => {
+    if (connected) { termLog('[device disconnected]\n', 't-yellow'); doDisconnect(); }
+  });
+})();
 
 /* ── Stat counter animation ─────────────────────────────────────────────── */
 document.querySelectorAll('.hero-stat-num').forEach(el => {

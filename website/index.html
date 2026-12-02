@@ -267,6 +267,18 @@ a:hover { text-decoration: underline; }
 .board-card.unavailable { opacity: 0.5; }
 .board-flash-btn.coming-soon button { cursor: not-allowed; opacity: 0.6; }
 .board-flash-btn.coming-soon button:hover { border-color: var(--border) !important; color: var(--fg2) !important; background: var(--bg2) !important; }
+.flash-progress { margin-top: 8px; display: none; }
+.board-card.fl-active .flash-progress,
+.board-card.fl-done .flash-progress,
+.board-card.fl-err .flash-progress { display: block; }
+.fp-row { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--ff-mono); font-size: 10px; color: var(--fg3); margin-bottom: 4px; letter-spacing: .02em; }
+.fp-state { color: var(--fg2); }
+.fp-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.fp-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width .1s linear; }
+.board-card.fl-done .fp-fill { background: var(--green) !important; width: 100% !important; transition: width .2s ease-out; }
+.board-card.fl-err .fp-fill { background: #ff7b72 !important; }
+.board-card.fl-done .fp-state { color: var(--green) !important; }
+.board-card.fl-err .fp-state { color: #ff7b72 !important; }
 .chip-group[data-chip="ESP32"] .chip-group-accent { background: #58a6ff; box-shadow: 0 0 8px rgba(88,166,255,.4); }
 .chip-group[data-chip="ESP32-S2"] .chip-group-accent { background: #f0883e; box-shadow: 0 0 8px rgba(240,136,62,.4); }
 .chip-group[data-chip="ESP32-S3"] .chip-group-accent { background: #bc8cff; box-shadow: 0 0 8px rgba(188,140,255,.4); }
@@ -2263,7 +2275,8 @@ function mkCard(b) {
   const card = document.createElement('div');
   card.className = `board-card ${b.tier}${b.available ? '' : ' unavailable'}`;
   const flashHtml = b.available
-    ? `<div class="board-flash-btn"><esp-web-install-button manifest="${url}"><button slot="activate">⚡ Flash ${b.name}</button></esp-web-install-button></div>`
+    ? `<div class="board-flash-btn"><esp-web-install-button manifest="${url}"><button slot="activate">⚡ Flash ${b.name}</button></esp-web-install-button></div>
+    <div class="flash-progress"><div class="fp-row"><span class="fp-state"></span><span class="fp-bytes"></span></div><div class="fp-track"><div class="fp-fill"></div></div></div>`
     : `<div class="board-flash-btn coming-soon"><button disabled>Coming Soon</button></div>`;
   card.innerHTML = `
     <div class="cc-tl"></div><div class="cc-br"></div>
@@ -2598,6 +2611,62 @@ document.querySelectorAll('esp-web-install-button').forEach(el => {
   el.addEventListener('state-changed', () => {
     document.querySelectorAll('ewt-install-dialog').forEach(styleEwtDialog);
   });
+});
+
+/* ── Flash progress bar ─────────────────────────────────────────────── */
+function fmtBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(2) + ' MB';
+}
+
+document.getElementById('chip-groups').addEventListener('state-changed', function(e) {
+  const card = e.target && e.target.closest && e.target.closest('.board-card');
+  if (!card) return;
+  const fpState = card.querySelector('.fp-state');
+  const fpBytes = card.querySelector('.fp-bytes');
+  const fpFill  = card.querySelector('.fp-fill');
+  if (!fpState) return;
+
+  const state   = e.detail && e.detail.state;
+  const details = e.detail && e.detail.details;
+
+  card.classList.remove('fl-active', 'fl-done', 'fl-err');
+
+  if (state === 'initializing') {
+    card.classList.add('fl-active');
+    fpState.textContent = 'Initializing…';
+    fpFill.style.width  = '5%';
+    fpBytes.textContent = '';
+  } else if (state === 'preparing') {
+    card.classList.add('fl-active');
+    fpState.textContent = 'Preparing…';
+    fpFill.style.width  = '12%';
+    fpBytes.textContent = '';
+  } else if (state === 'erasing') {
+    card.classList.add('fl-active');
+    const ep = (details && details.percentage) || 0;
+    fpState.textContent = 'Erasing…';
+    fpFill.style.width  = (12 + ep * 0.13) + '%';
+    fpBytes.textContent = '';
+  } else if (state === 'writing') {
+    card.classList.add('fl-active');
+    const pct     = (details && details.percentage)   || 0;
+    const written = (details && details.bytesWritten) || 0;
+    const total   = (details && details.bytesTotal)   || 0;
+    fpState.textContent = 'Writing… ' + Math.round(pct) + '%';
+    fpFill.style.width  = (25 + pct * 0.74) + '%';
+    fpBytes.textContent = total > 0 ? fmtBytes(written) + ' / ' + fmtBytes(total) : '';
+  } else if (state === 'finished') {
+    card.classList.add('fl-done');
+    fpState.textContent = '✓ Done';
+    fpBytes.textContent = '';
+  } else if (state === 'error') {
+    card.classList.add('fl-err');
+    fpState.textContent = '✗ ' + ((details && details.message) || 'Failed');
+    fpFill.style.width  = '100%';
+    fpBytes.textContent = '';
+  }
 });
 
 /* ── Stat counter animation ─────────────────────────────────────────────── */

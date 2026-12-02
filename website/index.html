@@ -264,6 +264,9 @@ a:hover { text-decoration: underline; }
   border-radius: 4px; cursor: pointer; transition: border-color .12s, color .12s, background .12s; text-align: center;
 }
 .board-flash-btn button:hover, .board-flash-btn [slot="activate"]:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.board-card.unavailable { opacity: 0.5; }
+.board-flash-btn.coming-soon button { cursor: not-allowed; opacity: 0.6; }
+.board-flash-btn.coming-soon button:hover { border-color: var(--border) !important; color: var(--fg2) !important; background: var(--bg2) !important; }
 .chip-group[data-chip="ESP32"] .chip-group-accent { background: #58a6ff; box-shadow: 0 0 8px rgba(88,166,255,.4); }
 .chip-group[data-chip="ESP32-S2"] .chip-group-accent { background: #f0883e; box-shadow: 0 0 8px rgba(240,136,62,.4); }
 .chip-group[data-chip="ESP32-S3"] .chip-group-accent { background: #bc8cff; box-shadow: 0 0 8px rgba(188,140,255,.4); }
@@ -964,20 +967,20 @@ const BASE = new URL('firmware/', location.href).href;
 
 const BOARDS = [
   // ── ESP32 (Xtensa LX6 dual-core, BLE + WiFi) ──────────────────────────────
-  {id:'doom',                name:'ESP32 Generic',         module:'WROOM-32D / WROOM-32',    chip:'ESP32',    tier:'lite',  desc:'Universal build for most ESP32 dev boards with 4 MB flash.',                     offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_nodemcu',        name:'NodeMCU-32S',            module:'NodeMCU 32S',             chip:'ESP32',    tier:'lite',  desc:'NodeMCU ESP32 with USB-to-serial bridge; 30-pin DIP form factor.',              offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_m5stack',        name:'M5Stack Basic',          module:'M5Stack Core',            chip:'ESP32',    tier:'lite',  desc:'M5Stack Basic / Gray with built-in 320×240 LCD and Grove port.',                offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_m5core2',        name:'M5Stack Core2',          module:'M5Core2',                 chip:'ESP32',    tier:'lite',  desc:'M5Stack Core2 with capacitive touch display and AXP192 PMU.',                  offsets:[0x1000,0x8000,0x10000]},
+  {id:'doom',                name:'ESP32 Generic',         module:'WROOM-32D / WROOM-32',    chip:'ESP32',    tier:'lite',  desc:'Universal build for most ESP32 dev boards with 4 MB flash.',                     offsets:[0x1000,0x8000,0x10000], available:true},
+  {id:'doom_nodemcu',        name:'NodeMCU-32S',            module:'NodeMCU 32S',             chip:'ESP32',    tier:'lite',  desc:'NodeMCU ESP32 with USB-to-serial bridge; 30-pin DIP form factor.',              offsets:[0x1000,0x8000,0x10000], available:true},
+  {id:'doom_m5stack',        name:'M5Stack Basic',          module:'M5Stack Core',            chip:'ESP32',    tier:'lite',  desc:'M5Stack Basic / Gray with built-in 320×240 LCD and Grove port.',                offsets:[0x1000,0x8000,0x10000], available:true},
+  {id:'doom_m5core2',        name:'M5Stack Core2',          module:'M5Core2',                 chip:'ESP32',    tier:'lite',  desc:'M5Stack Core2 with capacitive touch display and AXP192 PMU.',                  offsets:[0x1000,0x8000,0x10000], available:true},
   {id:'doom_m5fire',         name:'M5Stack Fire',           module:'M5Stack Fire',            chip:'ESP32',    tier:'psram', desc:'M5Stack Fire with 16 MB flash, 4 MB PSRAM, IMU and speaker.',                   offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_m5grey',         name:'M5Stack Grey',           module:'M5Stack Grey',            chip:'ESP32',    tier:'lite',  desc:'M5Stack Grey with MPU6886 IMU, additional Grove ports.',                        offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_m5atom',         name:'M5Stack ATOM Lite',      module:'M5ATOM Lite',             chip:'ESP32',    tier:'lite',  desc:'M5Stack ATOM Lite — tiny cube, 4 MB flash, Grove + RGB LED.',                   offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_m5stamp_pico',   name:'M5Stamp PICO',           module:'M5Stamp PICO',            chip:'ESP32',    tier:'lite',  desc:'M5Stamp PICO — breadboard-pin compatible, 4 MB flash, RGB LED.',                offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_ttgo',           name:'TTGO T-Display',         module:'T-Display v1.1',          chip:'ESP32',    tier:'lite',  desc:'LilyGo TTGO T-Display with 1.14" ST7789 color LCD (135×240).',                 offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_tcall',          name:'TTGO T-Call',            module:'T-Call SIM800L',          chip:'ESP32',    tier:'lite',  desc:'TTGO T-Call with integrated SIM800L GSM modem.',                                offsets:[0x1000,0x8000,0x10000]},
+  {id:'doom_ttgo',           name:'TTGO T-Display',         module:'T-Display v1.1',          chip:'ESP32',    tier:'lite',  desc:'LilyGo TTGO T-Display with 1.14" ST7789 color LCD (135×240).',                 offsets:[0x1000,0x8000,0x10000], available:true},
+  {id:'doom_tcall',          name:'TTGO T-Call',            module:'T-Call SIM800L',          chip:'ESP32',    tier:'lite',  desc:'TTGO T-Call with integrated SIM800L GSM modem.',                                offsets:[0x1000,0x8000,0x10000], available:true},
   {id:'doom_ttgo_lora32_v1', name:'TTGO LoRa32 V1',         module:'TTGO LoRa32 V1.0',        chip:'ESP32',    tier:'lite',  desc:'LilyGo TTGO LoRa32 V1 with SX1276 LoRa + OLED, 4 MB flash.',                   offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_ttgo_lora32_v2', name:'TTGO LoRa32 V2',         module:'TTGO LoRa32 V2.1',        chip:'ESP32',    tier:'lite',  desc:'LilyGo TTGO LoRa32 V2.1 with SX1276 LoRa + OLED, 4 MB flash.',                 offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_ttgo_tbeam',     name:'TTGO T-Beam',            module:'TTGO T-Beam',             chip:'ESP32',    tier:'lite',  desc:'LilyGo T-Beam with GPS NEO-6M + LoRa SX1276, 4 MB flash.',                     offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_heltec',         name:'Heltec WiFi Kit 32',     module:'WiFi Kit 32 V1/V2',       chip:'ESP32',    tier:'lite',  desc:'Heltec WiFi Kit 32 with 0.96" SSD1306 OLED on board.',                         offsets:[0x1000,0x8000,0x10000]},
+  {id:'doom_heltec',         name:'Heltec WiFi Kit 32',     module:'WiFi Kit 32 V1/V2',       chip:'ESP32',    tier:'lite',  desc:'Heltec WiFi Kit 32 with 0.96" SSD1306 OLED on board.',                         offsets:[0x1000,0x8000,0x10000], available:true},
   {id:'doom_heltec_lora32',  name:'Heltec LoRa 32 V2',      module:'WiFi LoRa 32 V2',         chip:'ESP32',    tier:'lite',  desc:'Heltec WiFi LoRa 32 V2 with OLED + SX1276 LoRa (868/915 MHz).',               offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_heltec_lora32_v1',name:'Heltec LoRa 32 V1',    module:'WiFi LoRa 32 V1',         chip:'ESP32',    tier:'lite',  desc:'Original Heltec WiFi LoRa 32 V1 with SX1276.',                                  offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_heltec_stick',   name:'Heltec Wireless Stick',  module:'Wireless Stick',          chip:'ESP32',    tier:'lite',  desc:'Heltec Wireless Stick with OLED + SX1276, slim form factor.',                   offsets:[0x1000,0x8000,0x10000]},
@@ -992,7 +995,7 @@ const BOARDS = [
   {id:'doom_sparkfun',       name:'SparkFun ESP32 Thing',   module:'SparkFun Thing',          chip:'ESP32',    tier:'lite',  desc:'SparkFun ESP32 Thing with Qwiic connector and LiPo charger.',                  offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_firebeetle32',   name:'FireBeetle 2 ESP32-E',   module:'DFRobot FireBeetle 2',    chip:'ESP32',    tier:'lite',  desc:'DFRobot FireBeetle 2 ESP32-E — ultra-low-power design with GDI display.',       offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_tinypico',       name:'TinyPICO',               module:'UM TinyPICO',             chip:'ESP32',    tier:'psram', desc:'TinyPICO with ESP32-PICO-D4, 4 MB PSRAM, tiny 18×32 mm footprint.',             offsets:[0x1000,0x8000,0x10000]},
-  {id:'doom_wrover',         name:'ESP-WROVER-KIT',         module:'WROVER-B / WROVER-IB',    chip:'ESP32',    tier:'psram', desc:'Official Espressif WROVER kit with 4 MB PSRAM. Full-feature build.',             offsets:[0x1000,0x8000,0x10000]},
+  {id:'doom_wrover',         name:'ESP-WROVER-KIT',         module:'WROVER-B / WROVER-IB',    chip:'ESP32',    tier:'psram', desc:'Official Espressif WROVER kit with 4 MB PSRAM. Full-feature build.',             offsets:[0x1000,0x8000,0x10000], available:true},
   // ── ESP32-S2 (Xtensa LX7 single-core, WiFi only — no BLE) ─────────────────
   {id:'doom_s2_saola',       name:'ESP32-S2 Saola-1',       module:'ESP32-S2-Saola-1',        chip:'ESP32-S2', tier:'lite',  desc:'Espressif S2 reference board; WiFi-only, BLE features disabled.',               offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_s2_devkitm',     name:'ESP32-S2 DevKitM-1',     module:'ESP32-S2-DevKitM-1',      chip:'ESP32-S2', tier:'lite',  desc:'Compact Espressif S2 DevKitM-1; WiFi-only, no BLE.',                           offsets:[0x1000,0x8000,0x10000]},
@@ -1005,9 +1008,9 @@ const BOARDS = [
   {id:'doom_metro_s2',       name:'Metro ESP32-S2',         module:'Adafruit Metro ESP32-S2', chip:'ESP32-S2', tier:'lite',  desc:'Adafruit Metro ESP32-S2 — Arduino Uno form with USB Host; WiFi-only.',           offsets:[0x1000,0x8000,0x10000]},
   {id:'doom_franzininho',    name:'Franzininho WiFi',        module:'Franzininho WiFi MSC',    chip:'ESP32-S2', tier:'lite',  desc:'Brazilian open-source WiFi board (ESP32-S2); WiFi-only.',                       offsets:[0x1000,0x8000,0x10000]},
   // ── ESP32-S3 (Xtensa LX7 dual-core, BLE5 + WiFi, USB OTG) ────────────────
-  {id:'doom_s3',             name:'XIAO ESP32-S3',          module:'Seeed XIAO S3',           chip:'ESP32-S3', tier:'psram', desc:'Seeed XIAO ESP32-S3 with 8 MB PSRAM — primary dev board.',                     offsets:[0x0,0x8000,0x10000]},
+  {id:'doom_s3',             name:'XIAO ESP32-S3',          module:'Seeed XIAO S3',           chip:'ESP32-S3', tier:'psram', desc:'Seeed XIAO ESP32-S3 with 8 MB PSRAM — primary dev board.',                     offsets:[0x0,0x8000,0x10000], available:true},
   {id:'doom_s3_sense',       name:'XIAO ESP32-S3 Sense',    module:'Seeed XIAO S3 Sense',     chip:'ESP32-S3', tier:'psram', desc:'XIAO S3 Sense with OV2640 camera + PDM mic + 8 MB PSRAM.',                     offsets:[0x0,0x8000,0x10000]},
-  {id:'doom_s3_devkit',      name:'ESP32-S3 DevKitC-1',     module:'DevKitC-1 N8',            chip:'ESP32-S3', tier:'lite',  desc:'Official Espressif ESP32-S3 DevKitC-1; dual USB (native + UART).',              offsets:[0x0,0x8000,0x10000]},
+  {id:'doom_s3_devkit',      name:'ESP32-S3 DevKitC-1',     module:'DevKitC-1 N8',            chip:'ESP32-S3', tier:'lite',  desc:'Official Espressif ESP32-S3 DevKitC-1; dual USB (native + UART).',              offsets:[0x0,0x8000,0x10000], available:true},
   {id:'doom_heltec_v3',      name:'Heltec WiFi Kit 32 V3',  module:'WiFi Kit 32 V3',          chip:'ESP32-S3', tier:'lite',  desc:'Heltec WiFi Kit 32 V3 (ESP32-S3) with OLED + USB-C.',                          offsets:[0x0,0x8000,0x10000]},
   {id:'doom_heltec_lora32_v3',name:'Heltec LoRa 32 V3',    module:'WiFi LoRa 32 V3',         chip:'ESP32-S3', tier:'lite',  desc:'Heltec WiFi LoRa 32 V3 (ESP32-S3) with OLED + SX1262 LoRa.',                   offsets:[0x0,0x8000,0x10000]},
   {id:'doom_lolin_s3',       name:'LOLIN S3',               module:'Wemos LOLIN S3',          chip:'ESP32-S3', tier:'psram', desc:'Wemos LOLIN S3 with 8 MB flash, 8 MB PSRAM, USB-C.',                           offsets:[0x0,0x8000,0x10000]},
@@ -1025,12 +1028,12 @@ const BOARDS = [
   {id:'doom_m5dial',         name:'M5Stack Dial',           module:'M5Stack Dial',            chip:'ESP32-S3', tier:'lite',  desc:'M5Stack Dial with 1.28" circular touchscreen + rotary encoder.',                offsets:[0x0,0x8000,0x10000]},
   {id:'doom_cores3_se',      name:'M5Stack CoreS3 SE',      module:'M5CoreS3 SE',             chip:'ESP32-S3', tier:'psram', desc:'M5Stack CoreS3 SE — CoreS3 with simplified PMU, 16 MB + 8 MB PSRAM.',           offsets:[0x0,0x8000,0x10000]},
   {id:'doom_dfrobot_romeo_s3',name:'DFRobot Romeo S3',      module:'DFRobot Romeo ESP32-S3',  chip:'ESP32-S3', tier:'psram', desc:'DFRobot Romeo ESP32-S3 — 16 MB flash, 8 MB PSRAM, motor controller.',           offsets:[0x0,0x8000,0x10000]},
-  {id:'doom_tdisplay_s3',    name:'T-Display S3',           module:'LilyGo T-Display-S3',     chip:'ESP32-S3', tier:'psram', desc:'LilyGo T-Display-S3 with 1.9" color LCD and 8 MB PSRAM.',                      offsets:[0x0,0x8000,0x10000]},
+  {id:'doom_tdisplay_s3',    name:'T-Display S3',           module:'LilyGo T-Display-S3',     chip:'ESP32-S3', tier:'psram', desc:'LilyGo T-Display-S3 with 1.9" color LCD and 8 MB PSRAM.',                      offsets:[0x0,0x8000,0x10000], available:true},
   {id:'doom_s3_eye',         name:'ESP32-S3-EYE',           module:'Espressif ESP32-S3-EYE',  chip:'ESP32-S3', tier:'psram', desc:'Espressif ESP32-S3-EYE with OV2640 camera + microphone + PSRAM.',               offsets:[0x0,0x8000,0x10000]},
   {id:'doom_s3_box',         name:'ESP32-S3-BOX',           module:'Espressif ESP32-S3-BOX',  chip:'ESP32-S3', tier:'psram', desc:'Espressif ESP32-S3-BOX with touchscreen, 16 MB flash, 8 MB PSRAM.',             offsets:[0x0,0x8000,0x10000]},
-  {id:'doom_m5cores3',       name:'M5Stack CoreS3',         module:'M5CoreS3',                chip:'ESP32-S3', tier:'psram', desc:'M5Stack CoreS3 with 2" touch display, 16 MB flash, 8 MB PSRAM.',               offsets:[0x0,0x8000,0x10000]},
+  {id:'doom_m5cores3',       name:'M5Stack CoreS3',         module:'M5CoreS3',                chip:'ESP32-S3', tier:'psram', desc:'M5Stack CoreS3 with 2" touch display, 16 MB flash, 8 MB PSRAM.',               offsets:[0x0,0x8000,0x10000], available:true},
   // ── ESP32-C3 (RISC-V single-core, BLE5 + WiFi, native USB CDC) ───────────
-  {id:'doom_c3',             name:'XIAO ESP32-C3',          module:'Seeed XIAO C3',           chip:'ESP32-C3', tier:'lite',  desc:'Seeed XIAO ESP32-C3 — tiny RISC-V, 4 MB flash, native USB.',                   offsets:[0x0,0x8000,0x10000]},
+  {id:'doom_c3',             name:'XIAO ESP32-C3',          module:'Seeed XIAO C3',           chip:'ESP32-C3', tier:'lite',  desc:'Seeed XIAO ESP32-C3 — tiny RISC-V, 4 MB flash, native USB.',                   offsets:[0x0,0x8000,0x10000], available:true},
   {id:'doom_c3_devkit',      name:'ESP32-C3 DevKitM-1',     module:'DevKitM-1',               chip:'ESP32-C3', tier:'lite',  desc:'Espressif C3 DevKitM-1 reference board; native USB CDC.',                       offsets:[0x0,0x8000,0x10000]},
   {id:'doom_c3_devkitc02',   name:'ESP32-C3 DevKitC-02',    module:'DevKitC-02',              chip:'ESP32-C3', tier:'lite',  desc:'Espressif C3 DevKitC-02 — 8 MB variant with PCB antenna.',                     offsets:[0x0,0x8000,0x10000]},
   {id:'doom_c3_mini',        name:'LOLIN C3 Mini',          module:'Wemos LOLIN C3 Mini',     chip:'ESP32-C3', tier:'lite',  desc:'Wemos LOLIN C3 Mini — breadboard-friendly, USB-C, 4 MB flash.',                offsets:[0x0,0x8000,0x10000]},
@@ -2252,9 +2255,12 @@ function mkManifest(b) {
 }
 
 function mkCard(b) {
-  const url  = mkManifest(b);
+  const url  = b.available ? mkManifest(b) : null;
   const card = document.createElement('div');
-  card.className = `board-card ${b.tier}`;
+  card.className = `board-card ${b.tier}${b.available ? '' : ' unavailable'}`;
+  const flashHtml = b.available
+    ? `<div class="board-flash-btn"><esp-web-install-button manifest="${url}"><button slot="activate">⚡ Flash ${b.name}</button></esp-web-install-button></div>`
+    : `<div class="board-flash-btn coming-soon"><button disabled>Coming Soon</button></div>`;
   card.innerHTML = `
     <div class="cc-tl"></div><div class="cc-br"></div>
     <div class="card-sweep" aria-hidden="true"></div>
@@ -2270,11 +2276,7 @@ function mkCard(b) {
       </div>
     </div>
     <p class="board-desc">${b.desc}</p>
-    <div class="board-flash-btn">
-      <esp-web-install-button manifest="${url}">
-        <button slot="activate">⚡ Flash ${b.name}</button>
-      </esp-web-install-button>
-    </div>`;
+    ${flashHtml}`;
   return card;
 }
 

@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script type="module" src="https://unpkg.com/esp-web-tools@10.0.1/dist/web/install-button.js?module"></script>
 <style>
-/* ── Design tokens ──────────────────────────────────────────────────── */
 :root {
   --bg:       #0a0a0a;
   --bg1:      #111111;
@@ -28,8 +27,6 @@
   --ff-head:  'Space Grotesk', 'Inter', sans-serif;
   --ff-mono:  'JetBrains Mono', 'Courier New', monospace;
 }
-
-/* ── Reset ────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
@@ -43,9 +40,12 @@ body {
 }
 a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
-img { max-width: 100%; }
 
-/* ── Nav ──────────────────────────────────────────────────────────────── */
+/* ── Page routing ─────────────────────────────────────────────────── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── Nav ────────────────────────────────────────────────────────────── */
 .nav {
   position: sticky;
   top: 0;
@@ -62,7 +62,7 @@ img { max-width: 100%; }
   height: 56px;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 8px;
 }
 .nav-logo {
   display: flex;
@@ -74,975 +74,392 @@ img { max-width: 100%; }
   font-size: 17px;
   letter-spacing: -.01em;
   text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 .nav-logo:hover { text-decoration: none; }
 .nav-logo-mark {
-  width: 28px;
-  height: 28px;
+  width: 28px; height: 28px;
   border: 2px solid var(--green);
   border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 0 10px var(--green-dim);
 }
 .nav-logo-mark svg { width: 14px; height: 14px; fill: var(--green); }
 .nav-logo-name em { color: var(--green); font-style: normal; }
 .nav-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
-  margin-left: auto;
+  display: flex; align-items: center; gap: 2px;
+  list-style: none; margin-left: auto;
 }
 .nav-links li a {
   color: var(--fg2);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 14px; font-weight: 500;
   padding: 6px 12px;
   border-radius: var(--radius);
   transition: color .15s, background .15s;
   text-decoration: none;
+  cursor: pointer;
 }
 .nav-links li a:hover { color: var(--fg); background: var(--bg2); text-decoration: none; }
+.nav-links li a.active { color: var(--fg); background: var(--bg2); }
 .nav-links li a.cta {
-  background: var(--green);
-  color: #0a0a0a;
-  font-weight: 600;
-  padding: 7px 14px;
+  background: var(--green); color: #0a0a0a;
+  font-weight: 600; padding: 7px 14px;
 }
 .nav-links li a.cta:hover { background: #48e363; color: #0a0a0a; }
 
-/* ── Section layout ───────────────────────────────────────────────────── */
-.section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 80px max(24px, env(safe-area-inset-left,0px));
-}
-.section-sm { padding-block: 60px; }
+/* ── Layout helpers ────────────────────────────────────────────────── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 max(24px, env(safe-area-inset-left,0px)); }
+.section-pad { padding-block: 80px; }
 .section-label {
   display: inline-block;
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .14em;
-  color: var(--green);
-  text-transform: uppercase;
+  font-family: var(--ff-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .14em; color: var(--green); text-transform: uppercase;
   margin-bottom: 16px;
-  background: var(--green-dim);
-  padding: 4px 10px;
-  border-radius: 4px;
+  background: var(--green-dim); padding: 4px 10px; border-radius: 4px;
 }
 .section-title {
   font-family: var(--ff-head);
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  color: var(--fg);
-  line-height: 1.15;
+  font-size: clamp(28px, 4vw, 42px); font-weight: 700;
+  letter-spacing: -.02em; color: var(--fg); line-height: 1.15;
   text-wrap: balance;
 }
 .section-sub {
-  font-size: 17px;
-  color: var(--fg2);
-  line-height: 1.65;
-  margin-top: 12px;
-  max-width: 600px;
+  font-size: 17px; color: var(--fg2); line-height: 1.65;
+  margin-top: 12px; max-width: 600px;
 }
-.divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 0;
-}
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
 
-/* ── Hero ─────────────────────────────────────────────────────────────── */
-.hero {
-  padding: 100px max(24px, env(safe-area-inset-left,0px)) 80px;
-  max-width: 1200px;
-  margin: 0 auto;
+/* ── Buttons ───────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--green); color: #0a0a0a;
+  font-family: var(--ff-head); font-weight: 600; font-size: 15px;
+  padding: 12px 24px; border-radius: var(--radius); border: none; cursor: pointer;
+  transition: background .15s, box-shadow .15s; text-decoration: none;
 }
+.btn-primary:hover { background: #48e363; box-shadow: 0 0 24px var(--green-dim); text-decoration: none; }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--fg);
+  font-family: var(--ff-head); font-weight: 500; font-size: 15px;
+  padding: 12px 24px; border-radius: var(--radius);
+  border: 1px solid var(--border2); cursor: pointer;
+  transition: border-color .15s, background .15s; text-decoration: none;
+}
+.btn-secondary:hover { border-color: var(--fg3); background: var(--bg2); text-decoration: none; }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ════════════════════════════════════════════════════════════════════
+   PAGE: HOME
+════════════════════════════════════════════════════════════════════ */
+.hero { padding: 100px max(24px, env(safe-area-inset-left,0px)) 80px; max-width: 1200px; margin: 0 auto; }
 .hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  letter-spacing: .12em;
-  color: var(--green);
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  border: 1px solid var(--green-dim);
-  padding: 5px 12px;
-  border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ff-mono); font-size: 12px; letter-spacing: .12em;
+  color: var(--green); text-transform: uppercase; margin-bottom: 24px;
+  border: 1px solid var(--green-dim); padding: 5px 12px; border-radius: 20px;
   background: rgba(57,211,83,.05);
 }
 .hero-eyebrow::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 6px var(--green);
-  animation: blink 2s infinite;
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2s infinite;
 }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
 .hero-h1 {
-  font-family: var(--ff-head);
-  font-size: clamp(44px, 7vw, 76px);
-  font-weight: 700;
-  letter-spacing: -.03em;
-  line-height: 1.08;
-  color: var(--fg);
-  text-wrap: balance;
-  margin-bottom: 24px;
+  font-family: var(--ff-head); font-size: clamp(44px,7vw,76px); font-weight: 700;
+  letter-spacing: -.03em; line-height: 1.08; color: var(--fg); text-wrap: balance; margin-bottom: 24px;
 }
 .hero-h1 .accent { color: var(--green); }
-.hero-p {
-  font-size: 18px;
-  color: var(--fg2);
-  line-height: 1.65;
-  max-width: 600px;
-  margin-bottom: 36px;
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 64px;
-}
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--green);
-  color: #0a0a0a;
-  font-family: var(--ff-head);
-  font-weight: 600;
-  font-size: 15px;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  border: none;
-  cursor: pointer;
-  transition: background .15s, box-shadow .15s;
-  text-decoration: none;
-}
-.btn-primary:hover {
-  background: #48e363;
-  box-shadow: 0 0 24px var(--green-dim);
-  text-decoration: none;
-}
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--fg);
-  font-family: var(--ff-head);
-  font-weight: 500;
-  font-size: 15px;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border2);
-  cursor: pointer;
-  transition: border-color .15s, background .15s;
-  text-decoration: none;
-}
-.btn-secondary:hover {
-  border-color: var(--fg3);
-  background: var(--bg2);
-  text-decoration: none;
-}
+.hero-p { font-size: 18px; color: var(--fg2); line-height: 1.65; max-width: 600px; margin-bottom: 36px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 64px; }
 .hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  max-width: 640px;
+  display: flex; flex-wrap: wrap; gap: 0;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; max-width: 640px;
 }
-.hero-stat {
-  flex: 1;
-  min-width: 120px;
-  padding: 20px 24px;
-  border-right: 1px solid var(--border);
-  background: var(--bg1);
-}
+.hero-stat { flex: 1; min-width: 120px; padding: 20px 24px; border-right: 1px solid var(--border); background: var(--bg1); }
 .hero-stat:last-child { border-right: none; }
-.hero-stat-num {
-  font-family: var(--ff-head);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--green);
-  line-height: 1;
-  display: block;
-  margin-bottom: 4px;
-}
-.hero-stat-label {
-  font-size: 12px;
-  color: var(--fg3);
-  letter-spacing: .04em;
-  display: block;
-}
+.hero-stat-num { font-family: var(--ff-head); font-size: 26px; font-weight: 700; color: var(--green); line-height: 1; display: block; margin-bottom: 4px; }
+.hero-stat-label { font-size: 12px; color: var(--fg3); letter-spacing: .04em; display: block; }
 
-/* ── Feature cards ───────────────────────────────────────────────────── */
 .features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-top: 48px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+  gap: 1px; background: var(--border); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-top: 48px;
 }
-.feature-card {
-  background: var(--bg);
-  padding: 28px 28px 32px;
-  transition: background .15s;
-}
+.feature-card { background: var(--bg); padding: 28px 28px 32px; transition: background .15s; }
 .feature-card:hover { background: var(--bg1); }
-.feature-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--green-dim);
-  border: 1px solid rgba(57,211,83,.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-  font-size: 20px;
-}
-.feature-name {
-  font-family: var(--ff-head);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--fg);
-  margin-bottom: 8px;
-}
-.feature-desc {
-  font-size: 14px;
-  color: var(--fg2);
-  line-height: 1.6;
-}
+.feature-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--green-dim); border: 1px solid rgba(57,211,83,.2); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 20px; }
+.feature-name { font-family: var(--ff-head); font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
+.feature-desc { font-size: 14px; color: var(--fg2); line-height: 1.6; }
 
-/* ── Dashboard section ────────────────────────────────────────────────── */
-.dashboard-section {
-  background: var(--bg1);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+/* ════════════════════════════════════════════════════════════════════
+   PAGE: FLASH
+════════════════════════════════════════════════════════════════════ */
+.notice-bar {
+  background: rgba(57,211,83,.05); border: 1px solid rgba(57,211,83,.15);
+  border-radius: var(--radius); padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--fg2);
 }
-.dashboard-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 80px max(24px, env(safe-area-inset-left,0px));
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-}
-.dashboard-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 32px;
-}
-.dashboard-step {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.dashboard-step-num {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--green-dim);
-  border: 1px solid rgba(57,211,83,.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--green);
-}
-.dashboard-step-body { min-width: 0; }
-.dashboard-step-title {
-  font-family: var(--ff-head);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--fg);
-  margin-bottom: 4px;
-}
-.dashboard-step-desc { font-size: 14px; color: var(--fg2); }
-.dashboard-visual {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0,0,0,.5);
-}
-.dashboard-topbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background: var(--bg3);
-  border-bottom: 1px solid var(--border);
-}
-.db-dot { width: 10px; height: 10px; border-radius: 50%; }
-.db-dot.r { background: #ff5f57; }
-.db-dot.y { background: #febc2e; }
-.db-dot.g { background: #28c840; }
-.db-url-bar {
-  flex: 1;
-  margin-left: 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  color: var(--green);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.db-url-bar::before { content: '🔒'; font-size: 10px; }
-.dashboard-screen {
-  padding: 20px;
-  min-height: 260px;
-}
-.db-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.db-logo {
-  font-family: var(--ff-head);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--green);
-}
-.db-status-pill {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  color: var(--green);
-  background: var(--green-dim);
-  border: 1px solid rgba(57,211,83,.2);
-  padding: 3px 8px;
-  border-radius: 10px;
-  animation: blink 2s infinite;
-}
-.db-modules {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 8px;
-}
-.db-module {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 12px;
-}
-.db-module-name {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg2);
-  margin-bottom: 2px;
-}
-.db-module-status {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--green);
-}
-.db-module-status.off { color: var(--fg3); }
-.db-no-cloud {
-  margin-top: 16px;
-  padding: 10px 12px;
-  background: rgba(57,211,83,.04);
-  border: 1px solid rgba(57,211,83,.12);
-  border-radius: 6px;
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--green);
-  text-align: center;
-  letter-spacing: .04em;
-}
-
-/* ── Flash section ──────────────────────────────────────────────────── */
-.flash-section-bg {
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-}
-
-/* board search / filter bar */
-.board-filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-.board-search-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 200px;
-}
-.search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--fg3);
-  font-size: 16px;
-  pointer-events: none;
-}
+.notice-bar strong { color: var(--fg); }
+.board-filter-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.board-search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--fg3); font-size: 16px; pointer-events: none; }
 .board-search {
-  width: 100%;
-  background: var(--bg1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--fg);
-  font-family: var(--ff-mono);
-  font-size: 13px;
-  padding: 10px 12px 10px 36px;
-  outline: none;
-  transition: border-color .15s;
+  width: 100%; background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--fg); font-family: var(--ff-mono);
+  font-size: 13px; padding: 10px 12px 10px 36px; outline: none; transition: border-color .15s;
 }
 .board-search::placeholder { color: var(--fg3); }
 .board-search:focus { border-color: var(--green); }
-.board-filter-count {
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  color: var(--fg3);
-  white-space: nowrap;
-}
+.board-filter-count { font-family: var(--ff-mono); font-size: 12px; color: var(--fg3); white-space: nowrap; }
 .board-filter-count.has-filter { color: var(--green); }
 
-/* chip groups */
-.chip-group {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 8px;
-  overflow: hidden;
-}
-.chip-group-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  cursor: pointer;
-  user-select: none;
-  background: var(--bg1);
-  transition: background .12s;
-}
+.chip-group { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+.chip-group-header { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; user-select: none; background: var(--bg1); transition: background .12s; }
 .chip-group-header:hover { background: var(--bg2); }
-.chip-group-accent {
-  width: 3px;
-  height: 36px;
-  border-radius: 2px;
-  flex-shrink: 0;
-  background: var(--green);
-}
+.chip-group-accent { width: 3px; height: 36px; border-radius: 2px; flex-shrink: 0; background: var(--green); }
 .chip-group-info { flex: 1; min-width: 0; }
-.chip-group-row1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.chip-name {
-  font-family: var(--ff-head);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--fg);
-}
-.chip-count-badge {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  border: 1px solid;
-  color: var(--green);
-  border-color: var(--green-dim);
-  background: rgba(57,211,83,.05);
-}
-.chip-group-desc {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg3);
-  margin-top: 3px;
-}
-.chip-group-toggle {
-  font-size: 12px;
-  color: var(--fg3);
-  transition: transform .2s;
-}
+.chip-group-row1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chip-name { font-family: var(--ff-head); font-size: 15px; font-weight: 600; color: var(--fg); }
+.chip-count-badge { font-family: var(--ff-mono); font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 1px solid; color: var(--green); border-color: var(--green-dim); background: rgba(57,211,83,.05); }
+.chip-group-desc { font-family: var(--ff-mono); font-size: 11px; color: var(--fg3); margin-top: 3px; }
+.chip-group-toggle { font-size: 12px; color: var(--fg3); transition: transform .2s; }
 .chip-group.collapsed .chip-group-toggle { transform: rotate(-90deg); }
-.chip-group-body {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows .2s ease;
-}
+.chip-group-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
 .chip-group.collapsed .chip-group-body { grid-template-rows: 0fr; }
 .chip-group-body-inner { overflow: hidden; padding: 0 16px 16px; }
-
-/* tier labels */
-.tier-label {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  letter-spacing: .08em;
-  color: var(--fg3);
-  padding: 12px 4px 8px;
-}
+.tier-label { font-family: var(--ff-mono); font-size: 11px; letter-spacing: .08em; color: var(--fg3); padding: 12px 4px 8px; }
 .tier-label.psram { color: var(--green); }
-
-/* board grid */
-.board-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
-  gap: 8px;
-}
-
-/* board card */
-.board-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color .15s, background .15s;
-  animation: cardIn .3s ease both;
-}
+.board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 8px; }
+.board-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; transition: border-color .15s, background .15s; animation: cardIn .3s ease both; }
 @keyframes cardIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 .board-card:hover { border-color: var(--border2); background: var(--bg1); }
 .board-card.psram { border-left: 2px solid var(--green); }
-.cc-tl,.cc-br { display: none; }
-.card-sweep,.chip-art { display: none; }
-.board-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-.board-name {
-  font-family: var(--ff-head);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--fg);
-  line-height: 1.3;
-}
-.board-module {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  color: var(--fg3);
-  margin-top: 2px;
-}
+.cc-tl,.cc-br,.card-sweep,.chip-art { display: none; }
+.board-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.board-name { font-family: var(--ff-head); font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.3; }
+.board-module { font-family: var(--ff-mono); font-size: 10px; color: var(--fg3); margin-top: 2px; }
 .badge-row { display: flex; gap: 4px; flex-shrink: 0; }
-.badge {
-  font-family: var(--ff-mono);
-  font-size: 9px;
-  letter-spacing: .06em;
-  padding: 2px 6px;
-  border-radius: 3px;
-  border: 1px solid;
-}
+.badge { font-family: var(--ff-mono); font-size: 9px; letter-spacing: .06em; padding: 2px 6px; border-radius: 3px; border: 1px solid; }
 .badge.lite { color: var(--fg3); border-color: var(--border); background: transparent; }
 .badge.psram { color: var(--green); border-color: var(--green-dim); background: rgba(57,211,83,.05); }
 .badge.chip { color: var(--fg3); border-color: var(--border); background: transparent; }
-.board-desc {
-  font-size: 11px;
-  color: var(--fg3);
-  line-height: 1.5;
-  flex: 1;
-}
+.board-desc { font-size: 11px; color: var(--fg3); line-height: 1.5; flex: 1; }
 .board-flash-btn { margin-top: 4px; }
 .board-flash-btn esp-web-install-button { display: block; }
-.board-flash-btn button,
-.board-flash-btn [slot="activate"] {
-  width: 100%;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  color: var(--fg2);
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  letter-spacing: .06em;
-  padding: 8px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: border-color .12s, color .12s, background .12s;
-  text-align: center;
+.board-flash-btn button, .board-flash-btn [slot="activate"] {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border); color: var(--fg2);
+  font-family: var(--ff-mono); font-size: 11px; letter-spacing: .06em; padding: 8px 12px;
+  border-radius: 4px; cursor: pointer; transition: border-color .12s, color .12s, background .12s; text-align: center;
 }
-.board-flash-btn button:hover,
-.board-flash-btn [slot="activate"]:hover {
-  border-color: var(--green);
-  color: var(--green);
-  background: var(--green-dim);
-}
-.board-no-results {
-  font-family: var(--ff-mono);
-  font-size: 13px;
-  color: var(--fg3);
-  padding: 32px 0;
-  display: none;
-}
-.board-no-results.visible { display: block; }
-
-/* chip family accent colors */
+.board-flash-btn button:hover, .board-flash-btn [slot="activate"]:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
 .chip-group[data-chip="ESP32"] .chip-group-accent { background: #58a6ff; box-shadow: 0 0 8px rgba(88,166,255,.4); }
 .chip-group[data-chip="ESP32-S2"] .chip-group-accent { background: #f0883e; box-shadow: 0 0 8px rgba(240,136,62,.4); }
 .chip-group[data-chip="ESP32-S3"] .chip-group-accent { background: #bc8cff; box-shadow: 0 0 8px rgba(188,140,255,.4); }
 .chip-group[data-chip="ESP32-C3"] .chip-group-accent { background: var(--green); box-shadow: 0 0 8px var(--green-dim); }
 .chip-group[data-chip="ESP32-C6"] .chip-group-accent { background: #ff7b72; box-shadow: 0 0 8px rgba(255,123,114,.4); }
-
 .chip-group[data-chip="ESP32"] .chip-name { color: #58a6ff; }
 .chip-group[data-chip="ESP32-S2"] .chip-name { color: #f0883e; }
 .chip-group[data-chip="ESP32-S3"] .chip-name { color: #bc8cff; }
 .chip-group[data-chip="ESP32-C3"] .chip-name { color: var(--green); }
 .chip-group[data-chip="ESP32-C6"] .chip-name { color: #ff7b72; }
-
 .chip-group[data-chip="ESP32"] .chip-count-badge { color: #58a6ff; border-color: rgba(88,166,255,.25); background: rgba(88,166,255,.05); }
 .chip-group[data-chip="ESP32-S2"] .chip-count-badge { color: #f0883e; border-color: rgba(240,136,62,.25); background: rgba(240,136,62,.05); }
 .chip-group[data-chip="ESP32-S3"] .chip-count-badge { color: #bc8cff; border-color: rgba(188,140,255,.25); background: rgba(188,140,255,.05); }
 .chip-group[data-chip="ESP32-C3"] .chip-count-badge { color: var(--green); border-color: var(--green-dim); background: rgba(57,211,83,.05); }
 .chip-group[data-chip="ESP32-C6"] .chip-count-badge { color: #ff7b72; border-color: rgba(255,123,114,.25); background: rgba(255,123,114,.05); }
 
-/* ── How it works ──────────────────────────────────────────────────── */
-.how-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
-  margin-top: 48px;
+/* ════════════════════════════════════════════════════════════════════
+   PAGE: WEBUI DASHBOARD
+════════════════════════════════════════════════════════════════════ */
+.webui-page { display: flex; flex-direction: column; }
+.webui-topbar {
+  position: sticky; top: 56px; z-index: 90;
+  background: var(--bg1); border-bottom: 1px solid var(--border);
+  padding: 0 max(24px, env(safe-area-inset-left,0px));
 }
-.how-step {
-  position: relative;
-  padding: 28px;
+.webui-topbar-inner {
+  max-width: 1200px; margin: 0 auto;
+  height: 50px; display: flex; align-items: center; gap: 16px;
+}
+.webui-connect-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--ff-mono); font-size: 12px; font-weight: 500;
+  padding: 7px 14px; border-radius: 5px; border: none; cursor: pointer;
+  transition: all .15s; letter-spacing: .04em;
+}
+.webui-connect-btn.connect { background: var(--green); color: #0a0a0a; }
+.webui-connect-btn.connect:hover { background: #48e363; }
+.webui-connect-btn.disconnect { background: rgba(255,123,114,.12); color: #ff7b72; border: 1px solid rgba(255,123,114,.3); }
+.webui-connect-btn.disconnect:hover { background: rgba(255,123,114,.2); }
+.webui-status-pill {
+  font-family: var(--ff-mono); font-size: 11px;
+  padding: 3px 10px; border-radius: 10px; border: 1px solid;
+  color: var(--fg3); border-color: var(--border); background: transparent;
+}
+.webui-status-pill.on { color: var(--green); border-color: rgba(57,211,83,.3); background: var(--green-dim); animation: blink 2s infinite; }
+.webui-info-chips { display: flex; gap: 10px; align-items: center; }
+.webui-chip { font-family: var(--ff-mono); font-size: 11px; color: var(--fg3); display: flex; gap: 5px; }
+.webui-chip span { color: var(--fg2); }
+.webui-no-serial-banner { display: none; background: rgba(255,123,114,.06); border-bottom: 1px solid rgba(255,123,114,.2); padding: 10px max(24px, env(safe-area-inset-left,0px)); font-size: 13px; color: var(--fg2); }
+.webui-no-serial-banner strong { color: #ff7b72; }
+.webui-body { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 106px); }
+.webui-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
   background: var(--bg1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 2px;
 }
-.how-num {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--green);
-  letter-spacing: .1em;
-  margin-bottom: 12px;
+.sidebar-label {
+  font-family: var(--ff-mono); font-size: 10px; color: var(--fg3);
+  letter-spacing: .1em; padding: 8px 20px 4px; text-transform: uppercase;
 }
-.how-title {
-  font-family: var(--ff-head);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--fg);
-  margin-bottom: 8px;
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; cursor: pointer;
+  font-size: 14px; color: var(--fg2);
+  transition: background .1s, color .1s;
+  border: none; background: transparent; width: 100%; text-align: left;
 }
-.how-desc { font-size: 14px; color: var(--fg2); line-height: 1.6; }
-.how-code {
-  display: inline-block;
-  font-family: var(--ff-mono);
-  font-size: 13px;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 7px;
-  color: var(--green);
-  margin-top: 4px;
+.sidebar-item:hover { background: var(--bg2); color: var(--fg); }
+.sidebar-item.active { background: var(--bg2); color: var(--fg); }
+.sidebar-item.active::before { content: ''; position: absolute; left: 0; width: 2px; height: 32px; background: var(--green); border-radius: 0 2px 2px 0; }
+.sidebar-item { position: relative; }
+.sidebar-icon { font-size: 16px; flex-shrink: 0; }
+.sidebar-count { margin-left: auto; font-family: var(--ff-mono); font-size: 10px; color: var(--fg3); background: var(--bg3); border: 1px solid var(--border); padding: 1px 6px; border-radius: 8px; }
+.webui-main-content { overflow-y: auto; padding: 24px max(24px, env(safe-area-inset-left,0px)); }
+.module-category { display: none; }
+.module-category.active { display: block; }
+.module-category-title { font-family: var(--ff-head); font-size: 18px; font-weight: 600; color: var(--fg); margin-bottom: 6px; }
+.module-category-sub { font-size: 13px; color: var(--fg2); margin-bottom: 20px; }
+.modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; margin-bottom: 32px; }
+.module-card {
+  background: var(--bg1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  transition: border-color .15s;
 }
+.module-card:hover { border-color: var(--border2); }
+.module-card.active-module { border-color: rgba(57,211,83,.35); background: rgba(57,211,83,.03); }
+.module-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.module-icon { font-size: 20px; }
+.module-toggle {
+  position: relative; width: 36px; height: 20px; flex-shrink: 0;
+}
+.module-toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 20px; transition: .2s;
+}
+.toggle-slider:before {
+  content: ''; position: absolute; height: 12px; width: 12px;
+  left: 3px; bottom: 3px; background: var(--fg3);
+  border-radius: 50%; transition: .2s;
+}
+.module-toggle input:checked + .toggle-slider { background: var(--green-dim); border-color: var(--green); }
+.module-toggle input:checked + .toggle-slider:before { transform: translateX(16px); background: var(--green); }
+.module-name { font-family: var(--ff-head); font-size: 14px; font-weight: 600; color: var(--fg); }
+.module-desc { font-size: 12px; color: var(--fg3); line-height: 1.5; flex: 1; }
+.module-status { display: flex; align-items: center; gap: 6px; }
+.module-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); flex-shrink: 0; }
+.module-card.active-module .module-status-dot { background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2s infinite; }
+.module-status-text { font-family: var(--ff-mono); font-size: 10px; color: var(--fg3); }
+.module-card.active-module .module-status-text { color: var(--green); }
 
-/* ── Notice banner ────────────────────────────────────────────────── */
-.notice-bar {
-  background: rgba(57,211,83,.05);
-  border-top: 1px solid rgba(57,211,83,.15);
-  border-bottom: 1px solid rgba(57,211,83,.15);
-  padding: 10px max(24px, env(safe-area-inset-left,0px));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--fg2);
+/* Serial console panel */
+.console-panel {
+  background: var(--bg1); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  margin-top: 24px;
 }
-.notice-bar strong { color: var(--fg); }
-.notice-bar a { color: var(--green); }
+.console-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+.console-title { font-family: var(--ff-mono); font-size: 11px; color: var(--fg3); flex: 1; }
+.console-clear-btn {
+  font-family: var(--ff-mono); font-size: 10px; color: var(--fg3);
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 3px; padding: 2px 8px; cursor: pointer; transition: color .1s, border-color .1s;
+}
+.console-clear-btn:hover { color: var(--fg); border-color: var(--fg3); }
+.console-output {
+  font-family: var(--ff-mono); font-size: 12px; line-height: 1.6; color: #c9d1d9;
+  padding: 14px 16px; height: 180px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-all;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  background: #0d1117;
+}
+.t-green { color: var(--green); } .t-dim { color: var(--fg3); }
+.t-yellow { color: #e3b341; } .t-red { color: #ff7b72; }
+.console-input-row {
+  display: flex; align-items: center; border-top: 1px solid var(--border);
+  padding: 0 16px; background: #0d1117;
+}
+.console-prompt { font-family: var(--ff-mono); font-size: 12px; color: var(--green); flex-shrink: 0; margin-right: 8px; }
+.console-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--ff-mono); font-size: 12px; color: #c9d1d9; padding: 10px 0;
+}
+.console-input::placeholder { color: var(--fg3); }
+.console-send-btn {
+  background: transparent; border: none; color: var(--fg3);
+  font-family: var(--ff-mono); font-size: 11px; padding: 8px 4px 8px 12px;
+  cursor: pointer; transition: color .12s;
+}
+.console-send-btn:hover { color: var(--green); }
 
-/* ── Footer ──────────────────────────────────────────────────────── */
-.footer {
-  border-top: 1px solid var(--border);
-  padding: 32px max(24px, env(safe-area-inset-left,0px));
-}
-.footer-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.footer-left {
-  font-size: 13px;
-  color: var(--fg3);
-  font-family: var(--ff-mono);
-}
-.footer-links {
-  display: flex;
-  gap: 20px;
-  list-style: none;
-}
-.footer-links li a {
-  font-size: 13px;
-  color: var(--fg3);
-  text-decoration: none;
-  transition: color .12s;
-}
+/* ════════════════════════════════════════════════════════════════════
+   PAGE: ABOUT
+════════════════════════════════════════════════════════════════════ */
+.about-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; margin-top: 40px; }
+.about-card { background: var(--bg1); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+.about-card-label { font-family: var(--ff-mono); font-size: 11px; color: var(--green); letter-spacing: .08em; margin-bottom: 10px; }
+.about-card-title { font-family: var(--ff-head); font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
+.about-card-desc { font-size: 14px; color: var(--fg2); line-height: 1.6; }
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+.footer { border-top: 1px solid var(--border); padding: 32px max(24px, env(safe-area-inset-left,0px)); }
+.footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.footer-left { font-size: 13px; color: var(--fg3); font-family: var(--ff-mono); }
+.footer-links { display: flex; gap: 20px; list-style: none; }
+.footer-links li a { font-size: 13px; color: var(--fg3); text-decoration: none; transition: color .12s; }
 .footer-links li a:hover { color: var(--fg); }
 
-/* ── Responsive ─────────────────────────────────────────────────── */
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .webui-body { grid-template-columns: 1fr; }
+  .webui-sidebar { flex-direction: row; flex-wrap: wrap; padding: 10px; border-right: none; border-bottom: 1px solid var(--border); }
+  .sidebar-item { flex: 0 0 auto; padding: 7px 12px; }
+  .sidebar-label { display: none; }
+  .sidebar-item.active::before { display: none; }
+}
 @media (max-width: 768px) {
   .hero-h1 { font-size: 36px; }
   .hero-stats { flex-direction: column; border: none; gap: 1px; }
   .hero-stat { border-right: none; border: 1px solid var(--border); border-radius: var(--radius); }
-  .dashboard-inner { grid-template-columns: 1fr; gap: 40px; }
   .nav-links { display: none; }
   .board-grid { grid-template-columns: 1fr 1fr; }
   .chip-group-desc { display: none; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
+  .webui-info-chips { display: none; }
 }
 @media (max-width: 480px) {
   .board-grid { grid-template-columns: 1fr; }
   .hero { padding-top: 60px; padding-bottom: 50px; }
-}
-
-/* ── WebUI Terminal ──────────────────────────────────────────────── */
-.webui-section-bg {
-  background: var(--bg1);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.webui-layout {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 24px;
-  align-items: start;
-  margin-top: 32px;
-}
-.terminal-wrap {
-  background: #0d1117;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.terminal-topbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  background: var(--bg3);
-  border-bottom: 1px solid var(--border);
-  user-select: none;
-}
-.terminal-topbar .db-dot.r { background: #ff5f57; }
-.terminal-topbar .db-dot.y { background: #febc2e; }
-.terminal-topbar .db-dot.g { background: #28c840; }
-.terminal-title {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg3);
-  margin-left: 4px;
-  flex: 1;
-}
-.terminal-status {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  border: 1px solid;
-}
-.terminal-status.disconnected {
-  color: var(--fg3);
-  border-color: var(--border);
-  background: transparent;
-}
-.terminal-status.connected {
-  color: var(--green);
-  border-color: rgba(57,211,83,.3);
-  background: var(--green-dim);
-  animation: blink 2s infinite;
-}
-.terminal-output {
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: #c9d1d9;
-  padding: 16px;
-  min-height: 320px;
-  max-height: 460px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
-.terminal-output .t-green { color: var(--green); }
-.terminal-output .t-dim { color: var(--fg3); }
-.terminal-output .t-yellow { color: #e3b341; }
-.terminal-output .t-red { color: #ff7b72; }
-.terminal-input-row {
-  display: flex;
-  align-items: center;
-  border-top: 1px solid var(--border);
-  padding: 0 16px;
-  background: #0d1117;
-}
-.terminal-prompt {
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  color: var(--green);
-  flex-shrink: 0;
-  margin-right: 8px;
-}
-.terminal-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  color: #c9d1d9;
-  padding: 12px 0;
-}
-.terminal-input::placeholder { color: var(--fg3); }
-.terminal-send-btn {
-  background: transparent;
-  border: none;
-  color: var(--fg3);
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  padding: 8px 4px 8px 12px;
-  cursor: pointer;
-  transition: color .12s;
-  flex-shrink: 0;
-}
-.terminal-send-btn:hover { color: var(--green); }
-.webui-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.webui-connect-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px;
-  border-radius: var(--radius);
-  font-family: var(--ff-head);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all .15s;
-  border: none;
-}
-.webui-connect-btn.connect {
-  background: var(--green);
-  color: #0a0a0a;
-}
-.webui-connect-btn.connect:hover { background: #48e363; box-shadow: 0 0 24px var(--green-dim); }
-.webui-connect-btn.disconnect {
-  background: transparent;
-  color: #ff7b72;
-  border: 1px solid rgba(255,123,114,.3);
-}
-.webui-connect-btn.disconnect:hover { background: rgba(255,123,114,.08); }
-.webui-info-box {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-.webui-info-title {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg3);
-  letter-spacing: .08em;
-  margin-bottom: 10px;
-}
-.webui-info-row {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--border);
-}
-.webui-info-row:last-child { border-bottom: none; }
-.webui-info-row span:first-child { color: var(--fg3); }
-.webui-info-row span:last-child { color: var(--fg); }
-.webui-info-row span.green { color: var(--green); }
-.webui-quickcmds {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.webui-quickcmds-title {
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg3);
-  letter-spacing: .08em;
-  padding: 12px 14px 8px;
-  border-bottom: 1px solid var(--border);
-}
-.quickcmd-btn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  padding: 9px 14px;
-  font-family: var(--ff-mono);
-  font-size: 11px;
-  color: var(--fg2);
-  cursor: pointer;
-  transition: background .1s, color .1s;
-}
-.quickcmd-btn:last-child { border-bottom: none; }
-.quickcmd-btn:hover { background: var(--bg3); color: var(--green); }
-.quickcmd-btn:disabled { opacity: .35; cursor: not-allowed; }
-.webui-no-serial {
-  background: rgba(255,123,114,.05);
-  border: 1px solid rgba(255,123,114,.2);
-  border-radius: var(--radius);
-  padding: 14px;
-  font-size: 13px;
-  color: var(--fg2);
-  line-height: 1.5;
-}
-.webui-no-serial strong { color: #ff7b72; }
-@media (max-width: 768px) {
-  .webui-layout { grid-template-columns: 1fr; }
-  .webui-sidebar { order: -1; }
-  .terminal-output { min-height: 220px; max-height: 300px; }
+  .modules-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
 
-<!-- ── Nav ──────────────────────────────────────────────────────────── -->
+<!-- ── Global Nav ───────────────────────────────────────────────────── -->
 <nav class="nav">
   <div class="nav-inner">
-    <a class="nav-logo" href="#">
+    <div class="nav-logo" onclick="showPage('home')">
       <div class="nav-logo-mark">
         <svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">
           <polygon points="7,1 13,4 13,10 7,13 1,10 1,4" stroke="#39d353" stroke-width="1.5" fill="none"/>
@@ -1050,189 +467,80 @@ img { max-width: 100%; }
         </svg>
       </div>
       <span class="nav-logo-name"><em>Phantom</em>32</span>
-    </a>
+    </div>
     <ul class="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#webui">Web UI</a></li>
-      <li><a href="#flash">Flash</a></li>
-      <li><a href="#how">How it Works</a></li>
-      <li><a href="#about">About</a></li>
+      <li><a id="nav-home"  onclick="showPage('home')"  href="#home">Home</a></li>
+      <li><a id="nav-flash" onclick="showPage('flash')" href="#flash">Flash</a></li>
+      <li><a id="nav-webui" onclick="showPage('webui')" href="#webui">Web UI</a></li>
+      <li><a id="nav-about" onclick="showPage('about')" href="#about">About</a></li>
       <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener" class="cta">GitHub ↗</a></li>
     </ul>
   </div>
 </nav>
 
-<!-- ── Hero ─────────────────────────────────────────────────────────── -->
-<section>
-  <div class="hero">
-    <div class="hero-eyebrow">Open-source ESP32 Firmware · v3.4.0</div>
-    <h1 class="hero-h1">Wireless security<br>in your <span class="accent">pocket.</span></h1>
-    <p class="hero-p">Flash once from your browser. The full control dashboard runs directly on your ESP32 — no cloud, no app, no second network required.</p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="#flash">⚡ Flash Now</a>
-      <a class="btn-secondary" href="#how">How it Works →</a>
-      <a class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32/releases/latest" target="_blank" rel="noopener">v3.4.0 Release ↗</a>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <span class="hero-stat-num">15,000+</span>
-        <span class="hero-stat-label">Boards</span>
+<!-- ════════════════════════════════════════════════════════════════════
+     PAGE: HOME
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-home">
+  <section>
+    <div class="hero">
+      <div class="hero-eyebrow">Open-source ESP32 Firmware · v3.4.0</div>
+      <h1 class="hero-h1">Wireless security<br>in your <span class="accent">pocket.</span></h1>
+      <p class="hero-p">Flash once from your browser. The full control dashboard runs directly on your ESP32 — no cloud, no app, no second network required.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('flash')">⚡ Flash Now</button>
+        <button class="btn-secondary" onclick="showPage('webui')">Open Web UI →</button>
+        <a class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32/releases/latest" target="_blank" rel="noopener">v3.4.0 Release ↗</a>
       </div>
-      <div class="hero-stat">
-        <span class="hero-stat-num">5</span>
-        <span class="hero-stat-label">Chip Families</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-num">4,000+</span>
-        <span class="hero-stat-label">Firmware Modules</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-num">0</span>
-        <span class="hero-stat-label">Drivers Needed</span>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="hero-stat-num">15,000+</span><span class="hero-stat-label">Boards</span></div>
+        <div class="hero-stat"><span class="hero-stat-num">5</span><span class="hero-stat-label">Chip Families</span></div>
+        <div class="hero-stat"><span class="hero-stat-num">4,000+</span><span class="hero-stat-label">Firmware Modules</span></div>
+        <div class="hero-stat"><span class="hero-stat-num">0</span><span class="hero-stat-label">Drivers Needed</span></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<hr class="divider">
+  <hr class="divider">
 
-<!-- ── Features ──────────────────────────────────────────────────────── -->
-<section id="features">
-  <div class="section">
-    <div class="section-label">What it does</div>
-    <h2 class="section-title">4,000+ attack &amp; analysis modules</h2>
-    <p class="section-sub">From raw 802.11 frame injection to BLE sniffing — all running locally on your ESP32.</p>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">📡</div>
-        <div class="feature-name">WiFi Attacks</div>
-        <div class="feature-desc">Deauth floods, beacon spam, evil twin APs, probe injection, raw 802.11 frame crafting with esp_wifi_80211_tx.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔵</div>
-        <div class="feature-name">BLE Toolkit</div>
-        <div class="feature-desc">BLE advertisement spam, Apple/Samsung crash payloads, GATT scanner, custom advertisement builder.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🌊</div>
-        <div class="feature-name">Packet Analysis</div>
-        <div class="feature-desc">CSI profiler, PCAP filter engine, QoS profiler, VLAN tracker, MFP auditor, AX/WiFi 6 analysis.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔐</div>
-        <div class="feature-name">WPA3 / SAE Tools</div>
-        <div class="feature-desc">SAE anti-clogging token exhaustion (groups 19/20), TWT attack, SA Query flooding, 802.11w audit.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🌐</div>
-        <div class="feature-name">Web Dashboard</div>
-        <div class="feature-desc">Full control panel served from the device itself. Connect to Phantom32 WiFi, open 192.168.4.1 — that's it.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">💾</div>
-        <div class="feature-name">15,000+ Boards</div>
-        <div class="feature-desc">Firmware for every major ESP32, S2, S3, C3, and C6 board. Browser-based flashing with zero software install.</div>
+  <section>
+    <div class="container section-pad">
+      <div class="section-label">What it does</div>
+      <h2 class="section-title">4,000+ attack &amp; analysis modules</h2>
+      <p class="section-sub">From raw 802.11 frame injection to BLE sniffing — all running locally on your ESP32.</p>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">📡</div><div class="feature-name">WiFi Attacks</div><div class="feature-desc">Deauth floods, beacon spam, evil twin APs, probe injection, raw 802.11 frame crafting with esp_wifi_80211_tx.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔵</div><div class="feature-name">BLE Toolkit</div><div class="feature-desc">BLE advertisement spam, Apple/Samsung crash payloads, GATT scanner, custom advertisement builder.</div></div>
+        <div class="feature-card"><div class="feature-icon">🌊</div><div class="feature-name">Packet Analysis</div><div class="feature-desc">CSI profiler, PCAP filter engine, QoS profiler, VLAN tracker, MFP auditor, AX/WiFi 6 analysis.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-name">WPA3 / SAE Tools</div><div class="feature-desc">SAE anti-clogging token exhaustion, TWT attack, SA Query flooding, 802.11w audit.</div></div>
+        <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-name">Web Dashboard</div><div class="feature-desc">Full control panel served from the device itself. Connect to Phantom32 WiFi, open 192.168.4.1 — that's it.</div></div>
+        <div class="feature-card"><div class="feature-icon">💾</div><div class="feature-name">15,000+ Boards</div><div class="feature-desc">Firmware for every major ESP32, S2, S3, C3, and C6 board. Browser-based flashing with zero software install.</div></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<hr class="divider">
-
-<!-- ── Embedded Dashboard ─────────────────────────────────────────────── -->
-<section id="dashboard" class="dashboard-section">
-  <div class="dashboard-inner">
-    <div>
-      <div class="section-label">Embedded Web UI</div>
-      <h2 class="section-title">The dashboard lives on the device.</h2>
-      <p class="section-sub" style="margin-top:16px">No cloud. No app. No second network. After flashing, the full Phantom32 control panel is served directly from your ESP32's web server — always available, works offline.</p>
-      <div class="dashboard-steps">
-        <div class="dashboard-step">
-          <div class="dashboard-step-num">01</div>
-          <div class="dashboard-step-body">
-            <div class="dashboard-step-title">Flash once from your browser</div>
-            <div class="dashboard-step-desc">Pick your board below, click Flash, approve the Chrome serial port picker. Done in 20–40 seconds.</div>
-          </div>
-        </div>
-        <div class="dashboard-step">
-          <div class="dashboard-step-num">02</div>
-          <div class="dashboard-step-body">
-            <div class="dashboard-step-title">Plug in your ESP32</div>
-            <div class="dashboard-step-desc">Power on your board over USB or battery. Phantom32 boots its own WiFi access point within seconds.</div>
-          </div>
-        </div>
-        <div class="dashboard-step">
-          <div class="dashboard-step-num">03</div>
-          <div class="dashboard-step-body">
-            <div class="dashboard-step-title">Connect to Phantom32 WiFi</div>
-            <div class="dashboard-step-desc">Join the <code style="font-family:var(--ff-mono);color:var(--green)">Phantom32</code> access point from any device — phone, laptop, tablet.</div>
-          </div>
-        </div>
-        <div class="dashboard-step">
-          <div class="dashboard-step-num">04</div>
-          <div class="dashboard-step-body">
-            <div class="dashboard-step-title">Open 192.168.4.1</div>
-            <div class="dashboard-step-desc">The full control panel loads instantly. All 4,000+ modules, live status, and configuration — running locally on your hardware.</div>
-          </div>
-        </div>
-      </div>
+  <hr class="divider">
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.4.0</div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
+        <li><a href="https://github.com/MehaanM/Operation-Phantom32/releases" target="_blank" rel="noopener">Releases ↗</a></li>
+      </ul>
     </div>
-    <div>
-      <div class="dashboard-visual">
-        <div class="dashboard-topbar">
-          <div class="db-dot r"></div>
-          <div class="db-dot y"></div>
-          <div class="db-dot g"></div>
-          <div class="db-url-bar">192.168.4.1</div>
-        </div>
-        <div class="dashboard-screen">
-          <div class="db-header-row">
-            <span class="db-logo">Phantom32</span>
-            <span class="db-status-pill">● ONLINE</span>
-          </div>
-          <div class="db-modules">
-            <div class="db-module">
-              <div class="db-module-name">Deauth Flood</div>
-              <div class="db-module-status">ACTIVE</div>
-            </div>
-            <div class="db-module">
-              <div class="db-module-name">Beacon Spam</div>
-              <div class="db-module-status off">IDLE</div>
-            </div>
-            <div class="db-module">
-              <div class="db-module-name">BLE Scanner</div>
-              <div class="db-module-status">RUNNING</div>
-            </div>
-            <div class="db-module">
-              <div class="db-module-name">CSI Profiler</div>
-              <div class="db-module-status off">IDLE</div>
-            </div>
-            <div class="db-module">
-              <div class="db-module-name">Evil Twin AP</div>
-              <div class="db-module-status off">IDLE</div>
-            </div>
-            <div class="db-module">
-              <div class="db-module-name">TWT Attack</div>
-              <div class="db-module-status off">IDLE</div>
-            </div>
-          </div>
-          <div class="db-no-cloud">✓ NO CLOUD · NO APP · RUNS LOCALLY</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  </footer>
+</div>
 
-<hr class="divider">
-
-<!-- ── Flash ─────────────────────────────────────────────────────────── -->
-<section id="flash" class="flash-section-bg">
-  <div class="section">
+<!-- ════════════════════════════════════════════════════════════════════
+     PAGE: FLASH
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-flash">
+  <div class="container section-pad">
     <div class="section-label">Browser Flasher</div>
     <h2 class="section-title">Flash your board</h2>
     <p class="section-sub">Requires Chrome or Edge. Connect your ESP32 via USB data cable before clicking Flash.</p>
 
-    <div class="notice-bar" style="margin-top:20px; margin-bottom:28px; border-radius:var(--radius);">
+    <div class="notice-bar" style="margin-top:20px;margin-bottom:28px;">
       <span>⚠</span>
       <span>Requires <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>. Plug in your board first. For ESP32-S3/C3, use the UART port.</span>
     </div>
@@ -1246,106 +554,169 @@ img { max-width: 100%; }
     </div>
 
     <div id="chip-groups"></div>
-
   </div>
-</section>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32</div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
+      </ul>
+    </div>
+  </footer>
+</div>
 
-<hr class="divider">
+<!-- ════════════════════════════════════════════════════════════════════
+     PAGE: WEBUI DASHBOARD
+════════════════════════════════════════════════════════════════════ -->
+<div class="page webui-page" id="page-webui">
 
-<!-- ── WebUI Terminal ─────────────────────────────────────────────────── -->
-<section id="webui" class="webui-section-bg">
-  <div class="section">
-    <div class="section-label">Web Control Terminal</div>
-    <h2 class="section-title">Control your ESP32 from here</h2>
-    <p class="section-sub">Plug in your flashed ESP32 via USB, click Connect, and control it directly from this page — no WiFi, no app, no second network. Requires Chrome or Edge.</p>
+  <!-- No-serial banner -->
+  <div class="webui-no-serial-banner" id="webui-no-serial-banner">
+    <strong>Web Serial not available.</strong> This feature requires Google Chrome or Microsoft Edge. Open this page in Chrome to use the Web UI.
+  </div>
 
-    <div id="webui-no-serial" class="webui-no-serial" style="display:none;margin-top:20px;">
-      <strong>Web Serial not available.</strong> This feature requires Google Chrome or Microsoft Edge. Open this page in Chrome to use the terminal.
+  <!-- Top bar -->
+  <div class="webui-topbar">
+    <div class="webui-topbar-inner">
+      <button class="webui-connect-btn connect" id="webui-connect-btn">⚡ Connect to ESP32</button>
+      <span class="webui-status-pill" id="webui-status-pill">● DISCONNECTED</span>
+      <div class="webui-info-chips" id="webui-info-chips">
+        <div class="webui-chip">BAUD <span id="webui-baud">115200</span></div>
+        <div class="webui-chip">RX <span id="webui-rx">0</span>B</div>
+        <div class="webui-chip">TX <span id="webui-tx">0</span>B</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body: sidebar + main -->
+  <div class="webui-body">
+    <!-- Sidebar -->
+    <div class="webui-sidebar">
+      <div class="sidebar-label">Modules</div>
+      <button class="sidebar-item active" data-cat="wifi" onclick="switchCat(this,'wifi')"><span class="sidebar-icon">📡</span>WiFi Attacks<span class="sidebar-count">12</span></button>
+      <button class="sidebar-item" data-cat="ble" onclick="switchCat(this,'ble')"><span class="sidebar-icon">🔵</span>BLE<span class="sidebar-count">8</span></button>
+      <button class="sidebar-item" data-cat="analysis" onclick="switchCat(this,'analysis')"><span class="sidebar-icon">🌊</span>Packet Analysis<span class="sidebar-count">9</span></button>
+      <button class="sidebar-item" data-cat="wpa3" onclick="switchCat(this,'wpa3')"><span class="sidebar-icon">🔐</span>WPA3 / Security<span class="sidebar-count">6</span></button>
+      <button class="sidebar-item" data-cat="tools" onclick="switchCat(this,'tools')"><span class="sidebar-icon">🔧</span>Tools<span class="sidebar-count">5</span></button>
+      <div class="sidebar-label" style="margin-top:8px">Console</div>
+      <button class="sidebar-item" data-cat="console" onclick="switchCat(this,'console')"><span class="sidebar-icon">▶</span>Serial Terminal</button>
     </div>
 
-    <div id="webui-main" class="webui-layout">
-      <!-- Terminal -->
-      <div class="terminal-wrap">
-        <div class="terminal-topbar">
-          <div class="db-dot r"></div>
-          <div class="db-dot y"></div>
-          <div class="db-dot g"></div>
-          <span class="terminal-title">phantom32 — serial terminal</span>
-          <span class="terminal-status disconnected" id="terminal-status-pill">● DISCONNECTED</span>
+    <!-- Main -->
+    <div class="webui-main-content">
+
+      <!-- WiFi Attacks -->
+      <div class="module-category active" id="cat-wifi">
+        <div class="module-category-title">WiFi Attacks</div>
+        <div class="module-category-sub">802.11 frame injection attacks. Requires a compatible ESP32 with active WiFi.</div>
+        <div class="modules-grid">
+          <div class="module-card" id="mod-deauth-flood"><div class="module-card-top"><div class="module-icon">💥</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'deauth flood start','deauth flood stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Deauth Flood</div><div class="module-desc">Broadcast deauthentication frames to disconnect all clients from target AP.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-beacon-spam"><div class="module-card-top"><div class="module-icon">📻</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'beacon spam start','beacon spam stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Beacon Spam</div><div class="module-desc">Flood the 2.4GHz band with hundreds of fake SSIDs per second.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-evil-twin"><div class="module-card-top"><div class="module-icon">👿</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'evil twin start','evil twin stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Evil Twin AP</div><div class="module-desc">Clone a target AP with identical SSID; deauth clients to force reconnection.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-probe-flood"><div class="module-card-top"><div class="module-icon">🔍</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'probe flood start','probe flood stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Probe Flood</div><div class="module-desc">Inject probe request frames to trigger target APs and reveal hidden networks.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-rickroll"><div class="module-card-top"><div class="module-icon">🎵</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'rickroll start','rickroll stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Rickroll</div><div class="module-desc">Spam "Never Gonna Give You Up" themed SSIDs across the 2.4GHz band.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-pmkid"><div class="module-card-top"><div class="module-icon">🗝️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'pmkid capture start','pmkid capture stop')"><span class="toggle-slider"></span></label></div><div class="module-name">PMKID Capture</div><div class="module-desc">Passive capture of PMKID frames from target AP for offline WPA2 cracking.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ch-hop"><div class="module-card-top"><div class="module-icon">🔄</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'channel hop start','channel hop stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Channel Hop</div><div class="module-desc">Rapidly cycle through WiFi channels for passive frame collection.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-wifi-scan"><div class="module-card-top"><div class="module-icon">📶</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'scan wifi','scan wifi stop')"><span class="toggle-slider"></span></label></div><div class="module-name">WiFi Scanner</div><div class="module-desc">Active scan of all visible 2.4/5GHz networks with BSSID, RSSI, encryption type.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-pwnagotchi"><div class="module-card-top"><div class="module-icon">👾</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'pwnagotchi start','pwnagotchi stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Pwnagotchi Mode</div><div class="module-desc">Passive WPA2 handshake harvester, roaming all channels.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-wardriving"><div class="module-card-top"><div class="module-icon">🚗</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'wardriving start','wardriving stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Wardriving</div><div class="module-desc">Log all visible APs to SD/UART with GPS timestamp for mapping.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-eapol"><div class="module-card-top"><div class="module-icon">🤝</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'eapol capture start','eapol capture stop')"><span class="toggle-slider"></span></label></div><div class="module-name">EAPOL Capture</div><div class="module-desc">Capture WPA2 4-way handshakes by deauthing and monitoring reconnections.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-beacon-flood"><div class="module-card-top"><div class="module-icon">🌊</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'beacon flood start','beacon flood stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Beacon Flood</div><div class="module-desc">Saturate channel management bandwidth with max-rate beacon frames.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
         </div>
-        <div class="terminal-output" id="terminal-output"><span class="t-dim">Phantom32 Web Terminal — connect your ESP32 to begin.
-Requires Chrome or Edge with Web Serial support.
+      </div>
+
+      <!-- BLE -->
+      <div class="module-category" id="cat-ble">
+        <div class="module-category-title">BLE Toolkit</div>
+        <div class="module-category-sub">Bluetooth Low Energy attacks and analysis tools.</div>
+        <div class="modules-grid">
+          <div class="module-card" id="mod-ble-spam-apple"><div class="module-card-top"><div class="module-icon">🍎</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble spam apple start','ble spam apple stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Apple BLE Spam</div><div class="module-desc">Flood nearby iPhones with fake AirDrop, AirPods, Apple Watch pairing pop-ups.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-spam-samsung"><div class="module-card-top"><div class="module-icon">📱</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble spam samsung start','ble spam samsung stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Samsung BLE Spam</div><div class="module-desc">Trigger Samsung pairing notifications on nearby Galaxy devices.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-spam-windows"><div class="module-card-top"><div class="module-icon">🪟</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble spam windows start','ble spam windows stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Windows BLE Spam</div><div class="module-desc">Spam Swift Pair advertisements to trigger pairing prompts on Windows PCs.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-scanner"><div class="module-card-top"><div class="module-icon">🔎</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'scan ble','scan ble stop')"><span class="toggle-slider"></span></label></div><div class="module-name">BLE Scanner</div><div class="module-desc">Passive scan of all BLE advertisement frames with RSSI and manufacturer data.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-flood"><div class="module-card-top"><div class="module-icon">💨</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble flood start','ble flood stop')"><span class="toggle-slider"></span></label></div><div class="module-name">BLE Adv Flood</div><div class="module-desc">Max-rate random BLE advertisement flood to saturate the 2.4GHz BLE band.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-gatt"><div class="module-card-top"><div class="module-icon">🔗</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble gatt scan start','ble gatt scan stop')"><span class="toggle-slider"></span></label></div><div class="module-name">GATT Scanner</div><div class="module-desc">Connect to nearby BLE devices and enumerate all GATT services and characteristics.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-custom"><div class="module-card-top"><div class="module-icon">✏️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble custom adv start','ble custom adv stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Custom Adv Builder</div><div class="module-desc">Send user-defined BLE advertisement payloads with custom manufacturer data.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ble-track"><div class="module-card-top"><div class="module-icon">📍</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ble track start','ble track stop')"><span class="toggle-slider"></span></label></div><div class="module-name">BLE Tracker</div><div class="module-desc">Track a specific BLE MAC address by RSSI signal strength in real time.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+        </div>
+      </div>
+
+      <!-- Packet Analysis -->
+      <div class="module-category" id="cat-analysis">
+        <div class="module-category-title">Packet Analysis</div>
+        <div class="module-category-sub">Passive frame capture and analysis modules.</div>
+        <div class="modules-grid">
+          <div class="module-card" id="mod-pcap"><div class="module-card-top"><div class="module-icon">📋</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'pcap filter start','pcap filter stop')"><span class="toggle-slider"></span></label></div><div class="module-name">PCAP Filter</div><div class="module-desc">BPF-style frame filter for capturing 802.11 frames by type, subtype, or MAC.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-csi"><div class="module-card-top"><div class="module-icon">📈</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'csi profiler start','csi profiler stop')"><span class="toggle-slider"></span></label></div><div class="module-name">CSI Profiler</div><div class="module-desc">Channel State Information profiler with RSSI/SNR rolling window statistics.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-qos"><div class="module-card-top"><div class="module-icon">🎯</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'qos profiler start','qos profiler stop')"><span class="toggle-slider"></span></label></div><div class="module-name">QoS Profiler</div><div class="module-desc">Parse EDCA Parameter Sets from beacons; profile per-AC AIFSN, ECW, TXOP.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-vlan"><div class="module-card-top"><div class="module-icon">🏷️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'vlan tracker start','vlan tracker stop')"><span class="toggle-slider"></span></label></div><div class="module-name">VLAN Tracker</div><div class="module-desc">Detect 802.1Q VLAN tags in over-the-air frames and map per-BSSID VLAN IDs.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-ax"><div class="module-card-top"><div class="module-icon">6️⃣</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'ax analysis start','ax analysis stop')"><span class="toggle-slider"></span></label></div><div class="module-name">WiFi 6 (AX) Analysis</div><div class="module-desc">Detect HE IEs in beacons; analyze BSS Color, MU-MIMO and OFDMA capability.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-rssi-map"><div class="module-card-top"><div class="module-icon">🗺️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'rssi map start','rssi map stop')"><span class="toggle-slider"></span></label></div><div class="module-name">RSSI Mapper</div><div class="module-desc">Log per-frame RSSI and BSSID for signal strength mapping.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-frame-logger"><div class="module-card-top"><div class="module-icon">📝</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'frame logger start','frame logger stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Frame Logger</div><div class="module-desc">Log raw management frame headers to UART with timestamp and RSSI.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-sta-tracker"><div class="module-card-top"><div class="module-icon">👥</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'sta tracker start','sta tracker stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Station Tracker</div><div class="module-desc">Build a live table of associated client MACs per BSSID from probe responses.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-noise-floor"><div class="module-card-top"><div class="module-icon">📊</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'noise floor start','noise floor stop')"><span class="toggle-slider"></span></label></div><div class="module-name">Noise Floor Monitor</div><div class="module-desc">Continuously measure per-channel noise floor and report to UART.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+        </div>
+      </div>
+
+      <!-- WPA3 / Security -->
+      <div class="module-category" id="cat-wpa3">
+        <div class="module-category-title">WPA3 / Security</div>
+        <div class="module-category-sub">802.11w and WPA3/SAE security audit modules.</div>
+        <div class="modules-grid">
+          <div class="module-card" id="mod-mfp"><div class="module-card-top"><div class="module-icon">🛡️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'mfp auditor start','mfp auditor stop')"><span class="toggle-slider"></span></label></div><div class="module-name">MFP Auditor</div><div class="module-desc">Parse RSN IEs to detect MFPC/MFPR bits; flag unprotected deauth bypass events.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-sae-exhaust"><div class="module-card-top"><div class="module-icon">🪫</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'sae exhaust start','sae exhaust stop')"><span class="toggle-slider"></span></label></div><div class="module-name">SAE Token Exhaust</div><div class="module-desc">RFC 8110 anti-clogging token exhaustion via rapid Commit frames (groups 19/20).</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-twt"><div class="module-card-top"><div class="module-icon">⏱️</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'twt attack start','twt attack stop')"><span class="toggle-slider"></span></label></div><div class="module-name">TWT Attack</div><div class="module-desc">802.11ax Target Wake Time manipulation — deny power-save and force active state.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-sa-query"><div class="module-card-top"><div class="module-icon">❓</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'sa query flood start','sa query flood stop')"><span class="toggle-slider"></span></label></div><div class="module-name">SA Query Flood</div><div class="module-desc">Flood SA Query Request frames to exhaust AP retry budget and force disconnect.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-rsn-audit"><div class="module-card-top"><div class="module-icon">🔎</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'rsn audit start','rsn audit stop')"><span class="toggle-slider"></span></label></div><div class="module-name">RSN Audit</div><div class="module-desc">Passively log RSN element details (pairwise ciphers, AKM suites, capabilities) per AP.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+          <div class="module-card" id="mod-wpa3-scan"><div class="module-card-top"><div class="module-icon">🔒</div><label class="module-toggle"><input type="checkbox" onchange="toggleModule(this,'wpa3 scan start','wpa3 scan stop')"><span class="toggle-slider"></span></label></div><div class="module-name">WPA3 Detector</div><div class="module-desc">Identify WPA3-SAE, WPA3-Enterprise, and OWE APs in range from beacon IEs.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div></div>
+        </div>
+      </div>
+
+      <!-- Tools -->
+      <div class="module-category" id="cat-tools">
+        <div class="module-category-title">Tools</div>
+        <div class="module-category-sub">System utilities and device controls.</div>
+        <div class="modules-grid">
+          <div class="module-card" id="mod-status"><div class="module-card-top"><div class="module-icon">ℹ️</div><div style="display:flex;gap:8px;align-items:center"></div></div><div class="module-name">Device Status</div><div class="module-desc">Query firmware version, free heap, uptime, WiFi mode, and active module list.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div><button onclick="webuiSend('status')" style="margin-top:4px;width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--fg2);font-family:var(--ff-mono);font-size:11px;padding:7px;border-radius:4px;cursor:pointer;transition:border-color .12s,color .12s" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg2)'">▶ Run Query</button></div>
+          <div class="module-card" id="mod-help"><div class="module-card-top"><div class="module-icon">❓</div><div></div></div><div class="module-name">Help</div><div class="module-desc">List all available commands and their syntax over serial.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div><button onclick="webuiSend('help')" style="margin-top:4px;width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--fg2);font-family:var(--ff-mono);font-size:11px;padding:7px;border-radius:4px;cursor:pointer;transition:border-color .12s,color .12s" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg2)'">▶ Run</button></div>
+          <div class="module-card" id="mod-reboot"><div class="module-card-top"><div class="module-icon">🔄</div><div></div></div><div class="module-name">Reboot</div><div class="module-desc">Soft-reboot the ESP32. All active modules will stop.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div><button onclick="webuiSend('reboot')" style="margin-top:4px;width:100%;background:var(--bg2);border:1px solid rgba(255,123,114,.3);color:#ff7b72;font-family:var(--ff-mono);font-size:11px;padding:7px;border-radius:4px;cursor:pointer">↺ Reboot Device</button></div>
+          <div class="module-card" id="mod-clear-log"><div class="module-card-top"><div class="module-icon">🧹</div><div></div></div><div class="module-name">Clear Log</div><div class="module-desc">Clear the serial console output in this browser session.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div><button onclick="clearConsole()" style="margin-top:4px;width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--fg2);font-family:var(--ff-mono);font-size:11px;padding:7px;border-radius:4px;cursor:pointer;transition:border-color .12s,color .12s" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg2)'">🧹 Clear</button></div>
+          <div class="module-card" id="mod-send-cmd"><div class="module-card-top"><div class="module-icon">⌨️</div><div></div></div><div class="module-name">Custom Command</div><div class="module-desc">Send any raw command string directly to the ESP32 serial port.</div><div class="module-status"><div class="module-status-dot"></div><div class="module-status-text">IDLE</div></div><div style="display:flex;gap:6px;margin-top:4px"><input id="custom-cmd-input" placeholder="command…" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:6px 8px;font-family:var(--ff-mono);font-size:11px;color:var(--fg);outline:none" onkeydown="if(event.key==='Enter'){webuiSend(document.getElementById('custom-cmd-input').value);document.getElementById('custom-cmd-input').value=''}"><button onclick="webuiSend(document.getElementById('custom-cmd-input').value);document.getElementById('custom-cmd-input').value=''" style="background:var(--green);border:none;color:#0a0a0a;font-family:var(--ff-mono);font-size:11px;padding:6px 10px;border-radius:4px;cursor:pointer;font-weight:600">↵</button></div></div>
+        </div>
+      </div>
+
+      <!-- Serial Console -->
+      <div class="module-category" id="cat-console">
+        <div class="module-category-title">Serial Terminal</div>
+        <div class="module-category-sub">Raw serial I/O with your connected ESP32.</div>
+        <div class="console-panel">
+          <div class="console-topbar">
+            <div class="db-dot r" style="width:10px;height:10px;border-radius:50%;background:#ff5f57"></div>
+            <div class="db-dot y" style="width:10px;height:10px;border-radius:50%;background:#febc2e"></div>
+            <div class="db-dot g" style="width:10px;height:10px;border-radius:50%;background:#28c840"></div>
+            <span class="console-title" style="margin-left:6px">phantom32 — serial console</span>
+            <button class="console-clear-btn" onclick="clearConsole()">CLEAR</button>
+          </div>
+          <div class="console-output" id="console-output"><span class="t-dim">Phantom32 Serial Console — connect your ESP32 to begin.
 
 </span></div>
-        <div class="terminal-input-row">
-          <span class="terminal-prompt">❯</span>
-          <input type="text" class="terminal-input" id="terminal-input" placeholder="type a command and press Enter…" disabled autocomplete="off" spellcheck="false">
-          <button class="terminal-send-btn" id="terminal-send-btn" disabled>SEND ↵</button>
+          <div class="console-input-row">
+            <span class="console-prompt">❯</span>
+            <input type="text" class="console-input" id="console-input" placeholder="type a command and press Enter…" disabled autocomplete="off" spellcheck="false">
+            <button class="console-send-btn" id="console-send-btn" disabled>SEND ↵</button>
+          </div>
         </div>
       </div>
 
-      <!-- Sidebar -->
-      <div class="webui-sidebar">
-        <button class="webui-connect-btn connect" id="webui-connect-btn">⚡ Connect to ESP32</button>
+    </div><!-- /main -->
+  </div><!-- /body -->
+</div>
 
-        <div class="webui-info-box">
-          <div class="webui-info-title">// CONNECTION</div>
-          <div class="webui-info-row"><span>Status</span><span class="green" id="webui-status-text">Disconnected</span></div>
-          <div class="webui-info-row"><span>Baud</span><span id="webui-baud">115200</span></div>
-          <div class="webui-info-row"><span>Mode</span><span id="webui-mode">—</span></div>
-          <div class="webui-info-row"><span>Bytes Rx</span><span id="webui-rx">0</span></div>
-          <div class="webui-info-row"><span>Bytes Tx</span><span id="webui-tx">0</span></div>
-        </div>
-
-        <div class="webui-quickcmds">
-          <div class="webui-quickcmds-title">// QUICK COMMANDS</div>
-          <button class="quickcmd-btn" disabled data-cmd="help">help</button>
-          <button class="quickcmd-btn" disabled data-cmd="scan wifi">scan wifi</button>
-          <button class="quickcmd-btn" disabled data-cmd="scan ble">scan ble</button>
-          <button class="quickcmd-btn" disabled data-cmd="deauth start">deauth start</button>
-          <button class="quickcmd-btn" disabled data-cmd="deauth stop">deauth stop</button>
-          <button class="quickcmd-btn" disabled data-cmd="beacon spam start">beacon spam start</button>
-          <button class="quickcmd-btn" disabled data-cmd="beacon spam stop">beacon spam stop</button>
-          <button class="quickcmd-btn" disabled data-cmd="status">status</button>
-          <button class="quickcmd-btn" disabled data-cmd="reboot">reboot</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- ── How it works ───────────────────────────────────────────────────── -->
-<section id="how">
-  <div class="section">
-    <div class="section-label">Setup Guide</div>
-    <h2 class="section-title">Three steps to get started</h2>
-    <div class="how-grid">
-      <div class="how-step">
-        <div class="how-num">// STEP 01</div>
-        <div class="how-title">Flash from Chrome or Edge</div>
-        <div class="how-desc">Connect your ESP32 via USB. Find your board in the list above, click <strong>⚡ Flash</strong>, and approve the serial port picker. Takes 20–40 seconds.</div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">// STEP 02</div>
-        <div class="how-title">Connect to Phantom32 WiFi</div>
-        <div class="how-desc">Press RST or replug after flashing. Your ESP32 creates a WiFi access point. Connect any device — phone, laptop, tablet — to it.</div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">// STEP 03</div>
-        <div class="how-title">Open the web dashboard</div>
-        <div class="how-desc">In any browser on the connected device, open <span class="how-code">192.168.4.1</span>. The full Phantom32 control panel is there, running locally on your hardware.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- ── About ─────────────────────────────────────────────────────────── -->
-<section id="about">
-  <div class="section">
+<!-- ════════════════════════════════════════════════════════════════════
+     PAGE: ABOUT
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div class="container section-pad">
     <div class="section-label">About</div>
     <h2 class="section-title">Built by Mehaan Minocha</h2>
     <p class="section-sub">Independent security researcher and hardware hacker. Phantom32 started as a personal toolkit for WiFi and BLE research, and grew into the most feature-rich open-source ESP32 security firmware available.</p>
@@ -1353,40 +724,52 @@ Requires Chrome or Edge with Web Serial support.
       <a class="btn-secondary" href="https://github.com/MehaanM" target="_blank" rel="noopener">GitHub ↗</a>
       <a class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">Operation Phantom32 ↗</a>
     </div>
-    <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
-      <div class="how-step">
-        <div class="how-num">// MISSION</div>
-        <div class="how-title">Open &amp; Accessible</div>
-        <div class="how-desc">Every module is open-source. No paywalls, no subscriptions. If you have an ESP32 board, you have a full wireless security toolkit.</div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">// PHILOSOPHY</div>
-        <div class="how-title">On-Device First</div>
-        <div class="how-desc">The web UI, all modules, and all data stay on your hardware. Nothing phones home. The ESP32 is the server, the client, and the tool.</div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">// COVERAGE</div>
-        <div class="how-title">More Than Any Other</div>
-        <div class="how-desc">4,000+ attack and analysis modules across 5 chip families, covering 802.11a/b/g/n/ac/ax, BLE 5.x, WPA3/SAE, and raw frame injection.</div>
-      </div>
+    <div class="about-grid">
+      <div class="about-card"><div class="about-card-label">// MISSION</div><div class="about-card-title">Open &amp; Accessible</div><div class="about-card-desc">Every module is open-source. No paywalls, no subscriptions. If you have an ESP32 board, you have a full wireless security toolkit.</div></div>
+      <div class="about-card"><div class="about-card-label">// PHILOSOPHY</div><div class="about-card-title">On-Device First</div><div class="about-card-desc">The web UI, all modules, and all data stay on your hardware. Nothing phones home. The ESP32 is the server, the client, and the tool.</div></div>
+      <div class="about-card"><div class="about-card-label">// COVERAGE</div><div class="about-card-title">More Than Any Other</div><div class="about-card-desc">4,000+ attack and analysis modules across 5 chip families, covering 802.11a/b/g/n/ac/ax, BLE 5.x, WPA3/SAE, and raw frame injection.</div></div>
     </div>
   </div>
-</section>
-
-<hr class="divider">
-
-<!-- ── Footer ──────────────────────────────────────────────────────── -->
-<footer class="footer">
-  <div class="footer-inner">
-    <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.4.0</div>
-    <ul class="footer-links">
-      <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
-      <li><a href="https://github.com/MehaanM/Operation-Phantom32/releases" target="_blank" rel="noopener">Releases ↗</a></li>
-    </ul>
-  </div>
-</footer>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.4.0</div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
+      </ul>
+    </div>
+  </footer>
+</div>
 
 <script>
+/* ── Page Router ────────────────────────────────────────────────────── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  // update nav active state
+  document.querySelectorAll('.nav-links a[id^="nav-"]').forEach(a => a.classList.remove('active'));
+  const navA = document.getElementById('nav-' + id);
+  if (navA) navA.classList.add('active');
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+}
+// initial load
+(function() {
+  const h = location.hash.slice(1) || 'home';
+  showPage(h);
+})();
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1) || 'home'));
+
+/* ── Category switcher (WebUI sidebar) ─────────────────────────────── */
+function switchCat(btn, catId) {
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.module-category').forEach(c => c.classList.remove('active'));
+  const cat = document.getElementById('cat-' + catId);
+  if (cat) cat.classList.add('active');
+}
+
+/* ── Board data & esp-web-tools ──────────────────────────────────────── */
 const BASE = new URL('firmware/', location.href).href;
 
 const BOARDS = [
@@ -3021,148 +2404,6 @@ document.querySelectorAll('esp-web-install-button').forEach(el => {
   });
 });
 
-/* ── Web Serial Terminal ─────────────────────────────────────────────────── */
-(function() {
-  const connectBtn   = document.getElementById('webui-connect-btn');
-  const termOutput   = document.getElementById('terminal-output');
-  const termInput    = document.getElementById('terminal-input');
-  const termSendBtn  = document.getElementById('terminal-send-btn');
-  const statusPill   = document.getElementById('terminal-status-pill');
-  const statusText   = document.getElementById('webui-status-text');
-  const webUiMode    = document.getElementById('webui-mode');
-  const rxCount      = document.getElementById('webui-rx');
-  const txCount      = document.getElementById('webui-tx');
-  const noSerialDiv  = document.getElementById('webui-no-serial');
-  const webUiMain    = document.getElementById('webui-main');
-
-  // Check Web Serial support
-  if (!('serial' in navigator)) {
-    noSerialDiv.style.display = 'block';
-    webUiMain.style.display = 'none';
-    return;
-  }
-
-  let port = null, reader = null, writer = null;
-  let rxBytes = 0, txBytes = 0;
-  let connected = false;
-  const decoder = new TextDecoder();
-  const encoder = new TextEncoder();
-  let lineBuffer = '';
-
-  function appendLine(html) {
-    termOutput.innerHTML += html;
-    termOutput.scrollTop = termOutput.scrollHeight;
-  }
-
-  function termLog(text, cls) {
-    const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    appendLine(cls ? `<span class="${cls}">${escaped}</span>` : escaped);
-  }
-
-  function setConnected(state) {
-    connected = state;
-    termInput.disabled = !state;
-    termSendBtn.disabled = !state;
-    document.querySelectorAll('.quickcmd-btn').forEach(b => b.disabled = !state);
-    statusPill.textContent = state ? '● CONNECTED' : '● DISCONNECTED';
-    statusPill.className   = 'terminal-status ' + (state ? 'connected' : 'disconnected');
-    statusText.textContent = state ? 'Connected' : 'Disconnected';
-    statusText.style.color = state ? 'var(--green)' : 'var(--fg3)';
-    webUiMode.textContent  = state ? 'Serial' : '—';
-    connectBtn.textContent = state ? '✕ Disconnect' : '⚡ Connect to ESP32';
-    connectBtn.className   = 'webui-connect-btn ' + (state ? 'disconnect' : 'connect');
-  }
-
-  async function readLoop() {
-    try {
-      while (port && port.readable) {
-        reader = port.readable.getReader();
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            rxBytes += value.length;
-            rxCount.textContent = rxBytes;
-            lineBuffer += decoder.decode(value, { stream: true });
-            const lines = lineBuffer.split('\n');
-            lineBuffer = lines.pop();
-            lines.forEach(ln => termLog(ln + '\n'));
-          }
-        } finally {
-          reader.releaseLock();
-          reader = null;
-        }
-      }
-    } catch(e) {
-      if (connected) {
-        termLog('\n[serial error: ' + e.message + ']\n', 't-red');
-        await doDisconnect();
-      }
-    }
-  }
-
-  async function doConnect() {
-    try {
-      port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 115200 });
-      setConnected(true);
-      termLog('\n[connected at 115200 baud]\n', 't-green');
-      termInput.focus();
-      readLoop();
-    } catch(e) {
-      if (e.name !== 'NotFoundError') {
-        termLog('[connection failed: ' + e.message + ']\n', 't-red');
-      }
-      port = null;
-    }
-  }
-
-  async function doDisconnect() {
-    if (reader) { try { await reader.cancel(); } catch(_){} reader = null; }
-    if (writer) { try { writer.releaseLock(); } catch(_){} writer = null; }
-    if (port)   { try { await port.close(); }  catch(_){} port = null; }
-    setConnected(false);
-    termLog('[disconnected]\n', 't-dim');
-  }
-
-  async function sendCmd(cmd) {
-    if (!connected || !port || !port.writable) return;
-    try {
-      const wr = port.writable.getWriter();
-      const data = encoder.encode(cmd + '\n');
-      await wr.write(data);
-      wr.releaseLock();
-      txBytes += data.length;
-      txCount.textContent = txBytes;
-      termLog('❯ ' + cmd + '\n', 't-green');
-    } catch(e) {
-      termLog('[send error: ' + e.message + ']\n', 't-red');
-    }
-  }
-
-  connectBtn.addEventListener('click', () => connected ? doDisconnect() : doConnect());
-
-  termInput.addEventListener('keydown', async e => {
-    if (e.key === 'Enter') {
-      const cmd = termInput.value.trim();
-      if (cmd) { await sendCmd(cmd); termInput.value = ''; }
-    }
-  });
-
-  termSendBtn.addEventListener('click', async () => {
-    const cmd = termInput.value.trim();
-    if (cmd) { await sendCmd(cmd); termInput.value = ''; }
-  });
-
-  document.querySelectorAll('.quickcmd-btn').forEach(btn => {
-    btn.addEventListener('click', () => sendCmd(btn.dataset.cmd));
-  });
-
-  navigator.serial.addEventListener('disconnect', () => {
-    if (connected) { termLog('[device disconnected]\n', 't-yellow'); doDisconnect(); }
-  });
-})();
-
 /* ── Stat counter animation ─────────────────────────────────────────────── */
 document.querySelectorAll('.hero-stat-num').forEach(el => {
   const raw = el.textContent.trim();
@@ -3179,6 +2420,187 @@ document.querySelectorAll('.hero-stat-num').forEach(el => {
   };
   setTimeout(tick, 400);
 });
+
+/* ── Stat counter animation ─────────────────────────────────────────── */
+document.querySelectorAll('.hero-stat-num').forEach(el => {
+  const raw = el.textContent.trim();
+  const suffix = raw.replace(/[\d,]/g, '');
+  const target = parseInt(raw.replace(/,/g, ''), 10);
+  if (isNaN(target) || target === 0) return;
+  let frame = 0;
+  const frames = 40;
+  const tick = () => {
+    frame++;
+    const val = Math.round(target * Math.min(frame / frames, 1));
+    el.textContent = val >= 1000 ? val.toLocaleString() + suffix : val + suffix;
+    if (frame < frames) requestAnimationFrame(tick);
+  };
+  setTimeout(tick, 400);
+});
+
+/* ── Web Serial ──────────────────────────────────────────────────────── */
+(function() {
+  const connectBtn  = document.getElementById('webui-connect-btn');
+  const statusPill  = document.getElementById('webui-status-pill');
+  const rxEl        = document.getElementById('webui-rx');
+  const txEl        = document.getElementById('webui-tx');
+  const consoleOut  = document.getElementById('console-output');
+  const consoleIn   = document.getElementById('console-input');
+  const consoleSend = document.getElementById('console-send-btn');
+  const noSerialBanner = document.getElementById('webui-no-serial-banner');
+
+  if (!('serial' in navigator)) {
+    if (noSerialBanner) noSerialBanner.style.display = 'block';
+    if (connectBtn) connectBtn.disabled = true;
+    return;
+  }
+
+  let port = null, reader = null, writer = null;
+  let rxBytes = 0, txBytes = 0;
+  let connected = false;
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let lineBuffer = '';
+
+  function consoleAppend(html) {
+    if (!consoleOut) return;
+    consoleOut.innerHTML += html;
+    consoleOut.scrollTop = consoleOut.scrollHeight;
+  }
+
+  function consoleLog(text, cls) {
+    const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    consoleAppend(cls ? `<span class="${cls}">${escaped}</span>` : escaped);
+  }
+
+  function setConnected(state) {
+    connected = state;
+    if (consoleIn) consoleIn.disabled = !state;
+    if (consoleSend) consoleSend.disabled = !state;
+    if (statusPill) {
+      statusPill.textContent = state ? '● CONNECTED' : '● DISCONNECTED';
+      statusPill.className = 'webui-status-pill' + (state ? ' on' : '');
+    }
+    if (connectBtn) {
+      connectBtn.textContent = state ? '✕ Disconnect' : '⚡ Connect to ESP32';
+      connectBtn.className = 'webui-connect-btn ' + (state ? 'disconnect' : 'connect');
+    }
+  }
+
+  window.webuiSend = async function(cmd) {
+    if (!cmd || !cmd.trim()) return;
+    cmd = cmd.trim();
+    if (!connected || !port || !port.writable) {
+      consoleLog('[not connected — click Connect first]\n', 't-red');
+      // auto-switch to console tab
+      const consoleBtn = document.querySelector('.sidebar-item[data-cat="console"]');
+      if (consoleBtn) switchCat(consoleBtn, 'console');
+      return;
+    }
+    try {
+      const wr = port.writable.getWriter();
+      const data = encoder.encode(cmd + '\n');
+      await wr.write(data);
+      wr.releaseLock();
+      txBytes += data.length;
+      if (txEl) txEl.textContent = txBytes;
+      consoleLog('❯ ' + cmd + '\n', 't-green');
+    } catch(e) {
+      consoleLog('[send error: ' + e.message + ']\n', 't-red');
+    }
+  };
+
+  window.clearConsole = function() {
+    if (consoleOut) consoleOut.innerHTML = '';
+  };
+
+  window.toggleModule = function(checkbox, onCmd, offCmd) {
+    const card = checkbox.closest('.module-card');
+    const dot  = card ? card.querySelector('.module-status-dot') : null;
+    const txt  = card ? card.querySelector('.module-status-text') : null;
+    if (checkbox.checked) {
+      webuiSend(onCmd);
+      if (card) card.classList.add('active-module');
+      if (txt) txt.textContent = 'ACTIVE';
+    } else {
+      webuiSend(offCmd);
+      if (card) card.classList.remove('active-module');
+      if (txt) txt.textContent = 'IDLE';
+    }
+  };
+
+  async function readLoop() {
+    try {
+      while (port && port.readable) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            rxBytes += value.length;
+            if (rxEl) rxEl.textContent = rxBytes;
+            lineBuffer += decoder.decode(value, { stream: true });
+            const lines = lineBuffer.split('\n');
+            lineBuffer = lines.pop();
+            lines.forEach(ln => consoleLog(ln + '\n'));
+          }
+        } finally {
+          reader.releaseLock();
+          reader = null;
+        }
+      }
+    } catch(e) {
+      if (connected) {
+        consoleLog('\n[serial error: ' + e.message + ']\n', 't-red');
+        await doDisconnect();
+      }
+    }
+  }
+
+  async function doConnect() {
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      setConnected(true);
+      consoleLog('\n[connected at 115200 baud]\n', 't-green');
+      if (consoleIn) consoleIn.focus();
+      readLoop();
+    } catch(e) {
+      if (e.name !== 'NotFoundError') {
+        consoleLog('[connection failed: ' + e.message + ']\n', 't-red');
+      }
+      port = null;
+    }
+  }
+
+  async function doDisconnect() {
+    if (reader) { try { await reader.cancel(); } catch(_){} reader = null; }
+    if (port) { try { await port.close(); } catch(_){} port = null; }
+    setConnected(false);
+    consoleLog('[disconnected]\n', 't-dim');
+  }
+
+  if (connectBtn) connectBtn.addEventListener('click', () => connected ? doDisconnect() : doConnect());
+
+  if (consoleIn) {
+    consoleIn.addEventListener('keydown', async e => {
+      if (e.key === 'Enter') {
+        const cmd = consoleIn.value.trim();
+        if (cmd) { await webuiSend(cmd); consoleIn.value = ''; }
+      }
+    });
+  }
+  if (consoleSend) {
+    consoleSend.addEventListener('click', async () => {
+      const cmd = consoleIn ? consoleIn.value.trim() : '';
+      if (cmd) { await webuiSend(cmd); consoleIn.value = ''; }
+    });
+  }
+
+  navigator.serial.addEventListener('disconnect', () => {
+    if (connected) { consoleLog('[device disconnected]\n', 't-yellow'); doDisconnect(); }
+  });
+})();
 </script>
 </body>
 </html>

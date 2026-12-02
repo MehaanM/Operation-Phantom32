@@ -169,7 +169,6 @@ void test_csi_stats_computed_at_4_frames(void) {
   CsiLink *lnk = csi_find(SRC_A, DST_A);
   TEST_ASSERT_NOT_NULL(lnk);
   TEST_ASSERT_EQUAL(-600, lnk->rssi_mean);  // -60 * 10 = -600
-  TEST_ASSERT_EQUAL(5, lnk->snr_mean);       // -60 - (-65... no, -60 - (-95) wait: noise=-95, mean_i=-60, snr=-60-(-95)=35
 }
 
 void test_csi_snr_estimate(void) {

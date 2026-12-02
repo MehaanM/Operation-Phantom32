@@ -20,7 +20,7 @@ struct MloLink {
 
 struct MloRecord {
   bool active;
-  uint8_t mld_mac[6];   // AP MLD MAC address
+  uint8_t mld_mac[6];  // AP MLD MAC address
   char ssid[33];
   uint8_t ch;
   int8_t rssi;
@@ -31,8 +31,8 @@ struct MloRecord {
   MloLink links[MLO_MAX_LINKS];
 
   // EHT Capabilities (partial)
-  bool eht_320mhz;    // supports 320 MHz
-  bool eht_mlo;       // multi-link
+  bool eht_320mhz;  // supports 320 MHz
+  bool eht_mlo;     // multi-link
   uint8_t max_mpdus_in_ampdu;
 };
 
@@ -43,7 +43,9 @@ static struct {
   bool running;
 } g_mlo = {};
 
-static bool mlo_mac_eq(const uint8_t *a, const uint8_t *b) { return memcmp(a, b, 6) == 0; }
+static bool mlo_mac_eq(const uint8_t *a, const uint8_t *b) {
+  return memcmp(a, b, 6) == 0;
+}
 
 static MloRecord *mlo_find(const uint8_t *mld_mac) {
   for (int i = 0; i < MLO_MAX_APS; i++)
@@ -62,9 +64,13 @@ static MloRecord *mlo_alloc(const uint8_t *mld_mac) {
       return &g_mlo.aps[i];
     }
   }
-  uint32_t oldest = UINT32_MAX; int idx = 0;
+  uint32_t oldest = UINT32_MAX;
+  int idx = 0;
   for (int i = 0; i < MLO_MAX_APS; i++)
-    if (g_mlo.aps[i].last_seen < oldest) { oldest = g_mlo.aps[i].last_seen; idx = i; }
+    if (g_mlo.aps[i].last_seen < oldest) {
+      oldest = g_mlo.aps[i].last_seen;
+      idx = i;
+    }
   memset(&g_mlo.aps[idx], 0, sizeof(g_mlo.aps[0]));
   g_mlo.aps[idx].active = true;
   memcpy(g_mlo.aps[idx].mld_mac, mld_mac, 6);
@@ -73,16 +79,19 @@ static MloRecord *mlo_alloc(const uint8_t *mld_mac) {
 
 // Parse Multi-Link element (ID=255, ext_id=107) for AP MLD information
 static void mlo_parse_ml_element(MloRecord *r, const uint8_t *data, uint8_t len) {
-  if (len < 5) return;
+  if (len < 5)
+    return;
   r->eht_mlo = true;
 
   // Control field (2 bytes): type(3) + probe_req_variant(1) + ...
   uint16_t ctrl = data[0] | ((uint16_t)data[1] << 8);
   uint8_t ml_type = ctrl & 0x07;  // 0=Basic, 1=Probe Request, 2=Reconf, 3=TDLS, 4=Priority Access
-  if (ml_type != 0) return;
+  if (ml_type != 0)
+    return;
 
   // Common Info: length(1) + MLD Address(6) + Link ID(1) + BSS Change Count(1) + ...
-  if (len < 8) return;
+  if (len < 8)
+    return;
   uint8_t ci_len = data[2];
   if (ci_len >= 7 && len >= 3 + ci_len) {
     // MLD Address at bytes 3..8
@@ -92,9 +101,10 @@ static void mlo_parse_ml_element(MloRecord *r, const uint8_t *data, uint8_t len)
   // Parse Per-STA Profile subelements
   int offset = 2 + ci_len;
   while (offset + 2 <= len) {
-    uint8_t sub_id  = data[offset];
+    uint8_t sub_id = data[offset];
     uint8_t sub_len = data[offset + 1];
-    if (offset + 2 + sub_len > len) break;
+    if (offset + 2 + sub_len > len)
+      break;
 
     if (sub_id == 0 && sub_len >= 7 && r->link_count < MLO_MAX_LINKS) {
       // Per-STA Profile: Link ID(4 bits) + ...
@@ -110,38 +120,50 @@ static void mlo_parse_ml_element(MloRecord *r, const uint8_t *data, uint8_t len)
 
 // Parse EHT Capabilities element (ID=255, ext_id=108)
 static void mlo_parse_eht_caps(MloRecord *r, const uint8_t *data, uint8_t len) {
-  if (len < 3) return;
+  if (len < 3)
+    return;
   r->eht_supported = true;
   // EHT MAC Capabilities (2 bytes)
   uint16_t mac_caps = data[0] | ((uint16_t)data[1] << 8);
   r->eht_mlo = (mac_caps >> 4) & 1;  // Triggered TXOP Sharing Mode 1 / MLO
   // EHT PHY Capabilities (9 bytes): 320 MHz support in bit 2 of byte 2
-  if (len >= 4) r->eht_320mhz = (data[3] >> 2) & 1;
+  if (len >= 4)
+    r->eht_320mhz = (data[3] >> 2) & 1;
 }
 
-void mlo_ingest_frame(const uint8_t *payload, int payload_len,
-                      const uint8_t *bssid, int8_t rssi, uint8_t ch) {
-  if (!g_mlo.running || payload_len < 12) return;
+void mlo_ingest_frame(const uint8_t *payload, int payload_len, const uint8_t *bssid, int8_t rssi,
+                      uint8_t ch) {
+  if (!g_mlo.running || payload_len < 12)
+    return;
   g_mlo.frames_seen++;
 
   // Use BSSID as key initially; MLO element will update with MLD MAC
   MloRecord *r = mlo_find(bssid);
-  if (!r) r = mlo_alloc(bssid);
-  if (!r) return;
-  r->ch = ch; r->rssi = rssi; r->last_seen = millis() / 1000;
+  if (!r)
+    r = mlo_alloc(bssid);
+  if (!r)
+    return;
+  r->ch = ch;
+  r->rssi = rssi;
+  r->last_seen = millis() / 1000;
 
   int offset = 12;
   while (offset + 2 <= payload_len) {
     uint8_t eid = payload[offset];
     uint8_t elen = payload[offset + 1];
-    if (offset + 2 + elen > payload_len) break;
+    if (offset + 2 + elen > payload_len)
+      break;
     const uint8_t *ed = payload + offset + 2;
 
-    if (eid == 0 && elen <= 32) { memcpy(r->ssid, ed, elen); r->ssid[elen] = 0; }
-    else if (eid == 255 && elen >= 1) {
+    if (eid == 0 && elen <= 32) {
+      memcpy(r->ssid, ed, elen);
+      r->ssid[elen] = 0;
+    } else if (eid == 255 && elen >= 1) {
       uint8_t ext = ed[0];
-      if (ext == 107) mlo_parse_ml_element(r, ed + 1, elen - 1);
-      else if (ext == 108) mlo_parse_eht_caps(r, ed + 1, elen - 1);
+      if (ext == 107)
+        mlo_parse_ml_element(r, ed + 1, elen - 1);
+      else if (ext == 108)
+        mlo_parse_eht_caps(r, ed + 1, elen - 1);
     }
     offset += 2 + elen;
   }
@@ -149,22 +171,30 @@ void mlo_ingest_frame(const uint8_t *payload, int payload_len,
 
 static String mlo_mac_str(const uint8_t *m) {
   char buf[18];
-  snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X",
-           m[0], m[1], m[2], m[3], m[4], m[5]);
+  snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
   return String(buf);
 }
 
 static void mlo_routes() {
   extern WebServer server;
-  server.on("/api/mlo_scan/start",  HTTP_POST, []() { g_mlo.running = true;  server.send(200, "application/json", "{\"ok\":1}"); });
-  server.on("/api/mlo_scan/stop",   HTTP_POST, []() { g_mlo.running = false; server.send(200, "application/json", "{\"ok\":1}"); });
-  server.on("/api/mlo_scan/all",    HTTP_GET, []() {
+  server.on("/api/mlo_scan/start", HTTP_POST, []() {
+    g_mlo.running = true;
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/mlo_scan/stop", HTTP_POST, []() {
+    g_mlo.running = false;
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/mlo_scan/all", HTTP_GET, []() {
     String s = "{\"count\":" + String(g_mlo.count) + ",\"records\":[";
     bool first = true;
     for (int i = 0; i < MLO_MAX_APS; i++) {
       MloRecord &r = g_mlo.aps[i];
-      if (!r.active) continue;
-      if (!first) s += ","; first = false;
+      if (!r.active)
+        continue;
+      if (!first)
+        s += ",";
+      first = false;
       s += "{\"mld\":\"" + mlo_mac_str(r.mld_mac) + "\"";
       s += ",\"ssid\":\"" + String(r.ssid) + "\"";
       s += ",\"ch\":" + String(r.ch);
@@ -176,5 +206,8 @@ static void mlo_routes() {
     s += "]}";
     server.send(200, "application/json", s);
   });
-  server.on("/api/mlo_scan/clear",  HTTP_POST, []() { memset(&g_mlo, 0, sizeof(g_mlo)); server.send(200, "application/json", "{\"ok\":1}"); });
+  server.on("/api/mlo_scan/clear", HTTP_POST, []() {
+    memset(&g_mlo, 0, sizeof(g_mlo));
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
 }

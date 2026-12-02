@@ -55,10 +55,11 @@ static MfpApRecord *mfpa_alloc(const uint8_t *bssid) {
 
 // Parse RSN element (EID=48) for MFPC/MFPR bits
 static void mfpa_parse_rsn(MfpApRecord *r, const uint8_t *data, uint8_t len) {
-  // RSN: version(2) + group_cipher(4) + pairwise_count(2) + ... + rsn_caps(2)
+  // RSN layout: version(2) group_cipher(4) pairwise_count(2) pairwise_list(n*4) ...
   if (len < 10) return;
-  uint16_t pairwise_count = data[4] | ((uint16_t)data[5] << 8);
-  uint16_t akm_count_offset = 6 + pairwise_count * 4;
+  // pairwise_count is at offset 6 (after version + group cipher)
+  uint16_t pairwise_count = data[6] | ((uint16_t)data[7] << 8);
+  uint16_t akm_count_offset = 8 + pairwise_count * 4;
   if (akm_count_offset + 2 > len) return;
   uint16_t akm_count = data[akm_count_offset] | ((uint16_t)data[akm_count_offset + 1] << 8);
   uint16_t caps_offset = akm_count_offset + 2 + akm_count * 4;

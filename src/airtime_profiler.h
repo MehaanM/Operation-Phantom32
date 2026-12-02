@@ -13,7 +13,7 @@ struct AptClient {
   uint8_t mac[6];
   uint8_t last_ch;
   uint32_t frames_rx;
-  uint32_t frames_tx;      // from AP to this client
+  uint32_t frames_tx;  // from AP to this client
   uint64_t bytes_rx;
   uint64_t bytes_tx;
   uint32_t airtime_rx_us;  // estimated µs on-air (receive direction)
@@ -32,7 +32,9 @@ static struct {
   bool running;
 } g_apt = {};
 
-static bool apt_mac_eq(const uint8_t *a, const uint8_t *b) { return memcmp(a, b, 6) == 0; }
+static bool apt_mac_eq(const uint8_t *a, const uint8_t *b) {
+  return memcmp(a, b, 6) == 0;
+}
 
 static AptClient *apt_find(const uint8_t *mac) {
   for (int i = 0; i < AP_MAX_CLIENTS; i++)
@@ -52,9 +54,13 @@ static AptClient *apt_alloc(const uint8_t *mac) {
     }
   }
   // Evict client with least recent activity
-  uint32_t oldest = UINT32_MAX; int idx = 0;
+  uint32_t oldest = UINT32_MAX;
+  int idx = 0;
   for (int i = 0; i < AP_MAX_CLIENTS; i++)
-    if (g_apt.clients[i].last_seen < oldest) { oldest = g_apt.clients[i].last_seen; idx = i; }
+    if (g_apt.clients[i].last_seen < oldest) {
+      oldest = g_apt.clients[i].last_seen;
+      idx = i;
+    }
   memset(&g_apt.clients[idx], 0, sizeof(g_apt.clients[0]));
   g_apt.clients[idx].active = true;
   memcpy(g_apt.clients[idx].mac, mac, 6);
@@ -71,12 +77,14 @@ static uint32_t apt_estimate_airtime_us(uint32_t bytes, uint8_t rate_tier) {
   return header_us[rate_tier < 4 ? rate_tier : 0] + (bytes * 8) / r;
 }
 
-void apt_ingest(const uint8_t *src_mac, const uint8_t *dst_mac,
-                uint32_t frame_len, uint8_t ch, int8_t rssi,
-                bool is_data, uint8_t rate_tier) {
-  if (!g_apt.running) return;
-  if (!is_data) return;
-  if (!src_mac || !dst_mac) return;
+void apt_ingest(const uint8_t *src_mac, const uint8_t *dst_mac, uint32_t frame_len, uint8_t ch,
+                int8_t rssi, bool is_data, uint8_t rate_tier) {
+  if (!g_apt.running)
+    return;
+  if (!is_data)
+    return;
+  if (!src_mac || !dst_mac)
+    return;
 
   g_apt.total_frames++;
   uint32_t at = apt_estimate_airtime_us(frame_len, rate_tier);
@@ -84,7 +92,8 @@ void apt_ingest(const uint8_t *src_mac, const uint8_t *dst_mac,
 
   // Track source (uplink from client)
   AptClient *src = apt_find(src_mac);
-  if (!src) src = apt_alloc(src_mac);
+  if (!src)
+    src = apt_alloc(src_mac);
   if (src) {
     src->frames_rx++;
     src->bytes_rx += frame_len;
@@ -92,14 +101,16 @@ void apt_ingest(const uint8_t *src_mac, const uint8_t *dst_mac,
     src->last_seen = millis() / 1000;
     src->last_rssi = rssi;
     src->last_ch = ch;
-    if (rate_tier > src->rate_tier) src->rate_tier = rate_tier;
+    if (rate_tier > src->rate_tier)
+      src->rate_tier = rate_tier;
   }
 
   // Track destination (downlink to client)
   static const uint8_t bc[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
   if (!apt_mac_eq(dst_mac, bc)) {
     AptClient *dst = apt_find(dst_mac);
-    if (!dst) dst = apt_alloc(dst_mac);
+    if (!dst)
+      dst = apt_alloc(dst_mac);
     if (dst) {
       dst->frames_tx++;
       dst->bytes_tx += frame_len;
@@ -114,25 +125,34 @@ static AptClient *apt_top_consumer() {
   AptClient *top = nullptr;
   uint64_t max_at = 0;
   for (int i = 0; i < AP_MAX_CLIENTS; i++) {
-    if (!g_apt.clients[i].active) continue;
+    if (!g_apt.clients[i].active)
+      continue;
     uint64_t at = g_apt.clients[i].airtime_rx_us + g_apt.clients[i].airtime_tx_us;
-    if (at > max_at) { max_at = at; top = &g_apt.clients[i]; }
+    if (at > max_at) {
+      max_at = at;
+      top = &g_apt.clients[i];
+    }
   }
   return top;
 }
 
 static String apt_mac_str(const uint8_t *m) {
   char buf[18];
-  snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X",
-           m[0], m[1], m[2], m[3], m[4], m[5]);
+  snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
   return String(buf);
 }
 
 static void apt_routes() {
   extern WebServer server;
-  server.on("/api/airtime/start",  HTTP_POST, []() { g_apt.running = true;  server.send(200, "application/json", "{\"ok\":1}"); });
-  server.on("/api/airtime/stop",   HTTP_POST, []() { g_apt.running = false; server.send(200, "application/json", "{\"ok\":1}"); });
-  server.on("/api/airtime/all",    HTTP_GET, []() {
+  server.on("/api/airtime/start", HTTP_POST, []() {
+    g_apt.running = true;
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/airtime/stop", HTTP_POST, []() {
+    g_apt.running = false;
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
+  server.on("/api/airtime/all", HTTP_GET, []() {
     String s = "{\"clients\":" + String(g_apt.count);
     s += ",\"total_frames\":" + String(g_apt.total_frames);
     s += ",\"total_airtime_us\":" + String((uint32_t)g_apt.total_airtime_us);
@@ -140,8 +160,11 @@ static void apt_routes() {
     bool first = true;
     for (int i = 0; i < AP_MAX_CLIENTS; i++) {
       AptClient &c = g_apt.clients[i];
-      if (!c.active) continue;
-      if (!first) s += ","; first = false;
+      if (!c.active)
+        continue;
+      if (!first)
+        s += ",";
+      first = false;
       s += "{\"mac\":\"" + apt_mac_str(c.mac) + "\"";
       s += ",\"rx_frames\":" + String(c.frames_rx);
       s += ",\"tx_frames\":" + String(c.frames_tx);
@@ -154,5 +177,8 @@ static void apt_routes() {
     s += "]}";
     server.send(200, "application/json", s);
   });
-  server.on("/api/airtime/clear",  HTTP_POST, []() { memset(&g_apt, 0, sizeof(g_apt)); server.send(200, "application/json", "{\"ok\":1}"); });
+  server.on("/api/airtime/clear", HTTP_POST, []() {
+    memset(&g_apt, 0, sizeof(g_apt));
+    server.send(200, "application/json", "{\"ok\":1}");
+  });
 }

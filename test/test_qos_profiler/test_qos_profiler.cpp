@@ -166,9 +166,9 @@ void test_qp_parses_edca_element(void) {
   QosApRecord *r = qp_find(bssid);
   TEST_ASSERT_NOT_NULL(r);
   TEST_ASSERT_TRUE(r->edca_valid);
-  TEST_ASSERT_EQUAL(3, r->acs[0].aifsn);   // BE
-  TEST_ASSERT_EQUAL(4, r->acs[0].ecw_min);
-  TEST_ASSERT_EQUAL(10, r->acs[0].ecw_max);
+  TEST_ASSERT_EQUAL(3, r->acs[0].aifsn);    // BE
+  TEST_ASSERT_EQUAL(10, r->acs[0].ecw_min); // lower nibble of 0x4A
+  TEST_ASSERT_EQUAL(4, r->acs[0].ecw_max);  // upper nibble of 0x4A
   TEST_ASSERT_EQUAL(7, r->acs[1].aifsn);   // BK
   TEST_ASSERT_EQUAL(2, r->acs[2].aifsn);   // VI
   TEST_ASSERT_EQUAL(0x5E, r->acs[2].txop);

@@ -615,9 +615,13 @@ a:hover { text-decoration: underline; }
     <h2 class="section-title">Flash your board</h2>
     <p class="section-sub">Requires Chrome or Edge. Connect your ESP32 via USB data cable before clicking Flash.</p>
 
-    <div class="notice-bar" style="margin-top:20px;margin-bottom:28px;">
+    <div class="notice-bar" style="margin-top:20px;margin-bottom:12px;">
       <span>⚠</span>
       <span>Requires <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>. Plug in your board first. For ESP32-S3/C3, use the UART port.</span>
+    </div>
+    <div class="notice-bar" style="margin-bottom:28px;border-color:rgba(255,123,114,.3);background:rgba(255,123,114,.06);">
+      <span style="color:#ff7b72;">⚡</span>
+      <span><strong style="color:#ff7b72;">If you see "Failed to initialize":</strong> your board must be in download mode. Hold the <strong>BOOT</strong> button, click Install, select the port, then release BOOT. For ESP32-S3 native USB: hold BOOT while plugging in the cable.</span>
     </div>
 
     <div class="board-filter-bar">

@@ -96,12 +96,30 @@ the tools themselves. For reasoning behind specific decisions, see
 | Stable version | **v3.5.0** |
 | Release date | 2026-12-03 |
 | Latest CI | [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml) |
-| Automated tests | **1461** (1461 passed, 0 failed — native + ASan) |
+| Automated tests | **1620** (1620 passed, 0 failed — native + ASan) |
 | Coverage enforcement | ≥ 85% line · ≥ 80% branch (src/ only) |
 | Board environments | **13** (CI-compiled on every push) |
 | Physical hardware tested | **ESP32-WROOM-32D** (boot, auth, NVS, AP — 2026-11-25) |
 | Development stage | v3.2 — reliability and release quality |
 | Known build failures | None on main |
+
+### Feature Maturity
+
+| Feature | Maturity | Tests | Hardware Verified |
+|---|---|---|---|
+| Authentication (session, lockout, PBKDF2) | Stable | 55+ unit tests | Yes (WROOM-32D) |
+| CSRF protection | Stable | 16 unit tests | Yes (WROOM-32D) |
+| Credential generation (random first-boot) | Stable | 13 unit tests | Yes (WROOM-32D) |
+| Input validation / sanitization | Stable | 30+ unit tests | Yes (WROOM-32D) |
+| Rate limiting (token bucket) | Stable | 20+ unit tests | Yes (WROOM-32D) |
+| Safety system (TX budget, autostop) | Stable | 25+ unit tests | Yes (WROOM-32D) |
+| WiFi deauth / beacon spam | Stable | Unit tests | Yes (WROOM-32D) |
+| BLE spam / chaos | Stable | Unit tests | Compile-only |
+| Recon (probe harvest, device tracker) | Stable | Unit tests | Yes (WROOM-32D) |
+| Tracker scanner / skimmer detector | Beta | Unit tests | Compile-only |
+| Hardware sniffers (I2C/SPI/UART) | Beta | Compile-only | Compile-only |
+| Analytics (PSRAM-only modules) | Beta | Compile-only | Compile-only |
+| OTA update | Not implemented | — | — |
 
 ---
 

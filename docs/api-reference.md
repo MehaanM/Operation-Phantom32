@@ -6,7 +6,11 @@ All endpoints except `/login` and `/api/iv/selftest` require authentication.
 Pass the session token as:
 - Cookie: `phantom32_token=<token>`
 - Header: `Authorization: Bearer <token>`
-- Query param: `?token=<token>`
+
+> **CSRF protection:** Credential-change endpoints (`/api/auth/change-password`,
+> `/api/auth/change-wifi-password`, `/api/auth/reset-creds`) require a valid CSRF
+> token. Obtain it from `GET /api/auth/status` (the `csrf_token` field) and send
+> it as `X-CSRF-Token: <token>` header or in the JSON body as `"csrf_token":"<token>"`.
 
 ---
 
@@ -53,7 +57,8 @@ Return authentication status for the current token.
   "authenticated": true,
   "session_age_s": 42,
   "ttl_s": 1758,
-  "remote_ip": "192.168.4.5"
+  "remote_ip": "192.168.4.5",
+  "csrf_token": "<64-char-hex>"
 }
 ```
 
@@ -61,17 +66,35 @@ Return authentication status for the current token.
 
 ### POST /api/auth/change-password
 
-Change the device password. Requires current session.
+Change the device password. Requires current session and CSRF token.
 
-**Request body** (form-encoded):
-```
-old_password=<current>&new_password=<new>
+**Request body** (JSON):
+```json
+{"old_password":"<current>","new_password":"<new>","csrf_token":"<token>"}
 ```
 
 **Response:**
 - `200 OK` — Password changed (JSON: `{"ok":true}`)
 - `400 Bad Request` — Validation failure (JSON: `{"error":"..."}`)
 - `401 Unauthorized` — Wrong current password
+- `403 Forbidden` — Invalid or missing CSRF token
+
+---
+
+### POST /api/auth/change-wifi-password
+
+Change the WiFi AP password. Requires current session and CSRF token.
+
+**Request body** (JSON):
+```json
+{"old_password":"<current>","new_password":"<new>","csrf_token":"<token>"}
+```
+
+**Response:**
+- `200 OK` — WiFi password changed (JSON: `{"ok":true}`)
+- `400 Bad Request` — Validation failure (JSON: `{"error":"..."}`)
+- `401 Unauthorized` — Wrong current password
+- `403 Forbidden` — Invalid or missing CSRF token
 
 ---
 

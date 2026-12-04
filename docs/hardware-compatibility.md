@@ -6,6 +6,25 @@ known limitations, and guidance for multi-protocol coexistence.
 
 ---
 
+## Validation Status
+
+| Board | CI Build | Physical Test | Stability Test |
+|---|---|---|---|
+| ESP32-WROOM-32D (`doom`) | Pass | Boot, auth, NVS, AP | Pending 24h |
+| ESP32-S3 (`doom_s3`, `doom_s3_devkit`) | Pass | Compile-only | — |
+| ESP32-S3 T-Display (`doom_tdisplay_s3`) | Pass | Compile-only | — |
+| ESP32-C3 (`doom_c3`) | Pass | Compile-only | — |
+| ESP32-WROVER (`doom_wrover`) | Pass | Compile-only | — |
+| NodeMCU (`doom_nodemcu`) | Pass | Compile-only | — |
+| M5Stack (`doom_m5stack`) | Pass | Compile-only | — |
+| M5Stack Core2 (`doom_m5core2`) | Pass | Compile-only | — |
+| M5Stack CoreS3 (`doom_m5cores3`) | Pass | Compile-only | — |
+| Heltec WiFi Kit 32 (`doom_heltec`) | Pass | Compile-only | — |
+| TTGO T-Call (`doom_tcall`) | Pass | Compile-only | — |
+| TTGO T1 (`doom_ttgo`) | Pass | Compile-only | — |
+
+---
+
 ## Board Variants
 
 ### ESP32-WROOM-32D (reference board)

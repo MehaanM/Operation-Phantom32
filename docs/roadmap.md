@@ -48,11 +48,11 @@ Focus: reproducible builds, dependency management, additional hardware validatio
 - [ ] Hardware validation: 20-consecutive-boot stability test
 - [ ] Hardware validation: reset/recovery test (20 cycles)
 - [ ] Hardware validation: 24-hour stability test with heap measurements
-- [ ] Architecture: data-flow diagram
+- [x] Architecture: data-flow diagram (`docs/architecture/data-flow.md`)
 - [x] Architecture: ADR-001 (platform choice rationale)
 - [x] Architecture: ADR-002 (authentication design)
 - [x] Architecture: ADR-003 (memory strategy)
-- [ ] Feature maturity classification table in README
+- [x] Feature maturity classification table in README
 
 ---
 
@@ -60,7 +60,7 @@ Focus: reproducible builds, dependency management, additional hardware validatio
 
 Focus: documentation completeness, contribution workflow.
 
-- [ ] API reference documentation (all endpoints, request/response schema)
+- [x] API reference documentation (`docs/api-reference.md`, updated with CSRF)
 - [ ] `CONTRIBUTING.md`: development setup from a clean machine
 - [ ] `CONTRIBUTING.md`: OS/toolchain compatibility matrix
 - [x] Automated formatting enforcement on PRs

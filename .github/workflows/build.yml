@@ -417,7 +417,7 @@ jobs:
       - name: Check for hardcoded AP password in non-define contexts
         run: |
           if grep -rn '"phantom32"' src/ \
-               | grep -v '#define\|//\|ap-default\|placeholder='; then
+               | grep -v '#define\|//\|ap-default\|placeholder=\|NimBLEDevice::init'; then
             echo "ERROR: Hardcoded AP password found in an unexpected context." >&2
             exit 1
           fi

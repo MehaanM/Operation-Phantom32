@@ -39,14 +39,17 @@ static void c3_034_stop() {
 static void c3_034_routes() {
   extern WebServer server;
   server.on("/api/icmpv6 flood/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("icmpv6 flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/icmpv6 flood/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("icmpv6 flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/icmpv6 flood/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_034_running ? 1 : 0) + ",\"count\":" +
                     String(c3_034_count) + ",\"errors\":" + String(c3_034_errors) + "}");

@@ -479,6 +479,7 @@ static void sf_routes() {
   extern WebServer server;
 
   server.on("/api/ssidfuzz/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -490,11 +491,13 @@ static void sf_routes() {
   });
 
   server.on("/api/ssidfuzz/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ssidfuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/ssidfuzz/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{";
     j += "\"running\":" + String(sf_running ? 1 : 0);
     j += ",\"sent\":" + String(sf_sent);
@@ -529,6 +532,7 @@ static void sf_routes() {
   });
 
   server.on("/api/ssidfuzz/modes", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     for (int i = 0; i < 9; i++) {
       if (i)

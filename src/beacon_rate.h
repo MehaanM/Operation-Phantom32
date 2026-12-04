@@ -197,6 +197,7 @@ inline void bcr_routes() {
             []() { server.send(200, "application/json", bcr_json_all()); });
 
   server.on("/api/bcr/anomalies", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     char mac[18];
     bool first = true;
@@ -220,6 +221,7 @@ inline void bcr_routes() {
   });
 
   server.on("/api/bcr/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_bcr, 0, sizeof(g_bcr));
     server.send(200, "application/json", "{\"ok\":true}");
   });

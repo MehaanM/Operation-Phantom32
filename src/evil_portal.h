@@ -56,6 +56,7 @@ static void ep_loop() {
 static void ep_routes() {
   extern WebServer server;
   server.on("/api/portal/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -66,15 +67,18 @@ static void ep_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/portal/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("portal");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/portal/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ep_running ? 1 : 0) + ",\"msg\":\"" +
                     String(ep_creds.length()) + " captured\"}");
   });
   server.on("/api/portal/creds", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{\"lines\":\"";
     j += ep_creds;
     j.replace("\n", "\\n");

@@ -39,14 +39,17 @@ static void dfr_stop() {
 static void dfr_routes() {
   extern WebServer server;
   server.on("/api/dot11r ft replay/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dot11r ft replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dot11r ft replay/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dot11r ft replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dot11r ft replay/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(dfr_running ? 1 : 0) + ",\"count\":" + String(dfr_count) +
                     ",\"errors\":" + String(dfr_errors) + "}");

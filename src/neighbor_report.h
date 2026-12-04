@@ -194,6 +194,7 @@ inline void nbr_routes() {
   server.on("/api/nbr/all", HTTP_GET,
             []() { server.send(200, "application/json", nbr_json_all()); });
   server.on("/api/nbr/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_nbr, 0, sizeof(g_nbr));
     server.send(200, "application/json", "{\"ok\":true}");
   });

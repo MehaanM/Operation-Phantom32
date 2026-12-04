@@ -39,14 +39,17 @@ static void gt_stop() {
 static void gt_routes() {
   extern WebServer server;
   server.on("/api/gps tracker/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("gps tracker", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/gps tracker/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("gps tracker");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/gps tracker/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(gt_running ? 1 : 0) + ",\"count\":" + String(gt_count) +
                     ",\"errors\":" + String(gt_errors) + "}");

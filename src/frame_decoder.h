@@ -421,6 +421,7 @@ static struct {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void frd_routes() {
   server.on("/api/frd/stats", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"total\":" + String(g_frd.total_decoded);
     s += ",\"beacons\":" + String(g_frd.beacons);
     s += ",\"probes\":" + String(g_frd.probes);
@@ -430,6 +431,7 @@ inline void frd_routes() {
   });
 
   server.on("/api/frd/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_frd, 0, sizeof(g_frd));
     server.send(200, "application/json", "{\"ok\":true}");
   });

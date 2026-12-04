@@ -224,6 +224,7 @@ static inline void pkts_routes() {
   server.on("/pkt-stats", HTTP_GET, []() { server.send_P(200, "text/html", PKTS_PAGE); });
 
   server.on("/api/pktstats", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String out;
     out.reserve(2048);
     out += "{\"grand_total\":";

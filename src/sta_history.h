@@ -39,14 +39,17 @@ static void sh_stop() {
 static void sh_routes() {
   extern WebServer server;
   server.on("/api/sta history/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sta history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sta history/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sta history");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sta history/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(sh_running ? 1 : 0) + ",\"count\":" + String(sh_count) +
                     ",\"errors\":" + String(sh_errors) + "}");

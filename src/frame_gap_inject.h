@@ -39,14 +39,17 @@ static void m0758_stop() {
 static void m0758_routes() {
   extern WebServer server;
   server.on("/api/frame gap inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("frame gap inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame gap inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("frame gap inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/frame gap inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0758_running ? 1 : 0) + ",\"count\":" +
                     String(m0758_count) + ",\"errors\":" + String(m0758_errors) + "}");

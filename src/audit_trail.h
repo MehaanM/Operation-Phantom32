@@ -39,14 +39,17 @@ static void at4_stop() {
 static void at4_routes() {
   extern WebServer server;
   server.on("/api/audit trail/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("audit trail", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/audit trail/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("audit trail");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/audit trail/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(at4_running ? 1 : 0) + ",\"count\":" + String(at4_count) +
                     ",\"errors\":" + String(at4_errors) + "}");

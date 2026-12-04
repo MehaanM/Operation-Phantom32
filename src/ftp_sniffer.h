@@ -39,14 +39,17 @@ static void fs2_stop() {
 static void fs2_routes() {
   extern WebServer server;
   server.on("/api/ftp sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ftp sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ftp sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ftp sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ftp sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(fs2_running ? 1 : 0) + ",\"count\":" + String(fs2_count) +
                     ",\"errors\":" + String(fs2_errors) + "}");

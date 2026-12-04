@@ -39,14 +39,17 @@ static void bat1_stop() {
 static void bat1_routes() {
   extern WebServer server;
   server.on("/api/ble att timing/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ble att timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble att timing/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ble att timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble att timing/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bat1_running ? 1 : 0) + ",\"count\":" +
                     String(bat1_count) + ",\"errors\":" + String(bat1_errors) + "}");

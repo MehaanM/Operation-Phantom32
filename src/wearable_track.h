@@ -39,14 +39,17 @@ static void wt_stop() {
 static void wt_routes() {
   extern WebServer server;
   server.on("/api/wearable track/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("wearable track", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wearable track/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("wearable track");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wearable track/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(wt_running ? 1 : 0) + ",\"count\":" + String(wt_count) +
                     ",\"errors\":" + String(wt_errors) + "}");

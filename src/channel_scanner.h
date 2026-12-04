@@ -430,6 +430,7 @@ static void cs_routes() {
   extern WebServer server;
 
   server.on("/api/cs/scan", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (g_cs.scanning) {
       server.send(200, "application/json", "{\"status\":\"scanning\"}");
       return;
@@ -443,6 +444,7 @@ static void cs_routes() {
             []() { server.send(200, "application/json", cs_result_json()); });
 
   server.on("/api/cs/aps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 20;
     server.send(200, "application/json", cs_ap_json(page, per));
@@ -452,6 +454,7 @@ static void cs_routes() {
             []() { server.send(200, "application/json", cs_chan_loads_json()); });
 
   server.on("/api/cs/best", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     uint32_t f1 = g_cs.chan_loads[0].ap_count;
     uint32_t f6 = g_cs.chan_loads[5].ap_count;
     uint32_t f11 = g_cs.chan_loads[10].ap_count;

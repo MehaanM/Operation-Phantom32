@@ -39,14 +39,17 @@ static void as5_stop() {
 static void as5_routes() {
   extern WebServer server;
   server.on("/api/airtag spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("airtag spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/airtag spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("airtag spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/airtag spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(as5_running ? 1 : 0) + ",\"count\":" + String(as5_count) +
                     ",\"errors\":" + String(as5_errors) + "}");

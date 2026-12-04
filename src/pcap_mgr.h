@@ -8,6 +8,7 @@ static void pcapmgr_routes() {
   extern WebServer server;
   // List all .pcap files
   server.on("/api/pcaps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     bool first = true;
     File root = LittleFS.open("/", "r");
@@ -29,6 +30,7 @@ static void pcapmgr_routes() {
   });
   // Download a specific file
   server.on("/api/pcap/dl", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String name = server.arg("f");
     if (!name.length() || !name.endsWith(".pcap") || !LittleFS.exists(name)) {
       server.send(404, "application/json", "{\"ok\":0,\"err\":\"not found\"}");
@@ -48,6 +50,7 @@ static void pcapmgr_routes() {
   });
   // Delete a specific file
   server.on("/api/pcap/del", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String name = server.arg("f");
     if (!name.length() || !name.endsWith(".pcap")) {
       server.send(400, "application/json", "{\"ok\":0,\"err\":\"invalid\"}");
@@ -58,6 +61,7 @@ static void pcapmgr_routes() {
   });
   // LittleFS info
   server.on("/api/fs", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"total\":" + String(LittleFS.totalBytes()) +
                     ",\"used\":" + String(LittleFS.usedBytes()) +

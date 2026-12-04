@@ -312,6 +312,7 @@ void clih_serial_poll() {
 inline void clih_routes() {
   // POST /api/cli — run a command, return JSON result
   server.on("/api/cli", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("cmd")) {
       server.send(400, "application/json", "{\"error\":\"missing cmd\"}");
       return;
@@ -341,6 +342,7 @@ inline void clih_routes() {
 
   // GET /api/cli/history — last commands
   server.on("/api/cli/history", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     bool first = true;
     for (int i = 7; i >= 0; i--) {
@@ -366,6 +368,7 @@ inline void clih_routes() {
 
   // GET /api/cli/cmds — list all registered commands
   server.on("/api/cli/cmds", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     bool first = true;
     for (int i = 0; i < CLIH_MAX_CMDS; i++) {

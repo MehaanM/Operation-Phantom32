@@ -39,14 +39,17 @@ static void m0670_stop() {
 static void m0670_routes() {
   extern WebServer server;
   server.on("/api/pcap reassemble/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("pcap reassemble", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap reassemble/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("pcap reassemble");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pcap reassemble/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0670_running ? 1 : 0) + ",\"count\":" +
                     String(m0670_count) + ",\"errors\":" + String(m0670_errors) + "}");

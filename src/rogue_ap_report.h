@@ -39,14 +39,17 @@ static void m0927_stop() {
 static void m0927_routes() {
   extern WebServer server;
   server.on("/api/rogue ap report/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("rogue ap report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rogue ap report/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("rogue ap report");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/rogue ap report/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0927_running ? 1 : 0) + ",\"count\":" +
                     String(m0927_count) + ",\"errors\":" + String(m0927_errors) + "}");

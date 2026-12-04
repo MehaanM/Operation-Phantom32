@@ -39,14 +39,17 @@ static void m0662_stop() {
 static void m0662_routes() {
   extern WebServer server;
   server.on("/api/pcap split/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("pcap split", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap split/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("pcap split");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pcap split/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0662_running ? 1 : 0) + ",\"count\":" +
                     String(m0662_count) + ",\"errors\":" + String(m0662_errors) + "}");

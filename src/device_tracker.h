@@ -511,15 +511,18 @@ static void devt_routes() {
   extern WebServer server;
 
   server.on("/api/devtrack/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("devtrack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/devtrack/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("devtrack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/devtrack/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{";
     j += "\"running\":" + String(g_dt_running ? 1 : 0);
     j += ",\"devices\":" + String(g_dt_dev_count);
@@ -532,6 +535,7 @@ static void devt_routes() {
   });
 
   server.on("/api/devtrack/devices", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Sort by last_seen descending before serializing
     int limit = 50;
     if (server.hasArg("limit"))
@@ -587,6 +591,7 @@ static void devt_routes() {
   });
 
   server.on("/api/devtrack/seen", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     bool first = true;
     char mac_str[18];
@@ -609,6 +614,7 @@ static void devt_routes() {
   });
 
   server.on("/api/devtrack/alerts", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     bool first = true;
     char mac_str[18];
@@ -631,6 +637,7 @@ static void devt_routes() {
   });
 
   server.on("/api/devtrack/ap_clients", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     bool first = true;
     char mac_str[18];

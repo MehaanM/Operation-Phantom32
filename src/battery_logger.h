@@ -39,14 +39,17 @@ static void bl_stop() {
 static void bl_routes() {
   extern WebServer server;
   server.on("/api/battery logger/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("battery logger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/battery logger/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("battery logger");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/battery logger/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bl_running ? 1 : 0) + ",\"count\":" + String(bl_count) +
                     ",\"errors\":" + String(bl_errors) + "}");

@@ -194,6 +194,7 @@ void pcl_write_pkt(const uint8_t *data, uint16_t len, int8_t rssi, uint8_t noise
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void pcl_routes() {
   server.on("/api/pcl/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"capturing\":" + String(g_pcl.capturing ? "true" : "false");
     s += ",\"pkt_captured\":" + String(g_pcl.pkt_captured);
     s += ",\"pkt_dropped\":" + String(g_pcl.pkt_dropped);
@@ -206,17 +207,20 @@ inline void pcl_routes() {
   });
 
   server.on("/api/pcl/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = pcl_start();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"start failed\"}");
   });
 
   server.on("/api/pcl/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     pcl_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   // Serve latest capture file for download
   server.on("/api/pcl/download", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!g_pcl.cur_path[0]) {
       server.send(404, "text/plain", "No capture");
       return;
@@ -231,6 +235,7 @@ inline void pcl_routes() {
   });
 
   server.on("/api/pcl/list", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     bool first = true;
     for (int i = 0; i < PCL_MAX_FILES; i++) {

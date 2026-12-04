@@ -39,14 +39,17 @@ static void mt1_stop() {
 static void mt1_routes() {
   extern WebServer server;
   server.on("/api/multipath test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("multipath test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/multipath test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("multipath test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/multipath test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(mt1_running ? 1 : 0) + ",\"count\":" + String(mt1_count) +
                     ",\"errors\":" + String(mt1_errors) + "}");

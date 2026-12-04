@@ -180,6 +180,7 @@ inline void prs_routes() {
   server.on("/api/prs/channels", HTTP_GET,
             []() { server.send(200, "application/json", prs_json_channels()); });
   server.on("/api/prs/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_prs, 0, sizeof(g_prs));
     g_prs.start_ts = millis() / 1000;
     server.send(200, "application/json", "{\"ok\":true}");

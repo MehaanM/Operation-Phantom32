@@ -39,14 +39,17 @@ static void ta2_stop() {
 static void ta2_routes() {
   extern WebServer server;
   server.on("/api/tbtt attack/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("tbtt attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/tbtt attack/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("tbtt attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/tbtt attack/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ta2_running ? 1 : 0) + ",\"count\":" + String(ta2_count) +
                     ",\"errors\":" + String(ta2_errors) + "}");

@@ -39,14 +39,17 @@ static void dd_stop() {
 static void dd_routes() {
   extern WebServer server;
   server.on("/api/dragonblood detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dragonblood detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dragonblood detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dragonblood detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dragonblood detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(dd_running ? 1 : 0) + ",\"count\":" + String(dd_count) +
                     ",\"errors\":" + String(dd_errors) + "}");

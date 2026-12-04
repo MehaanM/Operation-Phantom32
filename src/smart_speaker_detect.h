@@ -39,14 +39,17 @@ static void m0789_stop() {
 static void m0789_routes() {
   extern WebServer server;
   server.on("/api/smart speaker detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("smart speaker detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/smart speaker detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("smart speaker detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/smart speaker detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0789_running ? 1 : 0) + ",\"count\":" +
                     String(m0789_count) + ",\"errors\":" + String(m0789_errors) + "}");

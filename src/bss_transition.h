@@ -313,6 +313,7 @@ inline void bst_routes() {
   server.on("/api/bst/events", HTTP_GET,
             []() { server.send(200, "application/json", bst_json_events()); });
   server.on("/api/bst/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_bst, 0, sizeof(g_bst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

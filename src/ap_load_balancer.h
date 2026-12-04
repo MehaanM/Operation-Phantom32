@@ -264,6 +264,7 @@ inline void alb_routes() {
   server.on("/api/alb/all", HTTP_GET,
             []() { server.send(200, "application/json", alb_json_all()); });
   server.on("/api/alb/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_alb, 0, sizeof(g_alb));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -210,6 +210,7 @@ static String rep_generate(RepFormat fmt, uint16_t sections) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void rep_routes() {
   server.on("/api/rep/generate", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     RepFormat fmt = REP_FMT_JSON;
     if (server.hasArg("format")) {
       String f = server.arg("format");
@@ -231,6 +232,7 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/save", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     RepFormat fmt = REP_FMT_JSON;
     if (server.hasArg("format")) {
       String f = server.arg("format");
@@ -261,6 +263,7 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"total_reports\":" + String(g_rep.total_reports);
     s += ",\"last_ts\":" + String(g_rep.last_report_ts);
     s += ",\"last_bytes\":" + String(g_rep.last_report_bytes);
@@ -271,6 +274,7 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/list_saved", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!LittleFS.begin()) {
       server.send(500, "application/json", "{\"error\":\"fs failed\"}");
       return;
@@ -294,6 +298,7 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/delete", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("path")) {
       server.send(400, "application/json", "{\"error\":\"missing path\"}");
       return;

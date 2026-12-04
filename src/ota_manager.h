@@ -39,14 +39,17 @@ static void m0951_stop() {
 static void m0951_routes() {
   extern WebServer server;
   server.on("/api/ota manager/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ota manager", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ota manager/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ota manager");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ota manager/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0951_running ? 1 : 0) + ",\"count\":" +
                     String(m0951_count) + ",\"errors\":" + String(m0951_errors) + "}");

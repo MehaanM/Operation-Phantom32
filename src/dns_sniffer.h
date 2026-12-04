@@ -39,14 +39,17 @@ static void ds5_stop() {
 static void ds5_routes() {
   extern WebServer server;
   server.on("/api/dns sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dns sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dns sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dns sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dns sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ds5_running ? 1 : 0) + ",\"count\":" + String(ds5_count) +
                     ",\"errors\":" + String(ds5_errors) + "}");

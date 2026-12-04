@@ -39,14 +39,17 @@ static void m0937_stop() {
 static void m0937_routes() {
   extern WebServer server;
   server.on("/api/cli history/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("cli history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli history/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("cli history");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/cli history/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0937_running ? 1 : 0) + ",\"count\":" +
                     String(m0937_count) + ",\"errors\":" + String(m0937_errors) + "}");

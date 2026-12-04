@@ -39,14 +39,17 @@ static void io_stop() {
 static void io_routes() {
   extern WebServer server;
   server.on("/api/ie overflow/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ie overflow", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ie overflow/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ie overflow");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ie overflow/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(io_running ? 1 : 0) + ",\"count\":" + String(io_count) +
                     ",\"errors\":" + String(io_errors) + "}");

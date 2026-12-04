@@ -163,6 +163,7 @@ static void bci_stop() {
 static void bci_routes() {
   extern WebServer server;
   server.on("/api/bss_color/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -173,10 +174,12 @@ static void bci_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/bss_color/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("bss_color_inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/bss_color/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bci_running ? 1 : 0) + ",\"sent\":" + String(bci_sent) +
                     ",\"color\":" + String(bci_target_color) + ",\"errors\":" + String(bci_errors) +

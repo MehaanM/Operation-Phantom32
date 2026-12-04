@@ -375,6 +375,7 @@ inline void stap_routes() {
             []() { server.send(200, "application/json", stap_json_all()); });
 
   server.on("/api/stap/sta", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"missing mac\"}");
       return;
@@ -391,6 +392,7 @@ inline void stap_routes() {
   });
 
   server.on("/api/stap/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_stap, 0, sizeof(g_stap));
     server.send(200, "application/json", "{\"ok\":true}");
   });

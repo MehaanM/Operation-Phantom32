@@ -311,6 +311,7 @@ inline void stb_routes() {
   server.on("/api/stb/all", HTTP_GET,
             []() { server.send(200, "application/json", stb_json_all()); });
   server.on("/api/stb/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_stb, 0, sizeof(g_stb));
     server.send(200, "application/json", "{\"ok\":true}");
   });

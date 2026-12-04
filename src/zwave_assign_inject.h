@@ -39,14 +39,17 @@ static void m0870_stop() {
 static void m0870_routes() {
   extern WebServer server;
   server.on("/api/zwave assign inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("zwave assign inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave assign inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("zwave assign inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave assign inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0870_running ? 1 : 0) + ",\"count\":" +
                     String(m0870_count) + ",\"errors\":" + String(m0870_errors) + "}");

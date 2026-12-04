@@ -39,14 +39,17 @@ static void sr1_stop() {
 static void sr1_routes() {
   extern WebServer server;
   server.on("/api/sdcard reports/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sdcard reports", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sdcard reports/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sdcard reports");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sdcard reports/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(sr1_running ? 1 : 0) + ",\"count\":" + String(sr1_count) +
                     ",\"errors\":" + String(sr1_errors) + "}");

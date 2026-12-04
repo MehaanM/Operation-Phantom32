@@ -39,14 +39,17 @@ static void tb_stop() {
 static void tb_routes() {
   extern WebServer server;
   server.on("/api/timeline builder/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("timeline builder", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/timeline builder/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("timeline builder");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/timeline builder/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(tb_running ? 1 : 0) + ",\"count\":" + String(tb_count) +
                     ",\"errors\":" + String(tb_errors) + "}");

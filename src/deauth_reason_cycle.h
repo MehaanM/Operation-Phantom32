@@ -39,14 +39,17 @@ static void drc_stop() {
 static void drc_routes() {
   extern WebServer server;
   server.on("/api/deauth reason cycle/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("deauth reason cycle", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/deauth reason cycle/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("deauth reason cycle");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/deauth reason cycle/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(drc_running ? 1 : 0) + ",\"count\":" + String(drc_count) +
                     ",\"errors\":" + String(drc_errors) + "}");

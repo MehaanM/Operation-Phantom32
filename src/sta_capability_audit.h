@@ -39,14 +39,17 @@ static void m0675_stop() {
 static void m0675_routes() {
   extern WebServer server;
   server.on("/api/sta capability audit/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sta capability audit", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sta capability audit/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sta capability audit");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sta capability audit/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0675_running ? 1 : 0) + ",\"count\":" +
                     String(m0675_count) + ",\"errors\":" + String(m0675_errors) + "}");

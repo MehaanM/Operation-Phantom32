@@ -39,14 +39,17 @@ static void aas_stop() {
 static void aas_routes() {
   extern WebServer server;
   server.on("/api/auto attack sequence/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("auto attack sequence", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/auto attack sequence/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("auto attack sequence");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/auto attack sequence/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(aas_running ? 1 : 0) + ",\"count\":" + String(aas_count) +
                     ",\"errors\":" + String(aas_errors) + "}");

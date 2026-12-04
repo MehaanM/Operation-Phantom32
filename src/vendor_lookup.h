@@ -1209,7 +1209,7 @@ static void vnd_handle_oui_info() {
 }
 
 inline void vnd_routes() {
-  server.on("/api/vendor", HTTP_GET, vnd_handle_lookup);
-  server.on("/api/vendor/batch", HTTP_POST, vnd_handle_batch);
-  server.on("/api/vendor/info", HTTP_GET, vnd_handle_oui_info);
+  server.on("/api/vendor", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } vnd_handle_lookup(); });
+  server.on("/api/vendor/batch", HTTP_POST, []() { if (!auth_check()) { auth_reject(); return; } vnd_handle_batch(); });
+  server.on("/api/vendor/info", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } vnd_handle_oui_info(); });
 }

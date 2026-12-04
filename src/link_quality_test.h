@@ -39,14 +39,17 @@ static void lqt_stop() {
 static void lqt_routes() {
   extern WebServer server;
   server.on("/api/link quality test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("link quality test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/link quality test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("link quality test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/link quality test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(lqt_running ? 1 : 0) + ",\"count\":" + String(lqt_count) +
                     ",\"errors\":" + String(lqt_errors) + "}");

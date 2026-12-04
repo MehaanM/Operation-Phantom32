@@ -281,16 +281,19 @@ inline void wdg_routes() {
             []() { server.send(200, "application/json", wdg_json_status()); });
 
   server.on("/api/wdg/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     wdg_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/wdg/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     wdg_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/wdg/clear_alerts", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(g_wdg.alerts, 0, sizeof(g_wdg.alerts));
     g_wdg.alert_head = 0;
     g_wdg.total_alerts = 0;
@@ -298,6 +301,7 @@ inline void wdg_routes() {
   });
 
   server.on("/api/wdg/heap_hist", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     for (int i = 0; i < WDG_HIST_LEN; i++) {
       if (i)
@@ -310,6 +314,7 @@ inline void wdg_routes() {
   });
 
   server.on("/api/wdg/reboot", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"ok\":true,\"msg\":\"rebooting\"}");
     delay(100);
     ESP.restart();

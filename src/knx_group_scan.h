@@ -39,14 +39,17 @@ static void kgs_stop() {
 static void kgs_routes() {
   extern WebServer server;
   server.on("/api/knx group scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("knx group scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/knx group scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("knx group scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/knx group scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(kgs_running ? 1 : 0) + ",\"count\":" + String(kgs_count) +
                     ",\"errors\":" + String(kgs_errors) + "}");

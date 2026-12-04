@@ -347,6 +347,7 @@ inline void pfd_routes() {
   server.on("/api/pfd/all", HTTP_GET,
             []() { server.send(200, "application/json", pfd_json_all()); });
   server.on("/api/pfd/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_pfd, 0, sizeof(g_pfd));
     server.send(200, "application/json", "{\"ok\":true}");
   });

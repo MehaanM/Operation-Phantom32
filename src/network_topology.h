@@ -360,6 +360,7 @@ inline void nto_routes() {
   server.on("/api/nto/topology", HTTP_GET,
             []() { server.send(200, "application/json", nto_json_topology()); });
   server.on("/api/nto/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_nto, 0, sizeof(g_nto));
     server.send(200, "application/json", "{\"ok\":true}");
   });

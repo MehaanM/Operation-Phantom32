@@ -374,6 +374,7 @@ inline void eapm_routes() {
   server.on("/api/eap/all", HTTP_GET,
             []() { server.send(200, "application/json", eap_json_all()); });
   server.on("/api/eap/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_eap, 0, sizeof(g_eap));
     server.send(200, "application/json", "{\"ok\":true}");
   });

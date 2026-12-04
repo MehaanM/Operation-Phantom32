@@ -39,14 +39,17 @@ static void m0784_stop() {
 static void m0784_routes() {
   extern WebServer server;
   server.on("/api/ap model detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ap model detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap model detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ap model detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap model detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0784_running ? 1 : 0) + ",\"count\":" +
                     String(m0784_count) + ",\"errors\":" + String(m0784_errors) + "}");

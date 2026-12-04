@@ -39,14 +39,17 @@ static void m0721_stop() {
 static void m0721_routes() {
   extern WebServer server;
   server.on("/api/handshake classify/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("handshake classify", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/handshake classify/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("handshake classify");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/handshake classify/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0721_running ? 1 : 0) + ",\"count\":" +
                     String(m0721_count) + ",\"errors\":" + String(m0721_errors) + "}");

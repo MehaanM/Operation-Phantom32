@@ -39,14 +39,17 @@ static void ws_stop() {
 static void ws_routes() {
   extern WebServer server;
   server.on("/api/wifiaware scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("wifiaware scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wifiaware scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("wifiaware scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wifiaware scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ws_running ? 1 : 0) + ",\"count\":" + String(ws_count) +
                     ",\"errors\":" + String(ws_errors) + "}");

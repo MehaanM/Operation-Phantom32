@@ -348,6 +348,7 @@ inline void sau_routes() {
   server.on("/api/sau/all", HTTP_GET,
             []() { server.send(200, "application/json", sau_json_all()); });
   server.on("/api/sau/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_sau, 0, sizeof(g_sau));
     server.send(200, "application/json", "{\"ok\":true}");
   });

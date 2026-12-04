@@ -39,14 +39,17 @@ static void csw_stop() {
 static void csw_routes() {
   extern WebServer server;
   server.on("/api/chain scan wps/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("chain scan wps", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/chain scan wps/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("chain scan wps");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/chain scan wps/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(csw_running ? 1 : 0) + ",\"count\":" + String(csw_count) +
                     ",\"errors\":" + String(csw_errors) + "}");

@@ -171,6 +171,7 @@ static void ftm_run(void *) {
 static void ftm_routes() {
   extern WebServer server;
   server.on("/api/ftm_probe/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_ftm.running = true;
     String tgt = server.arg("target");
     if (tgt.length() == 17) {
@@ -186,10 +187,12 @@ static void ftm_routes() {
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ftm_probe/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_ftm.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ftm_probe/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"count\":" + String(g_ftm.count);
     s += ",\"req_sent\":" + String(g_ftm.requests_sent);
     s += ",\"records\":[";

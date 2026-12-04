@@ -39,14 +39,17 @@ static void c3_058_stop() {
 static void c3_058_routes() {
   extern WebServer server;
   server.on("/api/smb inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("smb inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/smb inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("smb inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/smb inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_058_running ? 1 : 0) + ",\"count\":" +
                     String(c3_058_count) + ",\"errors\":" + String(c3_058_errors) + "}");

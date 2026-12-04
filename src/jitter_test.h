@@ -39,14 +39,17 @@ static void jt_stop() {
 static void jt_routes() {
   extern WebServer server;
   server.on("/api/jitter test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("jitter test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/jitter test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("jitter test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/jitter test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(jt_running ? 1 : 0) + ",\"count\":" + String(jt_count) +
                     ",\"errors\":" + String(jt_errors) + "}");

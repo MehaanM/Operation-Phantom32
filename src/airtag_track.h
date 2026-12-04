@@ -39,14 +39,17 @@ static void at5_stop() {
 static void at5_routes() {
   extern WebServer server;
   server.on("/api/airtag track/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("airtag track", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/airtag track/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("airtag track");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/airtag track/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(at5_running ? 1 : 0) + ",\"count\":" + String(at5_count) +
                     ",\"errors\":" + String(at5_errors) + "}");

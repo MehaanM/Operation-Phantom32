@@ -6,6 +6,7 @@
 static void board_routes() {
   extern WebServer server;
   server.on("/api/board", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     esp_chip_info_t ci;
     esp_chip_info(&ci);
 

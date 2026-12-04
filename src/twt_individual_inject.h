@@ -39,14 +39,17 @@ static void tii_stop() {
 static void tii_routes() {
   extern WebServer server;
   server.on("/api/twt individual inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("twt individual inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/twt individual inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("twt individual inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/twt individual inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(tii_running ? 1 : 0) + ",\"count\":" + String(tii_count) +
                     ",\"errors\":" + String(tii_errors) + "}");

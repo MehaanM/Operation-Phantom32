@@ -250,6 +250,7 @@ inline void brt_routes() {
   server.on("/api/brt/all", HTTP_GET,
             []() { server.send(200, "application/json", brt_json_all()); });
   server.on("/api/brt/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_brt, 0, sizeof(g_brt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

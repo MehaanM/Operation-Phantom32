@@ -106,6 +106,7 @@ static void mgf_stop() {
 static void mgf_routes() {
   extern WebServer server;
   server.on("/api/mgtflood/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -116,10 +117,12 @@ static void mgf_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/mgtflood/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("mgtflood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mgtflood/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(mgf_running ? 1 : 0) + ",\"sent\":" + String(mgf_sent) +
                     ",\"msg\":\"" + String(mgf_sent) + " mgmt frames (all subtypes)\"}");

@@ -39,14 +39,17 @@ static void ic_stop() {
 static void ic_routes() {
   extern WebServer server;
   server.on("/api/interference classify/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("interference classify", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/interference classify/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("interference classify");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/interference classify/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ic_running ? 1 : 0) + ",\"count\":" + String(ic_count) +
                     ",\"errors\":" + String(ic_errors) + "}");

@@ -39,14 +39,17 @@ static void wm_stop() {
 static void wm_routes() {
   extern WebServer server;
   server.on("/api/watchlist match/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("watchlist match", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/watchlist match/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("watchlist match");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/watchlist match/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(wm_running ? 1 : 0) + ",\"count\":" + String(wm_count) +
                     ",\"errors\":" + String(wm_errors) + "}");

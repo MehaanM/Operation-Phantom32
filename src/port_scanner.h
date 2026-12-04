@@ -328,6 +328,7 @@ static void ps_routes() {
   extern WebServer server;
 
   server.on("/api/ps/scan", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String ip_arg = server.hasArg("ip") ? server.arg("ip") : "";
     if (ip_arg.length() == 0 || ip_arg == "subnet") {
       ps_scan_subnet("192.168.4");
@@ -346,6 +347,7 @@ static void ps_routes() {
             []() { server.send(200, "application/json", ps_results_json()); });
 
   server.on("/api/ps/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char buf[128];
     snprintf(buf, sizeof(buf),
              "{\"state\":%d,\"current_ip\":\"%s\",\"total_scanned\":%u,\"total_open\":%u}",
@@ -355,6 +357,7 @@ static void ps_routes() {
   });
 
   server.on("/api/ps/services", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{\"services\":[";
     for (int i = 0; PS_WELL_KNOWN[i].service; i++) {
       if (i)
@@ -374,6 +377,7 @@ static void ps_routes() {
   });
 
   server.on("/api/ps/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_ps, 0, sizeof(g_ps));
     server.send(200, "application/json", "{\"ok\":1}");
   });

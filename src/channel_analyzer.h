@@ -309,6 +309,7 @@ inline void caz_routes() {
   server.on("/api/caz/all", HTTP_GET,
             []() { server.send(200, "application/json", caz_json_all()); });
   server.on("/api/caz/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_caz, 0, sizeof(g_caz));
     server.send(200, "application/json", "{\"ok\":true}");
   });

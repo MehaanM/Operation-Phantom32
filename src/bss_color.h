@@ -282,6 +282,7 @@ inline void bsc_routes() {
   server.on("/api/bsc/all", HTTP_GET,
             []() { server.send(200, "application/json", bsc_json_all()); });
   server.on("/api/bsc/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_bsc, 0, sizeof(g_bsc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

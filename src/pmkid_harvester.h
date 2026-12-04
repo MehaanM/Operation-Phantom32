@@ -226,6 +226,7 @@ inline void pmk_routes() {
   server.on("/api/pmk/all", HTTP_GET,
             []() { server.send(200, "application/json", pmk_json_all()); });
   server.on("/api/pmk/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_pmk, 0, sizeof(g_pmk));
     server.send(200, "application/json", "{\"ok\":true}");
   });

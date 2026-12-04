@@ -348,16 +348,19 @@ inline void cs_routes() {
             []() { server.send(200, "application/json", cs_json_results()); });
 
   server.on("/api/cs/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     cs_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/cs/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     cs_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/cs/target/add", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("host")) {
       server.send(400, "application/json", "{\"error\":\"missing host\"}");
       return;
@@ -371,11 +374,13 @@ inline void cs_routes() {
   });
 
   server.on("/api/cs/target/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_cs.target_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/cs/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(g_cs.certs, 0, sizeof(g_cs.certs));
     g_cs.cert_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");

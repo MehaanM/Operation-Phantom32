@@ -185,6 +185,7 @@ inline void wsm_routes() {
             []() { server.send(200, "application/json", wsm_json_all()); });
 
   server.on("/api/wsm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_wsm, 0, sizeof(g_wsm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -265,6 +265,7 @@ static String smu_json_results() {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void smu_routes() {
   server.on("/api/smu/mutate", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"missing ssid\"}");
       return;
@@ -295,12 +296,14 @@ inline void smu_routes() {
             []() { server.send(200, "application/json", smu_json_results()); });
 
   server.on("/api/smu/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_smu.input_count = 0;
     g_smu.result_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/smu/export_karma", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Export as JSON array suitable for importing into KARMA pool
     String s = "[";
     for (int i = 0; i < g_smu.result_count; i++) {

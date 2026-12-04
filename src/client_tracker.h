@@ -534,14 +534,17 @@ static String clt_json_all() {
 
 inline void clt_routes() {
   server.on("/api/clt/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     clt_age_clients();
     server.send(200, "application/json", clt_json_all());
   });
   server.on("/api/clt/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_clt, 0, sizeof(g_clt));
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/clt/active", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     clt_age_clients();
     String s = "{\"active\":" + String(g_clt.active_now);
     s += ",\"total\":" + String(g_clt.count);

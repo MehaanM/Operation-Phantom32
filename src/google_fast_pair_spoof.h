@@ -39,14 +39,17 @@ static void gfps1_stop() {
 static void gfps1_routes() {
   extern WebServer server;
   server.on("/api/google fast pair spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("google fast pair spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/google fast pair spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("google fast pair spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/google fast pair spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(gfps1_running ? 1 : 0) + ",\"count\":" +
                     String(gfps1_count) + ",\"errors\":" + String(gfps1_errors) + "}");

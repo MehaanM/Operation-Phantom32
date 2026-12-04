@@ -326,6 +326,7 @@ inline void rrm_routes() {
   server.on("/api/rrm/events", HTTP_GET,
             []() { server.send(200, "application/json", rrm_json_events()); });
   server.on("/api/rrm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_rrm, 0, sizeof(g_rrm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

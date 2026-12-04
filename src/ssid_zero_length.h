@@ -39,14 +39,17 @@ static void m0637_stop() {
 static void m0637_routes() {
   extern WebServer server;
   server.on("/api/ssid zero length/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ssid zero length", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ssid zero length/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ssid zero length");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ssid zero length/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0637_running ? 1 : 0) + ",\"count\":" +
                     String(m0637_count) + ",\"errors\":" + String(m0637_errors) + "}");

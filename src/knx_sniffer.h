@@ -39,14 +39,17 @@ static void ks_stop() {
 static void ks_routes() {
   extern WebServer server;
   server.on("/api/knx sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("knx sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/knx sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("knx sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/knx sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ks_running ? 1 : 0) + ",\"count\":" + String(ks_count) +
                     ",\"errors\":" + String(ks_errors) + "}");

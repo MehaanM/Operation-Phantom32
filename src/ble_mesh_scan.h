@@ -39,14 +39,17 @@ static void bms_stop() {
 static void bms_routes() {
   extern WebServer server;
   server.on("/api/ble mesh scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ble mesh scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble mesh scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ble mesh scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble mesh scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bms_running ? 1 : 0) + ",\"count\":" + String(bms_count) +
                     ",\"errors\":" + String(bms_errors) + "}");

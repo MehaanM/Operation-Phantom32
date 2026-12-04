@@ -39,14 +39,17 @@ static void m0836_stop() {
 static void m0836_routes() {
   extern WebServer server;
   server.on("/api/zigbee sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("zigbee sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zigbee sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("zigbee sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zigbee sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0836_running ? 1 : 0) + ",\"count\":" +
                     String(m0836_count) + ",\"errors\":" + String(m0836_errors) + "}");

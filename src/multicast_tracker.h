@@ -325,6 +325,7 @@ inline void mct_routes() {
   server.on("/api/mct/all", HTTP_GET,
             []() { server.send(200, "application/json", mct_json_all()); });
   server.on("/api/mct/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_mct, 0, sizeof(g_mct));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,14 +39,17 @@ static void te1_stop() {
 static void te1_routes() {
   extern WebServer server;
   server.on("/api/toa estimator/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("toa estimator", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/toa estimator/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("toa estimator");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/toa estimator/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(te1_running ? 1 : 0) + ",\"count\":" + String(te1_count) +
                     ",\"errors\":" + String(te1_errors) + "}");

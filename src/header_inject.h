@@ -39,14 +39,17 @@ static void hi1_stop() {
 static void hi1_routes() {
   extern WebServer server;
   server.on("/api/header inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("header inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/header inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("header inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/header inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(hi1_running ? 1 : 0) + ",\"count\":" + String(hi1_count) +
                     ",\"errors\":" + String(hi1_errors) + "}");

@@ -39,14 +39,17 @@ static void fms_stop() {
 static void fms_routes() {
   extern WebServer server;
   server.on("/api/find my scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("find my scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/find my scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("find my scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/find my scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(fms_running ? 1 : 0) + ",\"count\":" + String(fms_count) +
                     ",\"errors\":" + String(fms_errors) + "}");

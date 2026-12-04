@@ -61,19 +61,23 @@ static void hp_loop() {
 static void hp_routes() {
   extern WebServer server;
   server.on("/api/honeypot/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("honeypot", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/honeypot/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("honeypot");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/honeypot/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(hp_running ? 1 : 0) + ",\"msg\":\"" +
                     String(hp_log.length()) + " log bytes\"}");
   });
   server.on("/api/honeypot/log", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{\"log\":\"";
     j += hp_log;
     j.replace("\n", "\\n");

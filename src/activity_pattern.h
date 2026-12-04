@@ -39,14 +39,17 @@ static void ap1_stop() {
 static void ap1_routes() {
   extern WebServer server;
   server.on("/api/activity pattern/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("activity pattern", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/activity pattern/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("activity pattern");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/activity pattern/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ap1_running ? 1 : 0) + ",\"count\":" + String(ap1_count) +
                     ",\"errors\":" + String(ap1_errors) + "}");

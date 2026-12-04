@@ -39,14 +39,17 @@ static void at6_stop() {
 static void at6_routes() {
   extern WebServer server;
   server.on("/api/ack timing/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ack timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ack timing/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ack timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ack timing/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(at6_running ? 1 : 0) + ",\"count\":" + String(at6_count) +
                     ",\"errors\":" + String(at6_errors) + "}");

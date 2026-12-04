@@ -39,14 +39,17 @@ static void sc_stop() {
 static void sc_routes() {
   extern WebServer server;
   server.on("/api/sigint collector/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sigint collector", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sigint collector/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sigint collector");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sigint collector/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(sc_running ? 1 : 0) + ",\"count\":" + String(sc_count) +
                     ",\"errors\":" + String(sc_errors) + "}");

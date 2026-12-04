@@ -39,14 +39,17 @@ static void m0741_stop() {
 static void m0741_routes() {
   extern WebServer server;
   server.on("/api/coverage gap detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("coverage gap detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coverage gap detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("coverage gap detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/coverage gap detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0741_running ? 1 : 0) + ",\"count\":" +
                     String(m0741_count) + ",\"errors\":" + String(m0741_errors) + "}");

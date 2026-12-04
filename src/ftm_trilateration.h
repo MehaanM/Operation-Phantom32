@@ -39,14 +39,17 @@ static void ft1_stop() {
 static void ft1_routes() {
   extern WebServer server;
   server.on("/api/ftm trilateration/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ftm trilateration", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ftm trilateration/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ftm trilateration");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ftm trilateration/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ft1_running ? 1 : 0) + ",\"count\":" + String(ft1_count) +
                     ",\"errors\":" + String(ft1_errors) + "}");

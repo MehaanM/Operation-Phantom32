@@ -39,14 +39,17 @@ static void fa_stop() {
 static void fa_routes() {
   extern WebServer server;
   server.on("/api/frequency analysis/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("frequency analysis", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frequency analysis/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("frequency analysis");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/frequency analysis/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(fa_running ? 1 : 0) + ",\"count\":" + String(fa_count) +
                     ",\"errors\":" + String(fa_errors) + "}");

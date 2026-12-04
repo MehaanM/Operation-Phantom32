@@ -251,18 +251,23 @@ inline void diag_routes() {
   extern WebServer server;
   g_diag_pkt_hook = diag_record_pkt;  // wire up the sniffer hook
   server.on("/api/diag/channel", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"out\":\"" + cli_esc(diag_channel()) + "\"}");
   });
   server.on("/api/diag/heatmap", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"out\":\"" + cli_esc(diag_heatmap()) + "\"}");
   });
   server.on("/api/diag/clients", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"out\":\"" + cli_esc(diag_clients()) + "\"}");
   });
   server.on("/api/diag/packets", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"out\":\"" + cli_esc(diag_packets()) + "\"}");
   });
   server.on("/api/diag/ies", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"out\":\"" + cli_esc(diag_ies(server.arg("bssid"))) + "\"}");
   });

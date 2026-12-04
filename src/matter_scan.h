@@ -39,14 +39,17 @@ static void m0825_stop() {
 static void m0825_routes() {
   extern WebServer server;
   server.on("/api/matter scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("matter scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/matter scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("matter scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/matter scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0825_running ? 1 : 0) + ",\"count\":" +
                     String(m0825_count) + ",\"errors\":" + String(m0825_errors) + "}");

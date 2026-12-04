@@ -39,14 +39,17 @@ static void tsi_stop() {
 static void tsi_routes() {
   extern WebServer server;
   server.on("/api/twt suspend inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("twt suspend inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/twt suspend inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("twt suspend inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/twt suspend inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(tsi_running ? 1 : 0) + ",\"count\":" + String(tsi_count) +
                     ",\"errors\":" + String(tsi_errors) + "}");

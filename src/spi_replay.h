@@ -39,14 +39,17 @@ static void sr2_stop() {
 static void sr2_routes() {
   extern WebServer server;
   server.on("/api/spi replay/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("spi replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/spi replay/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("spi replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/spi replay/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(sr2_running ? 1 : 0) + ",\"count\":" + String(sr2_count) +
                     ",\"errors\":" + String(sr2_errors) + "}");

@@ -272,6 +272,7 @@ inline void crm_routes() {
   server.on("/api/crm/all", HTTP_GET,
             []() { server.send(200, "application/json", crm_json_all()); });
   server.on("/api/crm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_crm, 0, sizeof(g_crm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

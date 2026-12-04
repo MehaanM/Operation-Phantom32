@@ -352,6 +352,7 @@ inline void rtt_routes() {
   server.on("/api/rtt/all", HTTP_GET,
             []() { server.send(200, "application/json", rtt_json_all()); });
   server.on("/api/rtt/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_rtt, 0, sizeof(g_rtt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

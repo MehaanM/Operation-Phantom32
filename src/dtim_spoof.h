@@ -39,14 +39,17 @@ static void ds8_stop() {
 static void ds8_routes() {
   extern WebServer server;
   server.on("/api/dtim spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dtim spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dtim spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dtim spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dtim spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ds8_running ? 1 : 0) + ",\"count\":" + String(ds8_count) +
                     ",\"errors\":" + String(ds8_errors) + "}");

@@ -221,6 +221,7 @@ inline void sgm_routes() {
             []() { server.send(200, "application/json", sgm_json_status()); });
 
   server.on("/api/sgm/position", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int x = server.hasArg("x") ? server.arg("x").toInt() : 0;
     int y = server.hasArg("y") ? server.arg("y").toInt() : 0;
     sgm_set_position((uint8_t)x, (uint8_t)y);
@@ -228,6 +229,7 @@ inline void sgm_routes() {
   });
 
   server.on("/api/sgm/grid", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;
@@ -244,6 +246,7 @@ inline void sgm_routes() {
   });
 
   server.on("/api/sgm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_sgm, 0, sizeof(g_sgm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

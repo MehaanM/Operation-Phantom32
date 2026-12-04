@@ -302,6 +302,7 @@ inline void ban_routes() {
   server.on("/api/ban/all", HTTP_GET,
             []() { server.send(200, "application/json", ban_json_all()); });
   server.on("/api/ban/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_ban, 0, sizeof(g_ban));
     server.send(200, "application/json", "{\"ok\":true}");
   });

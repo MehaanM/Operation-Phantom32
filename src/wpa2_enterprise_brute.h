@@ -39,14 +39,17 @@ static void m0800_stop() {
 static void m0800_routes() {
   extern WebServer server;
   server.on("/api/wpa2 enterprise brute/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("wpa2 enterprise brute", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wpa2 enterprise brute/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("wpa2 enterprise brute");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wpa2 enterprise brute/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0800_running ? 1 : 0) + ",\"count\":" +
                     String(m0800_count) + ",\"errors\":" + String(m0800_errors) + "}");

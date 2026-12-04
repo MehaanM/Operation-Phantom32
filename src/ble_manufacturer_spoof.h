@@ -39,14 +39,17 @@ static void bms1_stop() {
 static void bms1_routes() {
   extern WebServer server;
   server.on("/api/ble manufacturer spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ble manufacturer spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble manufacturer spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ble manufacturer spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble manufacturer spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bms1_running ? 1 : 0) + ",\"count\":" +
                     String(bms1_count) + ",\"errors\":" + String(bms1_errors) + "}");

@@ -39,14 +39,17 @@ static void ae_stop() {
 static void ae_routes() {
   extern WebServer server;
   server.on("/api/alert escalate/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("alert escalate", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/alert escalate/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("alert escalate");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/alert escalate/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ae_running ? 1 : 0) + ",\"count\":" + String(ae_count) +
                     ",\"errors\":" + String(ae_errors) + "}");

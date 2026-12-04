@@ -39,14 +39,17 @@ static void m0807_stop() {
 static void m0807_routes() {
   extern WebServer server;
   server.on("/api/sae dict attack/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sae dict attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sae dict attack/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sae dict attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sae dict attack/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0807_running ? 1 : 0) + ",\"count\":" +
                     String(m0807_count) + ",\"errors\":" + String(m0807_errors) + "}");

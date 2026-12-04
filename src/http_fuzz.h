@@ -39,14 +39,17 @@ static void m0776_stop() {
 static void m0776_routes() {
   extern WebServer server;
   server.on("/api/http fuzz/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("http fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/http fuzz/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("http fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/http fuzz/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0776_running ? 1 : 0) + ",\"count\":" +
                     String(m0776_count) + ",\"errors\":" + String(m0776_errors) + "}");

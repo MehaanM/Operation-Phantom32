@@ -304,6 +304,7 @@ inline void apc_routes() {
   server.on("/api/apc/all", HTTP_GET,
             []() { server.send(200, "application/json", apc_json_all()); });
   server.on("/api/apc/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_apc, 0, sizeof(g_apc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

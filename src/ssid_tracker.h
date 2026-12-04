@@ -238,11 +238,13 @@ static String sst_json_all(bool active_only = false) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void sst_routes() {
   server.on("/api/sst/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool active_only = server.hasArg("active");
     server.send(200, "application/json", sst_json_all(active_only));
   });
 
   server.on("/api/sst/conflicts", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "[";
     bool first = true;
     for (int i = 0; i < SST_MAX_SSIDS; i++) {
@@ -260,6 +262,7 @@ inline void sst_routes() {
   });
 
   server.on("/api/sst/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_sst, 0, sizeof(g_sst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

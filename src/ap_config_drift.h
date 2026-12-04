@@ -305,6 +305,7 @@ inline void acd_routes() {
   server.on("/api/acd/all", HTTP_GET,
             []() { server.send(200, "application/json", acd_json_all()); });
   server.on("/api/acd/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_acd, 0, sizeof(g_acd));
     server.send(200, "application/json", "{\"ok\":true}");
   });

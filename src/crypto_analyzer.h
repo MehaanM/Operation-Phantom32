@@ -292,6 +292,7 @@ inline void cra_routes() {
             []() { server.send(200, "application/json", cra_json_all()); });
 
   server.on("/api/cra/worst", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Return 10 worst-scoring APs
     char mac[18];
     String s = "[";
@@ -325,6 +326,7 @@ inline void cra_routes() {
   });
 
   server.on("/api/cra/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_cra, 0, sizeof(g_cra));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,14 +39,17 @@ static void gis_stop() {
 static void gis_routes() {
   extern WebServer server;
   server.on("/api/guard interval stats/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("guard interval stats", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/guard interval stats/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("guard interval stats");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/guard interval stats/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(gis_running ? 1 : 0) + ",\"count\":" + String(gis_count) +
                     ",\"errors\":" + String(gis_errors) + "}");

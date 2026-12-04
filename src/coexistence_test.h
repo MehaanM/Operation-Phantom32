@@ -39,14 +39,17 @@ static void ct_stop() {
 static void ct_routes() {
   extern WebServer server;
   server.on("/api/coexistence test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("coexistence test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coexistence test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("coexistence test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/coexistence test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ct_running ? 1 : 0) + ",\"count\":" + String(ct_count) +
                     ",\"errors\":" + String(ct_errors) + "}");

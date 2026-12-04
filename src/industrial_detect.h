@@ -39,14 +39,17 @@ static void m0796_stop() {
 static void m0796_routes() {
   extern WebServer server;
   server.on("/api/industrial detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("industrial detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/industrial detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("industrial detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/industrial detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0796_running ? 1 : 0) + ",\"count\":" +
                     String(m0796_count) + ",\"errors\":" + String(m0796_errors) + "}");

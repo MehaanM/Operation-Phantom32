@@ -281,6 +281,7 @@ static void ud_routes() {
             []() { server.send(200, "application/json", ud_sysinfo_json()); });
 
   server.on("/api/sys/events", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", ud_events_json(n));
   });
@@ -292,6 +293,7 @@ static void ud_routes() {
             []() { server.send(200, "application/json", ud_summary_json()); });
 
   server.on("/api/sys/heap", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char buf[64];
     snprintf(buf, sizeof(buf), "{\"free\":%u,\"min_free\":%u}", (unsigned)ESP.getFreeHeap(),
              (unsigned)ESP.getMinFreeHeap());
@@ -299,12 +301,14 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/reset", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"ok\":1}");
     delay(200);
     ESP.restart();
   });
 
   server.on("/api/sys/event", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("msg")) {
       server.send(400, "application/json", "{\"error\":\"msg required\"}");
       return;
@@ -317,6 +321,7 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/channels", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Return current channel and available channels
     uint8_t ch = 0;
     wifi_second_chan_t sec;
@@ -327,6 +332,7 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/set_channel", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"ch required\"}");
       return;
@@ -341,12 +347,14 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/scan_start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Trigger WiFi scan
     WiFi.scanNetworks(true, true);
     server.send(200, "application/json", "{\"ok\":1,\"async\":1}");
   });
 
   server.on("/api/sys/scan_results", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int16_t n = WiFi.scanComplete();
     if (n < 0) {
       server.send(200, "application/json", "{\"status\":\"scanning\"}");
@@ -375,6 +383,7 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/promiscuous", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool en = server.hasArg("enable") && server.arg("enable") != "0";
     esp_wifi_set_promiscuous(en);
     server.send(200, "application/json",
@@ -382,6 +391,7 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/firmware", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char buf[256];
     snprintf(buf, sizeof(buf),
              "{\"chip_model\":\"%s\",\"chip_rev\":%d,\"sdk_ver\":\"%s\","

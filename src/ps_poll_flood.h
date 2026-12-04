@@ -141,6 +141,7 @@ static void ppf_stop() {
 static void ppf_routes() {
   extern WebServer server;
   server.on("/api/ps_poll/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -151,10 +152,12 @@ static void ppf_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/ps_poll/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ps_poll_flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ps_poll/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ppf_running ? 1 : 0) + ",\"sent\":" + String(ppf_sent) +
                     ",\"errors\":" + String(ppf_errors) + ",\"aid_range\":[" +

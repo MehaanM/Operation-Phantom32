@@ -39,14 +39,17 @@ static void ba1_stop() {
 static void ba1_routes() {
   extern WebServer server;
   server.on("/api/buzzer alert/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("buzzer alert", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/buzzer alert/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("buzzer alert");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/buzzer alert/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ba1_running ? 1 : 0) + ",\"count\":" + String(ba1_count) +
                     ",\"errors\":" + String(ba1_errors) + "}");

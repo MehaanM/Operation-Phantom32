@@ -107,6 +107,7 @@ static void mbar_stop() {
 static void mbar_routes() {
   extern WebServer server;
   server.on("/api/mu_bar/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -117,10 +118,12 @@ static void mbar_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/mu_bar/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("mu_bar_flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mu_bar/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(mbar_running ? 1 : 0) + ",\"sent\":" + String(mbar_sent) +
                     ",\"errors\":" + String(mbar_errors) + "}");

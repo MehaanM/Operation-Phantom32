@@ -39,14 +39,17 @@ static void ht_stop() {
 static void ht_routes() {
   extern WebServer server;
   server.on("/api/heatmap temporal/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("heatmap temporal", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/heatmap temporal/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("heatmap temporal");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/heatmap temporal/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ht_running ? 1 : 0) + ",\"count\":" + String(ht_count) +
                     ",\"errors\":" + String(ht_errors) + "}");

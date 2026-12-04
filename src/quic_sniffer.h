@@ -39,14 +39,17 @@ static void c3_000_stop() {
 static void c3_000_routes() {
   extern WebServer server;
   server.on("/api/quic sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("quic sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/quic sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("quic sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/quic sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_000_running ? 1 : 0) + ",\"count\":" +
                     String(c3_000_count) + ",\"errors\":" + String(c3_000_errors) + "}");

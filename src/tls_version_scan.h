@@ -39,14 +39,17 @@ static void tvs_stop() {
 static void tvs_routes() {
   extern WebServer server;
   server.on("/api/tls version scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("tls version scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/tls version scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("tls version scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/tls version scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(tvs_running ? 1 : 0) + ",\"count\":" + String(tvs_count) +
                     ",\"errors\":" + String(tvs_errors) + "}");

@@ -462,16 +462,19 @@ static void rfm_routes() {
   extern WebServer server;
 
   server.on("/api/rfm/scan", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     rfm_snapshot();
     server.send(200, "application/json", rfm_scan_json());
   });
 
   server.on("/api/rfm/events", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", rfm_events_json(n));
   });
 
   server.on("/api/rfm/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     uint8_t band = (uint8_t)(server.hasArg("band") ? server.arg("band").toInt() : 0);
     bool hop = !server.hasArg("hop") || server.arg("hop") != "0";
     uint32_t dwell = server.hasArg("dwell") ? server.arg("dwell").toInt() : RFM_DWELL_MS_DEFAULT;
@@ -480,11 +483,13 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     rfm_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/rfm/set_chan", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"ch required\"}");
       return;
@@ -501,6 +506,7 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/dwell", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ms")) {
       server.send(400, "application/json", "{\"error\":\"ms required\"}");
       return;
@@ -515,6 +521,7 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char buf[256];
     snprintf(buf, sizeof(buf),
              "{\"active\":%d,\"hopping\":%d,\"channel\":%d,\"band\":%d,"
@@ -525,6 +532,7 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/best", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char buf[64];
     uint8_t best = rfm_best_channel();
     RfmInterfType intf = rfm_detect_interference();

@@ -39,14 +39,17 @@ static void ri_stop() {
 static void ri_routes() {
   extern WebServer server;
   server.on("/api/radius inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("radius inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/radius inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("radius inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/radius inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ri_running ? 1 : 0) + ",\"count\":" + String(ri_count) +
                     ",\"errors\":" + String(ri_errors) + "}");

@@ -39,14 +39,17 @@ static void ui_stop() {
 static void ui_routes() {
   extern WebServer server;
   server.on("/api/uart inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("uart inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/uart inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("uart inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/uart inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ui_running ? 1 : 0) + ",\"count\":" + String(ui_count) +
                     ",\"errors\":" + String(ui_errors) + "}");

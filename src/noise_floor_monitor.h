@@ -246,6 +246,7 @@ static inline void nfm_routes() {
   server.on("/noise-monitor", HTTP_GET, []() { server.send_P(200, "text/html", NFM_PAGE); });
 
   server.on("/api/nfm/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String out;
     out.reserve(2048);
     out += "{\"threshold\":";
@@ -280,6 +281,7 @@ static inline void nfm_routes() {
   });
 
   server.on("/api/nfm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     for (uint8_t c = 0; c < NFM_CHANNELS; c++) {
       NfmChannel &ch = g_nfm.ch[c];
       ch.noise_est = -100;

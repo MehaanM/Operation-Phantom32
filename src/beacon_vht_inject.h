@@ -39,14 +39,17 @@ static void m0611_stop() {
 static void m0611_routes() {
   extern WebServer server;
   server.on("/api/beacon vht inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("beacon vht inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/beacon vht inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("beacon vht inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/beacon vht inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0611_running ? 1 : 0) + ",\"count\":" +
                     String(m0611_count) + ",\"errors\":" + String(m0611_errors) + "}");

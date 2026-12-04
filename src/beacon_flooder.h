@@ -353,6 +353,7 @@ inline void bfl_routes() {
             []() { server.send(200, "application/json", bfl_json_status()); });
 
   server.on("/api/bfl/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int mode = server.hasArg("mode") ? server.arg("mode").toInt() : BFL_MODE_LIST;
     int interval = server.hasArg("interval") ? server.arg("interval").toInt() : 50;
     if (server.hasArg("channel"))
@@ -366,11 +367,13 @@ inline void bfl_routes() {
   });
 
   server.on("/api/bfl/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bfl_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/bfl/ssid/add", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"missing ssid\"}");
       return;
@@ -385,6 +388,7 @@ inline void bfl_routes() {
   });
 
   server.on("/api/bfl/ssid/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_bfl.ssid_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });

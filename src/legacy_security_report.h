@@ -39,14 +39,17 @@ static void m0924_stop() {
 static void m0924_routes() {
   extern WebServer server;
   server.on("/api/legacy security report/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("legacy security report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/legacy security report/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("legacy security report");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/legacy security report/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0924_running ? 1 : 0) + ",\"count\":" +
                     String(m0924_count) + ",\"errors\":" + String(m0924_errors) + "}");

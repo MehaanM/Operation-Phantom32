@@ -39,14 +39,17 @@ static void csp_stop() {
 static void csp_routes() {
   extern WebServer server;
   server.on("/api/chain scan pmkid/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("chain scan pmkid", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/chain scan pmkid/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("chain scan pmkid");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/chain scan pmkid/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(csp_running ? 1 : 0) + ",\"count\":" + String(csp_count) +
                     ",\"errors\":" + String(csp_errors) + "}");

@@ -39,14 +39,17 @@ static void pf_stop() {
 static void pf_routes() {
   extern WebServer server;
   server.on("/api/phone fingerprint/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("phone fingerprint", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/phone fingerprint/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("phone fingerprint");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/phone fingerprint/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(pf_running ? 1 : 0) + ",\"count\":" + String(pf_count) +
                     ",\"errors\":" + String(pf_errors) + "}");

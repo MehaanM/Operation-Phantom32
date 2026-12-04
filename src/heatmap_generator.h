@@ -39,14 +39,17 @@ static void hg_stop() {
 static void hg_routes() {
   extern WebServer server;
   server.on("/api/heatmap generator/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("heatmap generator", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/heatmap generator/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("heatmap generator");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/heatmap generator/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(hg_running ? 1 : 0) + ",\"count\":" + String(hg_count) +
                     ",\"errors\":" + String(hg_errors) + "}");

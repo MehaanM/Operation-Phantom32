@@ -39,14 +39,17 @@ static void m0921_stop() {
 static void m0921_routes() {
   extern WebServer server;
   server.on("/api/management frame report/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("management frame report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/management frame report/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("management frame report");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/management frame report/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0921_running ? 1 : 0) + ",\"count\":" +
                     String(m0921_count) + ",\"errors\":" + String(m0921_errors) + "}");

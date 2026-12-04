@@ -172,6 +172,7 @@ inline void hst_routes() {
   server.on("/api/hst/all", HTTP_GET,
             []() { server.send(200, "application/json", hst_json_all()); });
   server.on("/api/hst/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_hst, 0, sizeof(g_hst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

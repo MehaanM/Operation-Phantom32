@@ -219,12 +219,14 @@ static String drt_json_all() {
 
 inline void drt_routes() {
   server.on("/api/drt/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     for (int i = 0; i < DRT_MAX_APS; i++)
       if (g_drt.aps[i].active)
         drt_tick(g_drt.aps[i]);
     server.send(200, "application/json", drt_json_all());
   });
   server.on("/api/drt/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_drt, 0, sizeof(g_drt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

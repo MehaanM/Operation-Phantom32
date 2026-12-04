@@ -39,14 +39,17 @@ static void di9_stop() {
 static void di9_routes() {
   extern WebServer server;
   server.on("/api/dsss inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dsss inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dsss inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dsss inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dsss inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(di9_running ? 1 : 0) + ",\"count\":" + String(di9_count) +
                     ",\"errors\":" + String(di9_errors) + "}");

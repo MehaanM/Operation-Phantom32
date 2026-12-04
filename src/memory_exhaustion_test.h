@@ -39,14 +39,17 @@ static void met_stop() {
 static void met_routes() {
   extern WebServer server;
   server.on("/api/memory exhaustion test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("memory exhaustion test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/memory exhaustion test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("memory exhaustion test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/memory exhaustion test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(met_running ? 1 : 0) + ",\"count\":" + String(met_count) +
                     ",\"errors\":" + String(met_errors) + "}");

@@ -177,6 +177,7 @@ static void rt_stop() {
 static void rt_routes() {
   extern WebServer server;
   server.on("/api/roam_trigger/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -187,10 +188,12 @@ static void rt_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/roam_trigger/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("roam_trigger");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/roam_trigger/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(rt_running ? 1 : 0) + ",\"sent\":" + String(rt_sent) +
                     ",\"errors\":" + String(rt_errors) +

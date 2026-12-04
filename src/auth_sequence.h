@@ -395,6 +395,7 @@ inline void aus_routes() {
   server.on("/api/aus/all", HTTP_GET,
             []() { server.send(200, "application/json", aus_json_all()); });
   server.on("/api/aus/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_aus, 0, sizeof(g_aus));
     server.send(200, "application/json", "{\"ok\":true}");
   });

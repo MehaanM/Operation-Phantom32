@@ -279,10 +279,12 @@ inline void rgd_routes() {
   server.on("/api/rgd/all", HTTP_GET,
             []() { server.send(200, "application/json", rgd_json_all()); });
   server.on("/api/rgd/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_rgd, 0, sizeof(g_rgd));
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/rgd/mark_known", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // ?bssid=XX:XX:XX:XX:XX:XX
     String bssid_str = server.arg("bssid");
     if (bssid_str.length() < 17) {

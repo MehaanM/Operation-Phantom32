@@ -165,6 +165,7 @@ VomCategory vom_query(const uint8_t *mac, char *vendor_out) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void vom_routes() {
   server.on("/api/vom/lookup", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"missing mac\"}");
       return;
@@ -180,6 +181,7 @@ inline void vom_routes() {
   });
 
   server.on("/api/vom/stats", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"lookups\":" + String(g_vom.total_lookups);
     s += ",\"hits\":" + String(g_vom.hits);
     s += ",\"table_size\":" + String((int)VOM_TABLE_SIZE) + "}";

@@ -39,14 +39,17 @@ static void if_stop() {
 static void if_routes() {
   extern WebServer server;
   server.on("/api/icmp flood/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("icmp flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/icmp flood/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("icmp flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/icmp flood/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(if_running ? 1 : 0) + ",\"count\":" + String(if_count) +
                     ",\"errors\":" + String(if_errors) + "}");

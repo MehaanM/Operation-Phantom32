@@ -39,14 +39,17 @@ static void bcs_stop() {
 static void bcs_routes() {
   extern WebServer server;
   server.on("/api/ble cte scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ble cte scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble cte scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ble cte scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble cte scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bcs_running ? 1 : 0) + ",\"count\":" + String(bcs_count) +
                     ",\"errors\":" + String(bcs_errors) + "}");

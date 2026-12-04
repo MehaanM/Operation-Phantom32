@@ -196,6 +196,7 @@ static void aba_stop() {
 static void aba_routes() {
   extern WebServer server;
   server.on("/api/addba/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -206,10 +207,12 @@ static void aba_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/addba/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("addba_inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/addba/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(aba_running ? 1 : 0) + ",\"sent\":" + String(aba_sent) +
                     ",\"errors\":" + String(aba_errors) + ",\"tid_mask\":" + String(aba_tid_mask) +

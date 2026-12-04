@@ -257,6 +257,7 @@ static String plog_json_stas() {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void plog_routes() {
   server.on("/api/plog/recent", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int limit = server.hasArg("limit") ? server.arg("limit").toInt() : 50;
     if (limit < 1 || limit > 256)
       limit = 50;
@@ -267,11 +268,13 @@ inline void plog_routes() {
             []() { server.send(200, "application/json", plog_json_stas()); });
 
   server.on("/api/plog/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_plog, 0, sizeof(g_plog));
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/plog/stats", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"total\":" + String(g_plog.total);
     s += ",\"ssid_count\":" + String(g_plog.ssid_count);
     s += ",\"sta_count\":" + String(g_plog.sta_count) + "}";

@@ -39,14 +39,17 @@ static void ci2_stop() {
 static void ci2_routes() {
   extern WebServer server;
   server.on("/api/coap inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("coap inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coap inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("coap inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/coap inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ci2_running ? 1 : 0) + ",\"count\":" + String(ci2_count) +
                     ",\"errors\":" + String(ci2_errors) + "}");

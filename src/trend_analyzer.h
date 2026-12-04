@@ -39,14 +39,17 @@ static void ta1_stop() {
 static void ta1_routes() {
   extern WebServer server;
   server.on("/api/trend analyzer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("trend analyzer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/trend analyzer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("trend analyzer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/trend analyzer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ta1_running ? 1 : 0) + ",\"count\":" + String(ta1_count) +
                     ",\"errors\":" + String(ta1_errors) + "}");

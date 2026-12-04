@@ -39,14 +39,17 @@ static void sst_stop() {
 static void sst_routes() {
   extern WebServer server;
   server.on("/api/sta stress test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("sta stress test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sta stress test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("sta stress test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sta stress test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(sst_running ? 1 : 0) + ",\"count\":" + String(sst_count) +
                     ",\"errors\":" + String(sst_errors) + "}");

@@ -1437,6 +1437,7 @@ static void ouf_routes() {
   // GET /api/oui/lookup?mac=AA:BB:CC:DD:EE:FF
   extern WebServer server;
   server.on("/api/oui/lookup", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"mac required\"}");
       return;
@@ -1455,6 +1456,7 @@ static void ouf_routes() {
 
   // GET /api/oui/list?page=0&per=50 — paginated OUI table dump
   server.on("/api/oui/list", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 50;
     if (per < 1 || per > 200)
@@ -1489,6 +1491,7 @@ static void ouf_routes() {
 
   // GET /api/oui/vendors — list unique vendors with counts
   server.on("/api/oui/vendors", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Simple count per first word of vendor name
     struct VEntry {
       const char *name;

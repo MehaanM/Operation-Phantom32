@@ -39,14 +39,17 @@ static void as2_stop() {
 static void as2_routes() {
   extern WebServer server;
   server.on("/api/action spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("action spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/action spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("action spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/action spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(as2_running ? 1 : 0) + ",\"count\":" + String(as2_count) +
                     ",\"errors\":" + String(as2_errors) + "}");

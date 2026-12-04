@@ -39,14 +39,17 @@ static void ws3_stop() {
 static void ws3_routes() {
   extern WebServer server;
   server.on("/api/wearable scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("wearable scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wearable scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("wearable scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wearable scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ws3_running ? 1 : 0) + ",\"count\":" + String(ws3_count) +
                     ",\"errors\":" + String(ws3_errors) + "}");

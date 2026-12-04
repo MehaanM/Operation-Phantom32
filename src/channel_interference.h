@@ -183,6 +183,7 @@ inline void chi_routes() {
   server.on("/api/chi/all", HTTP_GET,
             []() { server.send(200, "application/json", chi_json_all()); });
   server.on("/api/chi/reset", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_chi, 0, sizeof(g_chi));
     chi_init();
     server.send(200, "application/json", "{\"ok\":true}");

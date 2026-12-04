@@ -96,6 +96,7 @@ static void chd_stop() {
 static void chd_routes() {
   extern WebServer server;
   server.on("/api/chanhop/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -106,10 +107,12 @@ static void chd_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/chanhop/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("chanhop");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/chanhop/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(chd_running ? 1 : 0) + ",\"sent\":" + String(chd_sent) +
                     ",\"aps\":" + String(chd_ap_count) + ",\"ch\":" + String(chd_ch) +
@@ -117,6 +120,7 @@ static void chd_routes() {
                     String(chd_sent) + "tx\"}");
   });
   server.on("/api/chanhop/aps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     for (int i = 0; i < chd_ap_count; i++) {
       if (i)

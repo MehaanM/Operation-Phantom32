@@ -325,6 +325,7 @@ inline void pst_routes() {
   server.on("/api/pst/all", HTTP_GET,
             []() { server.send(200, "application/json", pst_json_all()); });
   server.on("/api/pst/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_pst, 0, sizeof(g_pst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

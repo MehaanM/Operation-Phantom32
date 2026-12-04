@@ -39,14 +39,17 @@ static void ec1_stop() {
 static void ec1_routes() {
   extern WebServer server;
   server.on("/api/elint collector/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("elint collector", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/elint collector/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("elint collector");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/elint collector/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ec1_running ? 1 : 0) + ",\"count\":" + String(ec1_count) +
                     ",\"errors\":" + String(ec1_errors) + "}");

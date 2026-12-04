@@ -39,14 +39,17 @@ static void nt1_stop() {
 static void nt1_routes() {
   extern WebServer server;
   server.on("/api/noise temporal/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("noise temporal", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/noise temporal/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("noise temporal");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/noise temporal/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(nt1_running ? 1 : 0) + ",\"count\":" + String(nt1_count) +
                     ",\"errors\":" + String(nt1_errors) + "}");

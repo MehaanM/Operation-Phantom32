@@ -39,14 +39,17 @@ static void m0792_stop() {
 static void m0792_routes() {
   extern WebServer server;
   server.on("/api/smart tv detect/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("smart tv detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/smart tv detect/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("smart tv detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/smart tv detect/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0792_running ? 1 : 0) + ",\"count\":" +
                     String(m0792_count) + ",\"errors\":" + String(m0792_errors) + "}");

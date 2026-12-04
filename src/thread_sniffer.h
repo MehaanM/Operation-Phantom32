@@ -39,14 +39,17 @@ static void m0816_stop() {
 static void m0816_routes() {
   extern WebServer server;
   server.on("/api/thread sniffer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("thread sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/thread sniffer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("thread sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/thread sniffer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0816_running ? 1 : 0) + ",\"count\":" +
                     String(m0816_count) + ",\"errors\":" + String(m0816_errors) + "}");

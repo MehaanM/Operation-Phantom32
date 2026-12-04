@@ -39,14 +39,17 @@ static void ds4_stop() {
 static void ds4_routes() {
   extern WebServer server;
   server.on("/api/dns spoof/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dns spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dns spoof/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dns spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dns spoof/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ds4_running ? 1 : 0) + ",\"count\":" + String(ds4_count) +
                     ",\"errors\":" + String(ds4_errors) + "}");

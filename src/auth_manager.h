@@ -55,9 +55,7 @@ extern WebServer server;
 #define AM_NVS_APIKEY_KEY "api_key"
 #define AM_NVS_INITIALIZED "am_init"
 #define AM_NVS_CRED_VER_KEY "am_cred_ver"
-#define AM_CRED_VER "2"  // bump to force a one-time reset to default credentials
-#define AM_DEFAULT_PASS "password"
-#define AM_DEFAULT_WIFI_PASS "password"
+#define AM_CRED_VER "3"  // bump to force a one-time reset to random credentials
 
 #define AM_PBKDF2_SALT_LEN 16  // random salt bytes
 #define AM_PBKDF2_KEY_LEN 32   // derived key bytes (256-bit)
@@ -94,6 +92,7 @@ static uint8_t g_am_password_salt[AM_PBKDF2_SALT_LEN] = {};      // random salt
 static char g_am_ap_wifi_password[AM_WIFI_PASS_LEN + 1] = {};    // per-device AP WiFi password
 static char g_am_api_key[AM_API_KEY_LEN * 2 + 1] = {};
 static bool g_am_initialized = false;
+static char g_am_csrf_token[AM_TOKEN_LEN * 2 + 1] = {};
 
 static uint32_t g_am_total_logins = 0;
 static uint32_t g_am_total_failures = 0;
@@ -180,6 +179,29 @@ static bool am_ct_strcmp(const char *a, const char *b) {
   for (size_t i = 0; i < la; i++)
     diff |= (uint8_t)(a[i] ^ b[i]);
   return diff == 0;
+}
+
+// ============================================================
+// CSRF PROTECTION
+// ============================================================
+
+static void am_rotate_csrf() {
+  am_gen_token(g_am_csrf_token);
+}
+
+static bool am_check_csrf() {
+  String hdr = server.header("X-CSRF-Token");
+  if (hdr.length() == 0) {
+    String body = server.arg("plain");
+    int idx = body.indexOf("\"csrf_token\"");
+    if (idx >= 0) {
+      int q1 = body.indexOf('"', idx + 12);
+      int q2 = body.indexOf('"', q1 + 1);
+      if (q1 >= 0 && q2 > q1)
+        hdr = body.substring(q1 + 1, q2);
+    }
+  }
+  return am_ct_strcmp(hdr.c_str(), g_am_csrf_token);
 }
 
 // ============================================================
@@ -343,10 +365,11 @@ static void am_load_or_generate_creds() {
 
   if (need_reset) {
     if (initialized) {
-      Serial.printf("[AUTH] Resetting credentials to defaults\n");
+      Serial.printf("[AUTH] Credential version changed — generating new random credentials\n");
     }
-    // Use fixed default dashboard password (user should change via UI or CLI).
-    const char *plaintext = AM_DEFAULT_PASS;
+    // Generate cryptographically random per-device dashboard password.
+    char plaintext[AM_PASS_LEN + 1];
+    am_gen_password(plaintext, AM_PASS_LEN);
 
     // Generate random per-device PBKDF2 salt.
     uint8_t salt_raw[AM_PBKDF2_SALT_LEN];
@@ -355,11 +378,11 @@ static void am_load_or_generate_creds() {
     am_bytes_to_hex(salt_raw, AM_PBKDF2_SALT_LEN, salt_hex);
     memcpy(g_am_password_salt, salt_raw, AM_PBKDF2_SALT_LEN);
 
-    // Derive PBKDF2 key from default password.
+    // Derive PBKDF2 key from random password — plaintext never stored.
     am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash);
 
-    // Default AP WiFi password.
-    strlcpy(g_am_ap_wifi_password, AM_DEFAULT_WIFI_PASS, AM_WIFI_PASS_LEN + 1);
+    // Generate cryptographically random per-device AP WiFi password.
+    am_gen_password(g_am_ap_wifi_password, AM_PASS_LEN);
 
     // Generate API key.
     uint8_t key_raw[AM_API_KEY_LEN];
@@ -373,9 +396,11 @@ static void am_load_or_generate_creds() {
     prefs.putBool(AM_NVS_INITIALIZED, true);
     prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
 
-    Serial.printf("[AUTH] Default credentials set — change via dashboard or CLI\n");
-    Serial.printf("[AUTH]   Dashboard password : %s\n", AM_DEFAULT_PASS);
-    Serial.printf("[AUTH]   AP WiFi password   : %s\n", AM_DEFAULT_WIFI_PASS);
+    Serial.printf("[AUTH] Random credentials generated for this device\n");
+    Serial.printf("[AUTH]   Dashboard password : %s\n", plaintext);
+    Serial.printf("[AUTH]   AP WiFi password   : %s\n", g_am_ap_wifi_password);
+    Serial.printf("[AUTH]   >> SAVE THESE — shown only once at first boot <<\n");
+    memset(plaintext, 0, sizeof(plaintext));
   } else {
     // Load stored credentials — plaintext is never stored in NVS.
     String h = prefs.getString(AM_NVS_PASS_HASH_KEY, "");
@@ -567,7 +592,7 @@ button:hover{opacity:.85}
     <button type="submit">LOGIN</button>
   </form>
   <div class="err" id="err"></div>
-  <div class="hint">Default password: <strong>password</strong> &mdash; change in Settings</div>
+  <div class="hint">Password shown on serial at first boot &mdash; use reset-creds if lost</div>
 </div>
 <script>
 document.getElementById('f').addEventListener('submit',async e=>{
@@ -675,8 +700,10 @@ static void am_handle_status() {
     auth_reject();
     return;
   }
+  am_rotate_csrf();
   String s = "{";
   s += "\"sessions\":" + String(am_session_count());
+  s += ",\"csrf_token\":\"" + String(g_am_csrf_token) + "\"";
   s += ",\"total_logins\":" + String(g_am_total_logins);
   s += ",\"total_failures\":" + String(g_am_total_failures);
   s += ",\"total_logouts\":" + String(g_am_total_logouts);
@@ -705,6 +732,10 @@ static void am_handle_reset_creds() {
     auth_reject();
     return;
   }
+  if (!am_check_csrf()) {
+    server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+    return;
+  }
   char new_pass[AM_PASS_LEN + 1];
   am_reset_credentials(new_pass);
   // Return new password ONCE in this authenticated response — the only time
@@ -719,6 +750,10 @@ static void am_handle_reset_creds() {
 static void am_handle_change_password() {
   if (!auth_check()) {
     auth_reject();
+    return;
+  }
+  if (!am_check_csrf()) {
+    server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
     return;
   }
   String body = server.arg("plain");
@@ -781,6 +816,10 @@ static void am_handle_change_wifi_password() {
     auth_reject();
     return;
   }
+  if (!am_check_csrf()) {
+    server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+    return;
+  }
   String body = server.arg("plain");
   int idx = body.indexOf("\"new_password\"");
   if (idx < 0) {
@@ -814,6 +853,7 @@ static void am_handle_change_wifi_password() {
 
 inline void auth_init() {
   am_load_or_generate_creds();
+  am_rotate_csrf();
   g_am_initialized = true;
 
   // Public endpoints (no auth required).
@@ -869,6 +909,6 @@ static void auth_print_credentials() {
                 g_am_ap_wifi_password[0] ? g_am_ap_wifi_password : "(not loaded)");
   Serial.printf("Dashboard user:   admin\n");
   Serial.printf("Dashboard pass:   not recoverable — use /api/auth/reset-creds\n");
-  Serial.printf("API key:          %s\n", g_am_api_key);
+  Serial.printf("API key:          [redacted — use /api/auth/status]\n");
   Serial.printf("=============================\n");
 }

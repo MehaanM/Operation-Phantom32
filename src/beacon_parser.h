@@ -762,6 +762,7 @@ static void bp_routes() {
   extern WebServer server;
 
   server.on("/api/bp/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json", "{\"module\":\"beacon_parser\",\"ok\":1}");
   });
 }

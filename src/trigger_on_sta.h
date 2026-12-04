@@ -39,14 +39,17 @@ static void tos_stop() {
 static void tos_routes() {
   extern WebServer server;
   server.on("/api/trigger on sta/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("trigger on sta", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/trigger on sta/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("trigger on sta");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/trigger on sta/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(tos_running ? 1 : 0) + ",\"count\":" + String(tos_count) +
                     ",\"errors\":" + String(tos_errors) + "}");

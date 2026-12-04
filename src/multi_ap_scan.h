@@ -39,14 +39,17 @@ static void mas_stop() {
 static void mas_routes() {
   extern WebServer server;
   server.on("/api/multi ap scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("multi ap scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/multi ap scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("multi ap scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/multi ap scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(mas_running ? 1 : 0) + ",\"count\":" + String(mas_count) +
                     ",\"errors\":" + String(mas_errors) + "}");

@@ -149,14 +149,17 @@ static String fils_mac_str(const uint8_t *m) {
 static void fils_routes() {
   extern WebServer server;
   server.on("/api/fils_scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_fils.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fils_scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_fils.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fils_scan/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"count\":" + String(g_fils.count) + ",\"records\":[";
     bool first = true;
     for (int i = 0; i < FILS_MAX_APS; i++) {
@@ -178,6 +181,7 @@ static void fils_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/fils_scan/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_fils, 0, sizeof(g_fils));
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -115,6 +115,7 @@ static void ph_stop() {
 static void ph_routes() {
   extern WebServer server;
   server.on("/api/pmkid/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -125,10 +126,12 @@ static void ph_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/pmkid/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("pmkid");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pmkid/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(
         200, "application/json",
         "{\"running\":" + String(ph_running ? 1 : 0) + ",\"probes\":" + String(ph_probes) +
@@ -137,6 +140,7 @@ static void ph_routes() {
             String(ph_got_pmkid ? "PMKID captured!" : "probes: ") + String(ph_probes) + "\"}");
   });
   server.on("/api/pmkid/pcap", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!g_pcapName[0] || !LittleFS.exists(g_pcapName)) {
       server.send(404, "application/json", "{\"ok\":0,\"err\":\"no capture\"}");
       return;

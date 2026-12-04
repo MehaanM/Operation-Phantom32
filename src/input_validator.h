@@ -501,5 +501,5 @@ static void iv_handle_selftest() {
 }
 
 inline void iv_routes() {
-  server.on("/api/iv/selftest", HTTP_GET, iv_handle_selftest);
+  server.on("/api/iv/selftest", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } iv_handle_selftest(); });
 }

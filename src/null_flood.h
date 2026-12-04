@@ -119,6 +119,7 @@ static void nf2_stop() {
 static void nf2_routes() {
   extern WebServer server;
   server.on("/api/nullflood/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -129,10 +130,12 @@ static void nf2_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/nullflood/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("nullflood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/nullflood/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(nf2_running ? 1 : 0) + ",\"sent\":" + String(nf2_sent) +
                     ",\"msg\":\"" + String(nf2_sent) + " null/PS frames\"}");

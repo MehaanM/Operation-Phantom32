@@ -39,14 +39,17 @@ static void ao_stop() {
 static void ao_routes() {
   extern WebServer server;
   server.on("/api/aggregate overflow/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("aggregate overflow", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/aggregate overflow/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("aggregate overflow");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/aggregate overflow/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ao_running ? 1 : 0) + ",\"count\":" + String(ao_count) +
                     ",\"errors\":" + String(ao_errors) + "}");

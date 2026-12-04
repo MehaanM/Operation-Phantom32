@@ -39,14 +39,17 @@ static void m0926_stop() {
 static void m0926_routes() {
   extern WebServer server;
   server.on("/api/hidden ssid report/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("hidden ssid report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/hidden ssid report/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("hidden ssid report");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/hidden ssid report/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0926_running ? 1 : 0) + ",\"count\":" +
                     String(m0926_count) + ",\"errors\":" + String(m0926_errors) + "}");

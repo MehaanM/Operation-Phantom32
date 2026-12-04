@@ -39,14 +39,17 @@ static void m0919_stop() {
 static void m0919_routes() {
   extern WebServer server;
   server.on("/api/enc audit report/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("enc audit report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/enc audit report/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("enc audit report");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/enc audit report/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0919_running ? 1 : 0) + ",\"count\":" +
                     String(m0919_count) + ",\"errors\":" + String(m0919_errors) + "}");

@@ -39,14 +39,17 @@ static void m0868_stop() {
 static void m0868_routes() {
   extern WebServer server;
   server.on("/api/zwave beam inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("zwave beam inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave beam inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("zwave beam inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave beam inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0868_running ? 1 : 0) + ",\"count\":" +
                     String(m0868_count) + ",\"errors\":" + String(m0868_errors) + "}");

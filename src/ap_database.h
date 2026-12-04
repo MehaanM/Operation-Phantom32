@@ -260,6 +260,7 @@ inline void apdb_routes() {
             []() { server.send(200, "application/json", apdb_json_all()); });
 
   server.on("/api/apdb/ap", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;
@@ -276,17 +277,20 @@ inline void apdb_routes() {
   });
 
   server.on("/api/apdb/count", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"count\":" + String(g_apdb.count) +
                     ",\"beacons\":" + String(g_apdb.total_beacons) + "}");
   });
 
   server.on("/api/apdb/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_apdb, 0, sizeof(g_apdb));
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/apdb/open", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // List all open APs
     String s = "[";
     bool first = true;

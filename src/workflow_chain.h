@@ -113,14 +113,17 @@ static void wc_stop() { wc_running = false; }
 static void wc_routes() {
   extern WebServer server;
   server.on("/api/workflow chain/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("workflow chain", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/workflow chain/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("workflow chain");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/workflow chain/add", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String trigger = server.arg("trigger");
     String action_mod = server.arg("action");
     int idx = wc_add(trigger.c_str(), WC_COND_MODULE_ALERT, 0,
@@ -129,6 +132,7 @@ static void wc_routes() {
                 idx >= 0 ? "{\"ok\":1,\"id\":" + String(idx) + "}" : "{\"ok\":0}");
   });
   server.on("/api/workflow chain/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String json = "{\"running\":" + String(wc_running ? 1 : 0) +
                   ",\"chains\":" + String(wc_count) +
                   ",\"fires\":" + String(wc_total_fires) +

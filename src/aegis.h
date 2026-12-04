@@ -950,24 +950,24 @@ void aegisSetup() {
 
 void aegisRoutes() {
   server.on("/", HTTP_GET, handleRoot);
-  server.on("/api/scan", HTTP_GET, handleScan);
-  server.on("/api/clients", HTTP_GET, handleClients);
-  server.on("/api/attackers", HTTP_GET, handleAttackers);
-  server.on("/api/channels", HTTP_GET, handleChannels);
-  server.on("/api/events", HTTP_GET, handleEvents);
-  server.on("/events.csv", HTTP_GET, handleEventsCsv);
-  server.on("/api/trust", HTTP_GET, handleTrust);
-  server.on("/api/untrust", HTTP_GET, handleUntrust);
-  server.on("/api/stats", HTTP_GET, handleStats);
-  server.on("/api/lan", HTTP_GET, handleLan);
-  server.on("/api/wifi", HTTP_GET, handleWifiCfg);
-  server.on("/api/cast", HTTP_GET, handleCast);
-  server.on("/api/youtube", HTTP_GET, handleYouTube);
-  server.on("/api/power", HTTP_GET, handlePower);
-  server.on("/api/config", HTTP_GET, handleConfig);
-  server.on("/api/trustclient", HTTP_GET, handleTrustClient);
+  server.on("/api/scan", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleScan(); });
+  server.on("/api/clients", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleClients(); });
+  server.on("/api/attackers", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleAttackers(); });
+  server.on("/api/channels", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleChannels(); });
+  server.on("/api/events", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleEvents(); });
+  server.on("/events.csv", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleEventsCsv(); });
+  server.on("/api/trust", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleTrust(); });
+  server.on("/api/untrust", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleUntrust(); });
+  server.on("/api/stats", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleStats(); });
+  server.on("/api/lan", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleLan(); });
+  server.on("/api/wifi", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleWifiCfg(); });
+  server.on("/api/cast", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleCast(); });
+  server.on("/api/youtube", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleYouTube(); });
+  server.on("/api/power", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handlePower(); });
+  server.on("/api/config", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleConfig(); });
+  server.on("/api/trustclient", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleTrustClient(); });
 #ifndef PHANTOM32_NO_BLE
-  server.on("/api/ble", HTTP_GET, handleBle);
+  server.on("/api/ble", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } handleBle(); });
 #endif
 }
 

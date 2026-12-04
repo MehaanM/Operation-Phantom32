@@ -39,14 +39,17 @@ static void m0878_stop() {
 static void m0878_routes() {
   extern WebServer server;
   server.on("/api/zwave vendor map/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("zwave vendor map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave vendor map/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("zwave vendor map");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave vendor map/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0878_running ? 1 : 0) + ",\"count\":" +
                     String(m0878_count) + ",\"errors\":" + String(m0878_errors) + "}");

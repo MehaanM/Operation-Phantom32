@@ -255,6 +255,7 @@ inline void fag_routes() {
   server.on("/api/fag/all", HTTP_GET,
             []() { server.send(200, "application/json", fag_json_all()); });
   server.on("/api/fag/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_fag, 0, sizeof(g_fag));
     server.send(200, "application/json", "{\"ok\":true}");
   });

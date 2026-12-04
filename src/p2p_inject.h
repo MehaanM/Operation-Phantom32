@@ -39,14 +39,17 @@ static void pi3_stop() {
 static void pi3_routes() {
   extern WebServer server;
   server.on("/api/p2p inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("p2p inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/p2p inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("p2p inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/p2p inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(pi3_running ? 1 : 0) + ",\"count\":" + String(pi3_count) +
                     ",\"errors\":" + String(pi3_errors) + "}");

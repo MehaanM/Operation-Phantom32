@@ -39,14 +39,17 @@ static void ai1_stop() {
 static void ai1_routes() {
   extern WebServer server;
   server.on("/api/arp inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("arp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/arp inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("arp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/arp inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ai1_running ? 1 : 0) + ",\"count\":" + String(ai1_count) +
                     ",\"errors\":" + String(ai1_errors) + "}");

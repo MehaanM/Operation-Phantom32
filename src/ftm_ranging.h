@@ -39,14 +39,17 @@ static void fr1_stop() {
 static void fr1_routes() {
   extern WebServer server;
   server.on("/api/ftm ranging/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ftm ranging", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ftm ranging/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ftm ranging");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ftm ranging/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(fr1_running ? 1 : 0) + ",\"count\":" + String(fr1_count) +
                     ",\"errors\":" + String(fr1_errors) + "}");

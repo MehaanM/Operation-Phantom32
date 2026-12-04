@@ -39,14 +39,17 @@ static void qi_stop() {
 static void qi_routes() {
   extern WebServer server;
   server.on("/api/qos inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("qos inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/qos inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("qos inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/qos inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(qi_running ? 1 : 0) + ",\"count\":" + String(qi_count) +
                     ",\"errors\":" + String(qi_errors) + "}");

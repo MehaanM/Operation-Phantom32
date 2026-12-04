@@ -39,14 +39,17 @@ static void ket_stop() {
 static void ket_routes() {
   extern WebServer server;
   server.on("/api/key exchange timing/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("key exchange timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/key exchange timing/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("key exchange timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/key exchange timing/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ket_running ? 1 : 0) + ",\"count\":" + String(ket_count) +
                     ",\"errors\":" + String(ket_errors) + "}");

@@ -39,14 +39,17 @@ static void bs1_stop() {
 static void bs1_routes() {
   extern WebServer server;
   server.on("/api/batch scan/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("batch scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/batch scan/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("batch scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/batch scan/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bs1_running ? 1 : 0) + ",\"count\":" + String(bs1_count) +
                     ",\"errors\":" + String(bs1_errors) + "}");

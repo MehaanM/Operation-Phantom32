@@ -39,14 +39,17 @@ static void dg_stop() {
 static void dg_routes() {
   extern WebServer server;
   server.on("/api/device graph/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("device graph", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/device graph/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("device graph");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/device graph/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(dg_running ? 1 : 0) + ",\"count\":" + String(dg_count) +
                     ",\"errors\":" + String(dg_errors) + "}");

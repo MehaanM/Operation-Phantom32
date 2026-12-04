@@ -272,11 +272,13 @@ inline void app_routes() {
             []() { server.send(200, "application/json", app_json_summary()); });
 
   server.on("/api/app/save", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     app_save_baseline();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/app/load", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     app_load_baseline();
     server.send(
         200, "application/json",
@@ -284,11 +286,13 @@ inline void app_routes() {
   });
 
   server.on("/api/app/export", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.sendHeader("Content-Disposition", "attachment; filename=ap_profiles.json");
     server.send(200, "application/json", app_json_summary());
   });
 
   server.on("/api/app/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_app.profiles, 0, sizeof(g_app.profiles));
     g_app.new_count = 0;
     g_app.changed_count = 0;
@@ -297,6 +301,7 @@ inline void app_routes() {
   });
 
   server.on("/api/app/new_aps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"new_aps\":[";
     bool first = true;
     for (int i = 0; i < APP_MAX_PROFILES; i++) {
@@ -313,6 +318,7 @@ inline void app_routes() {
   });
 
   server.on("/api/app/changed_aps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"changed_aps\":[";
     bool first = true;
     for (int i = 0; i < APP_MAX_PROFILES; i++) {

@@ -135,14 +135,17 @@ static void ntl_stop() { ntl_running = false; }
 static void ntl_routes() {
   extern WebServer server;
   server.on("/api/network topology live/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("network topology live", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/network topology live/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("network topology live");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/network topology live/graph", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String json = "{\"nodes\":[";
     if (ntl_mutex && xSemaphoreTake(ntl_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
       for (uint8_t i = 0; i < ntl_node_count; i++) {

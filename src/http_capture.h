@@ -39,14 +39,17 @@ static void hc_stop() {
 static void hc_routes() {
   extern WebServer server;
   server.on("/api/http capture/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("http capture", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/http capture/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("http capture");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/http capture/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(hc_running ? 1 : 0) + ",\"count\":" + String(hc_count) +
                     ",\"errors\":" + String(hc_errors) + "}");

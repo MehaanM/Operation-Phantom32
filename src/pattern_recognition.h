@@ -39,14 +39,17 @@ static void pr2_stop() {
 static void pr2_routes() {
   extern WebServer server;
   server.on("/api/pattern recognition/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("pattern recognition", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pattern recognition/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("pattern recognition");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pattern recognition/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(pr2_running ? 1 : 0) + ",\"count\":" + String(pr2_count) +
                     ",\"errors\":" + String(pr2_errors) + "}");

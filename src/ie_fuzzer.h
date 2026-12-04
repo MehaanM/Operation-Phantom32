@@ -39,14 +39,17 @@ static void if1_stop() {
 static void if1_routes() {
   extern WebServer server;
   server.on("/api/ie fuzzer/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ie fuzzer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ie fuzzer/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ie fuzzer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ie fuzzer/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(if1_running ? 1 : 0) + ",\"count\":" + String(if1_count) +
                     ",\"errors\":" + String(if1_errors) + "}");

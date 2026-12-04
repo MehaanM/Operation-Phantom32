@@ -39,14 +39,17 @@ static void m0695_stop() {
 static void m0695_routes() {
   extern WebServer server;
   server.on("/api/ap security grade/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ap security grade", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap security grade/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ap security grade");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap security grade/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0695_running ? 1 : 0) + ",\"count\":" +
                     String(m0695_count) + ",\"errors\":" + String(m0695_errors) + "}");

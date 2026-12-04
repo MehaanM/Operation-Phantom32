@@ -680,6 +680,7 @@ static String cli_dispatch(const String &input) {
 inline void cli_routes() {
   extern WebServer server;
   server.on("/api/cli", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String cmd = server.arg("plain");
     if (!cmd.length())
       cmd = server.arg("cmd");
@@ -709,6 +710,7 @@ inline void cli_routes() {
     server.send(200, "application/json", cli_dispatch(cmd));
   });
   server.on("/api/cli/complete", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String pre = server.hasArg("q") ? server.arg("q") : "";
     String out = "[";
     bool first = true;
@@ -1430,6 +1432,7 @@ static String cli_dispatch_full(const String &raw) {
 inline void cli_routes_extended() {
   extern WebServer server;
   server.on("/api/cli/ext", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String cmd = server.arg("plain");
     if (!cmd.length())
       cmd = server.arg("cmd");
@@ -1454,6 +1457,7 @@ inline void cli_routes_extended() {
 
   // Session export endpoint
   server.on("/api/session/export", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{";
     j += "\"heap\":" + String(ESP.getFreeHeap());
     j += ",\"uptime\":" + String(millis() / 1000);
@@ -1482,6 +1486,7 @@ inline void cli_routes_extended() {
 
   // History endpoint
   server.on("/api/cli/history", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "[";
     for (int i = 1; i <= g_cli_hist_count; i++) {
       if (i > 1)

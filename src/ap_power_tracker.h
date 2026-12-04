@@ -216,6 +216,7 @@ inline void app_routes() {
   server.on("/api/app/all", HTTP_GET,
             []() { server.send(200, "application/json", app_json_all()); });
   server.on("/api/app/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_app, 0, sizeof(g_app));
     server.send(200, "application/json", "{\"ok\":true}");
   });

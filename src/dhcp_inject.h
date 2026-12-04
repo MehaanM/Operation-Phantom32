@@ -39,14 +39,17 @@ static void di6_stop() {
 static void di6_routes() {
   extern WebServer server;
   server.on("/api/dhcp inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("dhcp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dhcp inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("dhcp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dhcp inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(di6_running ? 1 : 0) + ",\"count\":" + String(di6_count) +
                     ",\"errors\":" + String(di6_errors) + "}");

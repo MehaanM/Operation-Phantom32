@@ -499,11 +499,13 @@ static void iot_routes() {
             []() { server.send(200, "application/json", iot_summary_json()); });
 
   server.on("/api/iot/devices", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("per") ? server.arg("per").toInt() : IOT_MAX_DEVICES;
     server.send(200, "application/json", iot_devs_json(n));
   });
 
   server.on("/api/iot/filter", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String cls_s = server.hasArg("class") ? server.arg("class") : "";
     int min_conf = server.hasArg("min_conf") ? server.arg("min_conf").toInt() : 0;
     String j = "{\"devices\":[";
@@ -524,11 +526,13 @@ static void iot_routes() {
   });
 
   server.on("/api/iot/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_iot, 0, sizeof(IotState));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/iot/log", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 32;
     String j = "{\"count\":";
     j += g_iot.log_count;
@@ -563,6 +567,7 @@ static void iot_routes() {
 
   // High-risk IoT: cameras and industrial with high confidence
   server.on("/api/iot/risky", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{\"devices\":[";
     bool first = true;
     for (uint8_t i = 0; i < g_iot.dev_count; i++) {

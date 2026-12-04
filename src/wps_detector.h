@@ -356,6 +356,7 @@ inline void wps_routes() {
   server.on("/api/wps/all", HTTP_GET,
             []() { server.send(200, "application/json", wps_json_all()); });
   server.on("/api/wps/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_wps, 0, sizeof(g_wps));
     server.send(200, "application/json", "{\"ok\":true}");
   });

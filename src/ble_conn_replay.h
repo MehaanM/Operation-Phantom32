@@ -39,14 +39,17 @@ static void bcr_stop() {
 static void bcr_routes() {
   extern WebServer server;
   server.on("/api/ble conn replay/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("ble conn replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble conn replay/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("ble conn replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble conn replay/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(bcr_running ? 1 : 0) + ",\"count\":" + String(bcr_count) +
                     ",\"errors\":" + String(bcr_errors) + "}");

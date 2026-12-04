@@ -283,6 +283,7 @@ inline void sps_routes() {
   server.on("/api/sps/all", HTTP_GET,
             []() { server.send(200, "application/json", sps_json_all()); });
   server.on("/api/sps/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_sps, 0, sizeof(g_sps));
     server.send(200, "application/json", "{\"ok\":true}");
   });

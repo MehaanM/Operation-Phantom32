@@ -174,6 +174,7 @@ inline void ntp_tick() {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void ntp_routes() {
   server.on("/api/ntp/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     char time_str[32] = "not synced";
     if (g_ntp.synced)
       ntp_format(ntp_epoch(), time_str, sizeof(time_str));
@@ -189,6 +190,7 @@ inline void ntp_routes() {
   });
 
   server.on("/api/ntp/sync", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = ntp_sync(server.hasArg("server") ? server.arg("server").c_str() : nullptr);
     char time_str[32] = "";
     if (ok)
@@ -198,6 +200,7 @@ inline void ntp_routes() {
   });
 
   server.on("/api/ntp/convert", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("ms")) {
       server.send(400, "application/json", "{\"error\":\"missing ms\"}");
       return;

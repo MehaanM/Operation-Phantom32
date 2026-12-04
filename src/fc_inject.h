@@ -39,14 +39,17 @@ static void fi1_stop() {
 static void fi1_routes() {
   extern WebServer server;
   server.on("/api/fc inject/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("fc inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/fc inject/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("fc inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fc inject/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(fi1_running ? 1 : 0) + ",\"count\":" + String(fi1_count) +
                     ",\"errors\":" + String(fi1_errors) + "}");

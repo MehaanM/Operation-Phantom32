@@ -493,11 +493,13 @@ static void wps_routes() {
             []() { server.send(200, "application/json", wps_summary_json()); });
 
   server.on("/api/wps/aps", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("per") ? server.arg("per").toInt() : WPS_MAX_APS;
     server.send(200, "application/json", wps_aps_json(n));
   });
 
   server.on("/api/wps/ap", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"bssid required\"}");
       return;
@@ -520,17 +522,20 @@ static void wps_routes() {
   });
 
   server.on("/api/wps/log", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 32;
     server.send(200, "application/json", wps_log_json(n));
   });
 
   server.on("/api/wps/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_wps, 0, sizeof(WpsState));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   // Filter: only return WPS-enabled APs
   server.on("/api/wps/vulnerable", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String j = "{\"aps\":[";
     bool first = true;
     for (uint8_t i = 0; i < g_wps.ap_count; i++) {

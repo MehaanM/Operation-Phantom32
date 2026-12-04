@@ -288,6 +288,7 @@ inline void apa_routes() {
   server.on("/api/apa/alerts", HTTP_GET,
             []() { server.send(200, "application/json", apa_json_alerts()); });
   server.on("/api/apa/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_apa, 0, sizeof(g_apa));
     server.send(200, "application/json", "{\"ok\":true}");
   });

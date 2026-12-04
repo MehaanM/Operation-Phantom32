@@ -39,14 +39,17 @@ static void plt_stop() {
 static void plt_routes() {
   extern WebServer server;
   server.on("/api/packet loss test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("packet loss test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/packet loss test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("packet loss test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/packet loss test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(plt_running ? 1 : 0) + ",\"count\":" + String(plt_count) +
                     ",\"errors\":" + String(plt_errors) + "}");

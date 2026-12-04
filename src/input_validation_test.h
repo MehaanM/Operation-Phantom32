@@ -39,14 +39,17 @@ static void ivt_stop() {
 static void ivt_routes() {
   extern WebServer server;
   server.on("/api/input validation test/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     bool ok = tool_start("input validation test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/input validation test/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     tool_stop("input validation test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/input validation test/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.send(200, "application/json",
                 "{\"running\":" + String(ivt_running ? 1 : 0) + ",\"count\":" + String(ivt_count) +
                     ",\"errors\":" + String(ivt_errors) + "}");

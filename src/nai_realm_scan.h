@@ -155,14 +155,17 @@ static const char *nrs_eap_name(uint8_t type) {
 static void nrs_routes() {
   extern WebServer server;
   server.on("/api/nai_realm/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_nrs.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/nai_realm/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_nrs.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/nai_realm/all", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"count\":" + String(g_nrs.count) + ",\"records\":[";
     bool first = true;
     for (int i = 0; i < NRS_MAX_REALMS; i++) {
@@ -187,6 +190,7 @@ static void nrs_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/nai_realm/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     memset(&g_nrs, 0, sizeof(g_nrs));
     server.send(200, "application/json", "{\"ok\":1}");
   });

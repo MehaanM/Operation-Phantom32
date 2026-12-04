@@ -186,6 +186,7 @@ inline bool pcaps_save_to_file(const char *path) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void pcaps_routes() {
   server.on("/api/pcaps/status", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     String s = "{\"capturing\":" + String(g_pcaps.capturing ? "true" : "false");
     s += ",\"total_captured\":" + String(g_pcaps.total_captured);
     s += ",\"total_bytes\":" + String(g_pcaps.total_bytes);
@@ -197,6 +198,7 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/start", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     // Clear ring
     memset(g_pcaps.ring, 0, sizeof(g_pcaps.ring));
     g_pcaps.write_head = 0;
@@ -209,12 +211,14 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/stop", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_pcaps.capturing = false;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   // Live download as PCAP file
   server.on("/api/pcaps/download", HTTP_GET, []() {
+    if (!auth_check()) { auth_reject(); return; }
     server.sendHeader("Content-Type", "application/octet-stream");
     server.sendHeader("Content-Disposition", "attachment; filename=phantom32_capture.pcap");
     server.sendHeader("Transfer-Encoding", "chunked");
@@ -243,6 +247,7 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/filter/add", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     if (g_pcaps.filter_count >= PCAPS_FILTER_COUNT) {
       server.send(400, "application/json", "{\"error\":\"filter list full\"}");
       return;
@@ -269,6 +274,7 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/filter/clear", HTTP_POST, []() {
+    if (!auth_check()) { auth_reject(); return; }
     g_pcaps.filter_count = 0;
     memset(g_pcaps.filters, 0, sizeof(g_pcaps.filters));
     server.send(200, "application/json", "{\"ok\":true}");

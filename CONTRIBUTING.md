@@ -68,6 +68,23 @@ This runs all tests in `test/` on your host machine (no ESP32 needed).
   find src/ -name "*.cpp" -o -name "*.h" | xargs clang-format -i
   ```
 
+### Directory Structure
+
+Place new files in the appropriate subdirectory:
+
+| Category | Directory | Examples |
+|----------|-----------|----------|
+| Core infrastructure | `src/core/` | types, board config, safety, diagnostics |
+| Security | `src/security/` | auth, rate limiting, input validation |
+| Web UI | `src/web/` | dashboard, CLI, compressed HTML assets |
+| WiFi modules | `src/modules/wifi/` | deauth, beacon spam, evil twin |
+| BLE modules | `src/modules/ble/` | BLE spam, BLE chaos, aegis BLE |
+| Recon modules | `src/modules/recon/` | probe harvest, tracker scanner |
+| Hardware modules | `src/modules/hardware/` | I2C/SPI/UART sniffers |
+| System modules | `src/modules/system/` | OTA, PCAP, honeypot, workflows |
+
+See [ADR-006](./docs/decisions/ADR-006-modular-directory-structure.md) for rationale.
+
 ### RAM-conscious coding
 
 The ESP32-WROOM-32D has only 320 KB DRAM. Guard any new large static arrays

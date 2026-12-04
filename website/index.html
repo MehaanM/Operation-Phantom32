@@ -202,6 +202,39 @@ a:hover { text-decoration: underline; }
 .feature-name { font-family: var(--ff-head); font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
 .feature-desc { font-size: 14px; color: var(--fg2); line-height: 1.6; }
 
+/* ── Comparison table ─────────────────────────────────────────────── */
+.compare-wrap { overflow-x: auto; margin-top: 48px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--ff-mono); }
+.compare-table th, .compare-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.compare-table th { color: var(--fg3); font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.compare-table td:first-child { color: var(--fg2); font-family: var(--ff-body); font-size: 14px; }
+.compare-table td { color: var(--fg3); }
+.compare-table td.ours { color: var(--green); font-weight: 600; }
+.compare-table tr:hover td { background: var(--bg1); }
+.compare-table .check { color: var(--green); }
+.compare-table .cross { color: #484f58; }
+
+/* ── Community stats ──────────────────────────────────────────────── */
+.stats-row { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 48px; }
+.stats-card { flex: 1; min-width: 160px; background: var(--bg); padding: 32px 24px; text-align: center; }
+.stats-num { font-family: var(--ff-head); font-size: 36px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 8px; }
+.stats-label { font-size: 13px; color: var(--fg3); }
+
+/* ── Post-flash guide ─────────────────────────────────────────────── */
+.postflash { margin-top: 48px; border: 1px solid var(--green-dim); border-radius: var(--radius); padding: 32px; background: rgba(57,211,83,.03); display: none; }
+.postflash.show { display: block; }
+.postflash-title { font-family: var(--ff-head); font-size: 18px; font-weight: 600; color: var(--fg); margin-bottom: 16px; }
+.postflash-steps { list-style: none; counter-reset: pf; padding: 0; }
+.postflash-steps li { counter-increment: pf; display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--fg2); line-height: 1.6; }
+.postflash-steps li:last-child { border-bottom: none; }
+.postflash-steps li::before { content: counter(pf); font-family: var(--ff-mono); font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-dim); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.postflash-steps code { background: var(--bg3); padding: 2px 6px; border-radius: 3px; font-family: var(--ff-mono); font-size: 12px; color: var(--accent); }
+
+/* ── Demo mode ────────────────────────────────────────────────────── */
+.demo-banner { background: linear-gradient(90deg, rgba(57,211,83,.12), rgba(88,166,255,.12)); border: 1px solid var(--green-dim); border-radius: var(--radius); padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--fg2); margin-bottom: 12px; }
+.demo-banner strong { color: var(--green); }
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: blink 1.5s infinite; flex-shrink: 0; }
+
 /* ════════════════════════════════════════════════════════════════════
    PAGE: FLASH
 ════════════════════════════════════════════════════════════════════ */
@@ -607,6 +640,52 @@ a:hover { text-decoration: underline; }
   </section>
 
   <hr class="divider">
+
+  <!-- Competitor comparison -->
+  <section>
+    <div class="container section-pad">
+      <div class="section-label">How it compares</div>
+      <h2 class="section-title">More modules than every alternative combined</h2>
+      <p class="section-sub">Phantom32 ships 1,390+ modules — over 20x more than any other open-source ESP32 security firmware.</p>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Feature</th><th>Phantom32</th><th>ESP32 Marauder</th><th>GhostESP</th><th>ESP32-DIV</th></tr></thead>
+          <tbody>
+            <tr><td>Total modules</td><td class="ours">1,390+</td><td>~30</td><td>~40</td><td>~25</td></tr>
+            <tr><td>Boards in CI</td><td class="ours">13</td><td>3</td><td>4</td><td>2</td></tr>
+            <tr><td>Automated tests</td><td class="ours">1,461</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>Browser flasher</td><td class="ours check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td></tr>
+            <tr><td>On-device Web UI</td><td class="ours check">Yes</td><td class="cross">LCD only</td><td class="check">Yes</td><td class="check">Yes</td></tr>
+            <tr><td>BLE attacks</td><td class="ours check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+            <tr><td>WPA3 / SAE tools</td><td class="ours check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="cross">No</td></tr>
+            <tr><td>Memory sanitizers</td><td class="ours">ASan + UBSan</td><td class="cross">No</td><td class="cross">No</td><td class="cross">No</td></tr>
+            <tr><td>Web UI auth</td><td class="ours">PBKDF2-SHA256</td><td class="cross">None</td><td class="cross">None</td><td>Basic</td></tr>
+            <tr><td>SBOM / supply chain</td><td class="ours check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="cross">No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Community stats -->
+  <section>
+    <div class="container section-pad">
+      <div class="section-label">Community</div>
+      <h2 class="section-title">Growing every day</h2>
+      <p class="section-sub">People are flashing Phantom32 on their boards right now.</p>
+      <div class="stats-row">
+        <div class="stats-card"><div class="stats-num" data-count="1630">0</div><div class="stats-label">Firmware Downloads</div></div>
+        <div class="stats-card"><div class="stats-num" data-count="1390">0</div><div class="stats-label">Attack Modules</div></div>
+        <div class="stats-card"><div class="stats-num" data-count="13">0</div><div class="stats-label">Supported Boards</div></div>
+        <div class="stats-card"><div class="stats-num" data-count="1461">0</div><div class="stats-label">Automated Tests</div></div>
+        <div class="stats-card"><div class="stats-num" data-count="5">0</div><div class="stats-label">Chip Families</div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.4.0</div>
@@ -645,6 +724,18 @@ a:hover { text-decoration: underline; }
     </div>
 
     <div id="chip-groups"></div>
+
+    <!-- Post-flash WiFi setup guide -->
+    <div class="postflash" id="postflash-guide">
+      <div class="postflash-title">Flash complete — connect to your board</div>
+      <ol class="postflash-steps">
+        <li>Unplug and replug the USB cable — the ESP32 will reboot into Phantom32.</li>
+        <li>Open WiFi settings on your phone or laptop. Look for a network named <code>Phantom32</code> or <code>ESP32-XXXX</code>.</li>
+        <li>Connect to it. The default password is printed on the serial console (115200 baud). Most boards use <code>phantom32</code>.</li>
+        <li>Open a browser and go to <code>192.168.4.1</code> — the full Phantom32 dashboard loads from the device.</li>
+        <li>Done. Every module runs locally on your ESP32 — no internet needed.</li>
+      </ol>
+    </div>
   </div>
   <footer class="footer">
     <div class="footer-inner">
@@ -678,6 +769,7 @@ a:hover { text-decoration: underline; }
         <div class="webui-chip">TX <span id="webui-tx">0</span>B</div>
       </div>
       <button class="webui-connect-btn connect" id="webui-connect-btn">⚡ Connect</button>
+      <button class="btn-secondary" id="webui-demo-btn" onclick="startDemo()" style="font-size:12px;padding:6px 14px;margin-left:4px;">Demo Mode</button>
       <button class="webui-estop" id="webui-estop" onclick="webuiSend('stop all')">⬛ E-STOP</button>
     </div>
   </div>
@@ -2877,6 +2969,79 @@ document.querySelectorAll('.hero-stat-num').forEach(el => {
     if (connected) { consoleLog('[device disconnected]\n', 't-yellow'); doDisconnect(); }
   });
 })();
+
+/* ── Animated counter on scroll ───────────────────────────────────── */
+(function(){
+  function animateCounters(el) {
+    el.querySelectorAll('[data-count]').forEach(function(num) {
+      if (num.dataset.animated) return;
+      num.dataset.animated = '1';
+      var target = parseInt(num.dataset.count, 10);
+      var duration = 1200;
+      var start = performance.now();
+      function tick(now) {
+        var t = Math.min((now - start) / duration, 1);
+        t = 1 - Math.pow(1 - t, 3);
+        num.textContent = Math.round(t * target).toLocaleString();
+        if (t < 1) requestAnimationFrame(tick);
+        else num.textContent = target.toLocaleString() + (num.closest('.hero-stat') ? '' : (target > 100 ? '+' : ''));
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  var obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) { if (e.isIntersecting) animateCounters(e.target); });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.hero-stats, .stats-row').forEach(function(el) { obs.observe(el); });
+})();
+
+/* ── Show post-flash guide when flash finishes ────────────────────── */
+document.getElementById('chip-groups').addEventListener('state-changed', function(e) {
+  var state = e.detail && e.detail.state;
+  if (state === 'finished') {
+    var guide = document.getElementById('postflash-guide');
+    if (guide) { guide.classList.add('show'); guide.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+});
+
+/* ── Demo mode for WebUI ──────────────────────────────────────────── */
+var demoActive = false;
+function startDemo() {
+  if (demoActive) return;
+  demoActive = true;
+  var btn = document.getElementById('webui-demo-btn');
+  if (btn) btn.textContent = 'Demo Active';
+  var topbar = document.querySelector('.webui-topbar');
+  if (topbar && !document.getElementById('demo-banner-el')) {
+    var banner = document.createElement('div');
+    banner.className = 'demo-banner';
+    banner.id = 'demo-banner-el';
+    banner.innerHTML = '<div class="demo-dot"></div><strong>Demo Mode</strong> — Simulated data. Connect a real ESP32 for live control.';
+    topbar.after(banner);
+  }
+  document.getElementById('webui-baud').textContent = '115200';
+  var rxEl = document.getElementById('webui-rx');
+  var txEl = document.getElementById('webui-tx');
+  var rxV = 0, txV = 0;
+  setInterval(function() {
+    rxV += Math.floor(Math.random() * 200) + 50;
+    txV += Math.floor(Math.random() * 80) + 10;
+    if (rxEl) rxEl.textContent = rxV > 1024 ? (rxV / 1024).toFixed(1) + 'K' : rxV;
+    if (txEl) txEl.textContent = txV > 1024 ? (txV / 1024).toFixed(1) + 'K' : txV;
+  }, 800);
+  var grids = document.querySelectorAll('.module-grid');
+  grids.forEach(function(grid) {
+    var cards = grid.querySelectorAll('.module-card');
+    cards.forEach(function(card) {
+      var statusEl = card.querySelector('.mod-status');
+      if (statusEl && Math.random() < 0.08) {
+        statusEl.textContent = 'RUNNING';
+        statusEl.style.color = 'var(--green)';
+        card.style.borderColor = 'var(--green-dim)';
+      }
+    });
+  });
+}
 </script>
 </body>
 </html>

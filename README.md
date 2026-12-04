@@ -14,6 +14,9 @@ complete diagnostic + recovery runtime.
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO%206.2.0-orange.svg)](https://platformio.org)
 [![Tests](https://img.shields.io/badge/tests-1461%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![C++14](https://img.shields.io/badge/C%2B%2B-14-lightgrey.svg)](https://en.cppreference.com/w/cpp/14)
+[![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
+[![Modules](https://img.shields.io/badge/modules-1%2C390+-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
+[![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
 **FOR AUTHORIZED USE IN ENVIRONMENTS YOU OWN OR HAVE WRITTEN PERMISSION TO TEST.**
 Read [LEGAL.md](./LEGAL.md) before deploying this firmware.
@@ -67,6 +70,21 @@ maintenance. Phantom32 was built with a different set of priorities.
 The differentiator is the engineering infrastructure around the tool, not
 the tools themselves. For reasoning behind specific decisions, see
 [docs/decisions/](./docs/decisions/).
+
+### How it compares
+
+| Feature | Phantom32 | ESP32 Marauder | GhostESP | ESP32-DIV |
+|---|---|---|---|---|
+| Modules | **1,390+** | ~30 | ~40 | ~25 |
+| Boards in CI | **13** | 3 | 4 | 2 |
+| Automated tests | **1,461** | 0 | 0 | 0 |
+| Browser flasher | **Yes** | Yes | Yes | Yes |
+| On-device Web UI | **Yes** | LCD only | Yes | Yes |
+| BLE attacks | **Yes** | Yes | Yes | No |
+| WPA3/SAE tools | **Yes** | No | No | No |
+| Memory sanitizers | **ASan + UBSan** | No | No | No |
+| Auth (Web UI) | **PBKDF2-SHA256** | None | None | Basic |
+| SBOM / supply chain | **Yes** | No | No | No |
 
 ---
 

@@ -33,13 +33,56 @@ def load_source(path: Path) -> str:
 
 def find_handler_block(content: str, route_path: str) -> str | None:
     """Return the text of the server.on() handler that registers route_path,
-    or None if the registration is not found."""
+    or None if the registration is not found.
+
+    Handles both inline lambdas and named function references.  When the
+    handler is a named function (e.g. server.on("/path", HTTP_GET, myFunc)),
+    the function body is located in the same source file.
+    """
     pat = re.compile(
         r'server\.on\s*\(\s*"' + re.escape(route_path) + r'".*?(?=server\.on|\Z)',
         re.DOTALL,
     )
     m = pat.search(content)
-    return m.group(0) if m else None
+    if m is None:
+        return None
+
+    block = m.group(0)
+
+    # If auth_check already appears in the inline block, return as-is.
+    if "auth_check" in block:
+        return block
+
+    # Check for a named handler: server.on("/path", HTTP_*, handler_name);
+    named = re.search(
+        r'server\.on\s*\(\s*"' + re.escape(route_path) + r'"\s*,\s*\w+\s*,\s*(\w+)\s*\)',
+        content,
+    )
+    if named:
+        func_name = named.group(1)
+        # Find the function body in the same file.
+        func_pat = re.compile(
+            r'(?:static\s+)?(?:void|bool|int|String)\s+' + re.escape(func_name)
+            + r'\s*\([^)]*\)\s*\{',
+            re.DOTALL,
+        )
+        fm = func_pat.search(content)
+        if fm:
+            # Grab from the function signature to its closing brace (brace-matched).
+            start = fm.start()
+            brace_depth = 0
+            end = start
+            for i in range(fm.end() - 1, len(content)):
+                if content[i] == '{':
+                    brace_depth += 1
+                elif content[i] == '}':
+                    brace_depth -= 1
+                    if brace_depth == 0:
+                        end = i + 1
+                        break
+            block = content[start:end]
+
+    return block
 
 
 def check_route(route: dict, sources: dict[str, str]) -> tuple[bool, str]:

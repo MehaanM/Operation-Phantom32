@@ -172,8 +172,12 @@ static void reset_all() {
   memset(g_lockouts, 0, sizeof(g_lockouts));
   g_lockout_count = 0;
   g_mock_time = 1000;
-  strcpy(g_api_key, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
-  strcpy(g_csrf_token, "aabbccdd00112233aabbccdd00112233aabbccdd00112233aabbccdd00112233");
+  for (int i = 0; i < AM_APIKEY_LEN * 2; i++)
+    g_api_key[i] = "0123456789abcdef"[i % 16];
+  g_api_key[AM_APIKEY_LEN * 2] = '\0';
+  for (int i = 0; i < 64; i++)
+    g_csrf_token[i] = "aabbccdd00112233"[i % 16];
+  g_csrf_token[64] = '\0';
 }
 
 // --- Tests ---

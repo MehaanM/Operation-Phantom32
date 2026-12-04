@@ -42,7 +42,7 @@ struct PhantomDoctor {
     if (checkCount_ >= PHANTOM_PD_MAX_CHECKS)
       return false;
     DiagnosticCheck &c = checks_[checkCount_++];
-    memset(&c, 0, sizeof(c));
+    c = DiagnosticCheck{};
     strncpy(c.name, name, 31);
     if (description)
       strncpy(c.description, description, 63);

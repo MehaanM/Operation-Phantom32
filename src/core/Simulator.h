@@ -54,6 +54,8 @@ struct SimResult {
 template <size_t N>
 class Simulator {
  public:
+  void setEventBus(EventBus *bus) { bus_ = bus; }
+
   bool registerModule(IModule *m) {
     if (!m || moduleCount_ >= N)
       return false;
@@ -150,11 +152,18 @@ class Simulator {
       case SimAction::HEALTH_CHECK:
         return modules_[step.moduleIndex]->healthCheck();
       case SimAction::EMIT_EVENT:
+        if (bus_) {
+          const char *code = step.label[0] ? step.label : "SIM_EVENT";
+          const char *sub =
+              (step.moduleIndex < moduleCount_) ? modules_[step.moduleIndex]->name() : "simulator";
+          bus_->emit(sub, EventSeverity::INFO, code, "", clockMs_);
+        }
         return true;
     }
     return false;
   }
 
+  EventBus *bus_ = nullptr;
   IModule *modules_[N] = {};
   size_t moduleCount_ = 0;
   SimStep steps_[SIM_MAX_STEPS] = {};

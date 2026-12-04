@@ -48,7 +48,7 @@ class TransactionalNvs {
     ns_[sizeof(ns_) - 1] = '\0';
     state_ = TxnState::STAGING;
     count_ = 0;
-    memset(&result_, 0, sizeof(result_));
+    result_ = TxnResult{};
     return true;
   }
 
@@ -62,7 +62,7 @@ class TransactionalNvs {
       if (strncmp(entries_[i].key, key, 31) == 0)
         return false;
     TxnEntry &e = entries_[count_++];
-    memset(&e, 0, sizeof(e));
+    e = TxnEntry{};
     strncpy(e.key, key, 31);
     strncpy(e.newValue, newValue, PHANTOM_TNV_VALUE_SIZE - 1);
     if (currentValue) {
@@ -87,15 +87,24 @@ class TransactionalNvs {
       bool ok = writeKey(entries_[i].key, entries_[i].newValue);
       if (!ok) {
         strncpy(result_.failedKey, entries_[i].key, 31);
-        // Rollback all previously written keys
+        bool rollbackClean = true;
         for (size_t j = 0; j < i; ++j) {
-          if (entries_[j].written && entries_[j].hasOldValue) {
-            writeKey(entries_[j].key, entries_[j].oldValue);
-            ++result_.keysRolledBack;
+          if (!entries_[j].written)
+            continue;
+          if (entries_[j].hasOldValue) {
+            if (writeKey(entries_[j].key, entries_[j].oldValue))
+              ++result_.keysRolledBack;
+            else
+              rollbackClean = false;
+          } else {
+            if (removeKey(entries_[j].key))
+              ++result_.keysRolledBack;
+            else
+              rollbackClean = false;
           }
         }
-        state_ = TxnState::ROLLED_BACK;
-        result_.state = TxnState::ROLLED_BACK;
+        state_ = rollbackClean ? TxnState::ROLLED_BACK : TxnState::FAILED;
+        result_.state = state_;
         return false;
       }
       entries_[i].written = true;
@@ -110,8 +119,9 @@ class TransactionalNvs {
   void reset() {
     state_ = TxnState::IDLE;
     count_ = 0;
-    memset(entries_, 0, sizeof(entries_));
-    memset(&result_, 0, sizeof(result_));
+    for (size_t i = 0; i < PHANTOM_TNV_MAX_KEYS; ++i)
+      entries_[i] = TxnEntry{};
+    result_ = TxnResult{};
     ns_[0] = '\0';
   }
 
@@ -140,7 +150,6 @@ class TransactionalNvs {
   bool writeKey(const char *key, const char *value) {
     if (!key || !value)
       return false;
-    // Fault injection for testing
     if (failKey_[0] && strncmp(key, failKey_, 31) == 0)
       return false;
 #ifndef PHANTOM32_NATIVE_TEST
@@ -152,6 +161,23 @@ class TransactionalNvs {
     return written > 0;
 #else
     (void)value;
+    return true;
+#endif
+  }
+
+  bool removeKey(const char *key) {
+    if (!key)
+      return false;
+    if (failKey_[0] && strncmp(key, failKey_, 31) == 0)
+      return false;
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (!prefs.begin(ns_, false))
+      return false;
+    bool ok = prefs.remove(key);
+    prefs.end();
+    return ok;
+#else
     return true;
 #endif
   }

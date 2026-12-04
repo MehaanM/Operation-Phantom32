@@ -296,6 +296,40 @@ static void test_last_result() {
   TEST_ASSERT_EQUAL(1, (int)r.stepsRun);
 }
 
+static void test_emit_event_with_bus() {
+  Simulator<4> sim;
+  EventBus bus;
+  sim.setEventBus(&bus);
+  SimTestModule mod("sensor");
+  sim.registerModule(&mod);
+  SimStep step = {};
+  step.action = SimAction::EMIT_EVENT;
+  step.moduleIndex = 0;
+  strncpy(step.label, "SENSOR_OK", SIM_NAME_LEN - 1);
+  sim.addStep(step);
+  SimResult r = sim.runAll();
+  TEST_ASSERT_TRUE(r.allPassed);
+  TEST_ASSERT_EQUAL(1, (int)bus.eventCount());
+  const Event *e = bus.eventAt(0);
+  TEST_ASSERT_NOT_NULL(e);
+  TEST_ASSERT_EQUAL_STRING("sensor", e->subsystem);
+  TEST_ASSERT_EQUAL_STRING("SENSOR_OK", e->code);
+}
+
+static void test_emit_event_no_bus() {
+  Simulator<4> sim;
+  SimTestModule mod("sensor");
+  sim.registerModule(&mod);
+  SimStep step = {};
+  step.action = SimAction::EMIT_EVENT;
+  step.moduleIndex = 0;
+  strncpy(step.label, "SENSOR_OK", SIM_NAME_LEN - 1);
+  sim.addStep(step);
+  SimResult r = sim.runAll();
+  TEST_ASSERT_TRUE(r.allPassed);
+  TEST_ASSERT_EQUAL(1, (int)r.stepsRun);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_register_module);
@@ -320,5 +354,7 @@ int main() {
   RUN_TEST(test_full_lifecycle_scenario);
   RUN_TEST(test_reset);
   RUN_TEST(test_last_result);
+  RUN_TEST(test_emit_event_with_bus);
+  RUN_TEST(test_emit_event_no_bus);
   return UNITY_END();
 }

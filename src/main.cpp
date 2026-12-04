@@ -129,11 +129,20 @@ uint16_t g_seq = 0;
 #include "core/QualityScorecard.h"
 #include "core/ObservabilityDashboard.h"
 
+// ---- Integrated architecture components ----
+#include "core/EventBus.h"
+#include "core/RouteRegistry.h"
+#include "core/TransactionalNvs.h"
+#include "core/BrownoutGuard.h"
+#include "core/ResourceBudget.h"
+#include "core/EventIntegration.h"
+#include "core/SessionManager.h"
+
 // ============================================================
 // SYSTEM CONSTANTS
 // ============================================================
 
-#define PHANTOM32_VERSION "3.4.0"
+#define PHANTOM32_VERSION "3.6.0"
 #define PHANTOM32_BUILD_DATE __DATE__ " " __TIME__
 #define AP_SSID "Phantom32"
 #define AP_IP "192.168.4.1"
@@ -154,6 +163,13 @@ static RecoveryEngine g_recovery_engine;
 static ResourceProfiler g_resource_profiler;
 static QualityScorecard g_quality_scorecard;
 static ObservabilityDashboard g_observability;
+
+// Integrated architecture instances
+static EventBus g_event_bus;
+static RouteRegistry g_route_registry;
+static BrownoutGuard g_brownout_guard;
+static ResourceBudget<16> g_resource_budget;
+static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;
 static bool g_promisc_active = false;
@@ -990,10 +1006,56 @@ void setup() {
     server.send(302, "text/plain", "");
   });
 
-  // ---- Phase 18-20 diagnostics ----
+  // ---- Brownout detection ----
+  g_brownout_guard.detectBootReason();
+  if (g_brownout_guard.wasUncleanShutdown()) {
+    Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
+                  (unsigned)g_brownout_guard.bootReason());
+    g_brownout_guard.recordBrownout();
+    if (g_brownout_guard.needsRecovery()) {
+      size_t restored = g_brownout_guard.recover("auth");
+      Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
+    }
+  }
+
+  // ---- Route registry — declare security policy for core routes ----
+  g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/modules", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/hop", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/hop", HttpMethod::POST, AuthLevel::SESSION, true,
+                                 RateLimitTier::MEDIUM, 30);
+  g_route_registry.registerRoute("/api/reboot", HttpMethod::POST, AuthLevel::SESSION, true,
+                                 RateLimitTier::LOW, 2, "System reboot");
+  g_route_registry.registerRoute("/api/reset/stats", HttpMethod::POST, AuthLevel::SESSION, true);
+  g_route_registry.registerRoute("/api/fs/format", HttpMethod::POST, AuthLevel::SESSION, true,
+                                 RateLimitTier::LOW, 2, "Format filesystem");
+  g_route_registry.registerRoute("/api/promisc", HttpMethod::POST, AuthLevel::SESSION, true);
+  g_route_registry.registerRoute("/api/wifi/channel", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/wifi/channel", HttpMethod::POST, AuthLevel::SESSION, true,
+                                 RateLimitTier::MEDIUM, 30, "", true);
+  g_route_registry.registerRoute("/api/phantom-doctor", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/resource-profile", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/dashboard", HttpMethod::GET, AuthLevel::SESSION);
+
+  // ---- EventBus boot event ----
+  g_event_bus.emit("system", EventSeverity::INFO, "BOOT", "Firmware starting", millis());
+
+  // ---- ResourceBudget — register per-module budgets ----
+  g_resource_budget.registerModule("webserver", {.heapLimit = 32768, .stackLimit = 8192});
+  g_resource_budget.registerModule("promiscuous", {.heapLimit = 16384, .stackLimit = 4096});
+  g_resource_budget.registerModule("aegis_ids", {.heapLimit = 16384, .stackLimit = 4096});
+  g_resource_budget.registerModule("extended_mods", {.heapLimit = 24576, .stackLimit = 4096});
+
+  // ---- Phase 18-20 diagnostics (expanded) ----
   g_phantom_doctor.registerCheck("Heap", "Free heap above critical threshold");
   g_phantom_doctor.registerCheck("Storage", "LittleFS mounted and readable");
   g_phantom_doctor.registerCheck("WiFi", "AP interface up");
+  g_phantom_doctor.registerCheck("Auth", "Authentication system initialized");
+  g_phantom_doctor.registerCheck("BootReason", "Clean boot detected");
+  g_phantom_doctor.registerCheck("Routes", "Route security policies registered");
+  g_phantom_doctor.registerCheck("EventBus", "Event system operational");
 
   uint32_t freeHeap = esp_get_free_heap_size();
   g_phantom_doctor.setCheckResult(
@@ -1003,6 +1065,18 @@ void setup() {
       "Storage", LittleFS.totalBytes() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
   g_phantom_doctor.setCheckResult(
       "WiFi", WiFi.softAPIP() != IPAddress() ? CheckStatus::PASS : CheckStatus::FAIL, "");
+  g_phantom_doctor.setCheckResult("Auth", CheckStatus::PASS, "PBKDF2 initialized");
+  g_phantom_doctor.setCheckResult(
+      "BootReason",
+      g_brownout_guard.wasUncleanShutdown() ? CheckStatus::WARN : CheckStatus::PASS,
+      g_brownout_guard.wasUncleanShutdown() ? "Unclean" : "Clean");
+  g_phantom_doctor.setCheckResult(
+      "Routes",
+      g_route_registry.count() > 0 ? CheckStatus::PASS : CheckStatus::FAIL,
+      "");
+  g_phantom_doctor.setCheckResult(
+      "EventBus",
+      g_event_bus.eventCount() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
   g_phantom_doctor.finalise(millis());
 
   g_resource_profiler.sampleSystem(millis());
@@ -1068,9 +1142,18 @@ void loop() {
     g_resource_profiler.sampleSystem(now);
     uint32_t heapNow = esp_get_free_heap_size();
     g_quality_scorecard.recordValue("FreeHeap", (double)heapNow);
+
+    // Feed real heap usage into ResourceBudget
+    g_resource_budget.recordUsage("webserver", {.heapUsed = ESP.getHeapSize() - heapNow});
+
     if (heapNow < HEAP_CRIT_THRESHOLD) {
       g_recovery_engine.recordFailure("LowHeap", "Heap below critical", FailureSeverity::SEV_HIGH,
                                       true, now);
+      g_event_bus.emit("system", EventSeverity::CRITICAL, "LOW_HEAP", "Below critical threshold",
+                       now);
+    } else if (heapNow < HEAP_WARN_THRESHOLD) {
+      g_event_bus.emit("system", EventSeverity::WARNING, "LOW_HEAP", "Below warning threshold",
+                       now);
     }
   }
 

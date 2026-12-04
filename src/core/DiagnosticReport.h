@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "EventBus.h"
+
 // DiagnosticReport — structured system diagnostic report builder.
 //
 // Collects system health metrics across all subsystems and generates
@@ -43,7 +45,7 @@ class DiagnosticReport {
       if (strncmp(sections_[i].name, name, 31) == 0)
         return false;
     DiagSection &s = sections_[sectionCount_++];
-    memset(&s, 0, sizeof(s));
+    s = DiagSection{};
     strncpy(s.name, name, 31);
     s.overallStatus = DiagStatus::OK;
     s.valid = true;
@@ -58,7 +60,7 @@ class DiagnosticReport {
     if (s->entryCount >= DR_MAX_ENTRIES)
       return false;
     DiagEntry &e = s->entries[s->entryCount++];
-    memset(&e, 0, sizeof(e));
+    e = DiagEntry{};
     strncpy(e.key, key, DR_KEY_LEN - 1);
     if (value)
       strncpy(e.value, value, DR_VAL_LEN - 1);
@@ -158,17 +160,22 @@ class DiagnosticReport {
         append(",");
       first = false;
 
+      char eName[72];
+      jsonEscapeInto(eName, sizeof(eName), sec.name);
       char hdr[128];
-      snprintf(hdr, sizeof(hdr), "{\"name\":\"%s\",\"status\":%u,\"entries\":[", sec.name,
+      snprintf(hdr, sizeof(hdr), "{\"name\":\"%s\",\"status\":%u,\"entries\":[", eName,
                (unsigned)sec.overallStatus);
       append(hdr);
 
       for (size_t j = 0; j < sec.entryCount; ++j) {
         if (j > 0)
           append(",");
-        char entry[196];
-        snprintf(entry, sizeof(entry), "{\"key\":\"%s\",\"value\":\"%s\",\"status\":%u}",
-                 sec.entries[j].key, sec.entries[j].value, (unsigned)sec.entries[j].status);
+        char eKey[56], eVal[108];
+        jsonEscapeInto(eKey, sizeof(eKey), sec.entries[j].key);
+        jsonEscapeInto(eVal, sizeof(eVal), sec.entries[j].value);
+        char entry[256];
+        snprintf(entry, sizeof(entry), "{\"key\":\"%s\",\"value\":\"%s\",\"status\":%u}", eKey,
+                 eVal, (unsigned)sec.entries[j].status);
         append(entry);
       }
       append("]}");

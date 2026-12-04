@@ -247,6 +247,36 @@ static void test_clear_resets_all() {
   TEST_ASSERT_EQUAL(0, (int)bus.warningCount());
 }
 
+// ── JSON escaping ────────────────────────────────────────────────────────────
+
+static void test_json_escape_quotes() {
+  char buf[64];
+  jsonEscapeInto(buf, sizeof(buf), "say \"hello\"");
+  TEST_ASSERT_EQUAL_STRING("say \\\"hello\\\"", buf);
+}
+
+static void test_json_escape_backslash() {
+  char buf[64];
+  jsonEscapeInto(buf, sizeof(buf), "path\\to\\file");
+  TEST_ASSERT_EQUAL_STRING("path\\\\to\\\\file", buf);
+}
+
+static void test_json_escape_control_chars() {
+  char buf[64];
+  jsonEscapeInto(buf, sizeof(buf), "line1\nline2\ttab");
+  TEST_ASSERT_EQUAL_STRING("line1\\nline2\\ttab", buf);
+}
+
+static void test_export_json_escapes_detail() {
+  EventBus bus;
+  bus.emit("test", EventSeverity::INFO, "CODE", "has \"quotes\" inside", 100);
+  char buf[512];
+  size_t len = bus.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_TRUE(len > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "has \\\"quotes\\\" inside"));
+  TEST_ASSERT_NULL(strstr(buf, "has \"quotes\" inside"));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_emit_single_event);
@@ -276,5 +306,9 @@ int main() {
   RUN_TEST(test_export_json_null_buffer);
   RUN_TEST(test_export_json_tiny_buffer);
   RUN_TEST(test_clear_resets_all);
+  RUN_TEST(test_json_escape_quotes);
+  RUN_TEST(test_json_escape_backslash);
+  RUN_TEST(test_json_escape_control_chars);
+  RUN_TEST(test_export_json_escapes_detail);
   return UNITY_END();
 }

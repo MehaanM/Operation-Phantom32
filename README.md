@@ -2,16 +2,16 @@
 
 **The most advanced open-source wireless security firmware ever built for ESP32.**
 
-1,398 offensive and defensive modules running bare-metal on a $4 chip. WiFi deauth, BLE chaos, AirTag tracking, skimmer detection, PCAP capture, rickrolling — all controlled from a web dashboard served directly from the device. No cloud. No app. No compromises. Built to production standards: 13-board CI matrix, 1,635 automated tests, ASan + UBSan on every commit, PBKDF2 auth, and browser-based flashing.
+1,457 offensive and defensive modules running bare-metal on a $4 chip. WiFi deauth, BLE chaos, AirTag tracking, skimmer detection, PCAP capture, rickrolling — all controlled from a web dashboard served directly from the device. No cloud. No app. No compromises. Built to production standards: 13-board CI matrix, 2,073 automated tests, ASan + UBSan on every commit, PBKDF2 auth, and browser-based flashing.
 
 [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: ESP32](https://img.shields.io/badge/platform-ESP32-red.svg)](https://www.espressif.com/en/products/socs/esp32)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO%206.2.0-orange.svg)](https://platformio.org)
-[![Tests](https://img.shields.io/badge/tests-1635%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
+[![Tests](https://img.shields.io/badge/tests-2073%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![C++14](https://img.shields.io/badge/C%2B%2B-14-lightgrey.svg)](https://en.cppreference.com/w/cpp/14)
 [![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
-[![Modules](https://img.shields.io/badge/modules-1%2C398-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
+[![Modules](https://img.shields.io/badge/modules-1%2C457-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
 [![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
 **FOR AUTHORIZED USE IN ENVIRONMENTS YOU OWN OR HAVE WRITTEN PERMISSION TO TEST.**
@@ -45,7 +45,7 @@ maintenance. Phantom32 was built with a different set of priorities.
 
 | Property | Typical ESP32 tool | Phantom32 |
 |---|---|---|
-| Test coverage | None or manual | 1,635 automated tests; ≥ 85% line coverage enforced in CI |
+| Test coverage | None or manual | 2,073 automated tests; ≥ 85% line coverage enforced in CI |
 | Memory safety | Unchecked | AddressSanitizer + UBSan on every commit |
 | Board support | One board | 13 environments in CI build matrix |
 | Authentication | Hardcoded password or none | PBKDF2-HMAC-SHA256 (100k iterations), device-unique, session-scoped |
@@ -71,9 +71,9 @@ the tools themselves. For reasoning behind specific decisions, see
 
 | Feature | Phantom32 | ESP32 Marauder | GhostESP | ESP32-DIV |
 |---|---|---|---|---|
-| Modules | **1,398** | ~30 | ~40 | ~25 |
+| Modules | **1,457** | ~30 | ~40 | ~25 |
 | Boards in CI | **13** | 3 | 4 | 2 |
-| Automated tests | **1,635** | 0 | 0 | 0 |
+| Automated tests | **2,073** | 0 | 0 | 0 |
 | Browser flasher | **Yes** | Yes | Yes | Yes |
 | On-device Web UI | **Yes** | LCD only | Yes | Yes |
 | BLE attacks | **Yes** | Yes | Yes | No |
@@ -93,14 +93,14 @@ the tools themselves. For reasoning behind specific decisions, see
 
 | Property | Value |
 |---|---|
-| Stable version | **v3.5.0** |
+| Stable version | **v3.6.0** |
 | Release date | 2026-12-03 |
 | Latest CI | [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml) |
-| Automated tests | **1,635** (1,635 passed, 0 failed — native + ASan) |
+| Automated tests | **2,073** (2,073 passed, 0 failed — native + ASan) |
 | Coverage enforcement | ≥ 85% line · ≥ 80% branch (src/ only) |
 | Board environments | **13** (CI-compiled on every push) |
 | Physical hardware tested | **ESP32-WROOM-32D** (boot, auth, NVS, AP — 2026-11-25) |
-| Development stage | v3.2 — reliability and release quality |
+| Development stage | v3.6 — integrated architecture and diagnostics |
 | Known build failures | None on main |
 
 ### Feature Maturity
@@ -131,7 +131,7 @@ the tools themselves. For reasoning behind specific decisions, see
 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
 ...
 [doom] ========================================
-[doom] Phantom32 v3.2.0 — ESP32 Wireless Research Firmware
+[doom] Phantom32 v3.6.0 — ESP32 Wireless Research Firmware
 [doom] Chip: ESP32 rev3 @ 240 MHz  Free heap: 162232 bytes
 [doom] FS: 36864/3964928 bytes used
 [doom] AP: ssid=Phantom32 ip=192.168.4.1 ch=6
@@ -332,7 +332,7 @@ pio device monitor --baud 115200
 # 8. Browse to http://192.168.4.1/dashboard
 ```
 
-Expected test output: `1635 test cases: 1635 succeeded`
+Expected test output: `2073 test cases: 2073 succeeded`
 
 ---
 
@@ -386,8 +386,8 @@ is considered green (`all-builds-passed` gate job).
 
 ```
 push/PR
-  ├── Unit tests (native)              1635 tests, enforced
-  ├── Sanitizers (ASan + UBSan)        1635 tests, enforced
+  ├── Unit tests (native)              2073 tests, enforced
+  ├── Sanitizers (ASan + UBSan)        2073 tests, enforced
   ├── Coverage (gcov/lcov)             ≥85% line, ≥80% branch enforced
   ├── Static analysis                  clang-format, hardcoded cred check
   ├── Secret scanning (gitleaks)       full git history
@@ -407,8 +407,8 @@ SBOM shipped as a release artifact is planned for v3.3.
 
 | Environment | Tests | Passed | Duration |
 |---|---|---|---|
-| `native` | 1635 | **1635** | ~21 s |
-| `native_asan` | 1635 | **1635** | ~23 s |
+| `native` | 2073 | **2073** | ~21 s |
+| `native_asan` | 2073 | **2073** | ~23 s |
 
 Coverage percentages for the latest build are in the `coverage-report` artifact
 on the [latest CI run](https://github.com/MehaanM/Operation-Phantom32/actions).

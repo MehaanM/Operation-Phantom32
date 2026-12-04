@@ -58,7 +58,7 @@ class BrownoutGuard {
     if (backupCount_ >= BG_MAX_KEYS)
       return false;
     ConfigBackup &b = backups_[backupCount_++];
-    memset(&b, 0, sizeof(b));
+    b = ConfigBackup{};
     strncpy(b.key, key, 31);
     strncpy(b.value, value, BG_VALUE_SIZE - 1);
     b.valid = true;
@@ -70,19 +70,27 @@ class BrownoutGuard {
     return wasUncleanShutdown() && configState_ == ConfigState::WRITE_IN_PROGRESS;
   }
 
-  // Simulate recovery: mark config as recovered and return backup count.
-  // On real hardware, this would restore NVS keys from the backup table.
-  size_t recover() {
+  // Restore backed-up values to NVS and mark config as recovered.
+  // Returns number of keys successfully restored.
+  size_t recover(const char *ns = nullptr) {
     if (!needsRecovery())
       return 0;
+    size_t restored = 0;
+    for (size_t i = 0; i < backupCount_; ++i) {
+      if (!backups_[i].valid)
+        continue;
+      if (restoreKey(ns, backups_[i].key, backups_[i].value))
+        ++restored;
+    }
     configState_ = ConfigState::RECOVERED;
     ++recoveryCount_;
-    return backupCount_;
+    return restored;
   }
 
   // Clear backups after a successful write cycle.
   void clearBackups() {
-    memset(backups_, 0, sizeof(backups_));
+    for (size_t i = 0; i < BG_MAX_KEYS; ++i)
+      backups_[i] = ConfigBackup{};
     backupCount_ = 0;
   }
 
@@ -137,6 +145,22 @@ class BrownoutGuard {
 #endif
 
  private:
+  bool restoreKey(const char *ns, const char *key, const char *value) {
+    if (!key || !value)
+      return false;
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (!prefs.begin(ns ? ns : "phantom32", false))
+      return false;
+    size_t written = prefs.putString(key, value);
+    prefs.end();
+    return written > 0;
+#else
+    (void)ns;
+    return true;
+#endif
+  }
+
   ConfigBackup backups_[BG_MAX_KEYS] = {};
   size_t backupCount_ = 0;
   BootReason bootReason_ = BootReason::NORMAL;

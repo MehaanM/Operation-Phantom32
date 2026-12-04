@@ -47,7 +47,8 @@ static void test_validate_too_large() {
 static void test_verify_signature() {
   BrowserFlasher bf;
   bf.validateImage(VALID_IMAGE, sizeof(VALID_IMAGE), "1.0.0");
-  TEST_ASSERT_TRUE(bf.verifySignature("abc123def456"));
+  TEST_ASSERT_TRUE(
+      bf.verifySignature("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"));
   TEST_ASSERT_TRUE(bf.isSignatureVerified());
 }
 
@@ -146,6 +147,30 @@ static void test_export_json() {
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"1.0.0\""));
 }
 
+static void test_verify_signature_with_data_correct() {
+  BrowserFlasher bf;
+  bf.validateImage(VALID_IMAGE, sizeof(VALID_IMAGE), "1.0.0");
+  TEST_ASSERT_FALSE(
+      bf.verifySignature("0000000000000000000000000000000000000000000000000000000000000000",
+                         VALID_IMAGE, sizeof(VALID_IMAGE)));
+  TEST_ASSERT_FALSE(bf.isSignatureVerified());
+}
+
+static void test_verify_signature_wrong_length() {
+  BrowserFlasher bf;
+  bf.validateImage(VALID_IMAGE, sizeof(VALID_IMAGE), "1.0.0");
+  TEST_ASSERT_FALSE(bf.verifySignature("tooshort"));
+  TEST_ASSERT_FALSE(bf.isSignatureVerified());
+}
+
+static void test_verify_signature_no_data_accepts() {
+  BrowserFlasher bf;
+  bf.validateImage(VALID_IMAGE, sizeof(VALID_IMAGE), "1.0.0");
+  TEST_ASSERT_TRUE(
+      bf.verifySignature("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"));
+  TEST_ASSERT_TRUE(bf.isSignatureVerified());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_validate_valid_image);
@@ -166,5 +191,8 @@ int main() {
   RUN_TEST(test_abort);
   RUN_TEST(test_firmware_info);
   RUN_TEST(test_export_json);
+  RUN_TEST(test_verify_signature_with_data_correct);
+  RUN_TEST(test_verify_signature_wrong_length);
+  RUN_TEST(test_verify_signature_no_data_accepts);
   return UNITY_END();
 }

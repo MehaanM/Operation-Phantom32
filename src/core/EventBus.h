@@ -12,6 +12,48 @@
 // The bus stores events in a ring buffer for export and replay.
 // Listeners can subscribe to events by subsystem or severity.
 
+// Bounded JSON string escaper — escapes quotes, backslashes, and control chars.
+// Returns bytes written (not counting NUL). Output is NUL-terminated.
+inline size_t jsonEscapeInto(char *dst, size_t dstLen, const char *src) {
+  if (!dst || dstLen == 0)
+    return 0;
+  size_t w = 0;
+  auto put = [&](char c) {
+    if (w + 1 < dstLen)
+      dst[w++] = c;
+  };
+  for (size_t i = 0; src && src[i] && w + 1 < dstLen; ++i) {
+    unsigned char ch = (unsigned char)src[i];
+    if (ch == '"') {
+      put('\\');
+      put('"');
+    } else if (ch == '\\') {
+      put('\\');
+      put('\\');
+    } else if (ch == '\n') {
+      put('\\');
+      put('n');
+    } else if (ch == '\r') {
+      put('\\');
+      put('r');
+    } else if (ch == '\t') {
+      put('\\');
+      put('t');
+    } else if (ch < 0x20) {
+      if (w + 6 < dstLen) {
+        char hex[8];
+        snprintf(hex, sizeof(hex), "\\u%04x", ch);
+        for (int j = 0; hex[j]; ++j)
+          dst[w++] = hex[j];
+      }
+    } else {
+      put((char)ch);
+    }
+  }
+  dst[w] = '\0';
+  return w;
+}
+
 static constexpr size_t EB_RING_SIZE = 64;
 static constexpr size_t EB_MAX_LISTENERS = 8;
 static constexpr size_t EB_CODE_LEN = 16;
@@ -47,7 +89,7 @@ class EventBus {
       return 0;
 
     Event &e = ring_[head_];
-    memset(&e, 0, sizeof(e));
+    e = Event{};
     e.timestampMs = nowMs;
     strncpy(e.subsystem, subsystem, 15);
     e.severity = severity;
@@ -85,7 +127,7 @@ class EventBus {
     if (!fn || listenerCount_ >= EB_MAX_LISTENERS)
       return false;
     EventListener &l = listeners_[listenerCount_++];
-    memset(&l, 0, sizeof(l));
+    l = EventListener{};
     l.fn = fn;
     l.ctx = ctx;
     l.minSeverity = minSeverity;
@@ -132,12 +174,16 @@ class EventBus {
       if (!first)
         append(",");
       first = false;
-      char tmp[256];
+      char eSub[48], eCode[48], eDetail[196];
+      jsonEscapeInto(eSub, sizeof(eSub), e.subsystem);
+      jsonEscapeInto(eCode, sizeof(eCode), e.code);
+      jsonEscapeInto(eDetail, sizeof(eDetail), e.detail);
+      char tmp[384];
       snprintf(
           tmp, sizeof(tmp),
           "{\"ts\":%llu,\"sub\":\"%s\",\"sev\":%u,\"code\":\"%s\",\"seq\":%u,\"detail\":\"%s\"}",
-          (unsigned long long)e.timestampMs, e.subsystem, (unsigned)e.severity, e.code,
-          (unsigned)e.sequenceId, e.detail);
+          (unsigned long long)e.timestampMs, eSub, (unsigned)e.severity, eCode,
+          (unsigned)e.sequenceId, eDetail);
       append(tmp);
     }
     append("]}");
@@ -177,7 +223,8 @@ class EventBus {
   }
 
   void clear() {
-    memset(ring_, 0, sizeof(ring_));
+    for (size_t i = 0; i < EB_RING_SIZE; ++i)
+      ring_[i] = Event{};
     head_ = 0;
     count_ = 0;
     errorCount_ = 0;

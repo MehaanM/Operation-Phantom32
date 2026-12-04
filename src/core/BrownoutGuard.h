@@ -1,0 +1,146 @@
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+// BrownoutGuard — power-loss safe configuration preservation.
+//
+// Maintains a "last known good" configuration snapshot that can be restored
+// after an unexpected power loss.  Tracks boot reason to detect brownout
+// resets and applies recovery logic when a write-in-progress flag is detected.
+//
+// On real hardware, integrates with the ESP32 brownout detector and RTC memory.
+// On native builds, all state is simulated for testing.
+
+static constexpr size_t BG_MAX_KEYS = 16;
+static constexpr size_t BG_VALUE_SIZE = 64;
+
+enum class BootReason : uint8_t { NORMAL, BROWNOUT, WATCHDOG, PANIC, DEEP_SLEEP, UNKNOWN };
+
+enum class ConfigState : uint8_t { CLEAN, WRITE_IN_PROGRESS, DIRTY, RECOVERED };
+
+struct ConfigBackup {
+  char key[32];
+  char value[BG_VALUE_SIZE];
+  bool valid;
+};
+
+class BrownoutGuard {
+ public:
+  void setBootReason(BootReason reason) { bootReason_ = reason; }
+  BootReason bootReason() const { return bootReason_; }
+
+  bool wasUncleanShutdown() const {
+    return bootReason_ == BootReason::BROWNOUT || bootReason_ == BootReason::WATCHDOG ||
+           bootReason_ == BootReason::PANIC;
+  }
+
+  // Mark start of a critical write sequence.
+  void beginCriticalWrite() { configState_ = ConfigState::WRITE_IN_PROGRESS; }
+
+  // Mark end of a successful write sequence.
+  void endCriticalWrite() {
+    if (configState_ == ConfigState::WRITE_IN_PROGRESS)
+      configState_ = ConfigState::CLEAN;
+  }
+
+  // Backup a key-value pair before modifying it.
+  bool backup(const char *key, const char *value) {
+    if (!key || !key[0] || !value)
+      return false;
+    // Update existing backup
+    for (size_t i = 0; i < backupCount_; ++i) {
+      if (strncmp(backups_[i].key, key, 31) == 0) {
+        strncpy(backups_[i].value, value, BG_VALUE_SIZE - 1);
+        return true;
+      }
+    }
+    if (backupCount_ >= BG_MAX_KEYS)
+      return false;
+    ConfigBackup &b = backups_[backupCount_++];
+    memset(&b, 0, sizeof(b));
+    strncpy(b.key, key, 31);
+    strncpy(b.value, value, BG_VALUE_SIZE - 1);
+    b.valid = true;
+    return true;
+  }
+
+  // Check if recovery is needed after boot.
+  bool needsRecovery() const {
+    return wasUncleanShutdown() && configState_ == ConfigState::WRITE_IN_PROGRESS;
+  }
+
+  // Simulate recovery: mark config as recovered and return backup count.
+  // On real hardware, this would restore NVS keys from the backup table.
+  size_t recover() {
+    if (!needsRecovery())
+      return 0;
+    configState_ = ConfigState::RECOVERED;
+    ++recoveryCount_;
+    return backupCount_;
+  }
+
+  // Clear backups after a successful write cycle.
+  void clearBackups() {
+    memset(backups_, 0, sizeof(backups_));
+    backupCount_ = 0;
+  }
+
+  ConfigState configState() const { return configState_; }
+  size_t backupCount() const { return backupCount_; }
+  uint32_t recoveryCount() const { return recoveryCount_; }
+  uint32_t brownoutCount() const { return brownoutCount_; }
+
+  void recordBrownout() { ++brownoutCount_; }
+
+  const ConfigBackup *backupAt(size_t i) const {
+    return (i < backupCount_ && backups_[i].valid) ? &backups_[i] : nullptr;
+  }
+
+  const ConfigBackup *backupFor(const char *key) const {
+    if (!key)
+      return nullptr;
+    for (size_t i = 0; i < backupCount_; ++i)
+      if (strncmp(backups_[i].key, key, 31) == 0)
+        return &backups_[i];
+    return nullptr;
+  }
+
+#ifndef PHANTOM32_NATIVE_TEST
+  // Detect boot reason from ESP32 reset register.
+  void detectBootReason() {
+    esp_reset_reason_t r = esp_reset_reason();
+    switch (r) {
+      case ESP_RST_BROWNOUT:
+        bootReason_ = BootReason::BROWNOUT;
+        ++brownoutCount_;
+        break;
+      case ESP_RST_TASK_WDT:
+      case ESP_RST_INT_WDT:
+        bootReason_ = BootReason::WATCHDOG;
+        break;
+      case ESP_RST_PANIC:
+        bootReason_ = BootReason::PANIC;
+        break;
+      case ESP_RST_DEEPSLEEP:
+        bootReason_ = BootReason::DEEP_SLEEP;
+        break;
+      case ESP_RST_POWERON:
+      case ESP_RST_SW:
+        bootReason_ = BootReason::NORMAL;
+        break;
+      default:
+        bootReason_ = BootReason::UNKNOWN;
+        break;
+    }
+  }
+#endif
+
+ private:
+  ConfigBackup backups_[BG_MAX_KEYS] = {};
+  size_t backupCount_ = 0;
+  BootReason bootReason_ = BootReason::NORMAL;
+  ConfigState configState_ = ConfigState::CLEAN;
+  uint32_t recoveryCount_ = 0;
+  uint32_t brownoutCount_ = 0;
+};

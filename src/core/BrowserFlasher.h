@@ -175,8 +175,8 @@ class BrowserFlasher {
 
  private:
   void resetProgress() {
-    memset(&progress_, 0, sizeof(progress_));
-    memset(&firmware_, 0, sizeof(firmware_));
+    progress_ = FlashProgress{};
+    firmware_ = FirmwareInfo{};
     signatureVerified_ = false;
     progress_.stage = FlashStage::IDLE;
   }

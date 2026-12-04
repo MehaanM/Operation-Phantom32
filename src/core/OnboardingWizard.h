@@ -45,7 +45,7 @@ class OnboardingWizard {
       if (strncmp(steps_[i].id, id, OW_STEP_LEN - 1) == 0)
         return false;
     SetupStep &s = steps_[count_];
-    memset(&s, 0, sizeof(s));
+    s = SetupStep{};
     strncpy(s.id, id, OW_STEP_LEN - 1);
     strncpy(s.title, title, OW_STEP_LEN - 1);
     if (desc)

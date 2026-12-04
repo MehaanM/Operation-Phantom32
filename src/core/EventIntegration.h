@@ -41,7 +41,7 @@ class EventIntegration {
       if (strncmp(snapshots_[i].name, name, EI_NAME_LEN - 1) == 0)
         return false;
     ModuleSnapshot &s = snapshots_[trackedCount_];
-    memset(&s, 0, sizeof(s));
+    s = ModuleSnapshot{};
     strncpy(s.name, name, EI_NAME_LEN - 1);
     s.lastState = mod->state();
     s.tracked = true;

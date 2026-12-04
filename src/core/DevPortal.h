@@ -56,7 +56,7 @@ class DevPortal {
       if (strncmp(modules_[i].name, name, DP_NAME_LEN - 1) == 0)
         return false;
     PortalModule &m = modules_[count_++];
-    memset(&m, 0, sizeof(m));
+    m = PortalModule{};
     strncpy(m.name, name, DP_NAME_LEN - 1);
     strncpy(m.author, author, DP_NAME_LEN - 1);
     if (description)
@@ -72,7 +72,7 @@ class DevPortal {
     if (!m || !version || m->versionCount >= DP_MAX_VERSIONS)
       return false;
     ModuleVersion &v = m->versions[m->versionCount++];
-    memset(&v, 0, sizeof(v));
+    v = ModuleVersion{};
     strncpy(v.version, version, DP_VER_LEN - 1);
     v.stable = stable;
     v.releaseTimestamp = timestamp;

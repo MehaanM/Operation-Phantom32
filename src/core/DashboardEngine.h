@@ -71,7 +71,7 @@ class DashboardEngine {
       if (strncmp(cards_[i].id, id, DE_LABEL_LEN - 1) == 0)
         return false;
     DashboardCard &c = cards_[count_];
-    memset(&c, 0, sizeof(c));
+    c = DashboardCard{};
     strncpy(c.id, id, DE_LABEL_LEN - 1);
     strncpy(c.title, title, DE_LABEL_LEN - 1);
     if (icon)
@@ -99,7 +99,7 @@ class DashboardEngine {
     if (!c || !label || c->metricCount >= DE_MAX_METRICS)
       return false;
     DashboardMetric &m = c->metrics[c->metricCount++];
-    memset(&m, 0, sizeof(m));
+    m = DashboardMetric{};
     strncpy(m.label, label, DE_LABEL_LEN - 1);
     if (value)
       strncpy(m.value, value, DE_VALUE_LEN - 1);
@@ -115,7 +115,7 @@ class DashboardEngine {
     if (!c || !label || !endpoint || c->actionCount >= DE_MAX_ACTIONS)
       return false;
     DashboardAction &a = c->actions[c->actionCount++];
-    memset(&a, 0, sizeof(a));
+    a = DashboardAction{};
     strncpy(a.label, label, DE_LABEL_LEN - 1);
     strncpy(a.endpoint, endpoint, 47);
     a.requiresAuth = requiresAuth;

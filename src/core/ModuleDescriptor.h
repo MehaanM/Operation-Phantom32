@@ -111,7 +111,7 @@ struct ConfigSchema {
     if (!name || count >= MD_MAX_CONFIG_FIELDS)
       return false;
     ConfigField &f = fields[count++];
-    memset(&f, 0, sizeof(f));
+    f = ConfigField{};
     strncpy(f.name, name, MD_NAME_LEN - 1);
     if (desc)
       strncpy(f.description, desc, MD_DESC_LEN - 1);
@@ -127,7 +127,7 @@ struct ConfigSchema {
     if (!name || count >= MD_MAX_CONFIG_FIELDS)
       return false;
     ConfigField &f = fields[count++];
-    memset(&f, 0, sizeof(f));
+    f = ConfigField{};
     strncpy(f.name, name, MD_NAME_LEN - 1);
     if (desc)
       strncpy(f.description, desc, MD_DESC_LEN - 1);
@@ -175,7 +175,7 @@ struct ErrorDomain {
       if (codes[i].code == code)
         return false;
     ErrorCodeEntry &e = codes[count++];
-    memset(&e, 0, sizeof(e));
+    e = ErrorCodeEntry{};
     e.code = code;
     strncpy(e.name, name, MD_NAME_LEN - 1);
     if (message)

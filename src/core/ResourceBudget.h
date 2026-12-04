@@ -64,7 +64,7 @@ class ResourceBudget {
       if (strncmp(entries_[i].name, name, RB_NAME_LEN - 1) == 0)
         return false;
     BudgetEntry &e = entries_[count_++];
-    memset(&e, 0, sizeof(e));
+    e = BudgetEntry{};
     strncpy(e.name, name, RB_NAME_LEN - 1);
     e.limits = limits;
     e.valid = true;

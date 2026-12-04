@@ -55,7 +55,7 @@ class QualityPortal {
     if (!name || !name[0] || metricCount_ >= QP_MAX_METRICS)
       return false;
     QualityMetric &m = metrics_[metricCount_++];
-    memset(&m, 0, sizeof(m));
+    m = QualityMetric{};
     strncpy(m.name, name, QP_NAME_LEN - 1);
     if (desc)
       strncpy(m.description, desc, QP_DESC_LEN - 1);
@@ -79,7 +79,7 @@ class QualityPortal {
     if (!name || !name[0] || badgeCount_ >= QP_MAX_BADGES)
       return false;
     QualityBadge &b = badges_[badgeCount_++];
-    memset(&b, 0, sizeof(b));
+    b = QualityBadge{};
     strncpy(b.name, name, QP_NAME_LEN - 1);
     if (criteria)
       strncpy(b.criteria, criteria, QP_DESC_LEN - 1);

@@ -1,12 +1,8 @@
 # Phantom32
 
-**Wireless diagnostics and security research firmware for ESP32**
+**The most advanced open-source wireless security firmware ever built for ESP32.**
 
-A production-grade, fully on-device Wi-Fi and Bluetooth toolkit that exposes a
-local HTTP web UI at `192.168.4.1` — no cloud, no app, no IDE required.
-Built to strict engineering standards: 13-board CI matrix, 1461 automated tests,
-85% line / 80% branch coverage enforced, AddressSanitizer + UBSan, and a
-complete diagnostic + recovery runtime.
+1,398 offensive and defensive modules running bare-metal on a $4 chip. WiFi deauth, BLE chaos, AirTag tracking, skimmer detection, PCAP capture, rickrolling — all controlled from a web dashboard served directly from the device. No cloud. No app. No compromises. Built to production standards: 13-board CI matrix, 1,461 automated tests, ASan + UBSan on every commit, PBKDF2 auth, and browser-based flashing.
 
 [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -15,7 +11,7 @@ complete diagnostic + recovery runtime.
 [![Tests](https://img.shields.io/badge/tests-1461%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![C++14](https://img.shields.io/badge/C%2B%2B-14-lightgrey.svg)](https://en.cppreference.com/w/cpp/14)
 [![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
-[![Modules](https://img.shields.io/badge/modules-1%2C390+-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
+[![Modules](https://img.shields.io/badge/modules-1%2C398-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
 [![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
 **FOR AUTHORIZED USE IN ENVIRONMENTS YOU OWN OR HAVE WRITTEN PERMISSION TO TEST.**
@@ -75,7 +71,7 @@ the tools themselves. For reasoning behind specific decisions, see
 
 | Feature | Phantom32 | ESP32 Marauder | GhostESP | ESP32-DIV |
 |---|---|---|---|---|
-| Modules | **1,390+** | ~30 | ~40 | ~25 |
+| Modules | **1,398** | ~30 | ~40 | ~25 |
 | Boards in CI | **13** | 3 | 4 | 2 |
 | Automated tests | **1,461** | 0 | 0 | 0 |
 | Browser flasher | **Yes** | Yes | Yes | Yes |
@@ -85,6 +81,11 @@ the tools themselves. For reasoning behind specific decisions, see
 | Memory sanitizers | **ASan + UBSan** | No | No | No |
 | Auth (Web UI) | **PBKDF2-SHA256** | None | None | Basic |
 | SBOM / supply chain | **Yes** | No | No | No |
+| Tracker scanner | **Yes** | No | No | No |
+| Skimmer detector | **Yes** | No | No | No |
+| PCAP export | **Yes** | No | Yes | No |
+| OTA updates | **Yes** | No | Yes | No |
+| Workflow chains | **Yes** | No | No | No |
 
 ---
 
@@ -92,8 +93,8 @@ the tools themselves. For reasoning behind specific decisions, see
 
 | Property | Value |
 |---|---|
-| Stable version | **v3.2.0** |
-| Release date | 2026-11-25 |
+| Stable version | **v3.5.0** |
+| Release date | 2026-12-03 |
 | Latest CI | [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml) |
 | Automated tests | **1461** (1461 passed, 0 failed — native + ASan) |
 | Coverage enforcement | ≥ 85% line · ≥ 80% branch (src/ only) |
@@ -540,6 +541,18 @@ PwnAgotchi · Flipper Zero
 
 **Maintainer:** Mehaan Minocha —
 [github.com/MehaanM/Operation-Phantom32](https://github.com/MehaanM/Operation-Phantom32)
+
+---
+
+## Contact
+
+Built and maintained by **Mehaan Minocha**.
+
+- Email: mehaan.minocha@gmail.com
+- GitHub: [@MehaanM](https://github.com/MehaanM)
+- Project: [Operation Phantom32](https://github.com/MehaanM/Operation-Phantom32)
+
+Bug reports, feature requests, security disclosures, or collaboration — reach out anytime.
 
 ---
 

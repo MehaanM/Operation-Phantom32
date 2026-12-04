@@ -396,7 +396,8 @@ jobs:
 
       - name: Check clang-format compliance
         run: |
-          sudo apt-get install -y --no-install-recommends clang-format
+          pip install clang-format==19.1.7
+          echo "clang-format version: $(clang-format --version)"
           find src/ -name "*.cpp" -o -name "*.h" | sort > /tmp/src_files.txt
           errors=0
           while IFS= read -r f; do

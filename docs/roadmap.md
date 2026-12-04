@@ -23,6 +23,13 @@ Focus: hardware validation, engineering quality, and release maturity.
 - [x] Memory budget documentation (`docs/engineering/memory-budget.md`)
 - [x] Troubleshooting guide (`docs/troubleshooting.md`)
 - [x] PR and issue templates
+- [x] Security hardening: random first-boot credentials, CSRF protection, auth on all endpoints
+- [x] Architecture reorganization: modular directory structure (core/, security/, web/, modules/)
+- [x] ADRs for directory structure, CSRF, random credentials (ADR-006 through ADR-008)
+- [x] Engineering specification (`docs/engineering/ENGINEERING_SPEC.md`)
+- [x] Maintenance program (`docs/engineering/MAINTENANCE.md`)
+- [x] NimBLE API compatibility fixes (tracker_scanner, skimmer_detector, ble_chaos)
+- [x] clang-format applied to all 1,252 source files
 - [ ] GitHub branch protection rules (require CI, require PR)
 - [ ] 24-hour stability test on ESP32-WROOM-32D
 
@@ -42,9 +49,9 @@ Focus: reproducible builds, dependency management, additional hardware validatio
 - [ ] Hardware validation: reset/recovery test (20 cycles)
 - [ ] Hardware validation: 24-hour stability test with heap measurements
 - [ ] Architecture: data-flow diagram
-- [ ] Architecture: ADR-001 (platform choice rationale)
-- [ ] Architecture: ADR-002 (authentication design)
-- [ ] Architecture: ADR-003 (memory strategy)
+- [x] Architecture: ADR-001 (platform choice rationale)
+- [x] Architecture: ADR-002 (authentication design)
+- [x] Architecture: ADR-003 (memory strategy)
 - [ ] Feature maturity classification table in README
 
 ---
@@ -56,7 +63,7 @@ Focus: documentation completeness, contribution workflow.
 - [ ] API reference documentation (all endpoints, request/response schema)
 - [ ] `CONTRIBUTING.md`: development setup from a clean machine
 - [ ] `CONTRIBUTING.md`: OS/toolchain compatibility matrix
-- [ ] Automated formatting enforcement on PRs
+- [x] Automated formatting enforcement on PRs
 - [ ] Hardware compatibility matrix (which boards are tested vs. compile-only)
 - [ ] Responsible use guide for authorized lab environments
 - [ ] README: coverage badge, hardware validation badge

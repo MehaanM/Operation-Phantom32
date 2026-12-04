@@ -34,7 +34,7 @@
 
 ## Module Security Model
 
-All 1,448 security research modules follow a uniform pattern:
+All 1,457 security research modules follow a uniform pattern:
 
 1. **Auth enforcement**: Every module API route checks `auth_check()` before processing
 2. **Safety system**: Global rate limiting and auto-stop prevent resource exhaustion

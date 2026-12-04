@@ -48,7 +48,7 @@ static const char *SD_SKIMMER_NAMES[] = {
 
 static const char *SD_SPP_UUID = "00001101-0000-1000-8000-00805f9b34fb";
 
-static SdThreatLevel sd_analyze(const NimBLEAdvertisedDevice *dev, char *reason, size_t rlen) {
+static SdThreatLevel sd_analyze(NimBLEAdvertisedDevice *dev, char *reason, size_t rlen) {
   uint8_t score = 0;
   reason[0] = '\0';
 
@@ -94,8 +94,8 @@ static SdThreatLevel sd_analyze(const NimBLEAdvertisedDevice *dev, char *reason,
   return SD_SAFE;
 }
 
-class SdScanCallbacks : public NimBLEScanCallbacks {
-  void onResult(const NimBLEAdvertisedDevice *dev) override {
+class SdScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
+  void onResult(NimBLEAdvertisedDevice *dev) override {
     char reason[64];
     SdThreatLevel threat = sd_analyze(dev, reason, sizeof(reason));
     if (threat == SD_SAFE) return;
@@ -138,7 +138,7 @@ static SdScanCallbacks sd_scan_cb;
 static void sd_run(void *) {
   if (!NimBLEDevice::getInitialized()) NimBLEDevice::init("phantom32");
   NimBLEScan *scan = NimBLEDevice::getScan();
-  scan->setScanCallbacks(&sd_scan_cb, false);
+  scan->setAdvertisedDeviceCallbacks(&sd_scan_cb, false);
   scan->setActiveScan(true);
   scan->setInterval(100);
   scan->setWindow(99);

@@ -36,63 +36,88 @@ WebServer server(80);
 uint16_t g_seq = 0;
 
 // ---- Core framework headers ----
-#include "module.h"
-#include "safety.h"
-#include "cli.h"
-#include "hub_gz.h"
-#include "dashboard_gz.h"
-#include "types.h"
-#include "frames.h"
-#include "capture.h"
-#include "station.h"
+#include "core/module.h"
+#include "core/safety.h"
+#include "core/types.h"
+#include "core/frames.h"
+#include "core/capture.h"
+#include "core/station.h"
+#include "core/persist.h"
+#include "core/board.h"
+#include "core/oui_full.h"
+
+// ---- Security hardening modules ----
+#include "security/auth_manager.h"
+#include "security/rate_limiter_adv.h"
+#include "security/input_validator.h"
+
+// ---- Web/UI modules ----
+#include "web/cli.h"
+#include "web/hub_gz.h"
+#include "web/dashboard_gz.h"
+
+// ---- BLE modules ----
 #ifndef PHANTOM32_NO_BLE
-#include "aegis_ble.h"
+#include "modules/ble/aegis_ble.h"
 #endif
 #include "aegis.h"
 #include "aegis_cli.h"
-#include "deauth.h"
-#include "beacon_spam.h"
-#include "probe_flood.h"
-#include "handshake.h"
-#include "evil_portal.h"
-#include "honeypot.h"
-#ifndef PHANTOM32_NO_BLE
-#include "ble_spam.h"
-#endif
-#include "i2c_sniff.h"
-#include "spi_sniff.h"
-#include "uart_bridge.h"
-#include "persist.h"
-#include "diag.h"
-#include "evil_twin.h"
-#include "auth_flood.h"
-#include "karma.h"
-#include "nav_flood.h"
-#include "csa_attack.h"
-#include "espnow_flood.h"
-#include "beacon_adv.h"
-#include "pmkid_hunt.h"
-#include "wpa3_flood.h"
-#include "chan_hop_deauth.h"
-#include "pcap_mgr.h"
-#include "board.h"
-#include "btm_flood.h"
-#include "eap_flood.h"
-#include "null_flood.h"
-#include "mgt_flood.h"
-#include "deauth_multi.h"
-#include "action_flood.h"
-#include "probe_harvest.h"
-#include "deauth_storm.h"
-#include "pwnface.h"
-#include "ssid_fuzzer.h"
-#include "device_tracker.h"
-#include "oui_full.h"
 
-// ---- Security hardening modules ----
-#include "auth_manager.h"
-#include "rate_limiter_adv.h"
-#include "input_validator.h"
+// ---- Diagnostics (must come after aegis.h for g_diag_pkt_hook) ----
+#include "core/diag.h"
+
+// ---- WiFi attack modules ----
+#include "modules/wifi/deauth.h"
+#include "modules/wifi/beacon_spam.h"
+#include "modules/wifi/probe_flood.h"
+#include "modules/wifi/handshake.h"
+#include "modules/wifi/evil_portal.h"
+#include "modules/wifi/evil_twin.h"
+#include "modules/wifi/auth_flood.h"
+#include "modules/wifi/karma.h"
+#include "modules/wifi/nav_flood.h"
+#include "modules/wifi/csa_attack.h"
+#include "modules/wifi/espnow_flood.h"
+#include "modules/wifi/beacon_adv.h"
+#include "modules/wifi/pmkid_hunt.h"
+#include "modules/wifi/wpa3_flood.h"
+#include "modules/wifi/chan_hop_deauth.h"
+#include "modules/wifi/btm_flood.h"
+#include "modules/wifi/eap_flood.h"
+#include "modules/wifi/null_flood.h"
+#include "modules/wifi/mgt_flood.h"
+#include "modules/wifi/deauth_multi.h"
+#include "modules/wifi/action_flood.h"
+#include "modules/wifi/deauth_storm.h"
+#include "modules/wifi/ssid_fuzzer.h"
+#include "modules/wifi/rickroll.h"
+
+// ---- BLE modules ----
+#ifndef PHANTOM32_NO_BLE
+#include "modules/ble/ble_spam.h"
+#include "modules/ble/ble_chaos.h"
+#endif
+
+// ---- Recon modules ----
+#include "modules/recon/probe_harvest.h"
+#include "modules/recon/pwnface.h"
+#include "modules/recon/device_tracker.h"
+#include "modules/recon/tracker_scanner.h"
+#include "modules/recon/skimmer_detector.h"
+#include "modules/recon/deauth_detector.h"
+#include "modules/recon/network_topology_live.h"
+
+// ---- Hardware modules ----
+#include "modules/hardware/i2c_sniff.h"
+#include "modules/hardware/spi_sniff.h"
+#include "modules/hardware/uart_bridge.h"
+
+// ---- System modules ----
+#include "modules/system/honeypot.h"
+#include "modules/system/pcap_mgr.h"
+#include "modules/system/pcap_export.h"
+#include "modules/system/ota_updater.h"
+#include "modules/system/workflow_chain.h"
 
 // ---- Extended analytical modules (all sessions) ----
 #include "extended_modules.h"

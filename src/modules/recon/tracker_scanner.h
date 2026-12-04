@@ -101,10 +101,10 @@ static void ts_add_or_update(const uint8_t *addr, TsTrackerType type, int8_t rss
   xSemaphoreGive(ts_mutex);
 }
 
-class TsScanCallbacks : public NimBLEScanCallbacks {
-  void onResult(const NimBLEAdvertisedDevice *dev) override {
+class TsScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
+  void onResult(NimBLEAdvertisedDevice *dev) override {
     if (!dev->haveManufacturerData()) return;
-    const std::string &mfr = dev->getManufacturerData();
+    std::string mfr = dev->getManufacturerData();
     if (mfr.size() < 4) return;
     uint16_t company = (uint8_t)mfr[0] | ((uint8_t)mfr[1] << 8);
     TsTrackerType type = ts_classify(company, (const uint8_t *)mfr.data() + 2, mfr.size() - 2);
@@ -119,7 +119,7 @@ static TsScanCallbacks ts_scan_cb;
 static void ts_run(void *) {
   if (!NimBLEDevice::getInitialized()) NimBLEDevice::init("phantom32");
   NimBLEScan *scan = NimBLEDevice::getScan();
-  scan->setScanCallbacks(&ts_scan_cb, false);
+  scan->setAdvertisedDeviceCallbacks(&ts_scan_cb, false);
   scan->setActiveScan(false);
   scan->setInterval(100);
   scan->setWindow(99);

@@ -46,11 +46,12 @@ static const BcPayload BC_PAYLOADS[] = {
 };
 #define BC_PAYLOAD_COUNT (sizeof(BC_PAYLOADS) / sizeof(BC_PAYLOADS[0]))
 
+extern "C" int ble_hs_id_set_rnd(const uint8_t *rand_addr);
+
 static void bc_rotate_addr() {
   uint8_t r[6];
   for (int i = 0; i < 6; i++) r[i] = esp_random() & 0xFF;
   r[5] |= 0xC0;
-  extern "C" int ble_hs_id_set_rnd(const uint8_t *);
   ble_hs_id_set_rnd(r);
 }
 
@@ -85,7 +86,7 @@ static void bc_run(void *) {
     }
 
     NimBLEAdvertisementData advData;
-    advData.addData(pkt, 31);
+    advData.addData((char *)pkt, 31);
     bc_adv->setAdvertisementData(advData);
     bc_adv->start();
     vTaskDelay(pdMS_TO_TICKS(100));

@@ -46,17 +46,17 @@ claim is listed here with its evidence, verification method, and current status.
 
 | Claim | Source | Verification method | Tier | Status | Last verified |
 |---|---|---|---|---|---|
-| PBKDF2-HMAC-SHA256 at 100,000 iterations | `src/auth_manager.h`, `PBKDF2_ITERATIONS` constant; `test/test_auth_manager/` | 29 unit tests including PBKDF2 determinism and work-factor assertion | Unit tested | ✅ Verified | 2026-11-26 |
-| Session tokens are 256-bit, generated from `esp_random()` | `src/auth_manager.h` token generation | 29 unit tests; code review for 32-byte token length | Unit tested | ✅ Verified | 2026-11-26 |
-| Session tokens are RAM-only; never written to NVS or flash | `src/auth_manager.h` — tokens stored in `static` array only | Code review: no NVS write path for tokens | Code review | ✅ Verified | 2026-11-26 |
-| Session TTL is 30 minutes | `src/auth_manager.h`, `SESSION_TTL_MS` | Unit tests: `test_session_expiry_*` | Unit tested | ✅ Verified | 2026-11-26 |
-| IP lockout after 5 failed attempts (5-minute ban) | `src/auth_manager.h` lockout table; `test/test_security/` | 48 security tests including lockout trigger and bypass attempts | Unit tested | ✅ Verified | 2026-11-26 |
-| All credential comparisons are constant-time | `src/auth_manager.h` — uses `memcmp`-equivalent constant-time function | `test_security` constant-time comparison tests | Unit tested | ✅ Verified | 2026-11-26 |
+| PBKDF2-HMAC-SHA256 at 100,000 iterations | `src/security/auth_manager.h`, `PBKDF2_ITERATIONS` constant; `test/test_auth_manager/` | 29 unit tests including PBKDF2 determinism and work-factor assertion | Unit tested | ✅ Verified | 2026-11-26 |
+| Session tokens are 256-bit, generated from `esp_random()` | `src/security/auth_manager.h` token generation | 29 unit tests; code review for 32-byte token length | Unit tested | ✅ Verified | 2026-11-26 |
+| Session tokens are RAM-only; never written to NVS or flash | `src/security/auth_manager.h` — tokens stored in `static` array only | Code review: no NVS write path for tokens | Code review | ✅ Verified | 2026-11-26 |
+| Session TTL is 30 minutes | `src/security/auth_manager.h`, `SESSION_TTL_MS` | Unit tests: `test_session_expiry_*` | Unit tested | ✅ Verified | 2026-11-26 |
+| IP lockout after 5 failed attempts (5-minute ban) | `src/security/auth_manager.h` lockout table; `test/test_security/` | 48 security tests including lockout trigger and bypass attempts | Unit tested | ✅ Verified | 2026-11-26 |
+| All credential comparisons are constant-time | `src/security/auth_manager.h` — uses `memcmp`-equivalent constant-time function | `test_security` constant-time comparison tests | Unit tested | ✅ Verified | 2026-11-26 |
 | All HTTP routes pass through `auth_check()` | `src/main.cpp` route registration | Code review: every `server.on(...)` wraps with `auth_check()` | Code review | ✅ Verified | 2026-11-26 |
-| All web inputs validated before use | `src/input_validator.h`; `test/test_input_validator/` | 76 unit tests covering SSID, MAC, channel, integer, IP validation | Unit tested | ✅ Verified | 2026-11-26 |
-| TX rate limiting enforces 200 fps global cap | `src/rate_limiter_adv.h`; `test/test_rate_limiter/` | 21 tests including global cap enforcement and per-tool limits | Unit tested | ✅ Verified | 2026-11-26 |
-| HTTP rate limiting enforces 300 req/min per IP | `src/rate_limiter_adv.h`; `test/test_rate_limiter/` | 21 tests including HTTP per-IP token bucket | Unit tested | ✅ Verified | 2026-11-26 |
-| Credentials never hardcoded in firmware binary | `src/auth_manager.h` first-boot generation; CI hardcoded-cred check | gitleaks + CI grep; auth_manager generates unique credentials on first boot | Automated + Code review | ✅ Verified | 2026-11-26 |
+| All web inputs validated before use | `src/security/input_validator.h`; `test/test_input_validator/` | 76 unit tests covering SSID, MAC, channel, integer, IP validation | Unit tested | ✅ Verified | 2026-11-26 |
+| TX rate limiting enforces 200 fps global cap | `src/security/rate_limiter_adv.h`; `test/test_rate_limiter/` | 21 tests including global cap enforcement and per-tool limits | Unit tested | ✅ Verified | 2026-11-26 |
+| HTTP rate limiting enforces 300 req/min per IP | `src/security/rate_limiter_adv.h`; `test/test_rate_limiter/` | 21 tests including HTTP per-IP token bucket | Unit tested | ✅ Verified | 2026-11-26 |
+| Credentials never hardcoded in firmware binary | `src/security/auth_manager.h` first-boot generation; CI hardcoded-cred check | gitleaks + CI grep; auth_manager generates unique credentials on first boot | Automated + Code review | ✅ Verified | 2026-11-26 |
 
 ---
 
@@ -83,7 +83,7 @@ claim is listed here with its evidence, verification method, and current status.
 | NVS credential persistence survives reboot | Hardware test, ESP32-WROOM-32D, 2026-11-25 | Physical hardware: flash, reboot, verify credentials printed | Physically validated | ✅ Verified | 2026-11-25 |
 | AP password is device-unique (printed on first boot) | Hardware test, ESP32-WROOM-32D, 2026-11-25 | Physical hardware: power-on serial capture | Physically validated | ✅ Verified | 2026-11-25 |
 | Dashboard login works with device-printed password | Hardware test, ESP32-WROOM-32D, 2026-11-25 | Physical hardware: browser login at 192.168.4.1/dashboard | Physically validated | ✅ Verified | 2026-11-25 |
-| Security-sensitive state stored in DRAM, not PSRAM | `src/auth_manager.h` — tokens/hash in `static` arrays; `ADR-005` | Code review + ADR: no `ps_malloc()` in auth_manager.h | Code review | ✅ Verified | 2026-11-26 |
+| Security-sensitive state stored in DRAM, not PSRAM | `src/security/auth_manager.h` — tokens/hash in `static` arrays; `ADR-005` | Code review + ADR: no `ps_malloc()` in auth_manager.h | Code review | ✅ Verified | 2026-11-26 |
 | PHANTOM32_LITE halves pool sizes for original ESP32 | `src/core/*.h` LITE guards; `docs/memory-constraints.md` | Build verification: 6 LITE builds pass CI after pool reduction | Automated + Code review | ✅ Verified | 2026-11-26 |
 
 ---

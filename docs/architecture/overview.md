@@ -47,10 +47,10 @@ Phantom32 runs entirely on the ESP32 microcontroller. There is no cloud backend,
 | Module | File | Responsibility |
 |--------|------|----------------|
 | Main entry point | `src/main.cpp` | FreeRTOS task setup, HTTP route registration, WiFi init |
-| Authentication | `src/auth_manager.h` | PBKDF2 login, session tokens, IP lockout, API key |
-| Rate limiter | `src/rate_limiter_adv.h` | Per-tool token bucket, global TX budget, per-IP HTTP rate |
-| Input validation | `src/input_validator.h` | SSID/MAC/IP/label/JSON/HTML sanitization |
-| Safety controls | `src/safety.h` | Per-tool enable/disable, blocklist, audit log |
+| Authentication | `src/security/auth_manager.h` | PBKDF2 login, session tokens, IP lockout, API key |
+| Rate limiter | `src/security/rate_limiter_adv.h` | Per-tool token bucket, global TX budget, per-IP HTTP rate |
+| Input validation | `src/security/input_validator.h` | SSID/MAC/IP/label/JSON/HTML sanitization |
+| Safety controls | `src/core/safety.h` | Per-tool enable/disable, blocklist, audit log |
 | Analytics modules | `src/extended_modules.h` | Conditional compilation of 13 research tools |
 | Beacon Spam | `src/beacon_spam.h` | 802.11 beacon frame injection |
 | Deauth | `src/deauth.h` | Deauthentication frame injection |

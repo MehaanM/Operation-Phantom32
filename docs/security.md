@@ -19,7 +19,7 @@ are in and out of scope.
 | Disclosed | Once, on UART serial at first boot |
 
 Credentials are stored under the `phantom32` NVS namespace.
-See `src/auth_manager.h` — `AM_NVS_PASS_HASH_KEY` and `AM_NVS_PASS_SALT_KEY`.
+See `src/security/auth_manager.h` — `AM_NVS_PASS_HASH_KEY` and `AM_NVS_PASS_SALT_KEY`.
 
 ### AP WiFi password
 
@@ -88,7 +88,7 @@ rather than the JSON 401 response used by API routes.
 
 ## Input Validation
 
-All web UI arguments are validated by `src/input_validator.h` before use:
+All web UI arguments are validated by `src/security/input_validator.h` before use:
 
 | Field | Rule |
 |---|---|

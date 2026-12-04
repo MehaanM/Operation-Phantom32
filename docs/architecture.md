@@ -50,9 +50,9 @@ lets an authorized operator configure and run 802.11 research tools.
 
 | File | Purpose |
 |------|---------|
-| `src/auth_manager.h` | HTTP authentication (session tokens, lockout, login portal) |
-| `src/rate_limiter_adv.h` | TX and HTTP rate limiting via token bucket algorithm |
-| `src/input_validator.h` | Input sanitization and validation for all web UI inputs |
+| `src/security/auth_manager.h` | HTTP authentication (session tokens, lockout, login portal) |
+| `src/security/rate_limiter_adv.h` | TX and HTTP rate limiting via token bucket algorithm |
+| `src/security/input_validator.h` | Input sanitization and validation for all web UI inputs |
 
 ### Tool Modules
 
@@ -291,7 +291,7 @@ Power-on / reset
   │
   ▼
 setup()                                      ← src/main.cpp
-  ├─ board_init()                            ← src/board.h: GPIO, LED
+  ├─ board_init()                            ← src/core/board.h: GPIO, LED
   ├─ LittleFS.begin()                        ← filesystem mount
   ├─ auth_manager_init()                     ← load/generate credentials from NVS
   ├─ rate_limiter_init()                     ← load limits from NVS
@@ -404,11 +404,11 @@ The ESP32's FreeRTOS scheduler runs on two cores (LX6/LX7) or one core (C3).
 
 | Boundary | File | Rule |
 |---|---|---|
-| Board-specific pin assignments and LED behavior | `src/board.h` | All tool code uses `board.h` constants; no raw GPIO numbers elsewhere |
+| Board-specific pin assignments and LED behavior | `src/core/board.h` | All tool code uses `board.h` constants; no raw GPIO numbers elsewhere |
 | ESP32-specific SDK calls (WiFi, NVS, heap APIs) | `#ifndef PHANTOM32_NATIVE_TEST` guards in each file | Any file that guards its SDK calls compiles cleanly on the native host |
 | FreeRTOS task creation | `src/main.cpp` only | Tool modules do not create or delete FreeRTOS tasks |
 | `esp_wifi_80211_tx()` (frame injection) | Tool modules, behind `rla_check()` | No tool bypasses the rate limiter for injection |
-| `esp_random()` (hardware RNG) | `src/auth_manager.h` only | No other file calls `esp_random()` |
+| `esp_random()` (hardware RNG) | `src/security/auth_manager.h` only | No other file calls `esp_random()` |
 | LittleFS filesystem access | `src/pcap_mgr.h` and `src/main.cpp` | Analytics modules do not access LittleFS directly |
 
 ---

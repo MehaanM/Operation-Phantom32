@@ -174,14 +174,14 @@ physical hardware.
 
 | Requirement | Source | Test suite | Status |
 |---|---|---|---|
-| Authentication is required for all protected routes | `src/auth_manager.h` | `test/test_auth_manager/` · `test/test_security/` | Verified |
-| Session tokens expire after 30 minutes | `src/auth_manager.h` | `test/test_security/` (`test_session_expiry_*`) | Verified |
-| IP lockout after 5 failed attempts | `src/auth_manager.h` | `test/test_security/` (`test_lockout_*`) | Verified |
-| All credential comparisons use constant-time algorithms | `src/auth_manager.h` | `test/test_security/` (`test_timing_*`) | Verified |
-| Passwords are stored as PBKDF2-HMAC-SHA256 (100k iter) | `src/auth_manager.h` | `test/test_security/` (`test_pbkdf2_*`) | Verified |
-| SSID, MAC, channel, and integer inputs are validated | `src/input_validator.h` | `test/test_input_validator/` (76 tests) | Verified |
-| TX rate is capped at 200 fps globally | `src/rate_limiter_adv.h` | `test/test_rate_limiter/` | Verified |
-| HTTP requests are rate-limited per client IP | `src/rate_limiter_adv.h` | `test/test_rate_limiter/` | Verified |
+| Authentication is required for all protected routes | `src/security/auth_manager.h` | `test/test_auth_manager/` · `test/test_security/` | Verified |
+| Session tokens expire after 30 minutes | `src/security/auth_manager.h` | `test/test_security/` (`test_session_expiry_*`) | Verified |
+| IP lockout after 5 failed attempts | `src/security/auth_manager.h` | `test/test_security/` (`test_lockout_*`) | Verified |
+| All credential comparisons use constant-time algorithms | `src/security/auth_manager.h` | `test/test_security/` (`test_timing_*`) | Verified |
+| Passwords are stored as PBKDF2-HMAC-SHA256 (100k iter) | `src/security/auth_manager.h` | `test/test_security/` (`test_pbkdf2_*`) | Verified |
+| SSID, MAC, channel, and integer inputs are validated | `src/security/input_validator.h` | `test/test_input_validator/` (76 tests) | Verified |
+| TX rate is capped at 200 fps globally | `src/security/rate_limiter_adv.h` | `test/test_rate_limiter/` | Verified |
+| HTTP requests are rate-limited per client IP | `src/security/rate_limiter_adv.h` | `test/test_rate_limiter/` | Verified |
 | Boot diagnostic checks Heap, Storage, and WiFi | `src/core/PhantomDoctor.h` · `src/main.cpp` | `test/test_phantom_doctor/` (28 tests) | Verified · HW validated (WROOM-32D) |
 | `allPassed()` returns false when any check is PENDING | `src/core/PhantomDoctor.h` | `test/test_phantom_doctor/` (`test_all_passed_blocks_on_pending`) | Verified |
 | `overallStatus()` returns INCOMPLETE/FAIL/WARN/PASS correctly | `src/core/PhantomDoctor.h` | `test/test_phantom_doctor/` (`test_overall_status_*`) | Verified |
@@ -198,7 +198,7 @@ physical hardware.
 | 802.11 frame type/subtype/MAC parsed correctly | `src/` frame parsing | `test/test_frame_parsing/` (42 tests) | Verified |
 | Evil Twin credential ring stores and ages entries | `src/evil_twin.h` | `test/test_evil_twin/` (29 tests) | Verified |
 | Device Tracker deduplicates by MAC address | `src/device_tracker.h` | `test/test_device_tracker/` (28 tests) | Verified |
-| Session token is not stored in NVS or flash | `src/auth_manager.h` | `test/test_security/` (`test_session_not_persisted`) | Verified |
+| Session token is not stored in NVS or flash | `src/security/auth_manager.h` | `test/test_security/` (`test_session_not_persisted`) | Verified |
 | All 13 board environments compile without error | `platformio.ini` + all `src/` | CI build matrix (13 environments) | CI-validated on every push |
 | Coverage ≥ 85% line, ≥ 80% branch on src/ | All `src/` files | CI `native-coverage` job | Enforced by CI |
 | No secrets appear in git history | — | CI `secret-scan` job (gitleaks) | Enforced by CI |

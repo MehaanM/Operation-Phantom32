@@ -479,7 +479,7 @@ jobs:
 
           with open('src/main.cpp') as f:
               main_content = f.read()
-          with open('src/safety.h') as f:
+          with open('src/core/safety.h') as f:
               safety_content = f.read()
 
           checks = [

@@ -39,17 +39,26 @@ static void m0657_stop() {
 static void m0657_routes() {
   extern WebServer server;
   server.on("/api/pcap ring buffer/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("pcap ring buffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap ring buffer/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("pcap ring buffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pcap ring buffer/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0657_running ? 1 : 0) + ",\"count\":" +
                     String(m0657_count) + ",\"errors\":" + String(m0657_errors) + "}");

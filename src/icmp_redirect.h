@@ -39,17 +39,26 @@ static void ir_stop() {
 static void ir_routes() {
   extern WebServer server;
   server.on("/api/icmp redirect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("icmp redirect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/icmp redirect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("icmp redirect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/icmp redirect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ir_running ? 1 : 0) + ",\"count\":" + String(ir_count) +
                     ",\"errors\":" + String(ir_errors) + "}");

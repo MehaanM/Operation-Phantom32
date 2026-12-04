@@ -39,17 +39,26 @@ static void tt4_stop() {
 static void tt4_routes() {
   extern WebServer server;
   server.on("/api/timing test/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("timing test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/timing test/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("timing test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/timing test/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(tt4_running ? 1 : 0) + ",\"count\":" + String(tt4_count) +
                     ",\"errors\":" + String(tt4_errors) + "}");

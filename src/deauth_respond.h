@@ -39,17 +39,26 @@ static void dr1_stop() {
 static void dr1_routes() {
   extern WebServer server;
   server.on("/api/deauth respond/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("deauth respond", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/deauth respond/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("deauth respond");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/deauth respond/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(dr1_running ? 1 : 0) + ",\"count\":" + String(dr1_count) +
                     ",\"errors\":" + String(dr1_errors) + "}");

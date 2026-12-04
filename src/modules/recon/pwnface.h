@@ -1014,7 +1014,10 @@ static void pw_routes() {
   });
 
   server.on("/api/pwnface/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -1026,13 +1029,19 @@ static void pw_routes() {
   });
 
   server.on("/api/pwnface/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("pwnface");
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/pwnface/personality", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int p = server.arg("p").toInt();
     if (p >= 0 && p <= 2) {
       pw_personality = (uint8_t)p;
@@ -1042,7 +1051,10 @@ static void pw_routes() {
   });
 
   server.on("/api/pwnface/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "{";
     j += "\"running\":" + String(pw_running ? 1 : 0);
     j += ",\"mood\":\"" + String(PW_MOOD_K[pw_mood]) + "\"";

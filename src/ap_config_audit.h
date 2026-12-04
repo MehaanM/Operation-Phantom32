@@ -39,17 +39,26 @@ static void m0691_stop() {
 static void m0691_routes() {
   extern WebServer server;
   server.on("/api/ap config audit/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ap config audit", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap config audit/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ap config audit");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap config audit/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0691_running ? 1 : 0) + ",\"count\":" +
                     String(m0691_count) + ",\"errors\":" + String(m0691_errors) + "}");

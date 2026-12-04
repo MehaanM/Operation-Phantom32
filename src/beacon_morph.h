@@ -39,17 +39,26 @@ static void bm_stop() {
 static void bm_routes() {
   extern WebServer server;
   server.on("/api/beacon morph/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("beacon morph", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/beacon morph/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("beacon morph");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/beacon morph/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bm_running ? 1 : 0) + ",\"count\":" + String(bm_count) +
                     ",\"errors\":" + String(bm_errors) + "}");

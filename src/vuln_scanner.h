@@ -439,13 +439,19 @@ static void vs_routes() {
   extern WebServer server;
 
   server.on("/api/vs/findings", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", vs_findings_json(n));
   });
 
   server.on("/api/vs/targets", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 20;
     server.send(200, "application/json", vs_targets_json(page, per));
@@ -455,7 +461,10 @@ static void vs_routes() {
             []() { server.send(200, "application/json", vs_severity_dist_json()); });
 
   server.on("/api/vs/ack", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int start = (g_vs.finding_head + VS_MAX_FINDINGS - g_vs.finding_count) % VS_MAX_FINDINGS;
     for (uint8_t i = 0; i < g_vs.finding_count; i++) {
       int idx = (start + i) % VS_MAX_FINDINGS;
@@ -466,13 +475,19 @@ static void vs_routes() {
   });
 
   server.on("/api/vs/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_vs, 0, sizeof(g_vs));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/vs/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[256];
     snprintf(buf, sizeof(buf), "{\"targets\":%u,\"findings\":%u,\"unacked\":%u}", g_vs.target_count,
              (unsigned)g_vs.total_findings, (unsigned)g_vs.unacked);

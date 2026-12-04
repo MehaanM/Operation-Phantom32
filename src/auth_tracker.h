@@ -328,7 +328,10 @@ inline void ath_routes() {
             []() { server.send(200, "application/json", ath_json_status()); });
 
   server.on("/api/ath/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_ath, 0, sizeof(g_ath));
     server.send(200, "application/json", "{\"ok\":true}");
   });

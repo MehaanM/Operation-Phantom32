@@ -39,17 +39,26 @@ static void tt3_stop() {
 static void tt3_routes() {
   extern WebServer server;
   server.on("/api/throughput test/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("throughput test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/throughput test/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("throughput test");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/throughput test/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(tt3_running ? 1 : 0) + ",\"count\":" + String(tt3_count) +
                     ",\"errors\":" + String(tt3_errors) + "}");

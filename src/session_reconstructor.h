@@ -39,17 +39,26 @@ static void sr_stop() {
 static void sr_routes() {
   extern WebServer server;
   server.on("/api/session reconstructor/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("session reconstructor", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/session reconstructor/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("session reconstructor");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/session reconstructor/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(sr_running ? 1 : 0) + ",\"count\":" + String(sr_count) +
                     ",\"errors\":" + String(sr_errors) + "}");

@@ -254,7 +254,10 @@ inline void wht_routes() {
   server.on("/api/wht/all", HTTP_GET,
             []() { server.send(200, "application/json", wht_json_all()); });
   server.on("/api/wht/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_wht, 0, sizeof(g_wht));
     server.send(200, "application/json", "{\"ok\":true}");
   });

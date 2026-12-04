@@ -39,17 +39,26 @@ static void fc1_stop() {
 static void fc1_routes() {
   extern WebServer server;
   server.on("/api/frame corrupt/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("frame corrupt", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame corrupt/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("frame corrupt");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/frame corrupt/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(fc1_running ? 1 : 0) + ",\"count\":" + String(fc1_count) +
                     ",\"errors\":" + String(fc1_errors) + "}");

@@ -39,17 +39,26 @@ static void cs_stop() {
 static void cs_routes() {
   extern WebServer server;
   server.on("/api/coap sniffer/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("coap sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coap sniffer/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("coap sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/coap sniffer/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(cs_running ? 1 : 0) + ",\"count\":" + String(cs_count) +
                     ",\"errors\":" + String(cs_errors) + "}");

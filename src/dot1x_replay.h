@@ -39,17 +39,26 @@ static void dr3_stop() {
 static void dr3_routes() {
   extern WebServer server;
   server.on("/api/dot1x replay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("dot1x replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dot1x replay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("dot1x replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dot1x replay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(dr3_running ? 1 : 0) + ",\"count\":" + String(dr3_count) +
                     ",\"errors\":" + String(dr3_errors) + "}");

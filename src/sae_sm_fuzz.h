@@ -39,17 +39,26 @@ static void m0763_stop() {
 static void m0763_routes() {
   extern WebServer server;
   server.on("/api/sae sm fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("sae sm fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sae sm fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("sae sm fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sae sm fuzz/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0763_running ? 1 : 0) + ",\"count\":" +
                     String(m0763_count) + ",\"errors\":" + String(m0763_errors) + "}");

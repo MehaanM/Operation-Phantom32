@@ -355,13 +355,19 @@ inline void w3d_routes() {
             []() { server.send(200, "application/json", w3d_json_status()); });
 
   server.on("/api/w3d/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_w3d, 0, sizeof(g_w3d));
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/w3d/wpa3_only", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"entries\":[";
     char mac[18];
     bool first = true;

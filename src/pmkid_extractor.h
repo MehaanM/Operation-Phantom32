@@ -444,31 +444,46 @@ inline void pmk_routes() {
             []() { server.send(200, "application/json", pmk_json_status()); });
 
   server.on("/api/pmk/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     pmk_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pmk/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     pmk_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pmk/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     pmk_clear();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pmk/export", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.sendHeader("Content-Disposition", "attachment; filename=phantom32.hc22000");
     server.send(200, "text/plain", pmk_export_hc22000());
   });
 
   server.on("/api/pmk/target", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;

@@ -320,7 +320,10 @@ inline void dat_routes() {
             []() { server.send(200, "application/json", dat_json_status()); });
 
   server.on("/api/dat/events", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int limit = server.hasArg("limit") ? server.arg("limit").toInt() : 50;
     if (limit <= 0 || limit > DAT_MAX_EVENTS)
       limit = 50;
@@ -328,7 +331,10 @@ inline void dat_routes() {
   });
 
   server.on("/api/dat/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_dat, 0, sizeof(g_dat));
     server.send(200, "application/json", "{\"ok\":true}");
   });

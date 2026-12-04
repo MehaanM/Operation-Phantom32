@@ -39,17 +39,26 @@ static void im3_stop() {
 static void im3_routes() {
   extern WebServer server;
   server.on("/api/incident manager/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("incident manager", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/incident manager/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("incident manager");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/incident manager/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(im3_running ? 1 : 0) + ",\"count\":" + String(im3_count) +
                     ",\"errors\":" + String(im3_errors) + "}");

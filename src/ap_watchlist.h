@@ -181,7 +181,10 @@ static inline void awl_routes() {
   server.on("/watchlist", HTTP_GET, []() { server.send_P(200, "text/html", AWL_PAGE); });
 
   server.on("/api/watchlist", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String out;
     out.reserve(1024);
     out += "{\"count\":";
@@ -216,7 +219,10 @@ static inline void awl_routes() {
   });
 
   server.on("/api/watchlist", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (g_awl.count >= AWL_MAX_ENTRIES) {
       server.send(400, "application/json", "{\"error\":\"watchlist full\"}");
       return;
@@ -253,7 +259,10 @@ static inline void awl_routes() {
   });
 
   server.on("/api/watchlist", HTTP_DELETE, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String body = server.arg("plain");
     int bi = body.indexOf("\"bssid\"");
     if (bi < 0) {

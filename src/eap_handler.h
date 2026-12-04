@@ -445,13 +445,19 @@ static void eaph_routes() {
             []() { server.send(200, "application/json", eap_log_json()); });
 
   server.on("/api/eap/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_eap, 0, sizeof(g_eap));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/eap/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[128];
     snprintf(buf, sizeof(buf), "{\"sessions\":%u,\"complete\":%u,\"pmkid\":%u,\"total_eapol\":%u}",
              (unsigned)g_eap.session_count, (unsigned)g_eap.total_complete,

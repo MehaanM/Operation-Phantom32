@@ -399,19 +399,28 @@ inline void jd_routes() {
             []() { server.send(200, "application/json", jd_json_status()); });
 
   server.on("/api/jd/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_jd.monitoring = true;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/jd/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_jd.monitoring = false;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/jd/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_jd.alerts, 0, sizeof(g_jd.alerts));
     g_jd.alert_head = 0;
     g_jd.total_alerts = 0;
@@ -419,7 +428,10 @@ inline void jd_routes() {
   });
 
   server.on("/api/jd/thresholds", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (server.hasArg("deauth"))
       g_jd.thr_deauth_flood = server.arg("deauth").toInt();
     if (server.hasArg("beacon"))

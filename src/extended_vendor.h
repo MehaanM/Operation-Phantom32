@@ -365,7 +365,10 @@ static void ev_routes() {
   extern WebServer server;
 
   server.on("/api/ev/lookup", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"mac required\"}");
       return;
@@ -383,7 +386,10 @@ static void ev_routes() {
   });
 
   server.on("/api/ev/list", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 50;
     if (per < 1 || per > 200)
@@ -417,7 +423,10 @@ static void ev_routes() {
   });
 
   server.on("/api/ev/stats", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int cats[17] = {};
     for (int i = 0; i < EV_TABLE_SIZE; i++) {
       int c = (int)EV_TABLE[i].category;

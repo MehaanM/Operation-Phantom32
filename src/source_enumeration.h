@@ -39,17 +39,26 @@ static void se_stop() {
 static void se_routes() {
   extern WebServer server;
   server.on("/api/source enumeration/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("source enumeration", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/source enumeration/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("source enumeration");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/source enumeration/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(se_running ? 1 : 0) + ",\"count\":" + String(se_count) +
                     ",\"errors\":" + String(se_errors) + "}");

@@ -362,8 +362,32 @@ inline void rla_init() {
 }
 
 inline void rla_routes() {
-  server.on("/api/rla/status", HTTP_GET, []() { if (!auth_check()) { auth_reject(); return; } rla_handle_status(); });
-  server.on("/api/rla/global", HTTP_POST, []() { if (!auth_check()) { auth_reject(); return; } rla_handle_set_global(); });
-  server.on("/api/rla/tool", HTTP_POST, []() { if (!auth_check()) { auth_reject(); return; } rla_handle_set_tool(); });
-  server.on("/api/rla/tool/reset", HTTP_POST, []() { if (!auth_check()) { auth_reject(); return; } rla_handle_reset_tool(); });
+  server.on("/api/rla/status", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    rla_handle_status();
+  });
+  server.on("/api/rla/global", HTTP_POST, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    rla_handle_set_global();
+  });
+  server.on("/api/rla/tool", HTTP_POST, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    rla_handle_set_tool();
+  });
+  server.on("/api/rla/tool/reset", HTTP_POST, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    rla_handle_reset_tool();
+  });
 }

@@ -206,7 +206,10 @@ inline void cbw_routes() {
             []() { server.send(200, "application/json", cbw_json_all()); });
 
   server.on("/api/cbw/top", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     // Top 10 by total rate
     CbwClient *sorted[CBW_MAX_CLIENTS];
     int n = 0;
@@ -232,7 +235,10 @@ inline void cbw_routes() {
   });
 
   server.on("/api/cbw/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_cbw, 0, sizeof(g_cbw));
     server.send(200, "application/json", "{\"ok\":true}");
   });

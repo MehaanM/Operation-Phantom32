@@ -495,7 +495,10 @@ inline void fexp_routes() {
   server.on("/frame-exporter", HTTP_GET, []() { server.send_P(200, "text/html", FEXP_PAGE); });
 
   server.on("/api/fexp/frames", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     // Count per-type groups
     uint32_t mgmt = 0, data = 0, ctrl = 0, eapol = 0;
     for (uint8_t i = FEXP_T_BEACON; i <= FEXP_T_DISASSOC; i++)
@@ -545,7 +548,10 @@ inline void fexp_routes() {
   });
 
   server.on("/api/fexp/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     fexp_clear();
     server.send(200, "application/json", "{\"ok\":true}");
   });

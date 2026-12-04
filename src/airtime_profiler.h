@@ -145,17 +145,26 @@ static String apt_mac_str(const uint8_t *m) {
 static void apt_routes() {
   extern WebServer server;
   server.on("/api/airtime/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_apt.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/airtime/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_apt.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/airtime/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"clients\":" + String(g_apt.count);
     s += ",\"total_frames\":" + String(g_apt.total_frames);
     s += ",\"total_airtime_us\":" + String((uint32_t)g_apt.total_airtime_us);
@@ -181,7 +190,10 @@ static void apt_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/airtime/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_apt, 0, sizeof(g_apt));
     server.send(200, "application/json", "{\"ok\":1}");
   });

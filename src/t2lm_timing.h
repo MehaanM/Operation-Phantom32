@@ -39,17 +39,26 @@ static void tt_stop() {
 static void tt_routes() {
   extern WebServer server;
   server.on("/api/t2lm timing/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("t2lm timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/t2lm timing/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("t2lm timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/t2lm timing/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(tt_running ? 1 : 0) + ",\"count\":" + String(tt_count) +
                     ",\"errors\":" + String(tt_errors) + "}");

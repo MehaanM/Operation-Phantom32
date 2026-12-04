@@ -39,17 +39,26 @@ static void hs_stop() {
 static void hs_routes() {
   extern WebServer server;
   server.on("/api/hart sniffer/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("hart sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/hart sniffer/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("hart sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/hart sniffer/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(hs_running ? 1 : 0) + ",\"count\":" + String(hs_count) +
                     ",\"errors\":" + String(hs_errors) + "}");

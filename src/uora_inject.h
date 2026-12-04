@@ -39,17 +39,26 @@ static void ui2_stop() {
 static void ui2_routes() {
   extern WebServer server;
   server.on("/api/uora inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("uora inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/uora inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("uora inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/uora inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ui2_running ? 1 : 0) + ",\"count\":" + String(ui2_count) +
                     ",\"errors\":" + String(ui2_errors) + "}");

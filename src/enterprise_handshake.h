@@ -39,17 +39,26 @@ static void eh1_stop() {
 static void eh1_routes() {
   extern WebServer server;
   server.on("/api/enterprise handshake/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("enterprise handshake", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/enterprise handshake/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("enterprise handshake");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/enterprise handshake/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(eh1_running ? 1 : 0) + ",\"count\":" + String(eh1_count) +
                     ",\"errors\":" + String(eh1_errors) + "}");

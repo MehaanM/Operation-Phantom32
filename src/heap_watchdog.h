@@ -69,7 +69,10 @@ static inline void hwdg_tick() {
 
 static inline void hwdg_routes() {
   server.on("/api/heap", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint32_t free_now = ESP.getFreeHeap();
     uint32_t min_free = ESP.getMinFreeHeap();
     uint32_t total = ESP.getHeapSize();

@@ -39,17 +39,26 @@ static void fs3_stop() {
 static void fs3_routes() {
   extern WebServer server;
   server.on("/api/fc spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("fc spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/fc spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("fc spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fc spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(fs3_running ? 1 : 0) + ",\"count\":" + String(fs3_count) +
                     ",\"errors\":" + String(fs3_errors) + "}");

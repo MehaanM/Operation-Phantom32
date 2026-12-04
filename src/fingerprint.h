@@ -444,7 +444,10 @@ static void fp_routes() {
   extern WebServer server;
 
   server.on("/api/fp/profiles", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 20;
     server.send(200, "application/json", fp_profiles_json(page, per));
@@ -454,7 +457,10 @@ static void fp_routes() {
             []() { server.send(200, "application/json", fp_os_dist_json()); });
 
   server.on("/api/fp/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[256];
     uint8_t random_mac = 0;
     for (uint8_t i = 0; i < g_fp_count; i++)
@@ -465,7 +471,10 @@ static void fp_routes() {
   });
 
   server.on("/api/fp/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(g_fp_profiles, 0, sizeof(g_fp_profiles));
     g_fp_count = 0;
     server.send(200, "application/json", "{\"ok\":1}");

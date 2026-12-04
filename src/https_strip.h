@@ -39,17 +39,26 @@ static void hs1_stop() {
 static void hs1_routes() {
   extern WebServer server;
   server.on("/api/https strip/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("https strip", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/https strip/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("https strip");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/https strip/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(hs1_running ? 1 : 0) + ",\"count\":" + String(hs1_count) +
                     ",\"errors\":" + String(hs1_errors) + "}");

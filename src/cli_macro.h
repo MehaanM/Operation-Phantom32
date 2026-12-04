@@ -39,17 +39,26 @@ static void m0939_stop() {
 static void m0939_routes() {
   extern WebServer server;
   server.on("/api/cli macro/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("cli macro", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli macro/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("cli macro");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/cli macro/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0939_running ? 1 : 0) + ",\"count\":" +
                     String(m0939_count) + ",\"errors\":" + String(m0939_errors) + "}");

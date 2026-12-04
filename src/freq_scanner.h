@@ -367,7 +367,10 @@ static String fsc_json_aps(int limit = 50) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void fsc_routes() {
   server.on("/api/fsc/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"scanning\":" + String(g_fsc.scanning ? "true" : "false");
     s += ",\"total_frames\":" + String(g_fsc.total_frames);
     s += ",\"ap_count\":" + String(g_fsc.ap_count);
@@ -380,13 +383,19 @@ inline void fsc_routes() {
   });
 
   server.on("/api/fsc/aps", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int lim = server.hasArg("limit") ? server.arg("limit").toInt() : 50;
     server.send(200, "application/json", fsc_json_aps(lim));
   });
 
   server.on("/api/fsc/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int dwell = server.hasArg("dwell") ? server.arg("dwell").toInt() : 150;
     bool inc5 = server.hasArg("5ghz");
     bool passive = !server.hasArg("active");
@@ -395,13 +404,19 @@ inline void fsc_routes() {
   });
 
   server.on("/api/fsc/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     fsc_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/fsc/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool sc = g_fsc.scanning;
     memset(g_fsc.aps, 0, sizeof(g_fsc.aps));
     memset(g_fsc.ch24, 0, sizeof(g_fsc.ch24));

@@ -119,19 +119,28 @@ static String vt_json_all() {
 static void vt_routes() {
   extern WebServer server;
   server.on("/api/vlan_tracker/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_vt.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/vlan_tracker/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_vt.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/vlan_tracker/all", HTTP_GET,
             []() { server.send(200, "application/json", vt_json_all()); });
   server.on("/api/vlan_tracker/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_vt, 0, sizeof(g_vt));
     g_vt.running = false;
     server.send(200, "application/json", "{\"ok\":1}");

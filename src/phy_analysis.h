@@ -367,7 +367,10 @@ inline void pha_routes() {
   server.on("/api/pha/all", HTTP_GET,
             []() { server.send(200, "application/json", pha_json_all()); });
   server.on("/api/pha/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_pha, 0, sizeof(g_pha));
     memset(g_pha_events, 0, sizeof(g_pha_events));
     g_pha_ev_count = 0;

@@ -39,17 +39,26 @@ static void cda_stop() {
 static void cda_routes() {
   extern WebServer server;
   server.on("/api/clock drift attack/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("clock drift attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/clock drift attack/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("clock drift attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/clock drift attack/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(cda_running ? 1 : 0) + ",\"count\":" + String(cda_count) +
                     ",\"errors\":" + String(cda_errors) + "}");

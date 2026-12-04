@@ -39,17 +39,26 @@ static void bp_stop() {
 static void bp_routes() {
   extern WebServer server;
   server.on("/api/behavioral profile/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("behavioral profile", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/behavioral profile/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("behavioral profile");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/behavioral profile/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bp_running ? 1 : 0) + ",\"count\":" + String(bp_count) +
                     ",\"errors\":" + String(bp_errors) + "}");

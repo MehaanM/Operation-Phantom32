@@ -189,7 +189,10 @@ inline void had_routes() {
   server.on("/api/had/all", HTTP_GET,
             []() { server.send(200, "application/json", had_json_all()); });
   server.on("/api/had/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_had, 0, sizeof(g_had));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -82,9 +82,13 @@ static void ota_run(void *) {
 
   while (ota_running && http.connected() && (written < total)) {
     int avail = stream->available();
-    if (avail <= 0) { vTaskDelay(pdMS_TO_TICKS(10)); continue; }
+    if (avail <= 0) {
+      vTaskDelay(pdMS_TO_TICKS(10));
+      continue;
+    }
     int rd = stream->readBytes(buf, min((int)sizeof(buf), avail));
-    if (rd <= 0) break;
+    if (rd <= 0)
+      break;
     Update.write(buf, rd);
     written += rd;
     ota_progress = (uint8_t)((written * 100UL) / total);
@@ -107,12 +111,14 @@ static void ota_run(void *) {
 }
 
 static bool ota_start(const String &url) {
-  if (ota_running) return false;
+  if (ota_running)
+    return false;
   if (url.length() > 0 && url.startsWith("http")) {
     strncpy(ota_url, url.c_str(), 255);
     ota_url[255] = '\0';
   }
-  if (strlen(ota_url) == 0) return false;
+  if (strlen(ota_url) == 0)
+    return false;
   ota_running = true;
   xTaskCreate(ota_run, "ota_updater", 8192, nullptr, 5, &ota_task);
   return true;
@@ -125,22 +131,32 @@ static void ota_stop() {
 static void ota_routes() {
   extern WebServer server;
   server.on("/api/ota/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String url = server.hasArg("url") ? server.arg("url") : "";
     bool ok = ota_start(url);
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ota/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     ota_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ota/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
-                "{\"running\":" + String(ota_running ? 1 : 0) +
-                ",\"progress\":" + String(ota_progress) +
-                ",\"status\":\"" + String(ota_status) + "\""
-                ",\"errors\":" + String(ota_errors) + "}");
+                "{\"running\":" + String(ota_running ? 1 : 0) + ",\"progress\":" +
+                    String(ota_progress) + ",\"status\":\"" + String(ota_status) +
+                    "\""
+                    ",\"errors\":" +
+                    String(ota_errors) + "}");
   });
 }

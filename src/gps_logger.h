@@ -39,17 +39,26 @@ static void gl_stop() {
 static void gl_routes() {
   extern WebServer server;
   server.on("/api/gps logger/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("gps logger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/gps logger/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("gps logger");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/gps logger/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(gl_running ? 1 : 0) + ",\"count\":" + String(gl_count) +
                     ",\"errors\":" + String(gl_errors) + "}");

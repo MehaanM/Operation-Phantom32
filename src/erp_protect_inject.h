@@ -39,17 +39,26 @@ static void epi_stop() {
 static void epi_routes() {
   extern WebServer server;
   server.on("/api/erp protect inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("erp protect inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/erp protect inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("erp protect inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/erp protect inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(epi_running ? 1 : 0) + ",\"count\":" + String(epi_count) +
                     ",\"errors\":" + String(epi_errors) + "}");

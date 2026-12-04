@@ -346,19 +346,28 @@ inline void rl_routes() {
             []() { server.send(200, "application/json", rl_json_status()); });
 
   server.on("/api/rl/enable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_rl.enabled = true;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/rl/disable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_rl.enabled = false;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/rl/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool en = g_rl.enabled;
     RlThreshold th = g_rl.thresh;
     memset(&g_rl, 0, sizeof(g_rl));
@@ -368,7 +377,10 @@ inline void rl_routes() {
   });
 
   server.on("/api/rl/threshold", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (server.hasArg("probe"))
       g_rl.thresh.probe_per_5s = server.arg("probe").toInt();
     if (server.hasArg("beacon"))

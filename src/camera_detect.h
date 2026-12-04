@@ -39,17 +39,26 @@ static void m0790_stop() {
 static void m0790_routes() {
   extern WebServer server;
   server.on("/api/camera detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("camera detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/camera detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("camera detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/camera detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0790_running ? 1 : 0) + ",\"count\":" +
                     String(m0790_count) + ",\"errors\":" + String(m0790_errors) + "}");

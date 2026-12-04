@@ -313,7 +313,10 @@ inline void cfg_routes() {
             []() { server.send(200, "application/json", cfg_json_all()); });
 
   server.on("/api/cfg/get", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("key")) {
       server.send(400, "application/json", "{\"error\":\"missing key\"}");
       return;
@@ -328,7 +331,10 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/set", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("key") || !server.hasArg("value")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -338,7 +344,10 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/delete", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("key")) {
       server.send(400, "application/json", "{\"error\":\"missing key\"}");
       return;
@@ -348,19 +357,28 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/flush", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = cfg_flush();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"flush failed\"}");
   });
 
   server.on("/api/cfg/load", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = cfg_load();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"load failed\"}");
   });
 
   server.on("/api/cfg/reset", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_cfg, 0, sizeof(g_cfg));
     cfg_init_defaults();
     server.send(200, "application/json", "{\"ok\":true}");

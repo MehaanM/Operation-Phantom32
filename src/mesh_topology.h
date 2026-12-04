@@ -39,17 +39,26 @@ static void mt_stop() {
 static void mt_routes() {
   extern WebServer server;
   server.on("/api/mesh topology/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("mesh topology", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mesh topology/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("mesh topology");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mesh topology/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mt_running ? 1 : 0) + ",\"count\":" + String(mt_count) +
                     ",\"errors\":" + String(mt_errors) + "}");

@@ -39,17 +39,26 @@ static void m0780_stop() {
 static void m0780_routes() {
   extern WebServer server;
   server.on("/api/passive os detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("passive os detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/passive os detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("passive os detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/passive os detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0780_running ? 1 : 0) + ",\"count\":" +
                     String(m0780_count) + ",\"errors\":" + String(m0780_errors) + "}");

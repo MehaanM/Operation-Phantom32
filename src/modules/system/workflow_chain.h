@@ -13,14 +13,14 @@
 
 enum WcCondition : uint8_t {
   WC_COND_MODULE_ALERT = 0,
-  WC_COND_MODULE_DONE  = 1,
-  WC_COND_TIMER        = 2,
-  WC_COND_THRESHOLD    = 3,
+  WC_COND_MODULE_DONE = 1,
+  WC_COND_TIMER = 2,
+  WC_COND_THRESHOLD = 3,
 };
 
 enum WcAction : uint8_t {
-  WC_ACT_START  = 0,
-  WC_ACT_STOP   = 1,
+  WC_ACT_START = 0,
+  WC_ACT_STOP = 1,
   WC_ACT_NOTIFY = 2,
 };
 
@@ -43,9 +43,10 @@ static uint8_t wc_count = 0;
 static uint32_t wc_total_fires = 0;
 static uint32_t wc_errors = 0;
 
-static int wc_add(const char *trigger, WcCondition cond, uint32_t thresh,
-                  const char *action_mod, WcAction act, uint32_t cooldown) {
-  if (wc_count >= WC_MAX_CHAINS) return -1;
+static int wc_add(const char *trigger, WcCondition cond, uint32_t thresh, const char *action_mod,
+                  WcAction act, uint32_t cooldown) {
+  if (wc_count >= WC_MAX_CHAINS)
+    return -1;
   WcChain &c = wc_chains[wc_count];
   c.active = true;
   strncpy(c.trigger_module, trigger, WC_MAX_NAME - 1);
@@ -61,7 +62,8 @@ static int wc_add(const char *trigger, WcCondition cond, uint32_t thresh,
 
 static void wc_fire(WcChain &c) {
   uint32_t now = millis();
-  if (c.cooldown_ms && now - c.last_fired_ms < c.cooldown_ms) return;
+  if (c.cooldown_ms && now - c.last_fired_ms < c.cooldown_ms)
+    return;
 
   switch (c.action) {
     case WC_ACT_START:
@@ -81,7 +83,8 @@ static void wc_fire(WcChain &c) {
 static void wc_run(void *) {
   while (wc_running) {
     for (uint8_t i = 0; i < wc_count; i++) {
-      if (!wc_chains[i].active) continue;
+      if (!wc_chains[i].active)
+        continue;
       WcChain &c = wc_chains[i];
 
       switch (c.condition) {
@@ -100,7 +103,8 @@ static void wc_run(void *) {
 }
 
 static bool wc_start(const String &q) {
-  if (wc_running) return false;
+  if (wc_running)
+    return false;
   wc_running = true;
   wc_total_fires = 0;
   wc_errors = 0;
@@ -108,40 +112,53 @@ static bool wc_start(const String &q) {
   return true;
 }
 
-static void wc_stop() { wc_running = false; }
+static void wc_stop() {
+  wc_running = false;
+}
 
 static void wc_routes() {
   extern WebServer server;
   server.on("/api/workflow chain/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("workflow chain", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/workflow chain/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("workflow chain");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/workflow chain/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String trigger = server.arg("trigger");
     String action_mod = server.arg("action");
-    int idx = wc_add(trigger.c_str(), WC_COND_MODULE_ALERT, 0,
-                     action_mod.c_str(), WC_ACT_START, 10000);
+    int idx =
+        wc_add(trigger.c_str(), WC_COND_MODULE_ALERT, 0, action_mod.c_str(), WC_ACT_START, 10000);
     server.send(200, "application/json",
                 idx >= 0 ? "{\"ok\":1,\"id\":" + String(idx) + "}" : "{\"ok\":0}");
   });
   server.on("/api/workflow chain/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
-    String json = "{\"running\":" + String(wc_running ? 1 : 0) +
-                  ",\"chains\":" + String(wc_count) +
-                  ",\"fires\":" + String(wc_total_fires) +
-                  ",\"errors\":" + String(wc_errors) +
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    String json = "{\"running\":" + String(wc_running ? 1 : 0) + ",\"chains\":" + String(wc_count) +
+                  ",\"fires\":" + String(wc_total_fires) + ",\"errors\":" + String(wc_errors) +
                   ",\"rules\":[";
     for (uint8_t i = 0; i < wc_count; i++) {
-      if (i) json += ",";
-      json += "{\"trigger\":\"" + String(wc_chains[i].trigger_module) +
-              "\",\"action\":\"" + String(wc_chains[i].action_module) +
+      if (i)
+        json += ",";
+      json += "{\"trigger\":\"" + String(wc_chains[i].trigger_module) + "\",\"action\":\"" +
+              String(wc_chains[i].action_module) +
               "\",\"fires\":" + String(wc_chains[i].fire_count) +
               ",\"active\":" + String(wc_chains[i].active ? "true" : "false") + "}";
     }

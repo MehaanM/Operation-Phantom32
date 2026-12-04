@@ -178,17 +178,26 @@ static String mlo_mac_str(const uint8_t *m) {
 static void mlo_routes() {
   extern WebServer server;
   server.on("/api/mlo_scan/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_mlo.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mlo_scan/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_mlo.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mlo_scan/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"count\":" + String(g_mlo.count) + ",\"records\":[";
     bool first = true;
     for (int i = 0; i < MLO_MAX_APS; i++) {
@@ -210,7 +219,10 @@ static void mlo_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/mlo_scan/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_mlo, 0, sizeof(g_mlo));
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,17 +39,26 @@ static void ndi_stop() {
 static void ndi_routes() {
   extern WebServer server;
   server.on("/api/null data inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("null data inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/null data inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("null data inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/null data inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ndi_running ? 1 : 0) + ",\"count\":" + String(ndi_count) +
                     ",\"errors\":" + String(ndi_errors) + "}");

@@ -121,17 +121,26 @@ void sr_ingest_frame(const uint8_t *payload, int payload_len, const uint8_t *bss
 static void sr_routes() {
   extern WebServer server;
   server.on("/api/spatial_reuse/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_sr.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/spatial_reuse/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_sr.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/spatial_reuse/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"count\":" + String(g_sr.count) + ",\"records\":[";
     bool first = true;
     for (int i = 0; i < SR_MAX_APS; i++) {
@@ -154,7 +163,10 @@ static void sr_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/spatial_reuse/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_sr, 0, sizeof(g_sr));
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -94,7 +94,10 @@ static void hs_stop() {
 static void hs_routes() {
   extern WebServer server;
   server.on("/api/handshake/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -105,12 +108,18 @@ static void hs_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/handshake/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("handshake");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/handshake/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(hs_running ? 1 : 0) + ",\"eapol\":" +
                     String(hs_got_eapol ? 1 : 0) + ",\"pmkid\":" + String(hs_got_pmkid ? 1 : 0) +
@@ -118,7 +127,10 @@ static void hs_routes() {
                     String(hs_got_eapol ? "EAPOL captured" : "waiting") + "\"}");
   });
   server.on("/api/handshake/pcap", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!g_pcapName[0] || !LittleFS.exists(g_pcapName)) {
       server.send(404, "application/json", "{\"ok\":0,\"err\":\"no capture\"}");
       return;
@@ -133,7 +145,10 @@ static void hs_routes() {
     f.close();
   });
   server.on("/api/handshake/list", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "[";
     bool first = true;
     File root = LittleFS.open("/", "r");

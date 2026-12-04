@@ -303,7 +303,10 @@ inline void tri_routes() {
             []() { server.send(200, "application/json", tri_json_status()); });
 
   server.on("/api/tri/anchor/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("bssid") || !server.hasArg("x") || !server.hasArg("y")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -321,20 +324,29 @@ inline void tri_routes() {
   });
 
   server.on("/api/tri/anchor/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_tri.anchors, 0, sizeof(g_tri.anchors));
     g_tri.anchor_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/tri/targets/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_tri.targets, 0, sizeof(g_tri.targets));
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/tri/config", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (server.hasArg("n"))
       g_tri.path_loss_exp = server.arg("n").toFloat();
     if (server.hasArg("tx_power"))
@@ -344,7 +356,10 @@ inline void tri_routes() {
 
   // Distance estimation endpoint
   server.on("/api/tri/distance", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("rssi")) {
       server.send(400, "application/json", "{\"error\":\"missing rssi\"}");
       return;

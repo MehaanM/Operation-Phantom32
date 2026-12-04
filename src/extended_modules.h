@@ -183,8 +183,13 @@ inline void ext_register_routes() {
   wucaz_routes();
 
   // Combined status
-  server.on("/api/status/all", HTTP_GET,
-            []() { if (!auth_check()) { auth_reject(); return; } server.send(200, "application/json", ext_status_json()); });
+  server.on("/api/status/all", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", ext_status_json());
+  });
 }
 
 // ============================================================
@@ -328,8 +333,13 @@ static String ext_status_json() {
 }
 
 inline void ext_register_routes() {
-  server.on("/api/status/all", HTTP_GET,
-            []() { if (!auth_check()) { auth_reject(); return; } server.send(200, "application/json", ext_status_json()); });
+  server.on("/api/status/all", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", ext_status_json());
+  });
 }
 
 inline void ext_dispatch_frame(const ExtFrameInfo &) {}

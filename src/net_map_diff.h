@@ -39,17 +39,26 @@ static void m0732_stop() {
 static void m0732_routes() {
   extern WebServer server;
   server.on("/api/net map diff/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("net map diff", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/net map diff/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("net map diff");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/net map diff/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0732_running ? 1 : 0) + ",\"count\":" +
                     String(m0732_count) + ",\"errors\":" + String(m0732_errors) + "}");

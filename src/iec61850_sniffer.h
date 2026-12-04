@@ -39,17 +39,26 @@ static void is_stop() {
 static void is_routes() {
   extern WebServer server;
   server.on("/api/iec61850 sniffer/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("iec61850 sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/iec61850 sniffer/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("iec61850 sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/iec61850 sniffer/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(is_running ? 1 : 0) + ",\"count\":" + String(is_count) +
                     ",\"errors\":" + String(is_errors) + "}");

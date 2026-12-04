@@ -39,17 +39,26 @@ static void fr_stop() {
 static void fr_routes() {
   extern WebServer server;
   server.on("/api/fils replay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("fils replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/fils replay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("fils replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fils replay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(fr_running ? 1 : 0) + ",\"count\":" + String(fr_count) +
                     ",\"errors\":" + String(fr_errors) + "}");

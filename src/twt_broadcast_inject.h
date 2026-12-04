@@ -39,17 +39,26 @@ static void tbi_stop() {
 static void tbi_routes() {
   extern WebServer server;
   server.on("/api/twt broadcast inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("twt broadcast inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/twt broadcast inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("twt broadcast inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/twt broadcast inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(tbi_running ? 1 : 0) + ",\"count\":" + String(tbi_count) +
                     ",\"errors\":" + String(tbi_errors) + "}");

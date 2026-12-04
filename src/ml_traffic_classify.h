@@ -39,17 +39,26 @@ static void mtc_stop() {
 static void mtc_routes() {
   extern WebServer server;
   server.on("/api/ml traffic classify/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ml traffic classify", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ml traffic classify/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ml traffic classify");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ml traffic classify/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mtc_running ? 1 : 0) + ",\"count\":" + String(mtc_count) +
                     ",\"errors\":" + String(mtc_errors) + "}");

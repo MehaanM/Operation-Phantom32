@@ -426,7 +426,10 @@ static void ddt_routes() {
             []() { server.send(200, "application/json", ddt_summary_json()); });
 
   server.on("/api/ddt/alerts", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 32;
     server.send(200, "application/json", ddt_alerts_json(n));
   });
@@ -435,19 +438,28 @@ static void ddt_routes() {
             []() { server.send(200, "application/json", ddt_tracks_json()); });
 
   server.on("/api/ddt/enable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_ddt.enabled = true;
     server.send(200, "application/json", "{\"ok\":1,\"enabled\":1}");
   });
 
   server.on("/api/ddt/disable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_ddt.enabled = false;
     server.send(200, "application/json", "{\"ok\":1,\"enabled\":0}");
   });
 
   server.on("/api/ddt/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool en = g_ddt.enabled;
     memset(&g_ddt, 0, sizeof(DdtState));
     g_ddt.enabled = en;

@@ -39,17 +39,26 @@ static void nc_stop() {
 static void nc_routes() {
   extern WebServer server;
   server.on("/api/noise characterize/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("noise characterize", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/noise characterize/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("noise characterize");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/noise characterize/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(nc_running ? 1 : 0) + ",\"count\":" + String(nc_count) +
                     ",\"errors\":" + String(nc_errors) + "}");

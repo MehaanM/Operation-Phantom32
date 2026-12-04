@@ -39,17 +39,26 @@ static void m0843_stop() {
 static void m0843_routes() {
   extern WebServer server;
   server.on("/api/zigbee beacon inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("zigbee beacon inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zigbee beacon inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("zigbee beacon inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zigbee beacon inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0843_running ? 1 : 0) + ",\"count\":" +
                     String(m0843_count) + ",\"errors\":" + String(m0843_errors) + "}");

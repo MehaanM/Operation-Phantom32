@@ -39,17 +39,26 @@ static void m0787_stop() {
 static void m0787_routes() {
   extern WebServer server;
   server.on("/api/wlan manager detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("wlan manager detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wlan manager detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("wlan manager detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wlan manager detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0787_running ? 1 : 0) + ",\"count\":" +
                     String(m0787_count) + ",\"errors\":" + String(m0787_errors) + "}");

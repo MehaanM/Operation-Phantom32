@@ -39,17 +39,26 @@ static void bra1_stop() {
 static void bra1_routes() {
   extern WebServer server;
   server.on("/api/ble replay adv/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ble replay adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble replay adv/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ble replay adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble replay adv/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bra1_running ? 1 : 0) + ",\"count\":" +
                     String(bra1_count) + ",\"errors\":" + String(bra1_errors) + "}");

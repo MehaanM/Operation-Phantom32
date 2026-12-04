@@ -39,17 +39,26 @@ static void ar5_stop() {
 static void ar5_routes() {
   extern WebServer server;
   server.on("/api/anomaly response/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("anomaly response", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/anomaly response/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("anomaly response");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/anomaly response/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ar5_running ? 1 : 0) + ",\"count\":" + String(ar5_count) +
                     ",\"errors\":" + String(ar5_errors) + "}");

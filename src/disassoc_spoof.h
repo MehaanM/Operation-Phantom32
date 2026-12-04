@@ -39,17 +39,26 @@ static void m0601_stop() {
 static void m0601_routes() {
   extern WebServer server;
   server.on("/api/disassoc spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("disassoc spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/disassoc spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("disassoc spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/disassoc spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0601_running ? 1 : 0) + ",\"count\":" +
                     String(m0601_count) + ",\"errors\":" + String(m0601_errors) + "}");

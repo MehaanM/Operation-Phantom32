@@ -39,17 +39,26 @@ static void ar_stop() {
 static void ar_routes() {
   extern WebServer server;
   server.on("/api/auth replay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("auth replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/auth replay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("auth replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/auth replay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ar_running ? 1 : 0) + ",\"count\":" + String(ar_count) +
                     ",\"errors\":" + String(ar_errors) + "}");

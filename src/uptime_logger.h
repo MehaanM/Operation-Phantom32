@@ -218,7 +218,10 @@ inline void ulg_routes() {
   server.on("/syslog", HTTP_GET, []() { server.send_P(200, "text/html", ULG_PAGE); });
 
   server.on("/api/syslog", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint16_t count = (g_ulg.total < ULG_MAX_EVENTS) ? g_ulg.total : ULG_MAX_EVENTS;
     uint16_t start = (g_ulg.head + ULG_MAX_EVENTS - count) % ULG_MAX_EVENTS;
 
@@ -256,7 +259,10 @@ inline void ulg_routes() {
   });
 
   server.on("/api/syslog/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_ulg, 0, sizeof(g_ulg));
     g_ulg.boot_ms = millis();
     server.send(200, "application/json", "{\"ok\":true}");

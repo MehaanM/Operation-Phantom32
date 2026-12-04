@@ -278,7 +278,10 @@ inline void chop_routes() {
             []() { server.send(200, "application/json", chop_json_status()); });
 
   server.on("/api/chop/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int strat = server.hasArg("strategy") ? server.arg("strategy").toInt() : CHOP_SEQ;
     int dwell = server.hasArg("dwell") ? server.arg("dwell").toInt() : 200;
     if (server.hasArg("target"))
@@ -288,13 +291,19 @@ inline void chop_routes() {
   });
 
   server.on("/api/chop/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     chop_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/chop/channel", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"missing ch\"}");
       return;
@@ -307,7 +316,10 @@ inline void chop_routes() {
   });
 
   server.on("/api/chop/custom/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"missing ch\"}");
       return;
@@ -321,13 +333,19 @@ inline void chop_routes() {
   });
 
   server.on("/api/chop/custom/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_chop.custom_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/chop/dwell", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (server.hasArg("ms"))
       g_chop.dwell_ms = server.arg("ms").toInt();
     if (server.hasArg("min"))

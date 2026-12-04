@@ -39,17 +39,26 @@ static void ur1_stop() {
 static void ur1_routes() {
   extern WebServer server;
   server.on("/api/uwb ranging/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("uwb ranging", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/uwb ranging/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("uwb ranging");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/uwb ranging/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ur1_running ? 1 : 0) + ",\"count\":" + String(ur1_count) +
                     ",\"errors\":" + String(ur1_errors) + "}");

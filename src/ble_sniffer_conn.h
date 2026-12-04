@@ -39,17 +39,26 @@ static void bsc_stop() {
 static void bsc_routes() {
   extern WebServer server;
   server.on("/api/ble sniffer conn/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ble sniffer conn", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble sniffer conn/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ble sniffer conn");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble sniffer conn/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bsc_running ? 1 : 0) + ",\"count\":" + String(bsc_count) +
                     ",\"errors\":" + String(bsc_errors) + "}");

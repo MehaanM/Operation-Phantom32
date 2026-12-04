@@ -39,17 +39,26 @@ static void emr_stop() {
 static void emr_routes() {
   extern WebServer server;
   server.on("/api/eht mlo replay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("eht mlo replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eht mlo replay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("eht mlo replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/eht mlo replay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(emr_running ? 1 : 0) + ",\"count\":" + String(emr_count) +
                     ",\"errors\":" + String(emr_errors) + "}");

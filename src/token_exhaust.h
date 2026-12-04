@@ -157,7 +157,10 @@ static void te_stop() {
 static void te_routes() {
   extern WebServer server;
   server.on("/api/token_exhaust/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -168,12 +171,18 @@ static void te_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/token_exhaust/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("token_exhaust");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/token_exhaust/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(te_running ? 1 : 0) + ",\"sent\":" + String(te_sent) +
                     ",\"errors\":" + String(te_errors) + ",\"rate\":" + String(te_max_rate) + "}");

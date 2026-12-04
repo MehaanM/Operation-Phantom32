@@ -87,7 +87,10 @@ static void csa_stop() {
 static void csa_routes() {
   extern WebServer server;
   server.on("/api/csa/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -98,12 +101,18 @@ static void csa_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/csa/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("csa");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/csa/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(csa_running ? 1 : 0) + ",\"sent\":" + String(csa_sent) +
                     ",\"msg\":\"sent " + String(csa_sent) + "\"}");

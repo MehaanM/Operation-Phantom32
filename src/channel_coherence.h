@@ -39,17 +39,26 @@ static void cc1_stop() {
 static void cc1_routes() {
   extern WebServer server;
   server.on("/api/channel coherence/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("channel coherence", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/channel coherence/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("channel coherence");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/channel coherence/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(cc1_running ? 1 : 0) + ",\"count\":" + String(cc1_count) +
                     ",\"errors\":" + String(cc1_errors) + "}");

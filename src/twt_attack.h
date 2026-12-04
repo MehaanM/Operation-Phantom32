@@ -202,7 +202,10 @@ static void twt_stop() {
 static void twt_routes() {
   extern WebServer server;
   server.on("/api/twt_attack/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -213,12 +216,18 @@ static void twt_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/twt_attack/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("twt_attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/twt_attack/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(twt_running ? 1 : 0) + ",\"sent\":" + String(twt_sent) +
                     ",\"errors\":" + String(twt_errors) +

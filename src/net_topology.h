@@ -376,7 +376,10 @@ inline void ntt_routes() {
   server.on("/api/ntt/all", HTTP_GET,
             []() { server.send(200, "application/json", ntt_json_all()); });
   server.on("/api/ntt/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_ntt, 0, sizeof(g_ntt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

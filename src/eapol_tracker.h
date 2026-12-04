@@ -298,7 +298,10 @@ inline void eap2_routes() {
             []() { server.send(200, "application/json", eap2_json_all()); });
 
   server.on("/api/eap2/export", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String out;
     for (int i = 0; i < EAP2_MAX_SESSIONS; i++) {
       Eap2Session &s = g_eap2.sessions[i];
@@ -310,7 +313,10 @@ inline void eap2_routes() {
   });
 
   server.on("/api/eap2/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_eap2, 0, sizeof(g_eap2));
     server.send(200, "application/json", "{\"ok\":true}");
   });

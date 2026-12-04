@@ -39,17 +39,26 @@ static void m0933_stop() {
 static void m0933_routes() {
   extern WebServer server;
   server.on("/api/cli script/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("cli script", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli script/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("cli script");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/cli script/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0933_running ? 1 : 0) + ",\"count\":" +
                     String(m0933_count) + ",\"errors\":" + String(m0933_errors) + "}");

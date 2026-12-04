@@ -39,17 +39,26 @@ static void tos1_stop() {
 static void tos1_routes() {
   extern WebServer server;
   server.on("/api/trigger on signal/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("trigger on signal", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/trigger on signal/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("trigger on signal");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/trigger on signal/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(tos1_running ? 1 : 0) + ",\"count\":" +
                     String(tos1_count) + ",\"errors\":" + String(tos1_errors) + "}");

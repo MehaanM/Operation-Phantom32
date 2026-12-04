@@ -492,7 +492,10 @@ static void rg_routes() {
   extern WebServer server;
 
   server.on("/api/rg/generate", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = rg_generate("/report.html", 0, 0, 0, 0, 0, 0, 0);
     if (ok) {
       server.send(200, "application/json", "{\"ok\":1,\"path\":\"/report.html\"}");
@@ -502,7 +505,10 @@ static void rg_routes() {
   });
 
   server.on("/api/rg/download", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String path = server.hasArg("path") ? server.arg("path") : "/report.html";
     File f = LittleFS.open(path, "r");
     if (!f) {
@@ -514,7 +520,10 @@ static void rg_routes() {
   });
 
   server.on("/api/rg/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[128];
     snprintf(buf, sizeof(buf), "{\"path\":\"%s\",\"generated_ms\":%u,\"total_findings\":%u}",
              g_rg.output_path[0] ? g_rg.output_path : "", (unsigned)g_rg.generated_ms,
@@ -523,7 +532,10 @@ static void rg_routes() {
   });
 
   server.on("/api/rg/delete", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = LittleFS.remove("/report.html");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"error\":\"failed\"}");
   });

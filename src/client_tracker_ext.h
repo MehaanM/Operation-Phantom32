@@ -300,7 +300,10 @@ inline void cte_routes() {
   server.on("/api/cte/all", HTTP_GET,
             []() { server.send(200, "application/json", cte_json_all()); });
   server.on("/api/cte/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_cte, 0, sizeof(g_cte));
     server.send(200, "application/json", "{\"ok\":true}");
   });

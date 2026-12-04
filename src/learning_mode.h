@@ -39,17 +39,26 @@ static void lm_stop() {
 static void lm_routes() {
   extern WebServer server;
   server.on("/api/learning mode/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("learning mode", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/learning mode/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("learning mode");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/learning mode/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(lm_running ? 1 : 0) + ",\"count\":" + String(lm_count) +
                     ",\"errors\":" + String(lm_errors) + "}");

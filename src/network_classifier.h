@@ -356,7 +356,10 @@ inline void ncl_routes() {
             []() { server.send(200, "application/json", ncl_json_stas()); });
 
   server.on("/api/ncl/stats", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"ap_count\":" + String(g_ncl.ap_count);
     s += ",\"sta_count\":" + String(g_ncl.sta_count);
     s += ",\"classified_aps\":" + String(g_ncl.classified_aps);
@@ -365,7 +368,10 @@ inline void ncl_routes() {
   });
 
   server.on("/api/ncl/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_ncl, 0, sizeof(g_ncl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

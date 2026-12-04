@@ -39,17 +39,26 @@ static void m0806_stop() {
 static void m0806_routes() {
   extern WebServer server;
   server.on("/api/owe spoof adv/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("owe spoof adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/owe spoof adv/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("owe spoof adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/owe spoof adv/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0806_running ? 1 : 0) + ",\"count\":" +
                     String(m0806_count) + ",\"errors\":" + String(m0806_errors) + "}");

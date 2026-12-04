@@ -349,13 +349,19 @@ static String taf_json_flows(int limit = 32) {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void taf_routes() {
   server.on("/api/taf/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     taf_tick();
     server.send(200, "application/json", taf_json_summary());
   });
 
   server.on("/api/taf/flows", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int lim = server.hasArg("limit") ? server.arg("limit").toInt() : 32;
     if (lim > TAF_MAX_FLOWS)
       lim = TAF_MAX_FLOWS;
@@ -363,14 +369,20 @@ inline void taf_routes() {
   });
 
   server.on("/api/taf/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_taf, 0, sizeof(g_taf));
     g_taf.start_ts = millis() / 1000;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/taf/proto", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"proto\":[";
     for (int i = 0; i < TAF_PROTO_COUNT; i++) {
       if (i)

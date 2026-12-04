@@ -39,17 +39,26 @@ static void km_stop() {
 static void km_routes() {
   extern WebServer server;
   server.on("/api/kpi monitor/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("kpi monitor", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/kpi monitor/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("kpi monitor");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/kpi monitor/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(km_running ? 1 : 0) + ",\"count\":" + String(km_count) +
                     ",\"errors\":" + String(km_errors) + "}");

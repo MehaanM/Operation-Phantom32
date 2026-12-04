@@ -368,25 +368,37 @@ static void as_routes() {
             []() { server.send(200, "application/json", as_jobs_json()); });
 
   server.on("/api/sched/log", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", as_log_json(n));
   });
 
   server.on("/api/sched/estop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     as_emergency_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/sched/clear_stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     as_clear_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/sched/cancel", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;
@@ -397,7 +409,10 @@ static void as_routes() {
   });
 
   server.on("/api/sched/deauth", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     // Quick deauth job via API
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"bssid required\"}");
@@ -429,7 +444,10 @@ static void as_routes() {
   });
 
   server.on("/api/sched/pause", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;
@@ -439,7 +457,10 @@ static void as_routes() {
   });
 
   server.on("/api/sched/resume", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;

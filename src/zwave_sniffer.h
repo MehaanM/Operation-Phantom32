@@ -39,17 +39,26 @@ static void m0862_stop() {
 static void m0862_routes() {
   extern WebServer server;
   server.on("/api/zwave sniffer/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("zwave sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave sniffer/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("zwave sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave sniffer/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0862_running ? 1 : 0) + ",\"count\":" +
                     String(m0862_count) + ",\"errors\":" + String(m0862_errors) + "}");

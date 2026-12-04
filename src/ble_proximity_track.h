@@ -39,17 +39,26 @@ static void bpt1_stop() {
 static void bpt1_routes() {
   extern WebServer server;
   server.on("/api/ble proximity track/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ble proximity track", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble proximity track/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ble proximity track");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble proximity track/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bpt1_running ? 1 : 0) + ",\"count\":" +
                     String(bpt1_count) + ",\"errors\":" + String(bpt1_errors) + "}");

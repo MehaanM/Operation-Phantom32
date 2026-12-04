@@ -39,17 +39,26 @@ static void m0869_stop() {
 static void m0869_routes() {
   extern WebServer server;
   server.on("/api/zwave explore inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("zwave explore inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave explore inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("zwave explore inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave explore inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0869_running ? 1 : 0) + ",\"count\":" +
                     String(m0869_count) + ",\"errors\":" + String(m0869_errors) + "}");

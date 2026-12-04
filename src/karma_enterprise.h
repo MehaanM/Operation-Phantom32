@@ -39,17 +39,26 @@ static void m0630_stop() {
 static void m0630_routes() {
   extern WebServer server;
   server.on("/api/karma enterprise/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("karma enterprise", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/karma enterprise/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("karma enterprise");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/karma enterprise/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0630_running ? 1 : 0) + ",\"count\":" +
                     String(m0630_count) + ",\"errors\":" + String(m0630_errors) + "}");

@@ -39,17 +39,26 @@ static void ft_stop() {
 static void ft_routes() {
   extern WebServer server;
   server.on("/api/frame truncate/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("frame truncate", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame truncate/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("frame truncate");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/frame truncate/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ft_running ? 1 : 0) + ",\"count\":" + String(ft_count) +
                     ",\"errors\":" + String(ft_errors) + "}");

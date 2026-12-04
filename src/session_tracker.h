@@ -157,7 +157,10 @@ inline void ses_routes() {
             []() { server.send(200, "application/json", ses_json_status()); });
 
   server.on("/api/ses/log", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     const char *type = server.hasArg("type") ? server.arg("type").c_str() : "user";
     const char *detail = server.hasArg("detail") ? server.arg("detail").c_str() : "";
     ses_log(type, detail);
@@ -165,7 +168,10 @@ inline void ses_routes() {
   });
 
   server.on("/api/ses/clear_events", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(g_ses.events, 0, sizeof(g_ses.events));
     g_ses.ev_head = 0;
     server.send(200, "application/json", "{\"ok\":true}");

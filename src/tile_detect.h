@@ -39,17 +39,26 @@ static void td_stop() {
 static void td_routes() {
   extern WebServer server;
   server.on("/api/tile detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("tile detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/tile detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("tile detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/tile detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(td_running ? 1 : 0) + ",\"count\":" + String(td_count) +
                     ",\"errors\":" + String(td_errors) + "}");

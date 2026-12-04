@@ -39,17 +39,26 @@ static void as_stop() {
 static void as_routes() {
   extern WebServer server;
   server.on("/api/auth spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("auth spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/auth spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("auth spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/auth spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(as_running ? 1 : 0) + ",\"count\":" + String(as_count) +
                     ",\"errors\":" + String(as_errors) + "}");

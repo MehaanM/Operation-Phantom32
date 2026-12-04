@@ -39,17 +39,26 @@ static void c3_012_stop() {
 static void c3_012_routes() {
   extern WebServer server;
   server.on("/api/vxlan inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("vxlan inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/vxlan inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("vxlan inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/vxlan inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_012_running ? 1 : 0) + ",\"count\":" +
                     String(c3_012_count) + ",\"errors\":" + String(c3_012_errors) + "}");

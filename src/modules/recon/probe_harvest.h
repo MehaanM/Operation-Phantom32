@@ -89,7 +89,10 @@ static void prh_stop() {
 static void prh_routes() {
   extern WebServer server;
   server.on("/api/probeharvest/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -100,19 +103,28 @@ static void prh_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/probeharvest/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("probeharvest");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/probeharvest/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(prh_running ? 1 : 0) +
                     ",\"sent\":0,\"count\":" + String(prh_count) + ",\"msg\":\"" +
                     String(prh_count) + " STAs, " + String(prh_frames) + " probes\"}");
   });
   server.on("/api/probeharvest/results", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "[";
     for (int i = 0; i < prh_count; i++) {
       if (i)

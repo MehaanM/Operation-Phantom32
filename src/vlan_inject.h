@@ -39,17 +39,26 @@ static void vi_stop() {
 static void vi_routes() {
   extern WebServer server;
   server.on("/api/vlan inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("vlan inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/vlan inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("vlan inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/vlan inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(vi_running ? 1 : 0) + ",\"count\":" + String(vi_count) +
                     ",\"errors\":" + String(vi_errors) + "}");

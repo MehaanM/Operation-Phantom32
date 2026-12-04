@@ -39,17 +39,26 @@ static void m0707_stop() {
 static void m0707_routes() {
   extern WebServer server;
   server.on("/api/wps lock detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("wps lock detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wps lock detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("wps lock detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wps lock detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0707_running ? 1 : 0) + ",\"count\":" +
                     String(m0707_count) + ",\"errors\":" + String(m0707_errors) + "}");

@@ -460,7 +460,10 @@ static void pf_routes() {
             []() { server.send(200, "application/json", pf_stats_json()); });
 
   server.on("/api/pf/deauth", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("dst") || !server.hasArg("src") || !server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"dst/src/bssid required\"}");
       return;
@@ -487,7 +490,10 @@ static void pf_routes() {
   });
 
   server.on("/api/pf/probe", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint8_t src[6];
     pf_random_mac(src);
     const char *ssid = server.hasArg("ssid") ? server.arg("ssid").c_str() : nullptr;
@@ -496,7 +502,10 @@ static void pf_routes() {
   });
 
   server.on("/api/pf/beacon", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint8_t bssid[6];
     pf_random_mac(bssid);
     const char *ssid = server.hasArg("ssid") ? server.arg("ssid").c_str() : "TestAP";

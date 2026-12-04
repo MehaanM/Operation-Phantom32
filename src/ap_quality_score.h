@@ -39,17 +39,26 @@ static void m0694_stop() {
 static void m0694_routes() {
   extern WebServer server;
   server.on("/api/ap quality score/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ap quality score", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap quality score/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ap quality score");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap quality score/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0694_running ? 1 : 0) + ",\"count\":" +
                     String(m0694_count) + ",\"errors\":" + String(m0694_errors) + "}");

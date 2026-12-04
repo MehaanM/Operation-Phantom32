@@ -400,7 +400,10 @@ static String pr_jobs_json() {
 // ── HTTP routes ───────────────────────────────────────────────────────────────
 static void pr_routes() {
   server.on("/api/pr/frames", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("per") ? server.arg("per").toInt() : PR_MAX_FRAMES;
     server.send(200, "application/json", pr_frames_json(n));
   });
@@ -409,19 +412,28 @@ static void pr_routes() {
             []() { server.send(200, "application/json", pr_jobs_json()); });
 
   server.on("/api/pr/capture/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_pr.capture_mode = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/pr/capture/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_pr.capture_mode = false;
     server.send(200, "application/json", "{\"ok\":1,\"frames\":" + String(g_pr.frame_count) + "}");
   });
 
   server.on("/api/pr/replay", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool all = (server.hasArg("all") && server.arg("all") != "0");
     uint8_t idx = server.hasArg("frame") ? server.arg("frame").toInt() : 0;
     uint16_t cnt = server.hasArg("count") ? server.arg("count").toInt() : 1;
@@ -438,7 +450,10 @@ static void pr_routes() {
   });
 
   server.on("/api/pr/replay/pcap", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("file")) {
       server.send(400, "application/json", "{\"error\":\"file required\"}");
       return;
@@ -455,14 +470,20 @@ static void pr_routes() {
   });
 
   server.on("/api/pr/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_pr.frame_count = 0;
     g_pr.frame_head = 0;
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/pr/frame", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("i")) {
       server.send(400, "application/json", "{\"error\":\"i required\"}");
       return;

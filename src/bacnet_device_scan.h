@@ -39,17 +39,26 @@ static void bds_stop() {
 static void bds_routes() {
   extern WebServer server;
   server.on("/api/bacnet device scan/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("bacnet device scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/bacnet device scan/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("bacnet device scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/bacnet device scan/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bds_running ? 1 : 0) + ",\"count\":" + String(bds_count) +
                     ",\"errors\":" + String(bds_errors) + "}");

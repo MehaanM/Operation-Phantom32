@@ -39,17 +39,26 @@ static void m0900_stop() {
 static void m0900_routes() {
   extern WebServer server;
   server.on("/api/interference heatmap/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("interference heatmap", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/interference heatmap/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("interference heatmap");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/interference heatmap/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0900_running ? 1 : 0) + ",\"count\":" +
                     String(m0900_count) + ",\"errors\":" + String(m0900_errors) + "}");

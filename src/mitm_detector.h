@@ -346,13 +346,19 @@ inline void mitm_routes() {
             []() { server.send(200, "application/json", mitm_json_status()); });
 
   server.on("/api/mitm/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_mitm, 0, sizeof(g_mitm));
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/mitm/arp_cache", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "{\"entries\":[";
     char mac1[18], mac2[18];
     bool first = true;

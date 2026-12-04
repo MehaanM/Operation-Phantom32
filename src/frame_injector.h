@@ -296,19 +296,28 @@ inline void fni_routes() {
             []() { server.send(200, "application/json", fni_json_status()); });
 
   server.on("/api/fni/enable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_fni.enabled = true;
     server.send(200, "application/json", "{\"ok\":true,\"enabled\":true}");
   });
 
   server.on("/api/fni/disable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_fni.enabled = false;
     server.send(200, "application/json", "{\"ok\":true,\"enabled\":false}");
   });
 
   server.on("/api/fni/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_fni.log, 0, sizeof(g_fni.log));
     g_fni.log_head = 0;
     g_fni.total_sent = g_fni.total_failed = g_fni.total_budget_drops = 0;

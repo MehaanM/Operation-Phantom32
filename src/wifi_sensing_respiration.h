@@ -39,17 +39,26 @@ static void wsr1_stop() {
 static void wsr1_routes() {
   extern WebServer server;
   server.on("/api/wifi sensing respiration/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("wifi sensing respiration", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wifi sensing respiration/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("wifi sensing respiration");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wifi sensing respiration/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(wsr1_running ? 1 : 0) + ",\"count\":" +
                     String(wsr1_count) + ",\"errors\":" + String(wsr1_errors) + "}");

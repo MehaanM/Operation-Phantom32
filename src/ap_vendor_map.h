@@ -255,7 +255,10 @@ inline void avm_routes() {
   server.on("/api/avm/all", HTTP_GET,
             []() { server.send(200, "application/json", avm_json_all()); });
   server.on("/api/avm/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_avm, 0, sizeof(g_avm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

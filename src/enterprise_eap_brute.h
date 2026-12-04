@@ -39,17 +39,26 @@ static void eeb_stop() {
 static void eeb_routes() {
   extern WebServer server;
   server.on("/api/enterprise eap brute/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("enterprise eap brute", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/enterprise eap brute/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("enterprise eap brute");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/enterprise eap brute/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(eeb_running ? 1 : 0) + ",\"count\":" + String(eeb_count) +
                     ",\"errors\":" + String(eeb_errors) + "}");

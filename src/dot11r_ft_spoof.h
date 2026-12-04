@@ -39,17 +39,26 @@ static void dfs_stop() {
 static void dfs_routes() {
   extern WebServer server;
   server.on("/api/dot11r ft spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("dot11r ft spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dot11r ft spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("dot11r ft spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/dot11r ft spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(dfs_running ? 1 : 0) + ",\"count\":" + String(dfs_count) +
                     ",\"errors\":" + String(dfs_errors) + "}");

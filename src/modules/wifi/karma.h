@@ -94,7 +94,10 @@ static void karma_stop() {
 static void karma_routes() {
   extern WebServer server;
   server.on("/api/karma/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -105,12 +108,18 @@ static void karma_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/karma/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("karma");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/karma/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(karma_running ? 1 : 0) +
                     ",\"replied\":" + String(karma_replied) + ",\"msg\":\"replied to " +

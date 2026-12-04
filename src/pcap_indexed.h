@@ -39,17 +39,26 @@ static void m0660_stop() {
 static void m0660_routes() {
   extern WebServer server;
   server.on("/api/pcap indexed/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("pcap indexed", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap indexed/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("pcap indexed");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pcap indexed/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0660_running ? 1 : 0) + ",\"count\":" +
                     String(m0660_count) + ",\"errors\":" + String(m0660_errors) + "}");

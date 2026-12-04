@@ -456,7 +456,10 @@ static void et_routes() {
             []() { server.send(200, "application/json", et_status_json()); });
 
   server.on("/api/et/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"ssid required\"}");
       return;
@@ -477,7 +480,10 @@ static void et_routes() {
   });
 
   server.on("/api/et/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     et_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -486,14 +492,20 @@ static void et_routes() {
             []() { server.send(200, "application/json", et_creds_json()); });
 
   server.on("/api/et/creds/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_et.cred_count = 0;
     g_et.stats.creds_captured = 0;
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/et/log", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 32;
     server.send(200, "application/json", et_log_json(n));
   });

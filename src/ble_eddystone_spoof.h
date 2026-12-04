@@ -39,17 +39,26 @@ static void bes_stop() {
 static void bes_routes() {
   extern WebServer server;
   server.on("/api/ble eddystone spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ble eddystone spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble eddystone spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ble eddystone spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble eddystone spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bes_running ? 1 : 0) + ",\"count\":" + String(bes_count) +
                     ",\"errors\":" + String(bes_errors) + "}");

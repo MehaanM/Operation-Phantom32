@@ -277,7 +277,10 @@ inline void ble_routes() {
   server.on("/api/ble/all", HTTP_GET,
             []() { server.send(200, "application/json", ble_json_all()); });
   server.on("/api/ble/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_ble, 0, sizeof(g_ble));
     server.send(200, "application/json", "{\"ok\":true}");
   });

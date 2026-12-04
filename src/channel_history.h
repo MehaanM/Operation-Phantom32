@@ -39,17 +39,26 @@ static void ch_stop() {
 static void ch_routes() {
   extern WebServer server;
   server.on("/api/channel history/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("channel history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/channel history/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("channel history");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/channel history/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ch_running ? 1 : 0) + ",\"count\":" + String(ch_count) +
                     ",\"errors\":" + String(ch_errors) + "}");

@@ -53,7 +53,10 @@ static void spi_stop() {
 static void spi_routes() {
   extern WebServer server;
   server.on("/api/spi/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -64,19 +67,28 @@ static void spi_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/spi/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("spi");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/spi/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     spi_drain();
     server.send(200, "application/json",
                 "{\"running\":" + String(spi_running ? 1 : 0) + ",\"msg\":\"" +
                     String(spi_log.length()) + " bytes\"}");
   });
   server.on("/api/spi/log", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     spi_drain();
     String j = "{\"log\":\"";
     j += spi_log;

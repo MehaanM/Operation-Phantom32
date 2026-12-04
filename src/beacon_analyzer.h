@@ -421,7 +421,10 @@ inline void bca_routes() {
             []() { server.send(200, "application/json", bca_json_all()); });
 
   server.on("/api/bca/alerts", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String s = "[";
     bool first = true;
     char mac[18];
@@ -445,7 +448,10 @@ inline void bca_routes() {
   });
 
   server.on("/api/bca/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_bca, 0, sizeof(g_bca));
     server.send(200, "application/json", "{\"ok\":true}");
   });

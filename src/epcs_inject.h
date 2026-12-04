@@ -39,17 +39,26 @@ static void ei_stop() {
 static void ei_routes() {
   extern WebServer server;
   server.on("/api/epcs inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("epcs inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/epcs inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("epcs inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/epcs inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ei_running ? 1 : 0) + ",\"count\":" + String(ei_count) +
                     ",\"errors\":" + String(ei_errors) + "}");

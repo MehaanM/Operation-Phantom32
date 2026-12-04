@@ -179,7 +179,10 @@ static void owa_stop() {
 static void owa_routes() {
   extern WebServer server;
   server.on("/api/owe_attack/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -190,12 +193,18 @@ static void owa_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/owe_attack/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("owe_attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/owe_attack/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(owa_running ? 1 : 0) + ",\"sent\":" + String(owa_sent) +
                     ",\"ssid\":\"" + String(owa_target_ssid) + "\"" +

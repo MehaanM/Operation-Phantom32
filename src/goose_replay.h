@@ -39,17 +39,26 @@ static void gr_stop() {
 static void gr_routes() {
   extern WebServer server;
   server.on("/api/goose replay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("goose replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/goose replay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("goose replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/goose replay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(gr_running ? 1 : 0) + ",\"count\":" + String(gr_count) +
                     ",\"errors\":" + String(gr_errors) + "}");

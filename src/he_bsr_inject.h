@@ -39,17 +39,26 @@ static void hbi_stop() {
 static void hbi_routes() {
   extern WebServer server;
   server.on("/api/he bsr inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("he bsr inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/he bsr inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("he bsr inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/he bsr inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(hbi_running ? 1 : 0) + ",\"count\":" + String(hbi_count) +
                     ",\"errors\":" + String(hbi_errors) + "}");

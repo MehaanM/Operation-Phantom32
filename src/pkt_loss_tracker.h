@@ -178,14 +178,20 @@ static String plt_json_all() {
 
 inline void plt_routes() {
   server.on("/api/plt/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     for (int i = 0; i < PLT_MAX_APS; i++)
       if (g_plt.aps[i].active)
         plt_tick_ap(g_plt.aps[i]);
     server.send(200, "application/json", plt_json_all());
   });
   server.on("/api/plt/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_plt, 0, sizeof(g_plt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

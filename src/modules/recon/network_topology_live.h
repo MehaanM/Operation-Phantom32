@@ -47,19 +47,21 @@ static SemaphoreHandle_t ntl_mutex = nullptr;
 
 static int ntl_find_node(const uint8_t *mac) {
   for (uint8_t i = 0; i < ntl_node_count; i++)
-    if (memcmp(ntl_nodes[i].mac, mac, 6) == 0) return i;
+    if (memcmp(ntl_nodes[i].mac, mac, 6) == 0)
+      return i;
   return -1;
 }
 
-static int ntl_add_node(const uint8_t *mac, NtlNodeType type, int8_t rssi,
-                        uint8_t ch, const char *label) {
+static int ntl_add_node(const uint8_t *mac, NtlNodeType type, int8_t rssi, uint8_t ch,
+                        const char *label) {
   int idx = ntl_find_node(mac);
   if (idx >= 0) {
     ntl_nodes[idx].rssi = rssi;
     ntl_nodes[idx].last_seen_ms = millis();
     return idx;
   }
-  if (ntl_node_count >= NTL_MAX_NODES) return -1;
+  if (ntl_node_count >= NTL_MAX_NODES)
+    return -1;
   NtlNode &n = ntl_nodes[ntl_node_count];
   memcpy(n.mac, mac, 6);
   n.type = type;
@@ -79,9 +81,13 @@ static void ntl_add_edge(uint8_t src, uint8_t dst, int8_t rssi) {
       return;
     }
   }
-  if (ntl_edge_count >= NTL_MAX_EDGES) return;
+  if (ntl_edge_count >= NTL_MAX_EDGES)
+    return;
   NtlEdge &e = ntl_edges[ntl_edge_count++];
-  e.src = src; e.dst = dst; e.rssi = rssi; e.last_seen_ms = millis();
+  e.src = src;
+  e.dst = dst;
+  e.rssi = rssi;
+  e.last_seen_ms = millis();
 }
 
 static void ntl_scan() {
@@ -90,7 +96,8 @@ static void ntl_scan() {
   esp_wifi_scan_start(nullptr, true);
   esp_wifi_scan_get_ap_records(&count, records);
 
-  if (xSemaphoreTake(ntl_mutex, pdMS_TO_TICKS(100)) != pdTRUE) return;
+  if (xSemaphoreTake(ntl_mutex, pdMS_TO_TICKS(100)) != pdTRUE)
+    return;
 
   // add self as center node
   uint8_t self_mac[6];
@@ -98,8 +105,7 @@ static void ntl_scan() {
   int self_idx = ntl_add_node(self_mac, NTL_SELF, 0, 0, "Phantom32");
 
   for (uint16_t i = 0; i < count; i++) {
-    int ap_idx = ntl_add_node(records[i].bssid, NTL_AP,
-                              records[i].rssi, records[i].primary,
+    int ap_idx = ntl_add_node(records[i].bssid, NTL_AP, records[i].rssi, records[i].primary,
                               (const char *)records[i].ssid);
     if (ap_idx >= 0 && self_idx >= 0)
       ntl_add_edge(self_idx, ap_idx, records[i].rssi);
@@ -109,9 +115,13 @@ static void ntl_scan() {
 }
 
 static void ntl_run(void *) {
-  if (!ntl_mutex) ntl_mutex = xSemaphoreCreateMutex();
+  if (!ntl_mutex)
+    ntl_mutex = xSemaphoreCreateMutex();
   while (ntl_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(200)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(200));
+      continue;
+    }
     ntl_scan();
     vTaskDelay(pdMS_TO_TICKS(NTL_SCAN_INTERVAL_MS));
   }
@@ -120,7 +130,8 @@ static void ntl_run(void *) {
 }
 
 static bool ntl_start(const String &q) {
-  if (ntl_running) return false;
+  if (ntl_running)
+    return false;
   ntl_running = true;
   ntl_node_count = 0;
   ntl_edge_count = 0;
@@ -130,42 +141,53 @@ static bool ntl_start(const String &q) {
   return true;
 }
 
-static void ntl_stop() { ntl_running = false; }
+static void ntl_stop() {
+  ntl_running = false;
+}
 
 static void ntl_routes() {
   extern WebServer server;
   server.on("/api/network topology live/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("network topology live", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/network topology live/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("network topology live");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/network topology live/graph", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String json = "{\"nodes\":[";
     if (ntl_mutex && xSemaphoreTake(ntl_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
       for (uint8_t i = 0; i < ntl_node_count; i++) {
-        if (i) json += ",";
+        if (i)
+          json += ",";
         char mac[18];
-        snprintf(mac, sizeof(mac), "%02x:%02x:%02x:%02x:%02x:%02x",
-                 ntl_nodes[i].mac[0], ntl_nodes[i].mac[1], ntl_nodes[i].mac[2],
-                 ntl_nodes[i].mac[3], ntl_nodes[i].mac[4], ntl_nodes[i].mac[5]);
-        const char *types[] = {"ap","sta","self"};
-        json += "{\"id\":" + String(i) + ",\"mac\":\"" + mac +
-                "\",\"type\":\"" + types[ntl_nodes[i].type] +
-                "\",\"label\":\"" + String(ntl_nodes[i].label) +
+        snprintf(mac, sizeof(mac), "%02x:%02x:%02x:%02x:%02x:%02x", ntl_nodes[i].mac[0],
+                 ntl_nodes[i].mac[1], ntl_nodes[i].mac[2], ntl_nodes[i].mac[3], ntl_nodes[i].mac[4],
+                 ntl_nodes[i].mac[5]);
+        const char *types[] = {"ap", "sta", "self"};
+        json += "{\"id\":" + String(i) + ",\"mac\":\"" + mac + "\",\"type\":\"" +
+                types[ntl_nodes[i].type] + "\",\"label\":\"" + String(ntl_nodes[i].label) +
                 "\",\"rssi\":" + String(ntl_nodes[i].rssi) +
                 ",\"ch\":" + String(ntl_nodes[i].channel) + "}";
       }
       json += "],\"edges\":[";
       for (uint8_t i = 0; i < ntl_edge_count; i++) {
-        if (i) json += ",";
-        json += "{\"src\":" + String(ntl_edges[i].src) +
-                ",\"dst\":" + String(ntl_edges[i].dst) +
+        if (i)
+          json += ",";
+        json += "{\"src\":" + String(ntl_edges[i].src) + ",\"dst\":" + String(ntl_edges[i].dst) +
                 ",\"rssi\":" + String(ntl_edges[i].rssi) + "}";
       }
       xSemaphoreGive(ntl_mutex);

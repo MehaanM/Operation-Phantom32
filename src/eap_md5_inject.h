@@ -39,17 +39,26 @@ static void emi1_stop() {
 static void emi1_routes() {
   extern WebServer server;
   server.on("/api/eap md5 inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("eap md5 inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap md5 inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("eap md5 inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/eap md5 inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(emi1_running ? 1 : 0) + ",\"count\":" +
                     String(emi1_count) + ",\"errors\":" + String(emi1_errors) + "}");

@@ -39,17 +39,26 @@ static void gg_stop() {
 static void gg_routes() {
   extern WebServer server;
   server.on("/api/gps geofence/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("gps geofence", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/gps geofence/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("gps geofence");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/gps geofence/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(gg_running ? 1 : 0) + ",\"count\":" + String(gg_count) +
                     ",\"errors\":" + String(gg_errors) + "}");

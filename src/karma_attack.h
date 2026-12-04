@@ -578,7 +578,10 @@ static void ka_routes() {
             []() { server.send(200, "application/json", ka_status_json()); });
 
   server.on("/api/ka/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int mode_int = server.hasArg("mode") ? server.arg("mode").toInt() : 1;
     uint8_t ch = server.hasArg("ch") ? (uint8_t)server.arg("ch").toInt() : 6;
     if (mode_int < 0 || mode_int > 3) {
@@ -590,7 +593,10 @@ static void ka_routes() {
   });
 
   server.on("/api/ka/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     ka_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -599,7 +605,10 @@ static void ka_routes() {
             []() { server.send(200, "application/json", ka_pool_json()); });
 
   server.on("/api/ka/pool/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"ssid required\"}");
       return;
@@ -610,7 +619,10 @@ static void ka_routes() {
   });
 
   server.on("/api/ka/pool/remove", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"ssid required\"}");
       return;
@@ -620,7 +632,10 @@ static void ka_routes() {
   });
 
   server.on("/api/ka/pool/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_ka.pool_count = 0;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -629,13 +644,19 @@ static void ka_routes() {
             []() { server.send(200, "application/json", ka_clients_json()); });
 
   server.on("/api/ka/log", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 32;
     server.send(200, "application/json", ka_log_json(n));
   });
 
   server.on("/api/ka/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     ka_stop();
     memset(&g_ka, 0, sizeof(KaState));
     server.send(200, "application/json", "{\"ok\":1}");
@@ -643,7 +664,10 @@ static void ka_routes() {
 
   // Bulk-import SSID pool from newline-delimited body
   server.on("/api/ka/pool/import", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String body = server.arg("plain");
     if (body.length() == 0) {
       server.send(400, "application/json", "{\"error\":\"empty body\"}");
@@ -666,7 +690,10 @@ static void ka_routes() {
 
   // Trigger a manual beacon burst for all pool SSIDs
   server.on("/api/ka/beacon_burst", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int old_mode = g_ka.mode, was_running = g_ka.running;
     g_ka.mode = KA_MODE_BEACON;
     g_ka.running = true;

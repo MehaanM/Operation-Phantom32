@@ -39,17 +39,26 @@ static void m0742_stop() {
 static void m0742_routes() {
   extern WebServer server;
   server.on("/api/co channel map/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("co channel map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/co channel map/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("co channel map");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/co channel map/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0742_running ? 1 : 0) + ",\"count\":" +
                     String(m0742_count) + ",\"errors\":" + String(m0742_errors) + "}");

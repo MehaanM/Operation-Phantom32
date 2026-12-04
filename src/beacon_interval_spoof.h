@@ -39,17 +39,26 @@ static void bis1_stop() {
 static void bis1_routes() {
   extern WebServer server;
   server.on("/api/beacon interval spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("beacon interval spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/beacon interval spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("beacon interval spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/beacon interval spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bis1_running ? 1 : 0) + ",\"count\":" +
                     String(bis1_count) + ",\"errors\":" + String(bis1_errors) + "}");

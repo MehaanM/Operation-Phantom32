@@ -39,17 +39,26 @@ static void ms6_stop() {
 static void ms6_routes() {
   extern WebServer server;
   server.on("/api/mab spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("mab spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mab spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("mab spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mab spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ms6_running ? 1 : 0) + ",\"count\":" + String(ms6_count) +
                     ",\"errors\":" + String(ms6_errors) + "}");

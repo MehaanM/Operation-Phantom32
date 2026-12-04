@@ -208,7 +208,10 @@ inline void scs_routes() {
             []() { server.send(200, "application/json", scs_json_all()); });
 
   server.on("/api/scs/ap", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;
@@ -225,7 +228,10 @@ inline void scs_routes() {
   });
 
   server.on("/api/scs/worst", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     // Return 10 worst-scored APs
     ScsAP *sorted[SCS_MAX_APS];
     int n = 0;
@@ -251,7 +257,10 @@ inline void scs_routes() {
   });
 
   server.on("/api/scs/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_scs, 0, sizeof(g_scs));
     server.send(200, "application/json", "{\"ok\":true}");
   });

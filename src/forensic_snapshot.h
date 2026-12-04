@@ -39,17 +39,26 @@ static void fs1_stop() {
 static void fs1_routes() {
   extern WebServer server;
   server.on("/api/forensic snapshot/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("forensic snapshot", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/forensic snapshot/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("forensic snapshot");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/forensic snapshot/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(fs1_running ? 1 : 0) + ",\"count\":" + String(fs1_count) +
                     ",\"errors\":" + String(fs1_errors) + "}");

@@ -253,7 +253,10 @@ inline void pfl_routes() {
   server.on("/api/pfl/all", HTTP_GET,
             []() { server.send(200, "application/json", pfl_json_all()); });
   server.on("/api/pfl/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_pfl, 0, sizeof(g_pfl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

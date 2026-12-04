@@ -294,7 +294,10 @@ inline void bsl_routes() {
   server.on("/api/bsl/all", HTTP_GET,
             []() { server.send(200, "application/json", bsl_json_all()); });
   server.on("/api/bsl/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_bsl, 0, sizeof(g_bsl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

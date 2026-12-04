@@ -556,7 +556,10 @@ static void ti_routes() {
             []() { server.send(200, "application/json", ti_actors_json()); });
 
   server.on("/api/ti/alerts", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", ti_alerts_json(n));
   });
@@ -565,13 +568,19 @@ static void ti_routes() {
             []() { server.send(200, "application/json", ti_iocs_json()); });
 
   server.on("/api/ti/ack", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     ti_ack_all();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/ti/add_ssid", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"ssid required\"}");
       return;
@@ -582,7 +591,10 @@ static void ti_routes() {
   });
 
   server.on("/api/ti/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[256];
     snprintf(buf, sizeof(buf),
              "{\"actors\":%u,\"iocs\":%u,\"alerts\":%u,\"unack\":%u,\"evtwins\":%u}",
@@ -592,7 +604,10 @@ static void ti_routes() {
   });
 
   server.on("/api/ti/reset", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     ti_init();
     server.send(200, "application/json", "{\"ok\":1}");
   });

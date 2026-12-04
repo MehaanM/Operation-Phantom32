@@ -39,17 +39,26 @@ static void it1_stop() {
 static void it1_routes() {
   extern WebServer server;
   server.on("/api/interference track/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("interference track", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/interference track/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("interference track");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/interference track/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(it1_running ? 1 : 0) + ",\"count\":" + String(it1_count) +
                     ",\"errors\":" + String(it1_errors) + "}");

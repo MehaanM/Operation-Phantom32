@@ -241,7 +241,10 @@ inline void pkc_routes() {
             []() { server.send(200, "application/json", pkc_json_summary()); });
 
   server.on("/api/pkc/hist", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("class")) {
       server.send(400, "application/json", "{\"error\":\"missing class\"}");
       return;
@@ -263,7 +266,10 @@ inline void pkc_routes() {
   });
 
   server.on("/api/pkc/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_pkc, 0, sizeof(g_pkc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

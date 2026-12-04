@@ -318,7 +318,10 @@ inline void hsf_routes() {
             []() { server.send(200, "application/json", hsf_json_status()); });
 
   server.on("/api/hsf/probe/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;
@@ -337,7 +340,10 @@ inline void hsf_routes() {
   });
 
   server.on("/api/hsf/probe/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_hsf.active_probe = false;
     uint32_t deadline = millis() + 500;
     while (g_hsf.probe_task && millis() < deadline)
@@ -346,7 +352,10 @@ inline void hsf_routes() {
   });
 
   server.on("/api/hsf/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ap = g_hsf.active_probe;
     memset(&g_hsf, 0, sizeof(g_hsf));
     g_hsf.active_probe = ap;

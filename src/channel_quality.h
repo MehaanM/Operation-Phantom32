@@ -174,12 +174,18 @@ inline void cq_routes() {
   server.on("/api/cq/all", HTTP_GET, []() { server.send(200, "application/json", cq_json_all()); });
 
   server.on("/api/cq/best", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json", "{\"best_channel\":" + String(cq_best_channel()) + "}");
   });
 
   server.on("/api/cq/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_cq, 0, sizeof(g_cq));
     server.send(200, "application/json", "{\"ok\":true}");
   });

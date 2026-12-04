@@ -39,17 +39,26 @@ static void m0692_stop() {
 static void m0692_routes() {
   extern WebServer server;
   server.on("/api/ap firmware estimate/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ap firmware estimate", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap firmware estimate/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ap firmware estimate");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap firmware estimate/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0692_running ? 1 : 0) + ",\"count\":" +
                     String(m0692_count) + ",\"errors\":" + String(m0692_errors) + "}");

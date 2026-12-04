@@ -39,17 +39,26 @@ static void hmta_stop() {
 static void hmta_routes() {
   extern WebServer server;
   server.on("/api/he multi tid aggr/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("he multi tid aggr", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/he multi tid aggr/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("he multi tid aggr");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/he multi tid aggr/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(hmta_running ? 1 : 0) + ",\"count\":" +
                     String(hmta_count) + ",\"errors\":" + String(hmta_errors) + "}");

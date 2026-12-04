@@ -39,17 +39,26 @@ static void pt_stop() {
 static void pt_routes() {
   extern WebServer server;
   server.on("/api/pspoll timing/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("pspoll timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pspoll timing/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("pspoll timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pspoll timing/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(pt_running ? 1 : 0) + ",\"count\":" + String(pt_count) +
                     ",\"errors\":" + String(pt_errors) + "}");

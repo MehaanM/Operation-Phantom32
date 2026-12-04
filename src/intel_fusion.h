@@ -39,17 +39,26 @@ static void if2_stop() {
 static void if2_routes() {
   extern WebServer server;
   server.on("/api/intel fusion/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("intel fusion", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/intel fusion/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("intel fusion");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/intel fusion/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(if2_running ? 1 : 0) + ",\"count\":" + String(if2_count) +
                     ",\"errors\":" + String(if2_errors) + "}");

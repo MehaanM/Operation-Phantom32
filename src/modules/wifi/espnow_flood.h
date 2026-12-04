@@ -70,7 +70,10 @@ static void en_stop() {
 static void en_routes() {
   extern WebServer server;
   server.on("/api/espnow/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -81,12 +84,18 @@ static void en_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/espnow/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("espnow");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/espnow/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(en_running ? 1 : 0) + ",\"sent\":" + String(en_sent) +
                     ",\"msg\":\"sent " + String(en_sent) + "\"}");

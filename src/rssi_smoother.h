@@ -81,7 +81,10 @@ static void rss_mac_str(const uint8_t *m, char *out) {
 
 inline void rss_routes() {
   server.on("/api/rss/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char mac[18];
     String s = "[";
     bool first = true;
@@ -103,7 +106,10 @@ inline void rss_routes() {
   });
 
   server.on("/api/rss/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_rss, 0, sizeof(g_rss));
     server.send(200, "application/json", "{\"ok\":true}");
   });

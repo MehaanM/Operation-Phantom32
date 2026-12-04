@@ -489,7 +489,10 @@ static String cli2_run(const char *input) {
 // ── HTTP routes ───────────────────────────────────────────────────────────────
 static void cli2_routes() {
   server.on("/api/cli/run", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("cmd")) {
       server.send(400, "application/json", "{\"error\":\"cmd required\"}");
       return;
@@ -504,7 +507,10 @@ static void cli2_routes() {
   });
 
   server.on("/api/cli/run", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String cmd = server.hasArg("cmd") ? server.arg("cmd") : server.arg("plain");
     String result = cli2_run(cmd.c_str());
     result.replace("\\", "\\\\");
@@ -515,7 +521,10 @@ static void cli2_routes() {
   });
 
   server.on("/api/cli/history", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "{\"count\":";
     j += g_cli2.hist_count;
     j += ",\"entries\":[";
@@ -536,7 +545,10 @@ static void cli2_routes() {
   });
 
   server.on("/api/cli/commands", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "{\"commands\":[";
     for (int i = 0; i < CLI2_CMD_COUNT; i++) {
       if (i)
@@ -556,7 +568,10 @@ static void cli2_routes() {
   });
 
   server.on("/api/cli/stats", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"total_cmds\":" + String(g_cli2.cmd_count) + ",\"errors\":" +
                     String(g_cli2.err_count) + ",\"history\":" + String(g_cli2.hist_count) + "}");

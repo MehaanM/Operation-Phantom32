@@ -170,7 +170,10 @@ static void saq_stop() {
 static void saq_routes() {
   extern WebServer server;
   server.on("/api/sa_query/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -181,12 +184,18 @@ static void saq_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/sa_query/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("sa_query_tester");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/sa_query/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint32_t avg_rtt = 0, rtt_count = 0;
     for (int i = 0; i < SAQ_MAX_RECORDS; i++)
       if (saq_records[i].active && saq_records[i].response_received) {

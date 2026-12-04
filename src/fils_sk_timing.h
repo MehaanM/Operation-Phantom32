@@ -39,17 +39,26 @@ static void m0813_stop() {
 static void m0813_routes() {
   extern WebServer server;
   server.on("/api/fils sk timing/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("fils sk timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/fils sk timing/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("fils sk timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/fils sk timing/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0813_running ? 1 : 0) + ",\"count\":" +
                     String(m0813_count) + ",\"errors\":" + String(m0813_errors) + "}");

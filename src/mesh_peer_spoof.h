@@ -39,17 +39,26 @@ static void mps_stop() {
 static void mps_routes() {
   extern WebServer server;
   server.on("/api/mesh peer spoof/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("mesh peer spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mesh peer spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("mesh peer spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mesh peer spoof/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mps_running ? 1 : 0) + ",\"count\":" + String(mps_count) +
                     ",\"errors\":" + String(mps_errors) + "}");

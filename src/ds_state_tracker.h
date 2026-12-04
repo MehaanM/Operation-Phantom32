@@ -357,7 +357,10 @@ inline void dst_routes() {
   server.on("/api/dst/all", HTTP_GET,
             []() { server.send(200, "application/json", dst_json_all()); });
   server.on("/api/dst/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_dst, 0, sizeof(g_dst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

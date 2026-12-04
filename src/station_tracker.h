@@ -563,14 +563,20 @@ static void st_routes() {
   extern WebServer server;
 
   server.on("/api/st/stas", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 25;
     server.send(200, "application/json", st_list_json(page, per));
   });
 
   server.on("/api/st/alerts", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int n = server.hasArg("n") ? server.arg("n").toInt() : 20;
     server.send(200, "application/json", st_alerts_json(n));
   });
@@ -579,20 +585,29 @@ static void st_routes() {
             []() { server.send(200, "application/json", st_summary_json()); });
 
   server.on("/api/st/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_st, 0, sizeof(g_st));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/st/age", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint32_t ms = server.hasArg("ms") ? server.arg("ms").toInt() : 60000;
     st_age(ms);
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/st/sta", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"mac required\"}");
       return;

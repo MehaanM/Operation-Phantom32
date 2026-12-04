@@ -39,17 +39,26 @@ static void ir1_stop() {
 static void ir1_routes() {
   extern WebServer server;
   server.on("/api/ie remove/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ie remove", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ie remove/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ie remove");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ie remove/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ir1_running ? 1 : 0) + ",\"count\":" + String(ir1_count) +
                     ",\"errors\":" + String(ir1_errors) + "}");

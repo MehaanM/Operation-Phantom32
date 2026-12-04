@@ -185,7 +185,10 @@ inline void chs_routes() {
             []() { server.send(200, "application/json", chs_json_all()); });
 
   server.on("/api/chs/channel", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"missing ch\"}");
       return;
@@ -206,12 +209,18 @@ inline void chs_routes() {
   });
 
   server.on("/api/chs/best", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json", "{\"best_channel\":" + String(chs_best_channel()) + "}");
   });
 
   server.on("/api/chs/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     for (int i = 0; i < CHS_MAX_CHANNELS; i++) {
       ChsChannel &c = g_chs.channels[i];
       c.frames_total = c.frames_mgmt = c.frames_data = c.frames_ctrl = 0;

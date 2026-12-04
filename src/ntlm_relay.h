@@ -39,17 +39,26 @@ static void c3_057_stop() {
 static void c3_057_routes() {
   extern WebServer server;
   server.on("/api/ntlm relay/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ntlm relay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ntlm relay/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ntlm relay");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ntlm relay/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_057_running ? 1 : 0) + ",\"count\":" +
                     String(c3_057_count) + ",\"errors\":" + String(c3_057_errors) + "}");

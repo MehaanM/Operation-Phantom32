@@ -39,17 +39,26 @@ static void et_stop() {
 static void et_routes() {
   extern WebServer server;
   server.on("/api/eap timing/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("eap timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap timing/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("eap timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/eap timing/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(et_running ? 1 : 0) + ",\"count\":" + String(et_count) +
                     ",\"errors\":" + String(et_errors) + "}");

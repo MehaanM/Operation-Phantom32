@@ -39,17 +39,26 @@ static void m0712_stop() {
 static void m0712_routes() {
   extern WebServer server;
   server.on("/api/wps push button inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("wps push button inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wps push button inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("wps push button inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/wps push button inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0712_running ? 1 : 0) + ",\"count\":" +
                     String(m0712_count) + ",\"errors\":" + String(m0712_errors) + "}");

@@ -659,13 +659,19 @@ static void anl_routes() {
   extern WebServer server;
 
   server.on("/api/anl/summary", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     anl_tick();
     server.send(200, "application/json", anl_summary_json());
   });
 
   server.on("/api/anl/heatmap", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     anl_tick();
     server.send(200, "application/json", anl_heatmap_json());
   });
@@ -674,27 +680,39 @@ static void anl_routes() {
             []() { server.send(200, "application/json", anl_rssi_hist_json()); });
 
   server.on("/api/anl/bssids", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 20;
     server.send(200, "application/json", anl_bssid_json(page, per));
   });
 
   server.on("/api/anl/stas", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 20;
     server.send(200, "application/json", anl_sta_json(page, per));
   });
 
   server.on("/api/anl/reset", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     anl_reset();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/anl/fps", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     char buf[64];
     snprintf(buf, sizeof(buf), "{\"fps\":%.1f,\"bps\":%.0f,\"noise\":%d}", anl_fps(), anl_bps(),
              (int)anl_noise_floor());
@@ -702,7 +720,10 @@ static void anl_routes() {
   });
 
   server.on("/api/anl/top_channels", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint8_t top[5];
     anl_top_channels(top, 5);
     String j = "{\"top\":[";

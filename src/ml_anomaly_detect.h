@@ -39,17 +39,26 @@ static void mad_stop() {
 static void mad_routes() {
   extern WebServer server;
   server.on("/api/ml anomaly detect/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ml anomaly detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ml anomaly detect/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ml anomaly detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ml anomaly detect/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mad_running ? 1 : 0) + ",\"count\":" + String(mad_count) +
                     ",\"errors\":" + String(mad_errors) + "}");

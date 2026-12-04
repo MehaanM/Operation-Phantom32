@@ -39,17 +39,26 @@ static void do_stop() {
 static void do_routes() {
   extern WebServer server;
   server.on("/api/display oled/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("display oled", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/display oled/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("display oled");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/display oled/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(do_running ? 1 : 0) + ",\"count\":" + String(do_count) +
                     ",\"errors\":" + String(do_errors) + "}");

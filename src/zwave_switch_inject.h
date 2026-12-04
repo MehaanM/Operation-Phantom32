@@ -39,17 +39,26 @@ static void m0873_stop() {
 static void m0873_routes() {
   extern WebServer server;
   server.on("/api/zwave switch inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("zwave switch inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave switch inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("zwave switch inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/zwave switch inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0873_running ? 1 : 0) + ",\"count\":" +
                     String(m0873_count) + ",\"errors\":" + String(m0873_errors) + "}");

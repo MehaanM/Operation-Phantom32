@@ -39,17 +39,26 @@ static void m0738_stop() {
 static void m0738_routes() {
   extern WebServer server;
   server.on("/api/ap mesh map/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ap mesh map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap mesh map/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ap mesh map");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ap mesh map/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0738_running ? 1 : 0) + ",\"count\":" +
                     String(m0738_count) + ",\"errors\":" + String(m0738_errors) + "}");

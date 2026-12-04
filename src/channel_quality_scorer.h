@@ -104,7 +104,10 @@ static inline uint8_t chqs_best() {
 
 static inline void chqs_routes() {
   server.on("/api/chqs/all", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String out;
     out.reserve(1024);
     out += "{\"best_ch\":";

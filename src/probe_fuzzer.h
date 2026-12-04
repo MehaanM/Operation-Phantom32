@@ -472,7 +472,10 @@ inline void pfz_routes() {
             []() { server.send(200, "application/json", pfz_json_status()); });
 
   server.on("/api/pfz/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int mode = server.hasArg("mode") ? server.arg("mode").toInt() : PFZ_MODE_SSID_MUTATION;
     int interval = server.hasArg("interval") ? server.arg("interval").toInt() : 100;
     if (server.hasArg("ssid")) {
@@ -492,7 +495,10 @@ inline void pfz_routes() {
   });
 
   server.on("/api/pfz/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     pfz_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
@@ -501,13 +507,19 @@ inline void pfz_routes() {
             []() { server.send(200, "application/json", pfz_json_log()); });
 
   server.on("/api/pfz/clear_log", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_pfz.log_idx = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pfz/dict/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"missing ssid\"}");
       return;
@@ -523,7 +535,10 @@ inline void pfz_routes() {
   });
 
   server.on("/api/pfz/dict/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     g_pfz.dict_len = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });

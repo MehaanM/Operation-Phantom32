@@ -39,17 +39,26 @@ static void md1_stop() {
 static void md1_routes() {
   extern WebServer server;
   server.on("/api/mcs distribution/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("mcs distribution", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mcs distribution/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("mcs distribution");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mcs distribution/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(md1_running ? 1 : 0) + ",\"count\":" + String(md1_count) +
                     ",\"errors\":" + String(md1_errors) + "}");

@@ -39,17 +39,26 @@ static void rw_stop() {
 static void rw_routes() {
   extern WebServer server;
   server.on("/api/report webhook/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("report webhook", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/report webhook/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("report webhook");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/report webhook/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(rw_running ? 1 : 0) + ",\"count\":" + String(rw_count) +
                     ",\"errors\":" + String(rw_errors) + "}");

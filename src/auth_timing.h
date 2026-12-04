@@ -39,17 +39,26 @@ static void at_stop() {
 static void at_routes() {
   extern WebServer server;
   server.on("/api/auth timing/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("auth timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/auth timing/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("auth timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/auth timing/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(at_running ? 1 : 0) + ",\"count\":" + String(at_count) +
                     ",\"errors\":" + String(at_errors) + "}");

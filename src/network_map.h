@@ -386,14 +386,20 @@ static void nm_routes() {
             []() { server.send(200, "application/json", nm_summary_json()); });
 
   server.on("/api/nm/nodes", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 25;
     server.send(200, "application/json", nm_nodes_json(page, per));
   });
 
   server.on("/api/nm/edges", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     int page = server.hasArg("page") ? server.arg("page").toInt() : 0;
     int per = server.hasArg("per") ? server.arg("per").toInt() : 50;
     server.send(200, "application/json", nm_edges_json(page, per));
@@ -403,14 +409,20 @@ static void nm_routes() {
             []() { server.send(200, "application/json", nm_ssids_json()); });
 
   server.on("/api/nm/age", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     uint32_t ms = server.hasArg("ms") ? server.arg("ms").toInt() : 30000;
     nm_age(ms);
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/nm/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_nm, 0, sizeof(g_nm));
     server.send(200, "application/json", "{\"ok\":1}");
   });

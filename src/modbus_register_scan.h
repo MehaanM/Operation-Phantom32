@@ -39,17 +39,26 @@ static void mrs_stop() {
 static void mrs_routes() {
   extern WebServer server;
   server.on("/api/modbus register scan/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("modbus register scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/modbus register scan/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("modbus register scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/modbus register scan/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mrs_running ? 1 : 0) + ",\"count\":" + String(mrs_count) +
                     ",\"errors\":" + String(mrs_errors) + "}");

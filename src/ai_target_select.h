@@ -39,17 +39,26 @@ static void ats_stop() {
 static void ats_routes() {
   extern WebServer server;
   server.on("/api/ai target select/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ai target select", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ai target select/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ai target select");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ai target select/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ats_running ? 1 : 0) + ",\"count\":" + String(ats_count) +
                     ",\"errors\":" + String(ats_errors) + "}");

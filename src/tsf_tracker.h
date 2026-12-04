@@ -278,7 +278,10 @@ inline void tsf_routes() {
   server.on("/api/tsf/all", HTTP_GET,
             []() { server.send(200, "application/json", tsf_json_all()); });
   server.on("/api/tsf/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_tsf, 0, sizeof(g_tsf));
     server.send(200, "application/json", "{\"ok\":true}");
   });

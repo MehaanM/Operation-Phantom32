@@ -311,7 +311,10 @@ inline void etd_routes() {
   server.on("/api/etd/all", HTTP_GET,
             []() { server.send(200, "application/json", etd_json_all()); });
   server.on("/api/etd/add_trusted", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     // Add a trusted SSID/BSSID for monitoring
     if (server.hasArg("bssid") && server.hasArg("ssid")) {
       uint8_t mac[6] = {};
@@ -327,7 +330,10 @@ inline void etd_routes() {
     }
   });
   server.on("/api/etd/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_etd, 0, sizeof(g_etd));
     server.send(200, "application/json", "{\"ok\":true}");
   });

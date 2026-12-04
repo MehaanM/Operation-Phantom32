@@ -116,7 +116,10 @@ static void af_stop() {
 static void af_routes() {
   extern WebServer server;
   server.on("/api/authflood/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -127,12 +130,18 @@ static void af_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/authflood/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("authflood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/authflood/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(af_running ? 1 : 0) + ",\"sent\":" + String(af_sent) +
                     ",\"msg\":\"sent " + String(af_sent) + "\"}");

@@ -39,17 +39,26 @@ static void df_stop() {
 static void df_routes() {
   extern WebServer server;
   server.on("/api/disassoc flood/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("disassoc flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/disassoc flood/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("disassoc flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/disassoc flood/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(df_running ? 1 : 0) + ",\"count\":" + String(df_count) +
                     ",\"errors\":" + String(df_errors) + "}");

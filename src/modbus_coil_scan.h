@@ -39,17 +39,26 @@ static void mcs_stop() {
 static void mcs_routes() {
   extern WebServer server;
   server.on("/api/modbus coil scan/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("modbus coil scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/modbus coil scan/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("modbus coil scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/modbus coil scan/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(mcs_running ? 1 : 0) + ",\"count\":" + String(mcs_count) +
                     ",\"errors\":" + String(mcs_errors) + "}");

@@ -413,7 +413,10 @@ static void sa_routes() {
             []() { server.send(200, "application/json", sa_spectrum_json()); });
 
   server.on("/api/sa/device", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("mac")) {
       server.send(400, "application/json", "{\"error\":\"mac required\"}");
       return;
@@ -431,7 +434,10 @@ static void sa_routes() {
   });
 
   server.on("/api/sa/distance", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("rssi")) {
       server.send(400, "application/json", "{\"error\":\"rssi required\"}");
       return;
@@ -446,7 +452,10 @@ static void sa_routes() {
   });
 
   server.on("/api/sa/mcs", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("rssi")) {
       server.send(400, "application/json", "{\"error\":\"rssi required\"}");
       return;

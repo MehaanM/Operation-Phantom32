@@ -39,17 +39,26 @@ static void bcci_stop() {
 static void bcci_routes() {
   extern WebServer server;
   server.on("/api/bss color collision inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("bss color collision inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/bss color collision inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("bss color collision inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/bss color collision inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bcci_running ? 1 : 0) + ",\"count\":" +
                     String(bcci_count) + ",\"errors\":" + String(bcci_errors) + "}");

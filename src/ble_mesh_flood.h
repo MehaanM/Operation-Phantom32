@@ -39,17 +39,26 @@ static void bmf_stop() {
 static void bmf_routes() {
   extern WebServer server;
   server.on("/api/ble mesh flood/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("ble mesh flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble mesh flood/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("ble mesh flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ble mesh flood/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(bmf_running ? 1 : 0) + ",\"count\":" + String(bmf_count) +
                     ",\"errors\":" + String(bmf_errors) + "}");

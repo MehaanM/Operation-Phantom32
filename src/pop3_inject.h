@@ -39,17 +39,26 @@ static void c3_052_stop() {
 static void c3_052_routes() {
   extern WebServer server;
   server.on("/api/pop3 inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("pop3 inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pop3 inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("pop3 inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pop3 inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_052_running ? 1 : 0) + ",\"count\":" +
                     String(c3_052_count) + ",\"errors\":" + String(c3_052_errors) + "}");

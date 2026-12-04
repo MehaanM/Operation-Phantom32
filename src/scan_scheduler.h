@@ -309,7 +309,10 @@ inline void sched_routes() {
             []() { server.send(200, "application/json", sched_json_all()); });
 
   server.on("/api/sched/add", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("name") || !server.hasArg("type") || !server.hasArg("trigger")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -326,7 +329,10 @@ inline void sched_routes() {
   });
 
   server.on("/api/sched/remove", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -343,7 +349,10 @@ inline void sched_routes() {
   });
 
   server.on("/api/sched/enable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -359,7 +368,10 @@ inline void sched_routes() {
   });
 
   server.on("/api/sched/disable", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -375,13 +387,19 @@ inline void sched_routes() {
   });
 
   server.on("/api/sched/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     sched_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/sched/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     sched_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });

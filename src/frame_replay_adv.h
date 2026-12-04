@@ -39,17 +39,26 @@ static void m0745_stop() {
 static void m0745_routes() {
   extern WebServer server;
   server.on("/api/frame replay adv/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("frame replay adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame replay adv/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("frame replay adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/frame replay adv/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0745_running ? 1 : 0) + ",\"count\":" +
                     String(m0745_count) + ",\"errors\":" + String(m0745_errors) + "}");

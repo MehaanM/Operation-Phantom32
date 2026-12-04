@@ -39,17 +39,26 @@ static void c3_020_stop() {
 static void c3_020_routes() {
   extern WebServer server;
   server.on("/api/lacp inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("lacp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/lacp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("lacp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/lacp inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(c3_020_running ? 1 : 0) + ",\"count\":" +
                     String(c3_020_count) + ",\"errors\":" + String(c3_020_errors) + "}");

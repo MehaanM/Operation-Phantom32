@@ -238,7 +238,10 @@ inline void cot_routes() {
   server.on("/api/cot/clients", HTTP_GET,
             []() { server.send(200, "application/json", cot_json_clients()); });
   server.on("/api/cot/clear", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     memset(&g_cot, 0, sizeof(g_cot));
     server.send(200, "application/json", "{\"ok\":true}");
   });

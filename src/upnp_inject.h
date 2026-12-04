@@ -39,17 +39,26 @@ static void ui1_stop() {
 static void ui1_routes() {
   extern WebServer server;
   server.on("/api/upnp inject/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("upnp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/upnp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("upnp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/upnp inject/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(ui1_running ? 1 : 0) + ",\"count\":" + String(ui1_count) +
                     ",\"errors\":" + String(ui1_errors) + "}");

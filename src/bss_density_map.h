@@ -39,17 +39,26 @@ static void m0744_stop() {
 static void m0744_routes() {
   extern WebServer server;
   server.on("/api/bss density map/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = tool_start("bss density map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/bss density map/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     tool_stop("bss density map");
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/bss density map/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
                 "{\"running\":" + String(m0744_running ? 1 : 0) + ",\"count\":" +
                     String(m0744_count) + ",\"errors\":" + String(m0744_errors) + "}");

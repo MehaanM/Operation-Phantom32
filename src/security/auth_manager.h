@@ -389,12 +389,18 @@ static void am_load_or_generate_creds() {
     esp_fill_random(key_raw, AM_API_KEY_LEN);
     am_bytes_to_hex(key_raw, AM_API_KEY_LEN, g_am_api_key);
 
-    prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-    prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
-    prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
-    prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
+    size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+    size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
+    size_t w3 = prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
+    size_t w4 = prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
     prefs.putBool(AM_NVS_INITIALIZED, true);
     prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
+
+    if (w1 == 0 || w2 == 0 || w3 == 0 || w4 == 0) {
+      Serial.printf(
+          "[AUTH] CRITICAL: NVS write failed during first-boot credential "
+          "generation. Flash may be full or corrupt.\n");
+    }
 
     Serial.printf("[AUTH] Random credentials generated for this device\n");
     Serial.printf("[AUTH]   Dashboard password : %s\n", plaintext);
@@ -440,10 +446,16 @@ static void am_reset_credentials(char *out_plaintext) {
 
   Preferences prefs;
   prefs.begin(AM_NVS_NS, false);
-  prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-  prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
-  prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
+  size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+  size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
+  size_t w3 = prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
   prefs.end();
+
+  if (w1 == 0 || w2 == 0 || w3 == 0) {
+    Serial.printf(
+        "[AUTH] WARNING: NVS write failed during credential reset — "
+        "device state may be inconsistent. Reboot recommended.\n");
+  }
 
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
   Serial.printf("[AUTH] Credentials reset\n");
@@ -507,19 +519,18 @@ static bool auth_check() {
 
   String client_ip = server.client().remoteIP().toString();
 
-  // Check API key first (for scripted access).
+  // Check IP lockout before any credential validation.
+  if (am_ip_is_locked(client_ip.c_str()))
+    return false;
+
+  // Check API key (for scripted access).
   String api_key = am_extract_api_key();
   if (api_key.length() > 0) {
     if (am_ct_strcmp(api_key.c_str(), g_am_api_key))
       return true;
-    // Wrong API key counts as failed login.
     am_ip_record_fail(client_ip.c_str());
     return false;
   }
-
-  // Check IP lockout.
-  if (am_ip_is_locked(client_ip.c_str()))
-    return false;
 
   // Check session token.
   String tok = am_extract_token_from_request();
@@ -790,6 +801,12 @@ static void am_handle_change_password() {
     return;
   }
 
+  // Save old state for rollback on NVS failure.
+  char prev_hash[AM_PBKDF2_KEY_LEN * 2 + 1];
+  uint8_t prev_salt[AM_PBKDF2_SALT_LEN];
+  memcpy(prev_hash, g_am_password_hash, sizeof(prev_hash));
+  memcpy(prev_salt, g_am_password_salt, sizeof(prev_salt));
+
   // New random salt on every password change.
   uint8_t new_salt[AM_PBKDF2_SALT_LEN];
   esp_fill_random(new_salt, AM_PBKDF2_SALT_LEN);
@@ -800,9 +817,17 @@ static void am_handle_change_password() {
 
   Preferences prefs;
   prefs.begin(AM_NVS_NS, false);
-  prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-  prefs.putString(AM_NVS_PASS_SALT_KEY, new_salt_hex);
+  size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+  size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, new_salt_hex);
   prefs.end();
+
+  if (w1 == 0 || w2 == 0) {
+    memcpy(g_am_password_hash, prev_hash, sizeof(prev_hash));
+    memcpy(g_am_password_salt, prev_salt, sizeof(prev_salt));
+    Serial.printf("[AUTH] NVS write failed during password change\n");
+    server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+    return;
+  }
 
   // Invalidate all existing sessions (force re-login with new password).
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
@@ -837,11 +862,21 @@ static void am_handle_change_wifi_password() {
     server.send(400, "application/json", "{\"error\":\"WiFi password must be 8-63 characters\"}");
     return;
   }
+  char old_wifi[AM_WIFI_PASS_LEN + 1];
+  strlcpy(old_wifi, g_am_ap_wifi_password, sizeof(old_wifi));
+
   strlcpy(g_am_ap_wifi_password, new_pass.c_str(), AM_WIFI_PASS_LEN + 1);
   Preferences prefs;
   prefs.begin(AM_NVS_NS, false);
-  prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
+  size_t w = prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
   prefs.end();
+
+  if (w == 0) {
+    strlcpy(g_am_ap_wifi_password, old_wifi, sizeof(g_am_ap_wifi_password));
+    Serial.printf("[AUTH] NVS write failed during WiFi password change\n");
+    server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+    return;
+  }
   Serial.printf("[AUTH] WiFi password changed — restart to apply\n");
   server.send(200, "application/json",
               "{\"ok\":true,\"note\":\"Restart device to apply new WiFi password\"}");

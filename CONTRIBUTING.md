@@ -17,8 +17,8 @@ set up, what we care about, and how to get a pull request accepted.
 ### Setup
 
 ```bash
-git clone https://github.com/MehaanM/Operation-Phantom32_Protocol.git
-cd Operation-Phantom32_Protocol
+git clone https://github.com/MehaanM/Operation-Phantom32.git
+cd Operation-Phantom32
 pio pkg install
 ```
 

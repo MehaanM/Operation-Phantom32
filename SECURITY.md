@@ -12,7 +12,7 @@
 If you discover a security vulnerability in this project, please report it
 responsibly. **Do not open a public GitHub issue** for security bugs.
 
-**Contact:** Open a [GitHub Security Advisory](https://github.com/MehaanM/Operation-Phantom32_Protocol/security/advisories/new)
+**Contact:** Open a [GitHub Security Advisory](https://github.com/MehaanM/Operation-Phantom32/security/advisories/new)
 to report a vulnerability privately. We will respond within 72 hours.
 
 ## What to Report

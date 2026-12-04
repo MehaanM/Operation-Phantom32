@@ -21,8 +21,8 @@ claim is listed here with its evidence, verification method, and current status.
 
 | Claim | Source | Verification method | Tier | Status | Last verified |
 |---|---|---|---|---|---|
-| 1461 unit tests pass | `test-output-native` CI artifact | `pio test -e native` on ubuntu-latest | Automated | ✅ Verified | 2026-11-26 (every push) |
-| 1461 tests pass under AddressSanitizer + UBSan | `test-output-asan` CI artifact | `pio test -e native_asan` | Automated | ✅ Verified | 2026-11-26 (every push) |
+| 1635 unit tests pass | `test-output-native` CI artifact | `pio test -e native` on ubuntu-latest | Automated | ✅ Verified | 2026-12-03 (every push) |
+| 1635 tests pass under AddressSanitizer + UBSan | `test-output-asan` CI artifact | `pio test -e native_asan` | Automated | ✅ Verified | 2026-12-03 (every push) |
 | ≥85% line coverage on `src/` | `coverage-report` CI artifact | lcov measurement; job fails if threshold not met | Automated | ✅ Verified | 2026-11-26 (every push) |
 | ≥80% branch coverage on `src/` | `coverage-report` CI artifact | lcov measurement; job fails if threshold not met or data missing | Automated | ✅ Verified | 2026-11-26 (every push) |
 | All 13 firmware environments compile | `phantom32-*` CI artifacts | `pio run -e <env>` on all 13 environments | Automated | ✅ Verified | 2026-11-26 (every push) |

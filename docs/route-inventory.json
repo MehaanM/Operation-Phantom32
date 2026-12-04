@@ -294,6 +294,75 @@
         "address removed from RAM blocklist"
       ],
       "notes": ""
+    },
+    {
+      "path": "/api/auth/status",
+      "method": "GET",
+      "source_file": "src/security/auth_manager.h",
+      "auth_required": true,
+      "auth_level": "session",
+      "description": "Return current authentication state: whether the caller has a valid session, lockout status, and session expiry time.",
+      "input_validation": [],
+      "rate_limited": false,
+      "state_changes": [],
+      "notes": ""
+    },
+    {
+      "path": "/api/auth/change-password",
+      "method": "POST",
+      "source_file": "src/security/auth_manager.h",
+      "auth_required": true,
+      "auth_level": "session",
+      "csrf_required": true,
+      "description": "Change the dashboard login password. Requires current password confirmation and a valid CSRF token.",
+      "input_validation": [
+        "current_password parameter present",
+        "new_password parameter present and >= 8 characters",
+        "CSRF token validated (header or body)"
+      ],
+      "rate_limited": false,
+      "state_changes": [
+        "password hash and salt updated in NVS",
+        "all existing sessions invalidated"
+      ],
+      "notes": "NVS write failure triggers rollback to previous hash/salt."
+    },
+    {
+      "path": "/api/auth/change-wifi-password",
+      "method": "POST",
+      "source_file": "src/security/auth_manager.h",
+      "auth_required": true,
+      "auth_level": "session",
+      "csrf_required": true,
+      "description": "Change the WiFi AP password. Requires a valid CSRF token.",
+      "input_validation": [
+        "new_wifi_password parameter present and 8–63 characters",
+        "CSRF token validated (header or body)"
+      ],
+      "rate_limited": false,
+      "state_changes": [
+        "WiFi AP password updated in NVS",
+        "AP restarts with new credentials"
+      ],
+      "notes": "NVS write failure triggers rollback to previous WiFi password."
+    },
+    {
+      "path": "/api/auth/reset-creds",
+      "method": "POST",
+      "source_file": "src/security/auth_manager.h",
+      "auth_required": true,
+      "auth_level": "session",
+      "csrf_required": true,
+      "description": "Reset all credentials (dashboard password, API key, WiFi password) to freshly generated random values.",
+      "input_validation": [
+        "CSRF token validated (header or body)"
+      ],
+      "rate_limited": false,
+      "state_changes": [
+        "password hash, salt, API key, and WiFi password regenerated in NVS",
+        "all existing sessions invalidated"
+      ],
+      "notes": "New credentials displayed to the user once. NVS write failure logged as warning."
     }
   ]
 }

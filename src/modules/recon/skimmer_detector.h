@@ -13,11 +13,11 @@
 #define SD_SKIMMER_RSSI_MIN -55
 
 enum SdThreatLevel : uint8_t {
-  SD_SAFE       = 0,
-  SD_LOW        = 1,
-  SD_MEDIUM     = 2,
-  SD_HIGH       = 3,
-  SD_CRITICAL   = 4,
+  SD_SAFE = 0,
+  SD_LOW = 1,
+  SD_MEDIUM = 2,
+  SD_HIGH = 3,
+  SD_CRITICAL = 4,
 };
 
 struct SdSuspect {
@@ -39,11 +39,9 @@ static uint32_t sd_scans = 0;
 static uint32_t sd_errors = 0;
 static SemaphoreHandle_t sd_mutex = nullptr;
 
-static const char *SD_SKIMMER_NAMES[] = {
-  "HC-05", "HC-06", "HC-08", "BT-HC05", "RNBT",
-  "linvor", "JDY-", "SPP", "MLT-BT", "DSD TECH",
-  "CC254", "BLE-", "HM-10", "HM-11", "AT-09"
-};
+static const char *SD_SKIMMER_NAMES[] = {"HC-05",  "HC-06", "HC-08", "BT-HC05", "RNBT",
+                                         "linvor", "JDY-",  "SPP",   "MLT-BT",  "DSD TECH",
+                                         "CC254",  "BLE-",  "HM-10", "HM-11",   "AT-09"};
 #define SD_NAME_COUNT (sizeof(SD_SKIMMER_NAMES) / sizeof(SD_SKIMMER_NAMES[0]))
 
 static const char *SD_SPP_UUID = "00001101-0000-1000-8000-00805f9b34fb";
@@ -63,17 +61,20 @@ static SdThreatLevel sd_analyze(NimBLEAdvertisedDevice *dev, char *reason, size_
 
   if (dev->getRSSI() > SD_SKIMMER_RSSI_MIN) {
     score += 2;
-    if (reason[0] == '\0') snprintf(reason, rlen, "Very close proximity (RSSI %d)", dev->getRSSI());
+    if (reason[0] == '\0')
+      snprintf(reason, rlen, "Very close proximity (RSSI %d)", dev->getRSSI());
   }
 
   if (dev->haveServiceUUID() && dev->isAdvertisingService(NimBLEUUID(SD_SPP_UUID))) {
     score += 3;
-    if (reason[0] == '\0') snprintf(reason, rlen, "SPP serial profile (data exfiltration)");
+    if (reason[0] == '\0')
+      snprintf(reason, rlen, "SPP serial profile (data exfiltration)");
   }
 
   if (devName.empty() && dev->getRSSI() > -60) {
     score += 1;
-    if (reason[0] == '\0') snprintf(reason, rlen, "Unnamed device in close proximity");
+    if (reason[0] == '\0')
+      snprintf(reason, rlen, "Unnamed device in close proximity");
   }
 
   if (dev->haveManufacturerData()) {
@@ -82,15 +83,20 @@ static SdThreatLevel sd_analyze(NimBLEAdvertisedDevice *dev, char *reason, size_
       uint16_t company = (uint8_t)mfr[0] | ((uint8_t)mfr[1] << 8);
       if (company == 0x000D || company == 0x0059) {
         score += 2;
-        if (reason[0] == '\0') snprintf(reason, rlen, "Texas Instruments chipset (common in skimmers)");
+        if (reason[0] == '\0')
+          snprintf(reason, rlen, "Texas Instruments chipset (common in skimmers)");
       }
     }
   }
 
-  if (score >= 5) return SD_CRITICAL;
-  if (score >= 4) return SD_HIGH;
-  if (score >= 3) return SD_MEDIUM;
-  if (score >= 1) return SD_LOW;
+  if (score >= 5)
+    return SD_CRITICAL;
+  if (score >= 4)
+    return SD_HIGH;
+  if (score >= 3)
+    return SD_MEDIUM;
+  if (score >= 1)
+    return SD_LOW;
   return SD_SAFE;
 }
 
@@ -98,10 +104,12 @@ class SdScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
   void onResult(NimBLEAdvertisedDevice *dev) override {
     char reason[64];
     SdThreatLevel threat = sd_analyze(dev, reason, sizeof(reason));
-    if (threat == SD_SAFE) return;
+    if (threat == SD_SAFE)
+      return;
 
     const uint8_t *addr = dev->getAddress().getNative();
-    if (xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(50)) != pdTRUE) return;
+    if (xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(50)) != pdTRUE)
+      return;
 
     for (uint8_t i = 0; i < sd_count; i++) {
       if (memcmp(sd_suspects[i].addr, addr, 6) == 0) {
@@ -136,7 +144,8 @@ class SdScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
 static SdScanCallbacks sd_scan_cb;
 
 static void sd_run(void *) {
-  if (!NimBLEDevice::getInitialized()) NimBLEDevice::init("phantom32");
+  if (!NimBLEDevice::getInitialized())
+    NimBLEDevice::init("phantom32");
   NimBLEScan *scan = NimBLEDevice::getScan();
   scan->setAdvertisedDeviceCallbacks(&sd_scan_cb, false);
   scan->setActiveScan(true);
@@ -144,7 +153,10 @@ static void sd_run(void *) {
   scan->setWindow(99);
 
   while (sd_running) {
-    if (!safety_rate_ok(1)) { vTaskDelay(pdMS_TO_TICKS(100)); continue; }
+    if (!safety_rate_ok(1)) {
+      vTaskDelay(pdMS_TO_TICKS(100));
+      continue;
+    }
     scan->start(8, false);
     sd_scans++;
     vTaskDelay(pdMS_TO_TICKS(2000));
@@ -155,8 +167,10 @@ static void sd_run(void *) {
 }
 
 static bool sd_start(const String &q) {
-  if (sd_running) return false;
-  if (!sd_mutex) sd_mutex = xSemaphoreCreateMutex();
+  if (sd_running)
+    return false;
+  if (!sd_mutex)
+    sd_mutex = xSemaphoreCreateMutex();
   sd_count = 0;
   sd_scans = 0;
   sd_errors = 0;
@@ -165,52 +179,79 @@ static bool sd_start(const String &q) {
   return true;
 }
 
-static void sd_stop() { sd_running = false; }
+static void sd_stop() {
+  sd_running = false;
+}
 
 static const char *sd_threat_str(SdThreatLevel t) {
   switch (t) {
-    case SD_LOW:      return "LOW";
-    case SD_MEDIUM:   return "MEDIUM";
-    case SD_HIGH:     return "HIGH";
-    case SD_CRITICAL: return "CRITICAL";
-    default:          return "SAFE";
+    case SD_LOW:
+      return "LOW";
+    case SD_MEDIUM:
+      return "MEDIUM";
+    case SD_HIGH:
+      return "HIGH";
+    case SD_CRITICAL:
+      return "CRITICAL";
+    default:
+      return "SAFE";
   }
 }
 
 static void sd_routes() {
   extern WebServer server;
   server.on("/api/skimmer_detector/start", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     bool ok = sd_start("");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/skimmer_detector/stop", HTTP_POST, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     sd_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/skimmer_detector/status", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     server.send(200, "application/json",
-                "{\"running\":" + String(sd_running ? 1 : 0) +
-                ",\"suspects\":" + String(sd_count) +
-                ",\"scans\":" + String(sd_scans) + "}");
+                "{\"running\":" + String(sd_running ? 1 : 0) + ",\"suspects\":" + String(sd_count) +
+                    ",\"scans\":" + String(sd_scans) + "}");
   });
   server.on("/api/skimmer_detector/list", HTTP_GET, []() {
-    if (!auth_check()) { auth_reject(); return; }
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
     String j = "[";
     if (xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
       for (uint8_t i = 0; i < sd_count; i++) {
-        if (i) j += ",";
+        if (i)
+          j += ",";
         char mac[18];
-        snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
-                 sd_suspects[i].addr[0], sd_suspects[i].addr[1], sd_suspects[i].addr[2],
-                 sd_suspects[i].addr[3], sd_suspects[i].addr[4], sd_suspects[i].addr[5]);
-        j += "{\"mac\":\"" + String(mac) + "\","
-             "\"name\":\"" + String(sd_suspects[i].name) + "\","
-             "\"rssi\":" + String(sd_suspects[i].rssi) + ","
-             "\"threat\":\"" + String(sd_threat_str(sd_suspects[i].threat)) + "\","
-             "\"reason\":\"" + String(sd_suspects[i].reason) + "\"}";
+        snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X", sd_suspects[i].addr[0],
+                 sd_suspects[i].addr[1], sd_suspects[i].addr[2], sd_suspects[i].addr[3],
+                 sd_suspects[i].addr[4], sd_suspects[i].addr[5]);
+        j += "{\"mac\":\"" + String(mac) +
+             "\","
+             "\"name\":\"" +
+             String(sd_suspects[i].name) +
+             "\","
+             "\"rssi\":" +
+             String(sd_suspects[i].rssi) +
+             ","
+             "\"threat\":\"" +
+             String(sd_threat_str(sd_suspects[i].threat)) +
+             "\","
+             "\"reason\":\"" +
+             String(sd_suspects[i].reason) + "\"}";
       }
       xSemaphoreGive(sd_mutex);
     }

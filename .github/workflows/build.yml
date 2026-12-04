@@ -799,7 +799,7 @@ jobs:
       contents: read
     steps:
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16  # v4
         with:
           path: build_results/
           pattern: phantom32-*

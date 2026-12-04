@@ -52,13 +52,55 @@ Phantom32 runs entirely on the ESP32 microcontroller. There is no cloud backend,
 | Input validation | `src/security/input_validator.h` | SSID/MAC/IP/label/JSON/HTML sanitization |
 | Safety controls | `src/core/safety.h` | Per-tool enable/disable, blocklist, audit log |
 | Analytics modules | `src/extended_modules.h` | Conditional compilation of 13 research tools |
-| Beacon Spam | `src/beacon_spam.h` | 802.11 beacon frame injection |
-| Deauth | `src/deauth.h` | Deauthentication frame injection |
-| Evil Twin | `src/evil_twin.h` | Rogue AP, captive portal, credential ring buffer |
-| Probe Flood | `src/probe_flood.h` | Probe request injection |
-| Probe Harvest | `src/probe_harvest.h` | Passive probe collection |
-| Device Tracker | `src/device_tracker.h` | STA/AP detection, RSSI history |
+| Beacon Spam | `src/modules/wifi/beacon_spam.h` | 802.11 beacon frame injection |
+| Deauth | `src/modules/wifi/deauth.h` | Deauthentication frame injection |
+| Evil Twin | `src/modules/wifi/evil_twin.h` | Rogue AP, captive portal, credential ring buffer |
+| Probe Flood | `src/modules/wifi/probe_flood.h` | Probe request injection |
+| Probe Harvest | `src/modules/recon/probe_harvest.h` | Passive probe collection |
+| Device Tracker | `src/modules/recon/device_tracker.h` | STA/AP detection, RSSI history |
+| Tracker Scanner | `src/modules/recon/tracker_scanner.h` | AirTag/SmartTag/Tile BLE tracker detection |
+| Skimmer Detector | `src/modules/recon/skimmer_detector.h` | BLE card skimmer detection at ATMs |
 | Aegis | `src/aegis.h` | Passive defense detection |
+
+---
+
+## Directory Structure
+
+```
+src/
+├── main.cpp                     Entry point, route registration, WiFi init
+├── aegis.h / aegis_cli.h        Core defense engine (tightly coupled to main)
+├── extended_modules.h           Conditional compilation of analytics modules
+├── core/                        Shared infrastructure
+│   ├── board.h                  GPIO, LED, pin assignments
+│   ├── capture.h                Packet capture primitives
+│   ├── diag.h                   Diagnostics and health monitoring
+│   ├── frames.h                 802.11 frame construction
+│   ├── module.h                 Module lifecycle (tool_start/tool_stop)
+│   ├── safety.h                 Per-tool enable/disable, blocklist
+│   ├── types.h                  Shared type definitions
+│   └── ...
+├── security/                    Authentication and access control
+│   ├── auth_manager.h           PBKDF2 login, sessions, IP lockout, API key
+│   ├── input_validator.h        SSID/MAC/IP/JSON sanitization
+│   └── rate_limiter_adv.h       Per-tool token bucket, global TX budget
+├── web/                         Web interface assets
+│   ├── cli.h                    Serial CLI command handler
+│   ├── dashboard_gz.h           Gzipped dashboard HTML
+│   └── hub_gz.h                 Gzipped hub page HTML
+├── modules/
+│   ├── wifi/                    WiFi attack/defense modules
+│   │   ├── deauth.h, beacon_spam.h, evil_twin.h, ...
+│   │   └── rickroll.h, karma.h, handshake.h, ...
+│   ├── ble/                     BLE modules
+│   │   ├── aegis_ble.h, ble_spam.h, ble_chaos.h
+│   ├── recon/                   Passive reconnaissance
+│   │   ├── probe_harvest.h, device_tracker.h, tracker_scanner.h, ...
+│   ├── hardware/                Hardware bus sniffers
+│   │   ├── i2c_sniff.h, spi_sniff.h, uart_bridge.h
+│   └── system/                  System services
+│       ├── honeypot.h, ota_updater.h, pcap_export.h, ...
+```
 
 ---
 

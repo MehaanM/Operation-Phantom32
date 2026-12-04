@@ -548,7 +548,7 @@ PwnAgotchi · Flipper Zero
 
 Built and maintained by **Mehaan Minocha**.
 
-- Email: mehaan.minocha@gmail.com
+- Email: <mehaan.minocha@gmail.com>
 - GitHub: [@MehaanM](https://github.com/MehaanM)
 - Project: [Operation Phantom32](https://github.com/MehaanM/Operation-Phantom32)
 

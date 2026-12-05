@@ -351,10 +351,20 @@ void test_eventbus_ring_buffer_wraparound(void) {
 // Scenario 7: Firmware update interrupted
 // ══════════════════════════════════════════════════════════════════════
 
+static const uint8_t FI_TEST_KEY[FV_KEY_LEN] = {
+    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+    0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20};
+static const uint8_t FI_PAYLOAD[] = {0xE9, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+
 void test_firmware_update_write_failure(void) {
+  FirmwareVerifier fv;
+  fv.loadPublicKey(FI_TEST_KEY);
   BrowserFlasher bf;
-  uint8_t image[16] = {0xE9, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
-  TEST_ASSERT_TRUE(bf.validateImage(image, sizeof(image), "1.0.0"));
+  bf.setVerifier(&fv);
+  uint8_t buf[256];
+  size_t len = FirmwareVerifier::buildTestImage(FI_PAYLOAD, sizeof(FI_PAYLOAD), 1, 0, FI_TEST_KEY,
+                                                buf, sizeof(buf));
+  TEST_ASSERT_TRUE(bf.validateSignedImage(buf, (uint32_t)len));
 
   bf.injectWriteFailure(true);
   TEST_ASSERT_TRUE(bf.beginFlash());
@@ -366,11 +376,16 @@ void test_firmware_update_write_failure(void) {
 }
 
 void test_firmware_update_incomplete_write(void) {
+  FirmwareVerifier fv;
+  fv.loadPublicKey(FI_TEST_KEY);
   BrowserFlasher bf;
-  uint8_t image[16] = {0xE9, 0x00, 0x01, 0x02};
-  TEST_ASSERT_TRUE(bf.validateImage(image, sizeof(image), "2.0.0"));
+  bf.setVerifier(&fv);
+  uint8_t buf[256];
+  size_t len = FirmwareVerifier::buildTestImage(FI_PAYLOAD, sizeof(FI_PAYLOAD), 2, 0, FI_TEST_KEY,
+                                                buf, sizeof(buf));
+  TEST_ASSERT_TRUE(bf.validateSignedImage(buf, (uint32_t)len));
   TEST_ASSERT_TRUE(bf.beginFlash());
-  bf.writeChunk(8);
+  bf.writeChunk(4);
   TEST_ASSERT_FALSE(bf.finalize());
   TEST_ASSERT_EQUAL(FlashError::VERIFY_FAILED, bf.progress().error);
 }

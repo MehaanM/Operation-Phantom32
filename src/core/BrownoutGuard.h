@@ -58,13 +58,14 @@ class BrownoutGuard {
   }
 
   // Backup a key-value pair before modifying it.
+  // Persists to NVS so backups survive power loss.
   bool backup(const char *key, const char *value) {
     if (!key || !key[0] || !value)
       return false;
-    // Update existing backup
     for (size_t i = 0; i < backupCount_; ++i) {
       if (strncmp(backups_[i].key, key, 31) == 0) {
         strncpy(backups_[i].value, value, BG_VALUE_SIZE - 1);
+        persistBackups();
         return true;
       }
     }
@@ -75,16 +76,32 @@ class BrownoutGuard {
     strncpy(b.key, key, 31);
     strncpy(b.value, value, BG_VALUE_SIZE - 1);
     b.valid = true;
+    persistBackups();
     return true;
   }
 
-  // Load persisted write-in-progress marker from NVS on boot.
+  // Load persisted write-in-progress marker and backup snapshots from NVS.
   void loadPersistedState() {
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
     if (prefs.begin(BG_NVS_NS, true)) {
       if (prefs.getBool("bg_wip", false))
         configState_ = ConfigState::WRITE_IN_PROGRESS;
+      backupCount_ = prefs.getUInt("bg_cnt", 0);
+      if (backupCount_ > BG_MAX_KEYS)
+        backupCount_ = BG_MAX_KEYS;
+      for (size_t i = 0; i < backupCount_; ++i) {
+        char kKey[16], vKey[16];
+        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+        String k = prefs.getString(kKey, "");
+        String v = prefs.getString(vKey, "");
+        if (k.length() > 0) {
+          strncpy(backups_[i].key, k.c_str(), 31);
+          strncpy(backups_[i].value, v.c_str(), BG_VALUE_SIZE - 1);
+          backups_[i].valid = true;
+        }
+      }
       prefs.end();
     }
 #endif
@@ -109,6 +126,8 @@ class BrownoutGuard {
     }
     configState_ = ConfigState::RECOVERED;
     ++recoveryCount_;
+    clearBackups();
+    persistMarker(false);
     return restored;
   }
 
@@ -117,6 +136,7 @@ class BrownoutGuard {
     for (size_t i = 0; i < BG_MAX_KEYS; ++i)
       backups_[i] = ConfigBackup{};
     backupCount_ = 0;
+    clearPersistedBackups();
   }
 
   ConfigState configState() const { return configState_; }
@@ -179,6 +199,40 @@ class BrownoutGuard {
     }
 #else
     (void)writing;
+#endif
+  }
+
+  void persistBackups() {
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (prefs.begin(BG_NVS_NS, false)) {
+      prefs.putUInt("bg_cnt", (uint32_t)backupCount_);
+      for (size_t i = 0; i < backupCount_; ++i) {
+        char kKey[16], vKey[16];
+        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+        prefs.putString(kKey, backups_[i].key);
+        prefs.putString(vKey, backups_[i].value);
+      }
+      prefs.end();
+    }
+#endif
+  }
+
+  void clearPersistedBackups() {
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (prefs.begin(BG_NVS_NS, false)) {
+      prefs.putUInt("bg_cnt", 0);
+      for (size_t i = 0; i < BG_MAX_KEYS; ++i) {
+        char kKey[16], vKey[16];
+        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+        prefs.remove(kKey);
+        prefs.remove(vKey);
+      }
+      prefs.end();
+    }
 #endif
   }
 

@@ -99,7 +99,7 @@ struct FirmwareVerifier {
       return lastResult_;
     }
 
-    if (imageLen < FV_HEADER_SIZE + hdr.payloadSize) {
+    if (imageLen != FV_HEADER_SIZE + hdr.payloadSize) {
       lastResult_ = VerifyResult::SIZE_MISMATCH;
       return lastResult_;
     }
@@ -121,6 +121,7 @@ struct FirmwareVerifier {
     verifiedPayloadSize_ = hdr.payloadSize;
     verifiedMajor_ = hdr.versionMajor;
     verifiedMinor_ = hdr.versionMinor;
+    memcpy(verifiedDigest_, computed, FV_HASH_LEN);
     return lastResult_;
   }
 
@@ -128,6 +129,9 @@ struct FirmwareVerifier {
   uint32_t verifiedPayloadSize() const { return verifiedPayloadSize_; }
   uint8_t verifiedMajor() const { return verifiedMajor_; }
   uint8_t verifiedMinor() const { return verifiedMinor_; }
+  const uint8_t *verifiedDigest() const {
+    return lastResult_ == VerifyResult::OK ? verifiedDigest_ : nullptr;
+  }
 
   const uint8_t *verifiedPayload(const uint8_t *image) const {
     if (lastResult_ != VerifyResult::OK || !image)
@@ -164,6 +168,7 @@ struct FirmwareVerifier {
   uint32_t verifiedPayloadSize_ = 0;
   uint8_t verifiedMajor_ = 0;
   uint8_t verifiedMinor_ = 0;
+  uint8_t verifiedDigest_[FV_HASH_LEN] = {};
 
   static void computeSha256(const uint8_t *data, uint32_t len, uint8_t out[32]) {
 #ifndef PHANTOM32_NATIVE_TEST

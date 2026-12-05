@@ -2,16 +2,16 @@
 
 **The most advanced open-source wireless security firmware ever built for ESP32.**
 
-1,457 offensive and defensive modules running bare-metal on a $4 chip. WiFi deauth, BLE chaos, AirTag tracking, skimmer detection, PCAP capture, rickrolling — all controlled from a web dashboard served directly from the device. No cloud. No app. No compromises. Built to production standards: 13-board CI matrix, 2,073 automated tests, ASan + UBSan on every commit, PBKDF2 auth, and browser-based flashing.
+1,465 offensive and defensive modules running bare-metal on a $4 chip. WiFi deauth, BLE chaos, AirTag tracking, skimmer detection, PCAP capture, rickrolling — all controlled from a web dashboard served directly from the device. No cloud. No app. No compromises. Built to production standards: 13-board CI matrix, 2,113 automated tests, ASan + UBSan on every commit, PBKDF2 auth, and browser-based flashing.
 
 [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: ESP32](https://img.shields.io/badge/platform-ESP32-red.svg)](https://www.espressif.com/en/products/socs/esp32)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO%206.2.0-orange.svg)](https://platformio.org)
-[![Tests](https://img.shields.io/badge/tests-2073%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
+[![Tests](https://img.shields.io/badge/tests-2113%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![C++14](https://img.shields.io/badge/C%2B%2B-14-lightgrey.svg)](https://en.cppreference.com/w/cpp/14)
 [![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
-[![Modules](https://img.shields.io/badge/modules-1%2C457-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
+[![Modules](https://img.shields.io/badge/modules-1%2C465-purple.svg)](https://mehaanm.github.io/Operation-Phantom32/#webui)
 [![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
 **FOR AUTHORIZED USE IN ENVIRONMENTS YOU OWN OR HAVE WRITTEN PERMISSION TO TEST.**
@@ -45,7 +45,7 @@ maintenance. Phantom32 was built with a different set of priorities.
 
 | Property | Typical ESP32 tool | Phantom32 |
 |---|---|---|
-| Test coverage | None or manual | 2,073 automated tests; ≥ 85% line coverage enforced in CI |
+| Test coverage | None or manual | 2,113 automated tests; ≥ 85% line coverage enforced in CI |
 | Memory safety | Unchecked | AddressSanitizer + UBSan on every commit |
 | Board support | One board | 13 environments in CI build matrix |
 | Authentication | Hardcoded password or none | PBKDF2-HMAC-SHA256 (100k iterations), device-unique, session-scoped |
@@ -71,9 +71,9 @@ the tools themselves. For reasoning behind specific decisions, see
 
 | Feature | Phantom32 | ESP32 Marauder | GhostESP | ESP32-DIV |
 |---|---|---|---|---|
-| Modules | **1,457** | ~30 | ~40 | ~25 |
+| Modules | **1,465** | ~30 | ~40 | ~25 |
 | Boards in CI | **13** | 3 | 4 | 2 |
-| Automated tests | **2,073** | 0 | 0 | 0 |
+| Automated tests | **2,113** | 0 | 0 | 0 |
 | Browser flasher | **Yes** | Yes | Yes | Yes |
 | On-device Web UI | **Yes** | LCD only | Yes | Yes |
 | BLE attacks | **Yes** | Yes | Yes | No |
@@ -96,7 +96,7 @@ the tools themselves. For reasoning behind specific decisions, see
 | Stable version | **v3.6.0** |
 | Release date | 2026-12-03 |
 | Latest CI | [![CI](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MehaanM/Operation-Phantom32/actions/workflows/build.yml) |
-| Automated tests | **2,073** (2,073 passed, 0 failed — native + ASan) |
+| Automated tests | **2,113** (2,113 passed, 0 failed — native + ASan) |
 | Coverage enforcement | ≥ 85% line · ≥ 80% branch (src/ only) |
 | Board environments | **13** (CI-compiled on every push) |
 | Physical hardware tested | **ESP32-WROOM-32D** (boot, auth, NVS, AP — 2026-11-25) |

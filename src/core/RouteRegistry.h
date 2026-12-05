@@ -16,7 +16,7 @@
 // lookup for middleware, audit, and automated testing.
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t RR_MAX_ROUTES = 24;
+static constexpr size_t RR_MAX_ROUTES = 20;
 #else
 static constexpr size_t RR_MAX_ROUTES = 48;
 #endif

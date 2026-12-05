@@ -55,19 +55,17 @@ inline size_t jsonEscapeInto(char *dst, size_t dstLen, const char *src) {
 }
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t EB_RING_SIZE = 16;
+static constexpr size_t EB_RING_SIZE = 8;
 #else
 static constexpr size_t EB_RING_SIZE = 64;
 #endif
 #ifdef PHANTOM32_LITE
 static constexpr size_t EB_MAX_LISTENERS = 4;
+static constexpr size_t EB_CODE_LEN = 16;
+static constexpr size_t EB_DETAIL_LEN = 32;
 #else
 static constexpr size_t EB_MAX_LISTENERS = 8;
-#endif
 static constexpr size_t EB_CODE_LEN = 16;
-#ifdef PHANTOM32_LITE
-static constexpr size_t EB_DETAIL_LEN = 48;
-#else
 static constexpr size_t EB_DETAIL_LEN = 80;
 #endif
 

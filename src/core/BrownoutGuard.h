@@ -12,6 +12,8 @@
 // On real hardware, integrates with the ESP32 brownout detector and RTC memory.
 // On native builds, all state is simulated for testing.
 
+#define BG_NVS_NS "phantom32"
+
 static constexpr size_t BG_MAX_KEYS = 16;
 static constexpr size_t BG_VALUE_SIZE = 64;
 
@@ -150,7 +152,7 @@ class BrownoutGuard {
       return false;
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
-    if (!prefs.begin(ns ? ns : "phantom32", false))
+    if (!prefs.begin(ns ? ns : BG_NVS_NS, false))
       return false;
     size_t written = prefs.putString(key, value);
     prefs.end();

@@ -165,9 +165,9 @@ static QualityScorecard g_quality_scorecard;
 static ObservabilityDashboard g_observability;
 
 // Integrated architecture instances
-static EventBus g_event_bus;
+EventBus g_event_bus;
 static RouteRegistry g_route_registry;
-static BrownoutGuard g_brownout_guard;
+BrownoutGuard g_brownout_guard;
 static ResourceBudget<16> g_resource_budget;
 static EventIntegration g_event_integration(g_event_bus);
 
@@ -1018,7 +1018,8 @@ void setup() {
   // Registered as a catch-all filter: for every request, enforce the security
   // policy declared in the route registry (auth, CSRF, rate limiting).
   server.enableCORS(false);
-  server.collectHeaders("X-CSRF-Token", "X-Phantom32-Key", "Cookie", "Authorization");
+  const char *hdrs[] = {"X-CSRF-Token", "X-Phantom32-Key", "Cookie", "Authorization"};
+  server.collectHeaders(hdrs, 4);
 
   // ---- 404 handler ----
   server.onNotFound([]() {
@@ -1089,10 +1090,19 @@ void setup() {
   }
 
   // ---- ResourceBudget — register per-module budgets ----
-  g_resource_budget.registerModule("webserver", {.heapLimit = 32768, .stackLimit = 8192});
-  g_resource_budget.registerModule("promiscuous", {.heapLimit = 16384, .stackLimit = 4096});
-  g_resource_budget.registerModule("aegis_ids", {.heapLimit = 16384, .stackLimit = 4096});
-  g_resource_budget.registerModule("extended_mods", {.heapLimit = 24576, .stackLimit = 4096});
+  ResourceLimits rl_web = {};
+  rl_web.heapLimit = 32768;
+  rl_web.stackLimit = 8192;
+  g_resource_budget.registerModule("webserver", rl_web);
+  ResourceLimits rl_promisc = {};
+  rl_promisc.heapLimit = 16384;
+  rl_promisc.stackLimit = 4096;
+  g_resource_budget.registerModule("promiscuous", rl_promisc);
+  g_resource_budget.registerModule("aegis_ids", rl_promisc);
+  ResourceLimits rl_ext = {};
+  rl_ext.heapLimit = 24576;
+  rl_ext.stackLimit = 4096;
+  g_resource_budget.registerModule("extended_mods", rl_ext);
 
   // ---- Phantom Doctor — meaningful health probes ----
   g_phantom_doctor.registerCheck("Heap", "Free heap above critical threshold");
@@ -1279,12 +1289,15 @@ void loop() {
     // Feed real heap usage into per-module budgets
     uint32_t totalUsed = ESP.getHeapSize() - heapNow;
     uint32_t clientCount = WiFi.softAPgetStationNum();
-    g_resource_budget.recordUsage("webserver", {.heapUsed = totalUsed / 4});
-    g_resource_budget.recordUsage("promiscuous",
-                                  {.heapUsed = g_promisc_active ? totalUsed / 4 : 0u});
-    g_resource_budget.recordUsage("aegis_ids", {.heapUsed = totalUsed / 8});
-    g_resource_budget.recordUsage("extended_mods",
-                                  {.heapUsed = g_ext_modules_enabled ? totalUsed / 4 : 0u});
+    ResourceUsage ru = {};
+    ru.heapUsed = totalUsed / 4;
+    g_resource_budget.recordUsage("webserver", ru);
+    ru.heapUsed = g_promisc_active ? totalUsed / 4 : 0u;
+    g_resource_budget.recordUsage("promiscuous", ru);
+    ru.heapUsed = totalUsed / 8;
+    g_resource_budget.recordUsage("aegis_ids", ru);
+    ru.heapUsed = g_ext_modules_enabled ? totalUsed / 4 : 0u;
+    g_resource_budget.recordUsage("extended_mods", ru);
 
     // Check budget violations and emit events
     auto summary = g_resource_budget.summary();

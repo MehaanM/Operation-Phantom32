@@ -93,7 +93,8 @@ class BrowserFlasher {
       progress_.error = FlashError::SIGNATURE_INVALID;
       return false;
     }
-    strncpy(firmware_.sha256, expectedSha256, BF_HASH_LEN);
+    memcpy(firmware_.sha256, expectedSha256, BF_HASH_LEN);
+    firmware_.sha256[BF_HASH_LEN] = '\0';
 
     if (data && dataLen > 0) {
       char computed[65] = {};
@@ -241,7 +242,7 @@ class BrowserFlasher {
       uint32_t w[64];
       for (int i = 0; i < 16; ++i)
         w[i] = ((uint32_t)msg[off + i * 4] << 24) | ((uint32_t)msg[off + i * 4 + 1] << 16) |
-                ((uint32_t)msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3];
+               ((uint32_t)msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3];
       for (int i = 16; i < 64; ++i)
         w[i] = s1(w[i - 2]) + w[i - 7] + s0(w[i - 15]) + w[i - 16];
       uint32_t a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, hh = h7;

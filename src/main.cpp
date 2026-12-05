@@ -1067,16 +1067,12 @@ void setup() {
       "WiFi", WiFi.softAPIP() != IPAddress() ? CheckStatus::PASS : CheckStatus::FAIL, "");
   g_phantom_doctor.setCheckResult("Auth", CheckStatus::PASS, "PBKDF2 initialized");
   g_phantom_doctor.setCheckResult(
-      "BootReason",
-      g_brownout_guard.wasUncleanShutdown() ? CheckStatus::WARN : CheckStatus::PASS,
+      "BootReason", g_brownout_guard.wasUncleanShutdown() ? CheckStatus::WARN : CheckStatus::PASS,
       g_brownout_guard.wasUncleanShutdown() ? "Unclean" : "Clean");
   g_phantom_doctor.setCheckResult(
-      "Routes",
-      g_route_registry.count() > 0 ? CheckStatus::PASS : CheckStatus::FAIL,
-      "");
+      "Routes", g_route_registry.count() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
   g_phantom_doctor.setCheckResult(
-      "EventBus",
-      g_event_bus.eventCount() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
+      "EventBus", g_event_bus.eventCount() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
   g_phantom_doctor.finalise(millis());
 
   g_resource_profiler.sampleSystem(millis());

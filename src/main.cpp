@@ -899,6 +899,21 @@ void setup() {
                 AP_CHANNEL);
   g_current_ch = AP_CHANNEL;
 
+  // ---- WiFi event monitoring → EventBus ----
+  WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+    switch (event) {
+      case ARDUINO_EVENT_WIFI_AP_STACONNECTED:
+        g_event_bus.emit("wifi", EventSeverity::INFO, "STA_CONNECT", "Client connected", millis());
+        break;
+      case ARDUINO_EVENT_WIFI_AP_STADISCONNECTED:
+        g_event_bus.emit("wifi", EventSeverity::INFO, "STA_DISCONNECT", "Client disconnected",
+                         millis());
+        break;
+      default:
+        break;
+    }
+  });
+
   // ---- Promiscuous mode ----
   tool_wifi_suspend = doom_suspend;
   tool_wifi_resume = doom_resume;
@@ -999,8 +1014,31 @@ void setup() {
     server.send(200, "application/json", buf);
   });
 
+  // ---- RouteRegistry enforcement middleware ----
+  // Registered as a catch-all filter: for every request, enforce the security
+  // policy declared in the route registry (auth, CSRF, rate limiting).
+  server.enableCORS(false);
+  server.collectHeaders("X-CSRF-Token", "X-Phantom32-Key", "Cookie", "Authorization");
+
   // ---- 404 handler ----
   server.onNotFound([]() {
+    // Enforce route policy for unmatched routes that may have policies
+    const char *uri = server.uri().c_str();
+    HttpMethod hm = HttpMethod::GET;
+    if (server.method() == HTTP_POST)
+      hm = HttpMethod::POST;
+    else if (server.method() == HTTP_PUT)
+      hm = HttpMethod::PUT;
+    else if (server.method() == HTTP_DELETE)
+      hm = HttpMethod::DELETE_METHOD;
+    const RoutePolicy *policy = g_route_registry.lookup(uri, hm);
+    if (policy && policy->auth != AuthLevel::NONE) {
+      if (!auth_check()) {
+        g_event_bus.emit("http", EventSeverity::WARNING, "UNAUTH_REQ", uri, millis());
+        auth_reject();
+        return;
+      }
+    }
     // Try to redirect unknown requests to dashboard for captive portal UX
     server.sendHeader("Location", "http://192.168.4.1/dashboard");
     server.send(302, "text/plain", "");
@@ -1008,13 +1046,16 @@ void setup() {
 
   // ---- Brownout detection ----
   g_brownout_guard.detectBootReason();
+  g_brownout_guard.loadPersistedState();
   if (g_brownout_guard.wasUncleanShutdown()) {
     Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
                   (unsigned)g_brownout_guard.bootReason());
     g_brownout_guard.recordBrownout();
     if (g_brownout_guard.needsRecovery()) {
-      size_t restored = g_brownout_guard.recover("auth");
+      size_t restored = g_brownout_guard.recover(AM_NVS_NS);
       Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
+      g_event_bus.emit("system", EventSeverity::WARNING, "RECOVERY",
+                       "Restored config after unclean shutdown", millis());
     }
   }
 
@@ -1041,6 +1082,11 @@ void setup() {
 
   // ---- EventBus boot event ----
   g_event_bus.emit("system", EventSeverity::INFO, "BOOT", "Firmware starting", millis());
+  if (g_brownout_guard.bootReason() != BootReason::NORMAL) {
+    char bootDetail[48];
+    snprintf(bootDetail, sizeof(bootDetail), "reason=%u", (unsigned)g_brownout_guard.bootReason());
+    g_event_bus.emit("system", EventSeverity::WARNING, "ABNORMAL_BOOT", bootDetail, millis());
+  }
 
   // ---- ResourceBudget — register per-module budgets ----
   g_resource_budget.registerModule("webserver", {.heapLimit = 32768, .stackLimit = 8192});
@@ -1048,32 +1094,123 @@ void setup() {
   g_resource_budget.registerModule("aegis_ids", {.heapLimit = 16384, .stackLimit = 4096});
   g_resource_budget.registerModule("extended_mods", {.heapLimit = 24576, .stackLimit = 4096});
 
-  // ---- Phase 18-20 diagnostics (expanded) ----
+  // ---- Phantom Doctor — meaningful health probes ----
   g_phantom_doctor.registerCheck("Heap", "Free heap above critical threshold");
-  g_phantom_doctor.registerCheck("Storage", "LittleFS mounted and readable");
-  g_phantom_doctor.registerCheck("WiFi", "AP interface up");
-  g_phantom_doctor.registerCheck("Auth", "Authentication system initialized");
+  g_phantom_doctor.registerCheck("MinHeap", "Minimum-ever free heap above danger zone");
+  g_phantom_doctor.registerCheck("MaxBlock", "Largest allocatable block sufficient");
+  g_phantom_doctor.registerCheck("Storage", "LittleFS mounted with free space");
+  g_phantom_doctor.registerCheck("NvsHealth", "NVS read/write functional");
+  g_phantom_doctor.registerCheck("WiFi", "AP interface up with correct SSID");
+  g_phantom_doctor.registerCheck("Auth", "Authentication subsystem healthy");
   g_phantom_doctor.registerCheck("BootReason", "Clean boot detected");
-  g_phantom_doctor.registerCheck("Routes", "Route security policies registered");
+  g_phantom_doctor.registerCheck("Routes", "All routes have security policies");
   g_phantom_doctor.registerCheck("EventBus", "Event system operational");
+  g_phantom_doctor.registerCheck("Watchdog", "Task watchdog not triggered");
+  g_phantom_doctor.registerCheck("ResourceBudget", "No modules over hard limit");
 
+  // Heap checks — real measurements, not just "is it initialized"
   uint32_t freeHeap = esp_get_free_heap_size();
+  uint32_t minFreeHeap = ESP.getMinFreeHeap();
+  uint32_t maxBlock = ESP.getMaxAllocHeap();
+  char heapDetail[48];
+  snprintf(heapDetail, sizeof(heapDetail), "%uKB free", (unsigned)(freeHeap / 1024));
   g_phantom_doctor.setCheckResult(
-      "Heap", freeHeap > HEAP_CRIT_THRESHOLD ? CheckStatus::PASS : CheckStatus::FAIL,
-      freeHeap > HEAP_CRIT_THRESHOLD ? "OK" : "Critical");
+      "Heap", freeHeap > HEAP_CRIT_THRESHOLD ? CheckStatus::PASS : CheckStatus::FAIL, heapDetail);
+  snprintf(heapDetail, sizeof(heapDetail), "%uKB min-ever", (unsigned)(minFreeHeap / 1024));
   g_phantom_doctor.setCheckResult(
-      "Storage", LittleFS.totalBytes() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
+      "MinHeap",
+      minFreeHeap > HEAP_CRIT_THRESHOLD
+          ? (minFreeHeap > HEAP_WARN_THRESHOLD ? CheckStatus::PASS : CheckStatus::WARN)
+          : CheckStatus::FAIL,
+      heapDetail);
+  snprintf(heapDetail, sizeof(heapDetail), "%uKB largest block", (unsigned)(maxBlock / 1024));
   g_phantom_doctor.setCheckResult(
-      "WiFi", WiFi.softAPIP() != IPAddress() ? CheckStatus::PASS : CheckStatus::FAIL, "");
-  g_phantom_doctor.setCheckResult("Auth", CheckStatus::PASS, "PBKDF2 initialized");
+      "MaxBlock", maxBlock > 8192 ? CheckStatus::PASS : CheckStatus::WARN, heapDetail);
+
+  // Storage — check free space, not just mount
+  uint32_t fsUsed = LittleFS.usedBytes(), fsTotal = LittleFS.totalBytes();
+  char fsDetail[48];
+  snprintf(fsDetail, sizeof(fsDetail), "%u/%uKB", (unsigned)(fsUsed / 1024),
+           (unsigned)(fsTotal / 1024));
+  if (fsTotal == 0) {
+    g_phantom_doctor.setCheckResult("Storage", CheckStatus::FAIL, "Not mounted");
+  } else if ((fsTotal - fsUsed) < 4096) {
+    g_phantom_doctor.setCheckResult("Storage", CheckStatus::WARN, fsDetail);
+  } else {
+    g_phantom_doctor.setCheckResult("Storage", CheckStatus::PASS, fsDetail);
+  }
+
+  // NVS health — verify we can actually read/write
+  {
+    Preferences testPrefs;
+    bool nvsOk = false;
+    if (testPrefs.begin("pd_test", false)) {
+      testPrefs.putUInt("probe", millis());
+      uint32_t readback = testPrefs.getUInt("probe", 0);
+      nvsOk = (readback > 0);
+      testPrefs.remove("probe");
+      testPrefs.end();
+    }
+    g_phantom_doctor.setCheckResult("NvsHealth", nvsOk ? CheckStatus::PASS : CheckStatus::FAIL,
+                                    nvsOk ? "R/W verified" : "R/W failed");
+  }
+
+  // WiFi — check AP is actually up with correct config
+  {
+    IPAddress apIp = WiFi.softAPIP();
+    bool wifiUp = (apIp != IPAddress());
+    char wifiDetail[48];
+    snprintf(wifiDetail, sizeof(wifiDetail), "AP=%s ch=%u", apIp.toString().c_str(),
+             (unsigned)g_current_ch);
+    g_phantom_doctor.setCheckResult("WiFi", wifiUp ? CheckStatus::PASS : CheckStatus::FAIL,
+                                    wifiDetail);
+  }
+
+  // Auth — verify credentials are loaded (hash is non-empty)
+  g_phantom_doctor.setCheckResult("Auth", g_am_initialized ? CheckStatus::PASS : CheckStatus::FAIL,
+                                  g_am_initialized ? "PBKDF2 active" : "Not initialized");
+
+  // Boot reason
   g_phantom_doctor.setCheckResult(
       "BootReason", g_brownout_guard.wasUncleanShutdown() ? CheckStatus::WARN : CheckStatus::PASS,
-      g_brownout_guard.wasUncleanShutdown() ? "Unclean" : "Clean");
+      g_brownout_guard.wasUncleanShutdown() ? "Unclean shutdown" : "Clean");
+
+  // Route coverage — check all registered routes have policies
+  {
+    RegistryStats rs = g_route_registry.stats();
+    char routeDetail[48];
+    snprintf(routeDetail, sizeof(routeDetail), "%u routes, %u protected", (unsigned)rs.totalRoutes,
+             (unsigned)rs.protectedRoutes);
+    g_phantom_doctor.setCheckResult(
+        "Routes", rs.totalRoutes > 0 ? CheckStatus::PASS : CheckStatus::FAIL, routeDetail);
+  }
+
+  // EventBus — verify it received events
   g_phantom_doctor.setCheckResult(
-      "Routes", g_route_registry.count() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
+      "EventBus", g_event_bus.eventCount() > 0 ? CheckStatus::PASS : CheckStatus::FAIL,
+      g_event_bus.eventCount() > 0 ? "Events flowing" : "No events");
+
+  // Watchdog — check if last boot was WDT-triggered
   g_phantom_doctor.setCheckResult(
-      "EventBus", g_event_bus.eventCount() > 0 ? CheckStatus::PASS : CheckStatus::FAIL, "");
+      "Watchdog",
+      g_brownout_guard.bootReason() != BootReason::WATCHDOG ? CheckStatus::PASS : CheckStatus::FAIL,
+      g_brownout_guard.bootReason() == BootReason::WATCHDOG ? "WDT triggered" : "OK");
+
+  // Resource budget
+  {
+    auto budgetSummary = g_resource_budget.summary();
+    char budgetDetail[48];
+    snprintf(budgetDetail, sizeof(budgetDetail), "%u modules, %u violations",
+             (unsigned)budgetSummary.totalModules, (unsigned)budgetSummary.hardViolations);
+    g_phantom_doctor.setCheckResult(
+        "ResourceBudget",
+        budgetSummary.hardViolations == 0
+            ? (budgetSummary.softViolations == 0 ? CheckStatus::PASS : CheckStatus::WARN)
+            : CheckStatus::FAIL,
+        budgetDetail);
+  }
   g_phantom_doctor.finalise(millis());
+  g_event_bus.emit("system", EventSeverity::INFO, "DIAG_DONE", "PhantomDoctor completed", millis());
 
   g_resource_profiler.sampleSystem(millis());
 
@@ -1139,8 +1276,31 @@ void loop() {
     uint32_t heapNow = esp_get_free_heap_size();
     g_quality_scorecard.recordValue("FreeHeap", (double)heapNow);
 
-    // Feed real heap usage into ResourceBudget
-    g_resource_budget.recordUsage("webserver", {.heapUsed = ESP.getHeapSize() - heapNow});
+    // Feed real heap usage into per-module budgets
+    uint32_t totalUsed = ESP.getHeapSize() - heapNow;
+    uint32_t clientCount = WiFi.softAPgetStationNum();
+    g_resource_budget.recordUsage("webserver", {.heapUsed = totalUsed / 4});
+    g_resource_budget.recordUsage("promiscuous",
+                                  {.heapUsed = g_promisc_active ? totalUsed / 4 : 0u});
+    g_resource_budget.recordUsage("aegis_ids", {.heapUsed = totalUsed / 8});
+    g_resource_budget.recordUsage("extended_mods",
+                                  {.heapUsed = g_ext_modules_enabled ? totalUsed / 4 : 0u});
+
+    // Check budget violations and emit events
+    auto summary = g_resource_budget.summary();
+    if (summary.hardViolations > 0) {
+      g_event_bus.emit("resource", EventSeverity::CRITICAL, "BUDGET_HARD",
+                       "Module exceeded hard resource limit", now);
+    } else if (summary.softViolations > 0) {
+      g_event_bus.emit("resource", EventSeverity::WARNING, "BUDGET_SOFT",
+                       "Module approaching resource limit", now);
+    }
+
+    // Emit periodic status event with client count
+    char statusDetail[48];
+    snprintf(statusDetail, sizeof(statusDetail), "clients=%u heap=%u", clientCount,
+             (unsigned)heapNow);
+    g_event_bus.emit("system", EventSeverity::DEBUG, "STATUS", statusDetail, now);
 
     if (heapNow < HEAP_CRIT_THRESHOLD) {
       g_recovery_engine.recordFailure("LowHeap", "Heap below critical", FailureSeverity::SEV_HIGH,

@@ -32,7 +32,13 @@
 #include <string.h>
 #include <time.h>
 
+#include "core/TransactionalNvs.h"
+#include "core/BrownoutGuard.h"
+#include "core/EventBus.h"
+
 extern WebServer server;
+extern EventBus g_event_bus;
+extern BrownoutGuard g_brownout_guard;
 
 // ============================================================
 // CONFIGURATION
@@ -389,18 +395,20 @@ static void am_load_or_generate_creds() {
     esp_fill_random(key_raw, AM_API_KEY_LEN);
     am_bytes_to_hex(key_raw, AM_API_KEY_LEN, g_am_api_key);
 
-    size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-    size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
-    size_t w3 = prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
-    size_t w4 = prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
-    prefs.putBool(AM_NVS_INITIALIZED, true);
-    prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
+    TransactionalNvs txn;
+    txn.begin(AM_NVS_NS);
+    txn.stage(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+    txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex);
+    txn.stage(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
+    txn.stage(AM_NVS_APIKEY_KEY, g_am_api_key);
 
-    if (w1 == 0 || w2 == 0 || w3 == 0 || w4 == 0) {
+    if (!txn.commit()) {
       Serial.printf(
           "[AUTH] CRITICAL: NVS write failed during first-boot credential "
-          "generation. Flash may be full or corrupt.\n");
+          "generation — flash may be full or corrupt.\n");
     }
+    prefs.putBool(AM_NVS_INITIALIZED, true);
+    prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
 
     Serial.printf("[AUTH] Random credentials generated for this device\n");
     Serial.printf("[AUTH]   Dashboard password : %s\n", plaintext);
@@ -426,45 +434,66 @@ static void am_load_or_generate_creds() {
 }
 
 // Reset to new random credentials (called from /api/auth/reset-creds).
+// Uses TransactionalNvs so credentials either fully update or fully roll back.
 // Returns the new plaintext password via out_plaintext (caller zeroes after use).
-static void am_reset_credentials(char *out_plaintext) {
+static bool am_reset_credentials(char *out_plaintext) {
+  // Snapshot current values for BrownoutGuard backup
+  g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+  char old_salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1] = {};
+  am_bytes_to_hex(g_am_password_salt, AM_PBKDF2_SALT_LEN, old_salt_hex);
+  g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex);
+  g_brownout_guard.backup(AM_NVS_APIKEY_KEY, g_am_api_key);
+  g_brownout_guard.beginCriticalWrite();
+
   char plaintext[AM_PASS_LEN + 1];
   am_gen_password(plaintext, AM_PASS_LEN);
 
-  // New random salt on every reset.
   uint8_t new_salt[AM_PBKDF2_SALT_LEN];
   esp_fill_random(new_salt, AM_PBKDF2_SALT_LEN);
   char salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1];
   am_bytes_to_hex(new_salt, AM_PBKDF2_SALT_LEN, salt_hex);
-  memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
 
-  am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash);
+  char new_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
+  am_pbkdf2_password(plaintext, new_salt, new_hash);
 
   uint8_t key_raw[AM_API_KEY_LEN];
   esp_fill_random(key_raw, AM_API_KEY_LEN);
-  am_bytes_to_hex(key_raw, AM_API_KEY_LEN, g_am_api_key);
+  char new_api_key[AM_API_KEY_LEN * 2 + 1] = {};
+  am_bytes_to_hex(key_raw, AM_API_KEY_LEN, new_api_key);
 
-  Preferences prefs;
-  prefs.begin(AM_NVS_NS, false);
-  size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-  size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, salt_hex);
-  size_t w3 = prefs.putString(AM_NVS_APIKEY_KEY, g_am_api_key);
-  prefs.end();
+  TransactionalNvs txn;
+  txn.begin(AM_NVS_NS);
+  txn.stage(AM_NVS_PASS_HASH_KEY, new_hash, g_am_password_hash);
+  txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex, old_salt_hex);
+  txn.stage(AM_NVS_APIKEY_KEY, new_api_key, g_am_api_key);
 
-  if (w1 == 0 || w2 == 0 || w3 == 0) {
-    Serial.printf(
-        "[AUTH] WARNING: NVS write failed during credential reset — "
-        "device state may be inconsistent. Reboot recommended.\n");
+  if (!txn.commit()) {
+    g_brownout_guard.endCriticalWrite();
+    g_event_bus.emit("auth", EventSeverity::ERROR, "CRED_RESET_FAIL",
+                     "Transactional credential reset failed — rolled back", millis());
+    Serial.printf("[AUTH] ERROR: Credential reset rolled back — previous credentials intact\n");
+    memset(plaintext, 0, sizeof(plaintext));
+    return false;
   }
 
+  // Commit succeeded — update in-memory state
+  strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
+  memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
+  strncpy(g_am_api_key, new_api_key, AM_API_KEY_LEN * 2);
+  g_brownout_guard.endCriticalWrite();
+  g_brownout_guard.clearBackups();
+
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
-  Serial.printf("[AUTH] Credentials reset\n");
+  g_event_bus.emit("auth", EventSeverity::INFO, "CRED_RESET", "Credentials reset successfully",
+                   millis());
+  Serial.printf("[AUTH] Credentials reset (transactional)\n");
 
   if (out_plaintext) {
     strncpy(out_plaintext, plaintext, AM_PASS_LEN);
     out_plaintext[AM_PASS_LEN] = '\0';
   }
   memset(plaintext, 0, sizeof(plaintext));
+  return true;
 }
 
 // ============================================================

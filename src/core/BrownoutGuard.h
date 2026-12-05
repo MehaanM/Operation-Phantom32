@@ -37,13 +37,19 @@ class BrownoutGuard {
            bootReason_ == BootReason::PANIC;
   }
 
-  // Mark start of a critical write sequence.
-  void beginCriticalWrite() { configState_ = ConfigState::WRITE_IN_PROGRESS; }
+  // Mark start of a critical write sequence — persisted to NVS so recovery
+  // can detect interrupted writes across reboots.
+  void beginCriticalWrite() {
+    configState_ = ConfigState::WRITE_IN_PROGRESS;
+    persistMarker(true);
+  }
 
   // Mark end of a successful write sequence.
   void endCriticalWrite() {
-    if (configState_ == ConfigState::WRITE_IN_PROGRESS)
+    if (configState_ == ConfigState::WRITE_IN_PROGRESS) {
       configState_ = ConfigState::CLEAN;
+      persistMarker(false);
+    }
   }
 
   // Backup a key-value pair before modifying it.
@@ -65,6 +71,18 @@ class BrownoutGuard {
     strncpy(b.value, value, BG_VALUE_SIZE - 1);
     b.valid = true;
     return true;
+  }
+
+  // Load persisted write-in-progress marker from NVS on boot.
+  void loadPersistedState() {
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (prefs.begin(BG_NVS_NS, true)) {
+      if (prefs.getBool("bg_wip", false))
+        configState_ = ConfigState::WRITE_IN_PROGRESS;
+      prefs.end();
+    }
+#endif
   }
 
   // Check if recovery is needed after boot.
@@ -147,6 +165,18 @@ class BrownoutGuard {
 #endif
 
  private:
+  void persistMarker(bool writing) {
+#ifndef PHANTOM32_NATIVE_TEST
+    Preferences prefs;
+    if (prefs.begin(BG_NVS_NS, false)) {
+      prefs.putBool("bg_wip", writing);
+      prefs.end();
+    }
+#else
+    (void)writing;
+#endif
+  }
+
   bool restoreKey(const char *ns, const char *key, const char *value) {
     if (!key || !value)
       return false;

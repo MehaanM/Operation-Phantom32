@@ -11,8 +11,8 @@
 // PENDING or FAIL returns false.
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t PHANTOM_PD_MAX_CHECKS = 8;
-static constexpr size_t PHANTOM_PD_MAX_WARNINGS = 16;
+static constexpr size_t PHANTOM_PD_MAX_CHECKS = 6;
+static constexpr size_t PHANTOM_PD_MAX_WARNINGS = 8;
 #else
 static constexpr size_t PHANTOM_PD_MAX_CHECKS = 16;
 static constexpr size_t PHANTOM_PD_MAX_WARNINGS = 32;

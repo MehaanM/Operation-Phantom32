@@ -10,9 +10,9 @@
 // the handler and only marks a failure resolved if the handler succeeds.
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t PHANTOM_RE_MAX_FAILURES = 8;
-static constexpr size_t PHANTOM_RE_MAX_SNAPSHOTS = 4;
-static constexpr size_t PHANTOM_RE_MAX_HANDLERS = 8;
+static constexpr size_t PHANTOM_RE_MAX_FAILURES = 4;
+static constexpr size_t PHANTOM_RE_MAX_SNAPSHOTS = 2;
+static constexpr size_t PHANTOM_RE_MAX_HANDLERS = 4;
 #else
 static constexpr size_t PHANTOM_RE_MAX_FAILURES = 16;
 static constexpr size_t PHANTOM_RE_MAX_SNAPSHOTS = 8;

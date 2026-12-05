@@ -3,7 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifndef PHANTOM32_NATIVE_TEST
 #define PHANTOM32_NATIVE_TEST
+#endif
 #include "../../src/core/FirmwareVerifier.h"
 #include <unity.h>
 

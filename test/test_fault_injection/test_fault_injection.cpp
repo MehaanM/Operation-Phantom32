@@ -7,7 +7,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifndef PHANTOM32_NATIVE_TEST
 #define PHANTOM32_NATIVE_TEST
+#endif
 #include "../../src/core/BrowserFlasher.h"
 #include "../../src/core/BrownoutGuard.h"
 #include "../../src/core/EventBus.h"

@@ -1,4 +1,5 @@
 #pragma once
+#include "FirmwareVerifier.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -48,6 +49,44 @@ struct FlashProgress {
 
 class BrowserFlasher {
  public:
+  void setVerifier(FirmwareVerifier *v) { verifier_ = v; }
+
+  // Validate a signed firmware image. Requires a FirmwareVerifier with a
+  // loaded public key. Rejects images that fail any verification step.
+  bool validateSignedImage(const uint8_t *data, uint32_t size) {
+    resetProgress();
+    progress_.stage = FlashStage::VALIDATING;
+    progress_.totalBytes = size;
+
+    if (!verifier_ || !verifier_->hasKey()) {
+      progress_.error = FlashError::SIGNATURE_INVALID;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+
+    VerifyResult vr = verifier_->verify(data, size);
+    if (vr != VerifyResult::OK) {
+      if (vr == VerifyResult::BAD_MAGIC)
+        progress_.error = FlashError::INVALID_MAGIC;
+      else if (vr == VerifyResult::TOO_LARGE)
+        progress_.error = FlashError::TOO_LARGE;
+      else if (vr == VerifyResult::SIGNATURE_INVALID || vr == VerifyResult::HASH_MISMATCH)
+        progress_.error = FlashError::SIGNATURE_INVALID;
+      else
+        progress_.error = FlashError::VERIFY_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+
+    firmware_.magic = data[0];
+    firmware_.size = verifier_->verifiedPayloadSize();
+    firmware_.valid = true;
+    signatureVerified_ = true;
+    progress_.totalBytes = firmware_.size;
+    progress_.stage = FlashStage::STAGED;
+    return true;
+  }
+
   bool validateImage(const uint8_t *data, uint32_t size, const char *expectedVersion) {
     resetProgress();
     progress_.stage = FlashStage::VALIDATING;
@@ -286,6 +325,7 @@ class BrowserFlasher {
 
   FlashProgress progress_ = {};
   FirmwareInfo firmware_ = {};
+  FirmwareVerifier *verifier_ = nullptr;
   bool signatureVerified_ = false;
   bool injectWriteFailure_ = false;
   uint32_t rollbackCount_ = 0;

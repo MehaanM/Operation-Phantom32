@@ -9,6 +9,22 @@ and this project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **FirmwareVerifier** (`src/core/FirmwareVerifier.h`) — Ed25519 signature verification
+  over SHA-256 digests with PH32 image format, enforced before flash via BrowserFlasher
+  integration. 20 unit tests.
+- **Fault injection test suite** (`test/test_fault_injection/`) — 23 deterministic tests
+  across 8 scenarios: TransactionalNvs interrupts, BrownoutGuard recovery, ResourceBudget
+  violations, RecoveryEngine state transitions, SimulationEngine cascading faults,
+  EventBus under load, BrowserFlasher write failures, and recovery snapshots.
+- **Hardware validation procedures** — 72-hour and 7-day soak test plans, power-loss
+  recovery procedures, brownout testing, and NVS write interruption protocols added
+  to `docs/hardware-validation.md`.
+- **CODE_OF_CONDUCT.md** — Contributor Covenant v2.1
+- **CITATION.cff** — machine-readable citation metadata
+- **Example module** (`examples/custom_module/`) — reference implementation showing
+  LITE-aware buffer sizing, JSON export, and integration checklist
+
+### Added
 - **Hardware validation results** (`docs/hardware-validation.md`) — ESP32-WROOM-32D
   (rev3 @ 240 MHz, 4 MB flash) tested 2026-11-25:
   - Boot: chip detected, free heap 162,232 bytes, HTTP server started, Aegis active

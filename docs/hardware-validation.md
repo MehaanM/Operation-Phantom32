@@ -55,7 +55,21 @@ are known gaps.
 | Active tool operation (Beacon Spam + Device Tracker) | ESP32-WROOM-32D | 24 hours | Not yet published |
 | Idle stability | ESP32-S3 (PSRAM) | 24 hours | Not yet published |
 | Active tool operation (all analytics enabled) | ESP32-S3 (PSRAM) | 24 hours | Not yet published |
-| Extended soak | ESP32-WROOM-32D | 72 hours | Not yet published |
+| Extended soak (idle) | ESP32-WROOM-32D | 72 hours | Not yet published |
+| Extended soak (active, mixed tools) | ESP32-WROOM-32D | 72 hours | Not yet published |
+| Long-term soak (idle) | ESP32-WROOM-32D | 7 days | Not yet published |
+| Long-term soak (active) | ESP32-S3 (PSRAM) | 7 days | Not yet published |
+
+### Power-Loss and Brownout Recovery
+
+| Test | Board | Status |
+|------|-------|--------|
+| Hard power cut during idle — clean reboot | ESP32-WROOM-32D | Not yet published |
+| Hard power cut during NVS write — credential integrity preserved | ESP32-WROOM-32D | Not yet published |
+| Hard power cut during firmware update — rollback to last good image | ESP32-WROOM-32D | Not yet published |
+| Brownout (3.0 V supply) — BrownoutGuard triggers safe shutdown | ESP32-WROOM-32D | Not yet published |
+| Rapid power cycle (10 cycles in 30 s) — no NVS corruption | ESP32-WROOM-32D | Not yet published |
+| Power loss during active Beacon Spam TX — clean recovery | ESP32-WROOM-32D | Not yet published |
 
 ### PSRAM Board Validation
 
@@ -146,3 +160,80 @@ Heap:  162232 bytes free
 [ ] Free heap at end ≥ free heap at start (± 1 KB tolerance)
 [ ] pio device monitor shows no DRAM or IRAM exhaustion warnings
 ```
+
+### 72-hour extended soak procedure
+
+```
+[ ] Flash firmware: pio run -e doom --target upload
+[ ] Record initial free heap from serial
+[ ] Start Beacon Spam at default rate
+[ ] Enable Device Tracker
+[ ] Enable WiFi Analytics
+[ ] Leave powered via USB for 72 hours
+[ ] Every 12 hours, record free heap from GET /api/diagnostics
+[ ] At 72 hours: compare heap to initial (± 2 KB tolerance)
+[ ] At 72 hours: check serial log for watchdog, panic, or brownout messages
+[ ] At 72 hours: verify all 3 tools still responding via HTTP API
+[ ] At 72 hours: verify NVS credentials unchanged (GET /api/auth/status)
+```
+
+**Pass criteria:** No watchdog resets, no heap monotonic decline > 2 KB, all tools
+responsive, credentials intact.
+
+### 7-day long-term soak procedure
+
+Same as the 72-hour procedure with these additions:
+
+```
+[ ] At day 3: cycle Beacon Spam off/on via API
+[ ] At day 5: rotate credentials via POST /api/auth/reset-creds
+[ ] At day 7: full validation — heap, tools, credentials, NVS
+```
+
+**Pass criteria:** Same as 72-hour plus: credential rotation succeeded, no flash
+wear warnings from NVS.
+
+### Power-loss recovery procedure
+
+Requires: bench power supply with remote cutoff, or USB relay.
+
+```
+[ ] Flash firmware and confirm boot
+[ ] Record NVS credentials from serial
+[ ] Cut power abruptly (remove USB or relay off)
+[ ] Restore power after 5 seconds
+[ ] Verify clean boot — no panic, no NVS corruption messages
+[ ] Verify credentials match pre-cut values
+[ ] Repeat 10 times in rapid succession (5 s on, 2 s off)
+[ ] After 10th cycle: full boot validation checklist
+```
+
+**Pass criteria:** Credentials survive all 10 cycles, free heap within 1 KB of
+clean-boot baseline, no `[NVS] Corrupt` or `[BG] Recovery needed` messages on
+any cycle.
+
+### Power-loss during NVS write
+
+```
+[ ] Instrument TransactionalNvs by adding a 500 ms delay between stage() and commit()
+[ ] Trigger credential rotation via POST /api/auth/reset-creds
+[ ] Cut power during the 500 ms window (watch serial for "[NVS] Staging" message)
+[ ] Restore power
+[ ] Verify: either OLD credentials intact or NEW credentials committed (not partial)
+[ ] TransactionalNvs should report ROLLED_BACK or COMMITTED, never FAILED
+```
+
+**Pass criteria:** Atomic — either old or new credentials, never a mix.
+
+### Power-loss during firmware update
+
+```
+[ ] Upload a signed firmware image via POST /api/firmware/upload
+[ ] Watch serial for "[BF] Flashing" message
+[ ] Cut power during flash
+[ ] Restore power
+[ ] Verify: device boots previous firmware (OTA rollback)
+[ ] BrownoutGuard should report recovery if write was in progress
+```
+
+**Pass criteria:** Previous firmware boots, no bricked device.

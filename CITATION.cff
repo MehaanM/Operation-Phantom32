@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Phantom32"
+abstract: >-
+  ESP32 WiFi and BLE security research toolkit with web dashboard,
+  authenticated API, transactional NVS, brownout recovery, firmware
+  verification, and 13-board CI pipeline.
+authors:
+  - family-names: "Minocha"
+    given-names: "Mehaan"
+repository-code: "https://github.com/MehaanM/Operation-Phantom32"
+license: MIT
+keywords:
+  - esp32
+  - wifi-security
+  - ble
+  - firmware
+  - platformio
+  - arduino
+  - embedded-systems

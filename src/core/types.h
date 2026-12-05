@@ -25,7 +25,7 @@ struct NearDev {
   char ssid[33] = {0};
   bool used = false;
 };
-struct Event {
+struct LogEvent {
   unsigned long t = 0;
   char sev = 'i';
   String msg;

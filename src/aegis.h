@@ -238,9 +238,9 @@ void setClientTrust(const String &mac, bool on) {
   trustedClients = out;
 }
 
-// ---- event log (Event in types.h) ----
+// ---- event log (LogEvent in types.h) ----
 const int MAXE = 64;
-Event events[MAXE];
+LogEvent events[MAXE];
 int evHead = 0;
 String pendingHook = "";  // station webhook consumes this on 'a' (critical) events
 bool fsOk = false;        // LittleFS mounted — persists alert/warning events across reboots

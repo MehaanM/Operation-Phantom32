@@ -105,7 +105,7 @@ static void test_requires_csrf() {
 
 static void test_is_rate_limited() {
   RouteRegistry rr;
-  rr.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE, false, RateLimitTier::HIGH, 5);
+  rr.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE, false, RateLimitTier::RL_HIGH, 5);
   rr.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
   TEST_ASSERT_TRUE(rr.isRateLimited("/login", HttpMethod::POST));
   TEST_ASSERT_FALSE(rr.isRateLimited("/api/sys", HttpMethod::GET));
@@ -137,8 +137,8 @@ static void test_stats() {
   RouteRegistry rr;
   rr.registerRoute("/login", HttpMethod::GET, AuthLevel::NONE);
   rr.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
-  rr.registerRoute("/api/reboot", HttpMethod::POST, AuthLevel::SESSION, true, RateLimitTier::HIGH,
-                   5);
+  rr.registerRoute("/api/reboot", HttpMethod::POST, AuthLevel::SESSION, true,
+                   RateLimitTier::RL_HIGH, 5);
   RegistryStats s = rr.stats();
   TEST_ASSERT_EQUAL(3, (int)s.totalRoutes);
   TEST_ASSERT_EQUAL(1, (int)s.publicRoutes);
@@ -162,7 +162,8 @@ static void test_audit_missing_csrf() {
 
 static void test_audit_no_rate_limit() {
   RouteRegistry rr;
-  rr.registerRoute("/api/a", HttpMethod::GET, AuthLevel::SESSION, false, RateLimitTier::HIGH, 10);
+  rr.registerRoute("/api/a", HttpMethod::GET, AuthLevel::SESSION, false, RateLimitTier::RL_HIGH,
+                   10);
   rr.registerRoute("/api/b", HttpMethod::GET, AuthLevel::SESSION);
   const RoutePolicy *out[8];
   size_t n = rr.auditNoRateLimit(out, 8);

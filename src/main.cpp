@@ -1065,16 +1065,16 @@ void setup() {
   g_route_registry.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::POST, AuthLevel::SESSION, true,
-                                 RateLimitTier::MEDIUM, 30);
+                                 RateLimitTier::RL_MEDIUM, 30);
   g_route_registry.registerRoute("/api/reboot", HttpMethod::POST, AuthLevel::SESSION, true,
-                                 RateLimitTier::LOW, 2, "System reboot");
+                                 RateLimitTier::RL_LOW, 2, "System reboot");
   g_route_registry.registerRoute("/api/reset/stats", HttpMethod::POST, AuthLevel::SESSION, true);
   g_route_registry.registerRoute("/api/fs/format", HttpMethod::POST, AuthLevel::SESSION, true,
-                                 RateLimitTier::LOW, 2, "Format filesystem");
+                                 RateLimitTier::RL_LOW, 2, "Format filesystem");
   g_route_registry.registerRoute("/api/promisc", HttpMethod::POST, AuthLevel::SESSION, true);
   g_route_registry.registerRoute("/api/wifi/channel", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/wifi/channel", HttpMethod::POST, AuthLevel::SESSION, true,
-                                 RateLimitTier::MEDIUM, 30, "", true);
+                                 RateLimitTier::RL_MEDIUM, 30, "", true);
   g_route_registry.registerRoute("/api/phantom-doctor", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/resource-profile", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/", HttpMethod::GET, AuthLevel::SESSION);

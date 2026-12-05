@@ -23,7 +23,7 @@ enum class AuthLevel : uint8_t { NONE, SESSION, APIKEY, SESSION_OR_APIKEY };
 
 enum class HttpMethod : uint8_t { GET, POST, PUT, DELETE_METHOD, ANY };
 
-enum class RateLimitTier : uint8_t { NONE, LOW, MEDIUM, HIGH };
+enum class RateLimitTier : uint8_t { NONE, RL_LOW, RL_MEDIUM, RL_HIGH };
 
 struct RoutePolicy {
   char path[RR_PATH_LEN];

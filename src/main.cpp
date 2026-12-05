@@ -168,7 +168,7 @@ static ObservabilityDashboard g_observability;
 EventBus g_event_bus;
 static RouteRegistry g_route_registry;
 BrownoutGuard g_brownout_guard;
-static ResourceBudget<16> g_resource_budget;
+static ResourceBudget<8> g_resource_budget;
 static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;

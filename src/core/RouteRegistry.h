@@ -15,9 +15,17 @@
 // The registry enforces policy at registration time and provides
 // lookup for middleware, audit, and automated testing.
 
+#ifdef PHANTOM32_LITE
+static constexpr size_t RR_MAX_ROUTES = 24;
+#else
 static constexpr size_t RR_MAX_ROUTES = 48;
+#endif
 static constexpr size_t RR_PATH_LEN = 48;
+#ifdef PHANTOM32_LITE
+static constexpr size_t RR_DESC_LEN = 32;
+#else
 static constexpr size_t RR_DESC_LEN = 64;
+#endif
 
 enum class AuthLevel : uint8_t { NONE, SESSION, APIKEY, SESSION_OR_APIKEY };
 

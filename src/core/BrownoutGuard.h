@@ -14,7 +14,11 @@
 
 #define BG_NVS_NS "phantom32"
 
+#ifdef PHANTOM32_LITE
+static constexpr size_t BG_MAX_KEYS = 8;
+#else
 static constexpr size_t BG_MAX_KEYS = 16;
+#endif
 static constexpr size_t BG_VALUE_SIZE = 64;
 
 enum class BootReason : uint8_t { NORMAL, BROWNOUT, WATCHDOG, PANIC, DEEP_SLEEP, UNKNOWN };

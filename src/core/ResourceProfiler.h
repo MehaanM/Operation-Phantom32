@@ -14,8 +14,8 @@
 #endif
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t PHANTOM_RP_MAX_MODULES = 8;
-static constexpr size_t PHANTOM_RP_MAX_SNAPSHOTS = 4;
+static constexpr size_t PHANTOM_RP_MAX_MODULES = 4;
+static constexpr size_t PHANTOM_RP_MAX_SNAPSHOTS = 2;
 #else
 static constexpr size_t PHANTOM_RP_MAX_MODULES = 16;
 static constexpr size_t PHANTOM_RP_MAX_SNAPSHOTS = 8;

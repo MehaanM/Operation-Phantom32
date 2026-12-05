@@ -9,8 +9,8 @@
 // Thresholds are validated on registration. Trend requires >= 2 samples.
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t PHANTOM_QS_MAX_METRICS = 10;
-static constexpr size_t PHANTOM_QS_MAX_SNAPSHOTS = 8;
+static constexpr size_t PHANTOM_QS_MAX_METRICS = 6;
+static constexpr size_t PHANTOM_QS_MAX_SNAPSHOTS = 4;
 #else
 static constexpr size_t PHANTOM_QS_MAX_METRICS = 20;
 static constexpr size_t PHANTOM_QS_MAX_SNAPSHOTS = 16;

@@ -8,8 +8,8 @@
 // test results, diagnostics, and module status (Phase 19).
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t PHANTOM_OD_MAX_ENTRIES = 16;
-static constexpr size_t PHANTOM_OD_MAX_MODULES = 8;
+static constexpr size_t PHANTOM_OD_MAX_ENTRIES = 8;
+static constexpr size_t PHANTOM_OD_MAX_MODULES = 4;
 #else
 static constexpr size_t PHANTOM_OD_MAX_ENTRIES = 32;
 static constexpr size_t PHANTOM_OD_MAX_MODULES = 16;

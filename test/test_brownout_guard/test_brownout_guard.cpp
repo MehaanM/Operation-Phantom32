@@ -45,7 +45,7 @@ static void test_deep_sleep_is_clean() {
 static void test_begin_end_critical_write() {
   BrownoutGuard bg;
   TEST_ASSERT_EQUAL(ConfigState::CLEAN, bg.configState());
-  bg.beginCriticalWrite();
+  TEST_ASSERT_TRUE(bg.beginCriticalWrite());
   TEST_ASSERT_EQUAL(ConfigState::WRITE_IN_PROGRESS, bg.configState());
   bg.endCriticalWrite();
   TEST_ASSERT_EQUAL(ConfigState::CLEAN, bg.configState());
@@ -163,6 +163,14 @@ static void test_recover_not_needed_returns_zero() {
   TEST_ASSERT_EQUAL(0, (int)bg.recover());
 }
 
+static void test_recover_empty_backups_stays_dirty() {
+  BrownoutGuard bg;
+  bg.setBootReason(BootReason::BROWNOUT);
+  bg.beginCriticalWrite();
+  TEST_ASSERT_EQUAL(0, (int)bg.recover());
+  TEST_ASSERT_EQUAL(ConfigState::DIRTY, bg.configState());
+}
+
 // ── clear backups ─────────────────────────────────────────────────────────────
 
 static void test_clear_backups() {
@@ -205,6 +213,7 @@ int main() {
   RUN_TEST(test_no_recovery_clean_state);
   RUN_TEST(test_recover_returns_backup_count);
   RUN_TEST(test_recover_not_needed_returns_zero);
+  RUN_TEST(test_recover_empty_backups_stays_dirty);
   RUN_TEST(test_clear_backups);
   RUN_TEST(test_brownout_counter);
   return UNITY_END();

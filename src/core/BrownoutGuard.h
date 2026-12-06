@@ -44,9 +44,10 @@ class BrownoutGuard {
 
   // Mark start of a critical write sequence — persisted to NVS so recovery
   // can detect interrupted writes across reboots.
-  void beginCriticalWrite() {
+  // Returns false if the persistent marker could not be written.
+  bool beginCriticalWrite() {
     configState_ = ConfigState::WRITE_IN_PROGRESS;
-    persistMarker(true);
+    return persistMarker(true);
   }
 
   // Mark end of a successful write sequence.
@@ -128,7 +129,7 @@ class BrownoutGuard {
         ++restored;
     }
     ++recoveryCount_;
-    if (restored == validCount) {
+    if (validCount > 0 && restored == validCount) {
       configState_ = ConfigState::RECOVERED;
       clearBackups();
       persistMarker(false);
@@ -197,15 +198,17 @@ class BrownoutGuard {
 #endif
 
  private:
-  void persistMarker(bool writing) {
+  bool persistMarker(bool writing) {
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
-    if (prefs.begin(BG_NVS_NS, false)) {
-      prefs.putBool("bg_wip", writing);
-      prefs.end();
-    }
+    if (!prefs.begin(BG_NVS_NS, false))
+      return false;
+    bool ok = prefs.putBool("bg_wip", writing) > 0;
+    prefs.end();
+    return ok;
 #else
     (void)writing;
+    return true;
 #endif
   }
 

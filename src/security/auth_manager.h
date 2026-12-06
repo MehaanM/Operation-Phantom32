@@ -833,9 +833,14 @@ static void am_handle_change_password() {
   // Backup current values for BrownoutGuard recovery.
   char old_salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1] = {};
   am_bytes_to_hex(g_am_password_salt, AM_PBKDF2_SALT_LEN, old_salt_hex);
-  g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-  g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex);
-  g_brownout_guard.beginCriticalWrite();
+  if (!g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash) ||
+      !g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex) ||
+      !g_brownout_guard.beginCriticalWrite()) {
+    g_event_bus.emit("auth", EventSeverity::ERROR, "PASS_BACKUP_FAIL",
+                     "Failed to persist brownout backup before password change", millis());
+    server.send(500, "application/json", "{\"error\":\"Backup persistence failed\"}");
+    return;
+  }
 
   // New random salt on every password change.
   uint8_t new_salt[AM_PBKDF2_SALT_LEN];
@@ -901,8 +906,13 @@ static void am_handle_change_wifi_password() {
     return;
   }
   // Backup current value for BrownoutGuard recovery.
-  g_brownout_guard.backup(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
-  g_brownout_guard.beginCriticalWrite();
+  if (!g_brownout_guard.backup(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password) ||
+      !g_brownout_guard.beginCriticalWrite()) {
+    g_event_bus.emit("auth", EventSeverity::ERROR, "WIFI_BACKUP_FAIL",
+                     "Failed to persist brownout backup before WiFi password change", millis());
+    server.send(500, "application/json", "{\"error\":\"Backup persistence failed\"}");
+    return;
+  }
 
   TransactionalNvs txn;
   txn.begin(AM_NVS_NS);

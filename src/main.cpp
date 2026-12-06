@@ -134,6 +134,7 @@ uint16_t g_seq = 0;
 #include "core/RouteRegistry.h"
 #include "core/TransactionalNvs.h"
 #include "core/BrownoutGuard.h"
+#include "core/BrowserFlasher.h"
 #include "core/ResourceBudget.h"
 #include "core/EventIntegration.h"
 #include "core/SessionManager.h"
@@ -169,6 +170,8 @@ EventBus g_event_bus;
 static RouteRegistry g_route_registry;
 BrownoutGuard g_brownout_guard;
 static ResourceBudget<8> g_resource_budget;
+static FirmwareVerifier g_firmware_verifier;
+static BrowserFlasher g_browser_flasher;
 static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;
@@ -607,18 +610,27 @@ static HttpMethod httpMethodFromServer() {
   }
 }
 
+static bool rl_check_callback(uint16_t perMinute) {
+  String ip = server.client().remoteIP().toString();
+  (void)perMinute;
+  return rla_check_http(ip.c_str());
+}
+
 // Centralized policy enforcement — every route handler calls this instead of
 // ad-hoc auth_check() / am_check_csrf() / rate-limit checks.
 // Returns true if the request is allowed; sends the appropriate rejection and
-// returns false otherwise.
+// returns false otherwise.  Unknown (unregistered) routes are denied.
 static bool route_enforce(bool isHtml = false) {
   const char *uri = server.uri().c_str();
   HttpMethod hm = httpMethodFromServer();
   auto result = g_route_registry.enforcePolicy(uri, hm);
   switch (result) {
     case RouteRegistry::PolicyResult::ALLOW:
-    case RouteRegistry::PolicyResult::UNKNOWN_ROUTE:
       return true;
+    case RouteRegistry::PolicyResult::UNKNOWN_ROUTE:
+      g_event_bus.emit("http", EventSeverity::WARNING, "UNKNOWN_ROUTE", uri, millis());
+      server.send(403, "application/json", "{\"error\":\"Unregistered route\"}");
+      return false;
     case RouteRegistry::PolicyResult::DENY_AUTH:
       g_event_bus.emit("http", EventSeverity::WARNING, "UNAUTH_REQ", uri, millis());
       if (isHtml)
@@ -1037,7 +1049,7 @@ void setup() {
 
   // Wire enforcement callbacks so RouteRegistry can check auth, CSRF, and
   // rate limiting centrally without depending on auth_manager types.
-  g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, nullptr);
+  g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, rl_check_callback);
 
   // ---- 404 handler ----
   server.onNotFound([]() {
@@ -1058,6 +1070,14 @@ void setup() {
       g_event_bus.emit("system", EventSeverity::WARNING, "RECOVERY",
                        "Restored config after unclean shutdown", millis());
     }
+  }
+
+  // ---- Firmware verifier — load embedded publisher key if provisioned ----
+  if (g_firmware_verifier.loadEmbeddedKey()) {
+    g_browser_flasher.setVerifier(&g_firmware_verifier);
+    Serial.println("[doom] Firmware verifier: embedded key loaded");
+  } else {
+    Serial.println("[doom] Firmware verifier: no production key (placeholder)");
   }
 
   // ---- Route registry — declare security policy for core routes ----

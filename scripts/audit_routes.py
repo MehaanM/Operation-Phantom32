@@ -49,8 +49,8 @@ def find_handler_block(content: str, route_path: str) -> str | None:
 
     block = m.group(0)
 
-    # If auth_check already appears in the inline block, return as-is.
-    if "auth_check" in block:
+    # If auth_check or route_enforce already appears in the inline block, return as-is.
+    if "auth_check" in block or "route_enforce" in block:
         return block
 
     # Check for a named handler: server.on("/path", HTTP_*, handler_name);
@@ -101,10 +101,11 @@ def check_route(route: dict, sources: dict[str, str]) -> tuple[bool, str]:
     if handler is None:
         return False, f"[NOT REGISTERED] {path}: no server.on() found in {source_key}"
 
-    if auth_req and "auth_check" not in handler:
-        return False, f"[UNGUARDED] {path}: auth_required=true but no auth_check() in handler ({source_key})"
+    has_guard = "auth_check" in handler or "route_enforce" in handler
+    if auth_req and not has_guard:
+        return False, f"[UNGUARDED] {path}: auth_required=true but no auth_check()/route_enforce() in handler ({source_key})"
 
-    if not auth_req and "auth_check" in handler:
+    if not auth_req and has_guard:
         # Non-sensitive route has an auth guard — not an error, just informational.
         return True, f"[OK/INFO] {path}: auth_required=false but auth_check() present (over-protected, fine)"
 

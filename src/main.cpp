@@ -170,8 +170,8 @@ EventBus g_event_bus;
 static RouteRegistry g_route_registry;
 BrownoutGuard g_brownout_guard;
 static ResourceBudget<8> g_resource_budget;
-static FirmwareVerifier g_firmware_verifier;
-static BrowserFlasher g_browser_flasher;
+static FirmwareVerifier *g_firmware_verifier;
+static BrowserFlasher *g_browser_flasher;
 static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;
@@ -1073,8 +1073,10 @@ void setup() {
   }
 
   // ---- Firmware verifier — load embedded publisher key if provisioned ----
-  if (g_firmware_verifier.loadEmbeddedKey()) {
-    g_browser_flasher.setVerifier(&g_firmware_verifier);
+  g_firmware_verifier = new FirmwareVerifier();
+  g_browser_flasher = new BrowserFlasher();
+  if (g_firmware_verifier->loadEmbeddedKey()) {
+    g_browser_flasher->setVerifier(g_firmware_verifier);
     Serial.println("[doom] Firmware verifier: embedded key loaded");
   } else {
     Serial.println("[doom] Firmware verifier: no production key (placeholder)");

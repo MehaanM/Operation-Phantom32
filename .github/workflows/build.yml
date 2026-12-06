@@ -511,7 +511,7 @@ jobs:
               if not m:
                   failures.append(f'MISSING: {route}')
                   continue
-              if 'auth_check' not in m.group(0):
+              if 'auth_check' not in m.group(0) and 'route_enforce' not in m.group(0):
                   failures.append(f'UNGUARDED: {route}')
 
           if failures:

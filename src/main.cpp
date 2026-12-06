@@ -134,7 +134,9 @@ uint16_t g_seq = 0;
 #include "core/RouteRegistry.h"
 #include "core/TransactionalNvs.h"
 #include "core/BrownoutGuard.h"
+#ifndef PHANTOM32_LITE
 #include "core/BrowserFlasher.h"
+#endif
 #include "core/ResourceBudget.h"
 #include "core/EventIntegration.h"
 #include "core/SessionManager.h"
@@ -170,8 +172,10 @@ EventBus g_event_bus;
 static RouteRegistry g_route_registry;
 BrownoutGuard g_brownout_guard;
 static ResourceBudget<8> g_resource_budget;
+#ifndef PHANTOM32_LITE
 static FirmwareVerifier *g_firmware_verifier;
 static BrowserFlasher *g_browser_flasher;
+#endif
 static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;
@@ -1072,6 +1076,7 @@ void setup() {
     }
   }
 
+#ifndef PHANTOM32_LITE
   // ---- Firmware verifier — load embedded publisher key if provisioned ----
   g_firmware_verifier = new FirmwareVerifier();
   g_browser_flasher = new BrowserFlasher();
@@ -1081,6 +1086,7 @@ void setup() {
   } else {
     Serial.println("[doom] Firmware verifier: no production key (placeholder)");
   }
+#endif
 
   // ---- Route registry — declare security policy for core routes ----
   g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);

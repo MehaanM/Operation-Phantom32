@@ -211,13 +211,93 @@ static void test_enforce_null_rate_limit_callback_denies() {
   TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_RATE_LIMIT, (int)result);
 }
 
-static void test_export_json_escapes_special_chars() {
+static void test_export_json_escapes_quotes() {
   RouteRegistry rr;
   rr.registerRoute("/api/t\"p", HttpMethod::GET, AuthLevel::NONE);
   char buf[512];
   size_t len = rr.exportJson(buf, sizeof(buf));
   TEST_ASSERT_TRUE(len > 0);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\\\""));
+}
+
+static void test_export_json_escapes_backslash() {
+  RouteRegistry rr;
+  rr.registerRoute("/api/t\\p", HttpMethod::GET, AuthLevel::NONE);
+  char buf[512];
+  size_t len = rr.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_TRUE(len > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\\\"));
+}
+
+static void test_export_json_escapes_control_chars() {
+  RouteRegistry rr;
+  rr.registerRoute("/api/t\np", HttpMethod::GET, AuthLevel::NONE);
+  char buf[512];
+  size_t len = rr.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_TRUE(len > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\u000a"));
+}
+
+static bool g_auth_result = false;
+static bool stubAuthCheck() {
+  return g_auth_result;
+}
+static bool g_csrf_result = false;
+static bool stubCsrfCheck() {
+  return g_csrf_result;
+}
+static bool g_rl_result = false;
+static bool stubRateLimitCheck(uint16_t) {
+  return g_rl_result;
+}
+
+static void test_enforce_failing_auth_callback_denies() {
+  RouteRegistry rr;
+  g_auth_result = false;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, stubRateLimitCheck);
+  rr.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
+  auto result = rr.enforcePolicy("/api/sys", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_AUTH, (int)result);
+}
+
+static void test_enforce_failing_csrf_callback_denies() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  g_csrf_result = false;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, stubRateLimitCheck);
+  rr.registerRoute("/api/data", HttpMethod::POST, AuthLevel::SESSION, true);
+  auto result = rr.enforcePolicy("/api/data", HttpMethod::POST);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_CSRF, (int)result);
+}
+
+static void test_enforce_failing_rate_limit_callback_denies() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  g_csrf_result = true;
+  g_rl_result = false;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, stubRateLimitCheck);
+  rr.registerRoute("/api/data", HttpMethod::POST, AuthLevel::SESSION, true, RateLimitTier::RL_HIGH,
+                   5);
+  auto result = rr.enforcePolicy("/api/data", HttpMethod::POST);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_RATE_LIMIT, (int)result);
+}
+
+static void test_enforce_all_pass_allows() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  g_csrf_result = true;
+  g_rl_result = true;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, stubRateLimitCheck);
+  rr.registerRoute("/api/data", HttpMethod::POST, AuthLevel::SESSION, true, RateLimitTier::RL_HIGH,
+                   5);
+  auto result = rr.enforcePolicy("/api/data", HttpMethod::POST);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::ALLOW, (int)result);
+}
+
+static void test_enforce_unknown_route() {
+  RouteRegistry rr;
+  auto result = rr.enforcePolicy("/nope", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::UNKNOWN_ROUTE, (int)result);
 }
 
 // ── routeAt ───────────────────────────────────────────────────────────────────
@@ -262,7 +342,14 @@ int main() {
   RUN_TEST(test_enforce_null_auth_callback_denies);
   RUN_TEST(test_enforce_null_csrf_callback_denies);
   RUN_TEST(test_enforce_null_rate_limit_callback_denies);
-  RUN_TEST(test_export_json_escapes_special_chars);
+  RUN_TEST(test_export_json_escapes_quotes);
+  RUN_TEST(test_export_json_escapes_backslash);
+  RUN_TEST(test_export_json_escapes_control_chars);
+  RUN_TEST(test_enforce_failing_auth_callback_denies);
+  RUN_TEST(test_enforce_failing_csrf_callback_denies);
+  RUN_TEST(test_enforce_failing_rate_limit_callback_denies);
+  RUN_TEST(test_enforce_all_pass_allows);
+  RUN_TEST(test_enforce_unknown_route);
   RUN_TEST(test_route_at_valid);
   RUN_TEST(test_route_at_out_of_range);
   return UNITY_END();

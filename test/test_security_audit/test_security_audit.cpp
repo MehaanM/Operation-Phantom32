@@ -237,6 +237,24 @@ static void test_export_json_escapes_quotes() {
   TEST_ASSERT_NOT_NULL(strstr(buf, "\\\""));
 }
 
+static void test_export_json_escapes_backslash() {
+  SecurityAuditLog log;
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "test\\src", "desc",
+               1000);
+  char buf[512];
+  log.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\\\"));
+}
+
+static void test_export_json_escapes_control_chars() {
+  SecurityAuditLog log;
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "test\tsrc", "desc",
+               1000);
+  char buf[512];
+  log.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\u0009"));
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 int main() {
@@ -277,6 +295,8 @@ int main() {
   RUN_TEST(test_zero_threshold_always_false);
 
   RUN_TEST(test_export_json_escapes_quotes);
+  RUN_TEST(test_export_json_escapes_backslash);
+  RUN_TEST(test_export_json_escapes_control_chars);
 
   return UNITY_END();
 }

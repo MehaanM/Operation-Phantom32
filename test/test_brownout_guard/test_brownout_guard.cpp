@@ -47,13 +47,13 @@ static void test_begin_end_critical_write() {
   TEST_ASSERT_EQUAL(ConfigState::CLEAN, bg.configState());
   TEST_ASSERT_TRUE(bg.beginCriticalWrite());
   TEST_ASSERT_EQUAL(ConfigState::WRITE_IN_PROGRESS, bg.configState());
-  bg.endCriticalWrite();
+  TEST_ASSERT_TRUE(bg.endCriticalWrite());
   TEST_ASSERT_EQUAL(ConfigState::CLEAN, bg.configState());
 }
 
 static void test_end_without_begin_no_change() {
   BrownoutGuard bg;
-  bg.endCriticalWrite();
+  TEST_ASSERT_TRUE(bg.endCriticalWrite());
   TEST_ASSERT_EQUAL(ConfigState::CLEAN, bg.configState());
 }
 

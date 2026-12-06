@@ -51,11 +51,15 @@ class BrownoutGuard {
   }
 
   // Mark end of a successful write sequence.
-  void endCriticalWrite() {
-    if (configState_ == ConfigState::WRITE_IN_PROGRESS) {
-      configState_ = ConfigState::CLEAN;
-      persistMarker(false);
-    }
+  // Returns false if the persistent marker could not be cleared — the in-memory
+  // state remains WRITE_IN_PROGRESS so the caller can decide how to handle it.
+  bool endCriticalWrite() {
+    if (configState_ != ConfigState::WRITE_IN_PROGRESS)
+      return true;
+    if (!persistMarker(false))
+      return false;
+    configState_ = ConfigState::CLEAN;
+    return true;
   }
 
   // Backup a key-value pair before modifying it.

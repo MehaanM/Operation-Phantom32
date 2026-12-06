@@ -225,7 +225,7 @@ static RlaIpSlot *rla_ip_find_or_add(const char *ip) {
   return &g_rla_ips[idx];
 }
 
-static bool rla_check_http(const char *ip) {
+static bool rla_check_http(const char *ip, uint16_t perMinute = 0) {
   RlaIpSlot *s = rla_ip_find_or_add(ip);
   if (!s)
     return true;
@@ -235,7 +235,8 @@ static bool rla_check_http(const char *ip) {
     s->window_start_s = now_s;
   }
   s->req_count++;
-  if (s->req_count > g_rla_http_rpm) {
+  uint32_t limit = (perMinute > 0) ? perMinute : g_rla_http_rpm;
+  if (s->req_count > limit) {
     s->total_blocked++;
     return false;
   }

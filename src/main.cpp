@@ -616,8 +616,7 @@ static HttpMethod httpMethodFromServer() {
 
 static bool rl_check_callback(uint16_t perMinute) {
   String ip = server.client().remoteIP().toString();
-  (void)perMinute;
-  return rla_check_http(ip.c_str());
+  return rla_check_http(ip.c_str(), perMinute);
 }
 
 // Centralized policy enforcement — every route handler calls this instead of

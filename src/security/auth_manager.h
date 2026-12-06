@@ -438,12 +438,16 @@ static void am_load_or_generate_creds() {
 // Returns the new plaintext password via out_plaintext (caller zeroes after use).
 static bool am_reset_credentials(char *out_plaintext) {
   // Snapshot current values for BrownoutGuard backup
-  g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
   char old_salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1] = {};
   am_bytes_to_hex(g_am_password_salt, AM_PBKDF2_SALT_LEN, old_salt_hex);
-  g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex);
-  g_brownout_guard.backup(AM_NVS_APIKEY_KEY, g_am_api_key);
-  g_brownout_guard.beginCriticalWrite();
+  if (!g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash) ||
+      !g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex) ||
+      !g_brownout_guard.backup(AM_NVS_APIKEY_KEY, g_am_api_key) ||
+      !g_brownout_guard.beginCriticalWrite()) {
+    g_event_bus.emit("auth", EventSeverity::ERROR, "RESET_BACKUP_FAIL",
+                     "Failed to persist brownout backup before credential reset", millis());
+    return false;
+  }
 
   char plaintext[AM_PASS_LEN + 1];
   am_gen_password(plaintext, AM_PASS_LEN);

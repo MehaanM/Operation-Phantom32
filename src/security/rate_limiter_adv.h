@@ -25,10 +25,15 @@ extern WebServer server;
 // CONFIGURATION
 // ============================================================
 
+#ifdef PHANTOM32_LITE
+#define RLA_MAX_TOOL_SLOTS 16  // maximum tool entries (reduced for LITE DRAM)
+#define RLA_MAX_IP_SLOTS 8     // IPs to rate-track (reduced for LITE DRAM)
+#else
 #define RLA_MAX_TOOL_SLOTS 32  // maximum tool entries
 #define RLA_MAX_IP_SLOTS 16    // IPs to rate-track
-#define RLA_WINDOW_S 1         // rate window in seconds (sliding)
-#define RLA_IP_WINDOW_S 60     // HTTP request window in seconds
+#endif
+#define RLA_WINDOW_S 1      // rate window in seconds (sliding)
+#define RLA_IP_WINDOW_S 60  // HTTP request window in seconds
 
 #define RLA_DEFAULT_TX_FPS 20  // default max TX frames per second per tool
 #define RLA_DEFAULT_BURST 50   // burst capacity (frames above steady rate)

@@ -2,6 +2,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#ifndef PHANTOM32_NATIVE_TEST
+#include <mbedtls/sha256.h>
+#endif
 
 // FirmwareVerifier — cryptographic firmware image authentication (Phase 20).
 //

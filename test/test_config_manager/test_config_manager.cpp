@@ -1,5 +1,7 @@
 // test_config_manager.cpp — Tests for ConfigManager (Phase 6).
 
+#include <math.h>
+
 #include "unity.h"
 #include "core/ConfigManager.h"
 
@@ -360,6 +362,17 @@ static void test_listener_fires_for_multiple_fields() {
   TEST_ASSERT_EQUAL(2, gListenerCount);
 }
 
+// ── NaN rejection ────────────────────────────────────────────────────────────
+
+static void test_set_float_nan_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setFloat("gain", NAN));
+  float f = 0.0f;
+  cm.getFloat("gain", &f);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, f);
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 int main() {
@@ -418,6 +431,8 @@ int main() {
   RUN_TEST(test_set_string_unknown_key_fails);
   RUN_TEST(test_set_string_truncates_to_size);
   RUN_TEST(test_listener_fires_for_multiple_fields);
+
+  RUN_TEST(test_set_float_nan_rejected);
 
   return UNITY_END();
 }

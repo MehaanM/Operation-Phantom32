@@ -188,6 +188,38 @@ static void test_export_json_null_buffer() {
   TEST_ASSERT_EQUAL(0, (int)rr.exportJson(nullptr, 100));
 }
 
+// ── enforcement fail-closed ───────────────────────────────────────────────────
+
+static void test_enforce_null_auth_callback_denies() {
+  RouteRegistry rr;
+  rr.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
+  auto result = rr.enforcePolicy("/api/sys", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_AUTH, (int)result);
+}
+
+static void test_enforce_null_csrf_callback_denies() {
+  RouteRegistry rr;
+  rr.registerRoute("/api/data", HttpMethod::POST, AuthLevel::NONE, true);
+  auto result = rr.enforcePolicy("/api/data", HttpMethod::POST);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_CSRF, (int)result);
+}
+
+static void test_enforce_null_rate_limit_callback_denies() {
+  RouteRegistry rr;
+  rr.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE, false, RateLimitTier::RL_HIGH, 5);
+  auto result = rr.enforcePolicy("/login", HttpMethod::POST);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_RATE_LIMIT, (int)result);
+}
+
+static void test_export_json_escapes_special_chars() {
+  RouteRegistry rr;
+  rr.registerRoute("/api/t\"p", HttpMethod::GET, AuthLevel::NONE);
+  char buf[512];
+  size_t len = rr.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_TRUE(len > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\\""));
+}
+
 // ── routeAt ───────────────────────────────────────────────────────────────────
 
 static void test_route_at_valid() {
@@ -227,6 +259,10 @@ int main() {
   RUN_TEST(test_audit_no_rate_limit);
   RUN_TEST(test_export_json);
   RUN_TEST(test_export_json_null_buffer);
+  RUN_TEST(test_enforce_null_auth_callback_denies);
+  RUN_TEST(test_enforce_null_csrf_callback_denies);
+  RUN_TEST(test_enforce_null_rate_limit_callback_denies);
+  RUN_TEST(test_export_json_escapes_special_chars);
   RUN_TEST(test_route_at_valid);
   RUN_TEST(test_route_at_out_of_range);
   return UNITY_END();

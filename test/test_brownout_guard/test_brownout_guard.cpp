@@ -135,10 +135,10 @@ static void test_needs_recovery_brownout_during_write() {
   TEST_ASSERT_TRUE(bg.needsRecovery());
 }
 
-static void test_no_recovery_normal_boot() {
+static void test_recovery_on_normal_boot_with_marker() {
   BrownoutGuard bg;
   bg.beginCriticalWrite();
-  TEST_ASSERT_FALSE(bg.needsRecovery());
+  TEST_ASSERT_TRUE(bg.needsRecovery());
 }
 
 static void test_no_recovery_clean_state() {
@@ -169,6 +169,46 @@ static void test_recover_empty_backups_stays_dirty() {
   bg.beginCriticalWrite();
   TEST_ASSERT_EQUAL(0, (int)bg.recover());
   TEST_ASSERT_EQUAL(ConfigState::DIRTY, bg.configState());
+}
+
+// ── backup size enforcement ───────────────────────────────────────────────────
+
+static void test_backup_value_too_long_rejected() {
+  BrownoutGuard bg;
+  char long_val[BG_VALUE_SIZE + 1];
+  memset(long_val, 'a', BG_VALUE_SIZE);
+  long_val[BG_VALUE_SIZE] = '\0';
+  TEST_ASSERT_FALSE(bg.backup("key", long_val));
+  TEST_ASSERT_EQUAL(0, (int)bg.backupCount());
+}
+
+static void test_backup_exactly_max_minus_one_accepted() {
+  BrownoutGuard bg;
+  char val[BG_VALUE_SIZE];
+  memset(val, 'b', BG_VALUE_SIZE - 1);
+  val[BG_VALUE_SIZE - 1] = '\0';
+  TEST_ASSERT_TRUE(bg.backup("key", val));
+  TEST_ASSERT_EQUAL(1, (int)bg.backupCount());
+}
+
+static void test_backup_64_char_hash_accepted() {
+  BrownoutGuard bg;
+  char hash[65];
+  memset(hash, 'f', 64);
+  hash[64] = '\0';
+  TEST_ASSERT_TRUE(bg.backup("pass_hash", hash));
+  const ConfigBackup *b = bg.backupFor("pass_hash");
+  TEST_ASSERT_NOT_NULL(b);
+  TEST_ASSERT_EQUAL(64, (int)strlen(b->value));
+}
+
+static void test_recover_normal_boot_with_backups() {
+  BrownoutGuard bg;
+  bg.beginCriticalWrite();
+  bg.backup("ssid", "phantom32");
+  TEST_ASSERT_TRUE(bg.needsRecovery());
+  TEST_ASSERT_EQUAL(1, (int)bg.recover());
+  TEST_ASSERT_EQUAL(ConfigState::RECOVERED, bg.configState());
 }
 
 // ── clear backups ─────────────────────────────────────────────────────────────
@@ -209,11 +249,15 @@ int main() {
   RUN_TEST(test_backup_for_missing);
   RUN_TEST(test_backup_for_null);
   RUN_TEST(test_needs_recovery_brownout_during_write);
-  RUN_TEST(test_no_recovery_normal_boot);
+  RUN_TEST(test_recovery_on_normal_boot_with_marker);
   RUN_TEST(test_no_recovery_clean_state);
   RUN_TEST(test_recover_returns_backup_count);
   RUN_TEST(test_recover_not_needed_returns_zero);
   RUN_TEST(test_recover_empty_backups_stays_dirty);
+  RUN_TEST(test_backup_value_too_long_rejected);
+  RUN_TEST(test_backup_exactly_max_minus_one_accepted);
+  RUN_TEST(test_backup_64_char_hash_accepted);
+  RUN_TEST(test_recover_normal_boot_with_backups);
   RUN_TEST(test_clear_backups);
   RUN_TEST(test_brownout_counter);
   return UNITY_END();

@@ -169,6 +169,24 @@ class SecurityAuditLog {
       while (*s && pos + 1 < bufLen)
         buf[pos++] = *s++;
     };
+    auto appendJsonStr = [&](const char *s) {
+      append("\"");
+      while (*s && pos + 3 < bufLen) {
+        char c = *s++;
+        if (c == '"' || c == '\\') {
+          buf[pos++] = '\\';
+          buf[pos++] = c;
+        } else if ((uint8_t)c < 0x20) {
+          char esc[8];
+          snprintf(esc, sizeof(esc), "\\u%04x", (unsigned)(uint8_t)c);
+          for (const char *e = esc; *e && pos + 1 < bufLen;)
+            buf[pos++] = *e++;
+        } else {
+          buf[pos++] = c;
+        }
+      }
+      append("\"");
+    };
     append("{\"events\":[");
     for (size_t k = 0; k < size_; ++k) {
       const SecurityEvent *e = eventAt(k);
@@ -176,9 +194,12 @@ class SecurityAuditLog {
         continue;
       if (k > 0)
         append(",");
-      char tmp[160];
-      snprintf(tmp, sizeof(tmp), "{\"cat\":%u,\"sev\":%u,\"src\":\"%s\",\"count\":%u}",
-               (unsigned)e->category, (unsigned)e->severity, e->source, (unsigned)e->count);
+      char tmp[32];
+      snprintf(tmp, sizeof(tmp), "{\"cat\":%u,\"sev\":%u,\"src\":", (unsigned)e->category,
+               (unsigned)e->severity);
+      append(tmp);
+      appendJsonStr(e->source);
+      snprintf(tmp, sizeof(tmp), ",\"count\":%u}", (unsigned)e->count);
       append(tmp);
     }
     append("]}");

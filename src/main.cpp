@@ -1060,19 +1060,20 @@ void setup() {
     server.send(302, "text/plain", "");
   });
 
-  // ---- Brownout detection ----
+  // ---- Brownout detection and recovery ----
   g_brownout_guard.detectBootReason();
   g_brownout_guard.loadPersistedState();
   if (g_brownout_guard.wasUncleanShutdown()) {
     Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
                   (unsigned)g_brownout_guard.bootReason());
     g_brownout_guard.recordBrownout();
-    if (g_brownout_guard.needsRecovery()) {
-      size_t restored = g_brownout_guard.recover(AM_NVS_NS);
-      Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
-      g_event_bus.emit("system", EventSeverity::WARNING, "RECOVERY",
-                       "Restored config after unclean shutdown", millis());
-    }
+  }
+  if (g_brownout_guard.needsRecovery()) {
+    Serial.printf("[doom] Write-in-progress marker found — running recovery\n");
+    size_t restored = g_brownout_guard.recover(AM_NVS_NS);
+    Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
+    g_event_bus.emit("system", EventSeverity::WARNING, "RECOVERY",
+                     "Restored config after interrupted write", millis());
   }
 
 #ifndef PHANTOM32_LITE

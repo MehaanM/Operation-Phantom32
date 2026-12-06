@@ -10,29 +10,26 @@ void tearDown() {}
 
 static void test_log_single_event() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING,
-               "wifi", "bad key", 1000);
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "wifi", "bad key", 1000);
   TEST_ASSERT_EQUAL(1, (int)log.eventCount());
 }
 
 static void test_null_source_ignored() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING,
-               nullptr, "msg", 1000);
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, nullptr, "msg", 1000);
   TEST_ASSERT_EQUAL(0, (int)log.eventCount());
 }
 
 static void test_null_desc_ignored() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING,
-               "src", nullptr, 1000);
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "src", nullptr, 1000);
   TEST_ASSERT_EQUAL(0, (int)log.eventCount());
 }
 
 static void test_event_fields_stored_correctly() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::CONFIG_CHANGE, SecuritySeverity::INFO,
-               "admin", "changed channel", 5000);
+  log.logEvent(SecurityCategory::CONFIG_CHANGE, SecuritySeverity::INFO, "admin", "changed channel",
+               5000);
   const SecurityEvent *e = log.eventAt(0);
   TEST_ASSERT_NOT_NULL(e);
   TEST_ASSERT_EQUAL((int)SecurityCategory::CONFIG_CHANGE, (int)e->category);
@@ -89,10 +86,8 @@ static void test_no_dedup_different_source() {
 
 static void test_no_dedup_different_category() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING,
-               "src", "d", 1000);
-  log.logEvent(SecurityCategory::CONFIG_CHANGE, SecuritySeverity::WARNING,
-               "src", "d", 2000);
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "src", "d", 1000);
+  log.logEvent(SecurityCategory::CONFIG_CHANGE, SecuritySeverity::WARNING, "src", "d", 2000);
   TEST_ASSERT_EQUAL(2, (int)log.eventCount());
 }
 
@@ -105,8 +100,8 @@ static void test_ring_wraps_at_max_size() {
     src[0] = (char)('a' + i % 26);
     src[1] = (char)('0' + i % 10);
     src[2] = '\0';
-    log.logEvent(SecurityCategory::NETWORK_EXPOSURE, SecuritySeverity::INFO,
-                 src, "d", (uint64_t)i * 1000);
+    log.logEvent(SecurityCategory::NETWORK_EXPOSURE, SecuritySeverity::INFO, src, "d",
+                 (uint64_t)i * 1000);
   }
   TEST_ASSERT_EQUAL((int)PHANTOM_SAL_RING_SIZE, (int)log.eventCount());
 }
@@ -130,12 +125,11 @@ static void test_clear_resets_count() {
 
 static void test_critical_count() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL,
-               "proc", "escalation", 1000);
-  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL,
-               "proc2", "escalation", 2000);
-  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING,
-               "wifi", "fail", 3000);
+  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL, "proc",
+               "escalation", 1000);
+  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL, "proc2",
+               "escalation", 2000);
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "wifi", "fail", 3000);
   TEST_ASSERT_EQUAL(2u, log.criticalCount());
   TEST_ASSERT_EQUAL(1u, log.warningCount());
 }
@@ -144,7 +138,8 @@ static void test_critical_count() {
 
 static void test_repeated_auth_failures_detected() {
   SecurityAuditLog log;
-  for (int i = 0; i < 5; ++i) log.logAuthFailure("ble", (uint64_t)i * 100);
+  for (int i = 0; i < 5; ++i)
+    log.logAuthFailure("ble", (uint64_t)i * 100);
   TEST_ASSERT_TRUE(log.hasRepeatedAuthFailures("ble", 5, 10000, 10000));
 }
 
@@ -214,8 +209,8 @@ static void test_export_json_empty_log() {
 
 static void test_critical_severity_logged_in_report() {
   SecurityAuditLog log;
-  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL,
-               "proc", "root escalation", 1000);
+  log.logEvent(SecurityCategory::PRIVILEGE_ESCALATION, SecuritySeverity::CRITICAL, "proc",
+               "root escalation", 1000);
   char buf[512];
   FILE *f = fmemopen(buf, sizeof(buf), "w");
   TEST_ASSERT_NOT_NULL(f);
@@ -229,6 +224,17 @@ static void test_zero_threshold_always_false() {
   log.logAuthFailure("x", 1000);
   TEST_ASSERT_FALSE(log.hasRepeatedAuthFailures("x", 0, 10000, 10000));
   TEST_ASSERT_FALSE(log.hasSuspiciousConfigChanges("x", 0, 10000, 10000));
+}
+
+// ── JSON escaping ────────────────────────────────────────────────────────────
+
+static void test_export_json_escapes_quotes() {
+  SecurityAuditLog log;
+  log.logEvent(SecurityCategory::AUTH_FAILURE, SecuritySeverity::WARNING, "test\"src", "desc",
+               1000);
+  char buf[512];
+  log.exportJson(buf, sizeof(buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\\\""));
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -269,6 +275,8 @@ int main() {
   RUN_TEST(test_export_json_empty_log);
   RUN_TEST(test_critical_severity_logged_in_report);
   RUN_TEST(test_zero_threshold_always_false);
+
+  RUN_TEST(test_export_json_escapes_quotes);
 
   return UNITY_END();
 }

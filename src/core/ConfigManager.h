@@ -58,30 +58,30 @@ class ConfigManager {
   // --- Schema definition ---
 
   bool define(const char *key, bool defaultVal) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::BOOL;
     v.raw.b = defaultVal;
     return defineField(key, v);
   }
   bool define(const char *key, int32_t defaultVal) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::INT32;
     v.raw.i = defaultVal;
     return defineField(key, v);
   }
   bool define(const char *key, float defaultVal) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::FLOAT32;
     v.raw.f = defaultVal;
     return defineField(key, v);
   }
   bool define(const char *key, const char *defaultVal) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::STRING;
-    if (defaultVal)
+    if (defaultVal) {
       strncpy(v.raw.s, defaultVal, sizeof(v.raw.s) - 1);
-    else
-      v.raw.s[0] = '\0';
+      v.raw.s[sizeof(v.raw.s) - 1] = '\0';
+    }
     return defineField(key, v);
   }
 
@@ -134,19 +134,19 @@ class ConfigManager {
   // --- Setters ---
 
   bool setBool(const char *key, bool val) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::BOOL;
     v.raw.b = val;
     return setField(key, v);
   }
   bool setInt(const char *key, int32_t val) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::INT32;
     v.raw.i = val;
     return setField(key, v);
   }
   bool setFloat(const char *key, float val) {
-    ConfigValue v;
+    ConfigValue v = {};
     v.type = ConfigType::FLOAT32;
     v.raw.f = val;
     return setField(key, v);
@@ -213,6 +213,8 @@ class ConfigManager {
           return false;
       }
     } else if (f->type == ConfigType::FLOAT32) {
+      if (val.raw.f != val.raw.f)
+        return false;
       if (f->hasRange && (val.raw.f < f->minF || val.raw.f > f->maxF))
         return false;
     }

@@ -236,7 +236,22 @@ static AmIpRecord *am_ip_find_or_add(const char *ip) {
       return &g_am_ips[i];
     }
   }
-  return nullptr;  // table full; conservative: allow
+  // Reclaim oldest non-locked expired record.
+  uint32_t oldest_ts = UINT32_MAX;
+  int oldest_idx = -1;
+  for (int i = 0; i < AM_MAX_IPS; i++) {
+    if (!g_am_ips[i].locked && g_am_ips[i].last_fail_s < oldest_ts) {
+      oldest_ts = g_am_ips[i].last_fail_s;
+      oldest_idx = i;
+    }
+  }
+  if (oldest_idx >= 0) {
+    memset(&g_am_ips[oldest_idx], 0, sizeof(AmIpRecord));
+    strncpy(g_am_ips[oldest_idx].ip, ip, 15);
+    g_am_ips[oldest_idx].ip[15] = '\0';
+    return &g_am_ips[oldest_idx];
+  }
+  return nullptr;
 }
 
 static bool am_ip_is_locked(const char *ip) {
@@ -254,6 +269,19 @@ static bool am_ip_is_locked(const char *ip) {
     }
   }
   return false;
+}
+
+static bool am_ip_table_exhausted() {
+  uint32_t now = millis() / 1000;
+  for (int i = 0; i < AM_MAX_IPS; i++) {
+    if (!g_am_ips[i].ip[0])
+      return false;
+    if (g_am_ips[i].locked && (now - g_am_ips[i].lock_start_s) > AM_LOCKOUT_S)
+      return false;
+    if (!g_am_ips[i].locked)
+      return false;
+  }
+  return true;
 }
 
 static void am_ip_record_fail(const char *ip) {
@@ -472,7 +500,8 @@ static bool am_reset_credentials(char *out_plaintext) {
   txn.stage(AM_NVS_APIKEY_KEY, new_api_key, g_am_api_key);
 
   if (!txn.commit()) {
-    g_brownout_guard.endCriticalWrite();
+    if (txn.result().state == TxnState::ROLLED_BACK)
+      g_brownout_guard.endCriticalWrite();
     g_event_bus.emit("auth", EventSeverity::ERROR, "CRED_RESET_FAIL",
                      "Transactional credential reset failed — rolled back", millis());
     Serial.printf("[AUTH] ERROR: Credential reset rolled back — previous credentials intact\n");
@@ -484,8 +513,8 @@ static bool am_reset_credentials(char *out_plaintext) {
   strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
   memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
   strncpy(g_am_api_key, new_api_key, AM_API_KEY_LEN * 2);
-  g_brownout_guard.endCriticalWrite();
-  g_brownout_guard.clearBackups();
+  if (g_brownout_guard.endCriticalWrite())
+    g_brownout_guard.clearBackups();
 
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
   g_event_bus.emit("auth", EventSeverity::INFO, "CRED_RESET", "Credentials reset successfully",
@@ -548,7 +577,7 @@ static String am_extract_api_key() {
 
 static bool auth_check() {
   if (!g_am_initialized)
-    return true;  // not yet init, allow during boot
+    return false;
 
   String client_ip = server.client().remoteIP().toString();
 
@@ -699,6 +728,19 @@ static void am_handle_login() {
     return;
   }
 
+  if (password.length() > 128) {
+    am_ip_record_fail(client_ip.c_str());
+    g_am_total_failures++;
+    server.send(400, "application/json", "{\"error\":\"Password too long\"}");
+    return;
+  }
+
+  if (am_ip_table_exhausted()) {
+    g_am_total_failures++;
+    server.send(429, "application/json", "{\"error\":\"Too many login attempts — try later\"}");
+    return;
+  }
+
   char submitted_hash[AM_PBKDF2_KEY_LEN * 2 + 1];
   am_pbkdf2_password(password.c_str(), g_am_password_salt, submitted_hash);
   if (!am_ct_strcmp(submitted_hash, g_am_password_hash)) {
@@ -780,10 +822,12 @@ static void am_handle_reset_creds() {
     server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
     return;
   }
-  char new_pass[AM_PASS_LEN + 1];
-  am_reset_credentials(new_pass);
-  // Return new password ONCE in this authenticated response — the only time
-  // it appears in plaintext outside of serial at first boot.
+  char new_pass[AM_PASS_LEN + 1] = {};
+  if (!am_reset_credentials(new_pass)) {
+    memset(new_pass, 0, sizeof(new_pass));
+    server.send(500, "application/json", "{\"error\":\"Credential reset failed\"}");
+    return;
+  }
   String resp = "{\"ok\":true,\"password\":\"";
   resp += new_pass;
   resp += "\"}";
@@ -861,7 +905,8 @@ static void am_handle_change_password() {
   txn.stage(AM_NVS_PASS_SALT_KEY, new_salt_hex, old_salt_hex);
 
   if (!txn.commit()) {
-    g_brownout_guard.endCriticalWrite();
+    if (txn.result().state == TxnState::ROLLED_BACK)
+      g_brownout_guard.endCriticalWrite();
     g_event_bus.emit("auth", EventSeverity::ERROR, "PASS_CHANGE_FAIL",
                      "Transactional password change failed — rolled back", millis());
     Serial.printf("[AUTH] ERROR: Password change rolled back\n");
@@ -872,8 +917,8 @@ static void am_handle_change_password() {
   // Commit succeeded — update in-memory state.
   strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
   memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
-  g_brownout_guard.endCriticalWrite();
-  g_brownout_guard.clearBackups();
+  if (g_brownout_guard.endCriticalWrite())
+    g_brownout_guard.clearBackups();
 
   // Invalidate all existing sessions (force re-login with new password).
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
@@ -923,7 +968,8 @@ static void am_handle_change_wifi_password() {
   txn.stage(AM_NVS_AP_WIFI_PW_KEY, new_pass.c_str(), g_am_ap_wifi_password);
 
   if (!txn.commit()) {
-    g_brownout_guard.endCriticalWrite();
+    if (txn.result().state == TxnState::ROLLED_BACK)
+      g_brownout_guard.endCriticalWrite();
     g_event_bus.emit("auth", EventSeverity::ERROR, "WIFI_PASS_FAIL",
                      "Transactional WiFi password change failed — rolled back", millis());
     Serial.printf("[AUTH] ERROR: WiFi password change rolled back\n");
@@ -933,8 +979,8 @@ static void am_handle_change_wifi_password() {
 
   // Commit succeeded — update in-memory state.
   strlcpy(g_am_ap_wifi_password, new_pass.c_str(), AM_WIFI_PASS_LEN + 1);
-  g_brownout_guard.endCriticalWrite();
-  g_brownout_guard.clearBackups();
+  if (g_brownout_guard.endCriticalWrite())
+    g_brownout_guard.clearBackups();
 
   g_event_bus.emit("auth", EventSeverity::INFO, "WIFI_PASS_CHANGE", "WiFi password changed",
                    millis());

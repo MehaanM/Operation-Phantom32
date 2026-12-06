@@ -16,14 +16,12 @@
 // lookup for middleware, audit, and automated testing.
 
 #ifdef PHANTOM32_LITE
-static constexpr size_t RR_MAX_ROUTES = 20;
+static constexpr size_t RR_MAX_ROUTES = 34;
+static constexpr size_t RR_PATH_LEN = 40;
+static constexpr size_t RR_DESC_LEN = 1;
 #else
 static constexpr size_t RR_MAX_ROUTES = 48;
-#endif
 static constexpr size_t RR_PATH_LEN = 48;
-#ifdef PHANTOM32_LITE
-static constexpr size_t RR_DESC_LEN = 32;
-#else
 static constexpr size_t RR_DESC_LEN = 64;
 #endif
 
@@ -192,13 +190,18 @@ class RouteRegistry {
     const RoutePolicy *policy = lookup(path, method);
     if (!policy)
       return PolicyResult::UNKNOWN_ROUTE;
-    if (policy->auth != AuthLevel::NONE && authCheckFn_ && !authCheckFn_())
-      return PolicyResult::DENY_AUTH;
-    if (policy->csrfRequired && csrfCheckFn_ && !csrfCheckFn_())
-      return PolicyResult::DENY_CSRF;
-    if (policy->rateLimit != RateLimitTier::NONE && rateLimitCheckFn_ &&
-        !rateLimitCheckFn_(policy->rateLimitPerMinute))
-      return PolicyResult::DENY_RATE_LIMIT;
+    if (policy->auth != AuthLevel::NONE) {
+      if (!authCheckFn_ || !authCheckFn_())
+        return PolicyResult::DENY_AUTH;
+    }
+    if (policy->csrfRequired) {
+      if (!csrfCheckFn_ || !csrfCheckFn_())
+        return PolicyResult::DENY_CSRF;
+    }
+    if (policy->rateLimit != RateLimitTier::NONE) {
+      if (!rateLimitCheckFn_ || !rateLimitCheckFn_(policy->rateLimitPerMinute))
+        return PolicyResult::DENY_RATE_LIMIT;
+    }
     return PolicyResult::ALLOW;
   }
 
@@ -211,6 +214,24 @@ class RouteRegistry {
       while (*s && pos + 1 < bufLen)
         buf[pos++] = *s++;
     };
+    auto appendJsonStr = [&](const char *s) {
+      append("\"");
+      while (*s && pos + 3 < bufLen) {
+        char c = *s++;
+        if (c == '"' || c == '\\') {
+          buf[pos++] = '\\';
+          buf[pos++] = c;
+        } else if ((uint8_t)c < 0x20) {
+          char esc[8];
+          snprintf(esc, sizeof(esc), "\\u%04x", (unsigned)(uint8_t)c);
+          for (const char *e = esc; *e && pos + 1 < bufLen;)
+            buf[pos++] = *e++;
+        } else {
+          buf[pos++] = c;
+        }
+      }
+      append("\"");
+    };
     append("{\"routes\":[");
     bool first = true;
     for (size_t i = 0; i < count_; ++i) {
@@ -219,10 +240,11 @@ class RouteRegistry {
       if (!first)
         append(",");
       first = false;
-      char tmp[256];
-      snprintf(tmp, sizeof(tmp),
-               "{\"path\":\"%s\",\"method\":%u,\"auth\":%u,\"csrf\":%s,\"rateLimit\":%u}",
-               routes_[i].path, (unsigned)routes_[i].method, (unsigned)routes_[i].auth,
+      append("{\"path\":");
+      appendJsonStr(routes_[i].path);
+      char tmp[64];
+      snprintf(tmp, sizeof(tmp), ",\"method\":%u,\"auth\":%u,\"csrf\":%s,\"rateLimit\":%u}",
+               (unsigned)routes_[i].method, (unsigned)routes_[i].auth,
                routes_[i].csrfRequired ? "true" : "false", (unsigned)routes_[i].rateLimit);
       append(tmp);
     }

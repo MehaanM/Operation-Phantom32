@@ -16,10 +16,10 @@
 
 #ifdef PHANTOM32_LITE
 static constexpr size_t BG_MAX_KEYS = 6;
-static constexpr size_t BG_VALUE_SIZE = 48;
+static constexpr size_t BG_VALUE_SIZE = 72;
 #else
 static constexpr size_t BG_MAX_KEYS = 16;
-static constexpr size_t BG_VALUE_SIZE = 64;
+static constexpr size_t BG_VALUE_SIZE = 72;
 #endif
 
 enum class BootReason : uint8_t { NORMAL, BROWNOUT, WATCHDOG, PANIC, DEEP_SLEEP, UNKNOWN };
@@ -68,9 +68,12 @@ class BrownoutGuard {
   bool backup(const char *key, const char *value) {
     if (!key || !key[0] || !value)
       return false;
+    if (strlen(value) >= BG_VALUE_SIZE)
+      return false;
     for (size_t i = 0; i < backupCount_; ++i) {
       if (strncmp(backups_[i].key, key, 31) == 0) {
         strncpy(backups_[i].value, value, BG_VALUE_SIZE - 1);
+        backups_[i].value[BG_VALUE_SIZE - 1] = '\0';
         return persistBackups();
       }
     }
@@ -80,6 +83,7 @@ class BrownoutGuard {
     b = ConfigBackup{};
     strncpy(b.key, key, 31);
     strncpy(b.value, value, BG_VALUE_SIZE - 1);
+    b.value[BG_VALUE_SIZE - 1] = '\0';
     b.valid = true;
     return persistBackups();
   }
@@ -112,9 +116,10 @@ class BrownoutGuard {
   }
 
   // Check if recovery is needed after boot.
-  bool needsRecovery() const {
-    return wasUncleanShutdown() && configState_ == ConfigState::WRITE_IN_PROGRESS;
-  }
+  // The persistent write-in-progress marker is sufficient — a physical power
+  // cut can cause ESP_RST_POWERON (classified as NORMAL), so we must not
+  // require an unclean boot reason.
+  bool needsRecovery() const { return configState_ == ConfigState::WRITE_IN_PROGRESS; }
 
   // Restore backed-up values to NVS and mark config as recovered.
   // Returns number of keys successfully restored.
@@ -134,9 +139,12 @@ class BrownoutGuard {
     }
     ++recoveryCount_;
     if (validCount > 0 && restored == validCount) {
+      if (!persistMarker(false)) {
+        configState_ = ConfigState::DIRTY;
+        return restored;
+      }
       configState_ = ConfigState::RECOVERED;
       clearBackups();
-      persistMarker(false);
     } else {
       configState_ = ConfigState::DIRTY;
     }

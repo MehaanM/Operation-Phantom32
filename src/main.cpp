@@ -591,12 +591,58 @@ static void captivePortalRoutes() {
 }
 
 // ============================================================
+// CENTRALIZED ROUTE ENFORCEMENT
+// ============================================================
+
+static HttpMethod httpMethodFromServer() {
+  switch (server.method()) {
+    case HTTP_POST:
+      return HttpMethod::POST;
+    case HTTP_PUT:
+      return HttpMethod::PUT;
+    case HTTP_DELETE:
+      return HttpMethod::DELETE_METHOD;
+    default:
+      return HttpMethod::GET;
+  }
+}
+
+// Centralized policy enforcement — every route handler calls this instead of
+// ad-hoc auth_check() / am_check_csrf() / rate-limit checks.
+// Returns true if the request is allowed; sends the appropriate rejection and
+// returns false otherwise.
+static bool route_enforce(bool isHtml = false) {
+  const char *uri = server.uri().c_str();
+  HttpMethod hm = httpMethodFromServer();
+  auto result = g_route_registry.enforcePolicy(uri, hm);
+  switch (result) {
+    case RouteRegistry::PolicyResult::ALLOW:
+    case RouteRegistry::PolicyResult::UNKNOWN_ROUTE:
+      return true;
+    case RouteRegistry::PolicyResult::DENY_AUTH:
+      g_event_bus.emit("http", EventSeverity::WARNING, "UNAUTH_REQ", uri, millis());
+      if (isHtml)
+        auth_redirect_login();
+      else
+        auth_reject();
+      return false;
+    case RouteRegistry::PolicyResult::DENY_CSRF:
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+      return false;
+    case RouteRegistry::PolicyResult::DENY_RATE_LIMIT:
+      server.send(429, "application/json", "{\"error\":\"Rate limit exceeded\"}");
+      return false;
+  }
+  return true;
+}
+
+// ============================================================
 // DASHBOARD ROUTES
 // ============================================================
 
 static void dashboard_routes() {
   server.on("/dashboard", HTTP_GET, []() {
-    if (!auth_check_or_redirect(true))
+    if (!route_enforce(true))
       return;
     server.sendHeader("Cache-Control", "public, max-age=3600");
     server.sendHeader("Content-Encoding", "gzip");
@@ -610,53 +656,41 @@ static void dashboard_routes() {
 
 static void system_routes() {
   server.on("/api/sys", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     serve_sys_status();
   });
 
   server.on("/api/hop", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     serve_hop_status();
   });
   server.on("/api/hop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     handle_hop_control();
   });
 
   server.on("/api/reset/stats", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     g_frames_rx = g_frames_mgmt = g_frames_data = g_frames_ctrl = 0;
     g_fps_current = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/reboot", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     server.send(200, "application/json", "{\"ok\":true,\"msg\":\"Rebooting in 1s\"}");
     delay(1000);
     ESP.restart();
   });
 
   server.on("/api/fs/info", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     uint32_t used = LittleFS.usedBytes();
     uint32_t total = LittleFS.totalBytes();
     String s = "{\"used\":" + String(used) + ",\"total\":" + String(total) + "}";
@@ -664,28 +698,22 @@ static void system_routes() {
   });
 
   server.on("/api/fs/format", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     bool ok = LittleFS.format();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
   });
 
   server.on("/api/wifi/channel", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     String s = "{\"channel\":" + String(g_current_ch) + "}";
     server.send(200, "application/json", s);
   });
 
   server.on("/api/wifi/channel", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     if (server.hasArg("ch")) {
       long ch = 0;
       if (iv_check_int_range(server.arg("ch").c_str(), 1, 14, &ch)) {
@@ -701,10 +729,8 @@ static void system_routes() {
   });
 
   server.on("/api/promisc", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     if (server.hasArg("enable")) {
       if (server.arg("enable") == "1")
         doom_resume();
@@ -716,10 +742,8 @@ static void system_routes() {
   });
 
   server.on("/api/ext/toggle", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     g_ext_modules_enabled = !g_ext_modules_enabled;
     String s = "{\"enabled\":" + String(g_ext_modules_enabled ? "true" : "false") + "}";
     server.send(200, "application/json", s);
@@ -934,22 +958,18 @@ void setup() {
 
   // ---- Main endpoints ----
   server.on("/", HTTP_GET, []() {
-    if (!auth_check_or_redirect(true))
+    if (!route_enforce(true))
       return;
     serveHub();
   });
   server.on("/api/modules", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     listModules();
   });
   server.on("/api/scan", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     scanAPs();
   });
 
@@ -962,12 +982,12 @@ void setup() {
 
   // ---- Core module routes ----
   server.on("/aegis", HTTP_GET, []() {
-    if (!auth_check_or_redirect(true))
+    if (!route_enforce(true))
       return;
     handleRoot();
   });
   server.on("/cli", HTTP_GET, []() {
-    if (!auth_check_or_redirect(true))
+    if (!route_enforce(true))
       return;
     serveHub();
   });
@@ -982,10 +1002,8 @@ void setup() {
 
   // ---- Phase 18-20 API routes ----
   server.on("/api/phantom-doctor", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     DiagStatus ds = g_phantom_doctor.overallStatus();
     const char *statusStr = "INCOMPLETE";
     if (ds == DiagStatus::PASS)
@@ -1003,10 +1021,8 @@ void setup() {
   });
 
   server.on("/api/resource-profile", HTTP_GET, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!route_enforce())
       return;
-    }
     char buf[256];
     snprintf(buf, sizeof(buf), "{\"freeHeap\":%u,\"totalHeap\":%u}",
              (unsigned)g_resource_profiler.systemFreeRam(),
@@ -1015,32 +1031,16 @@ void setup() {
   });
 
   // ---- RouteRegistry enforcement middleware ----
-  // Registered as a catch-all filter: for every request, enforce the security
-  // policy declared in the route registry (auth, CSRF, rate limiting).
   server.enableCORS(false);
   const char *hdrs[] = {"X-CSRF-Token", "X-Phantom32-Key", "Cookie", "Authorization"};
   server.collectHeaders(hdrs, 4);
 
+  // Wire enforcement callbacks so RouteRegistry can check auth, CSRF, and
+  // rate limiting centrally without depending on auth_manager types.
+  g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, nullptr);
+
   // ---- 404 handler ----
   server.onNotFound([]() {
-    // Enforce route policy for unmatched routes that may have policies
-    const char *uri = server.uri().c_str();
-    HttpMethod hm = HttpMethod::GET;
-    if (server.method() == HTTP_POST)
-      hm = HttpMethod::POST;
-    else if (server.method() == HTTP_PUT)
-      hm = HttpMethod::PUT;
-    else if (server.method() == HTTP_DELETE)
-      hm = HttpMethod::DELETE_METHOD;
-    const RoutePolicy *policy = g_route_registry.lookup(uri, hm);
-    if (policy && policy->auth != AuthLevel::NONE) {
-      if (!auth_check()) {
-        g_event_bus.emit("http", EventSeverity::WARNING, "UNAUTH_REQ", uri, millis());
-        auth_reject();
-        return;
-      }
-    }
-    // Try to redirect unknown requests to dashboard for captive portal UX
     server.sendHeader("Location", "http://192.168.4.1/dashboard");
     server.send(302, "text/plain", "");
   });
@@ -1080,6 +1080,31 @@ void setup() {
   g_route_registry.registerRoute("/api/resource-profile", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/dashboard", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/aegis", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/cli", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/fs/info", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/ext/toggle", HttpMethod::POST, AuthLevel::SESSION, true);
+  // Auth routes — public (enforcement is inside auth_manager itself).
+  g_route_registry.registerRoute("/login", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE);
+  g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::NONE);
+  g_route_registry.registerRoute("/logout", HttpMethod::GET, AuthLevel::NONE);
+  // Auth management — protected with CSRF.
+  g_route_registry.registerRoute("/api/auth/status", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/auth/reset-creds", HttpMethod::POST, AuthLevel::SESSION,
+                                 true, RateLimitTier::RL_LOW, 2, "Credential reset");
+  g_route_registry.registerRoute("/api/auth/change-password", HttpMethod::POST, AuthLevel::SESSION,
+                                 true, RateLimitTier::RL_LOW, 5, "Password change");
+  g_route_registry.registerRoute("/api/auth/change-wifi-password", HttpMethod::POST,
+                                 AuthLevel::SESSION, true, RateLimitTier::RL_LOW, 5,
+                                 "WiFi password change");
+  // Captive portal — public.
+  g_route_registry.registerRoute("/hotspot-detect.html", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/generate_204", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/ncsi.txt", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/connecttest.txt", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/redirect", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/gen_204", HttpMethod::GET, AuthLevel::NONE);
 
   // ---- EventBus boot event ----
   g_event_bus.emit("system", EventSeverity::INFO, "BOOT", "Firmware starting", millis());

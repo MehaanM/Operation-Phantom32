@@ -2,6 +2,8 @@
 //
 // All firmware paths go through validateSignedImage() which requires
 // a FirmwareVerifier with a loaded public key and a properly signed image.
+// writeChunk() accepts actual payload bytes and finalize() verifies
+// their hash matches the authenticated digest.
 
 #include <stdio.h>
 #include <string.h>
@@ -24,6 +26,10 @@ static const uint8_t WRONG_KEY[FV_KEY_LEN] = {
     0xef, 0xee, 0xed, 0xec, 0xeb, 0xea, 0xe9, 0xe8, 0xe7, 0xe6, 0xe5, 0xe4, 0xe3, 0xe2, 0xe1, 0xe0};
 
 static const uint8_t PAYLOAD[] = {0xE9, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+
+static const uint8_t *payloadPtr(const uint8_t *image) {
+  return image + FV_HEADER_SIZE;
+}
 
 static void test_validate_signed_image() {
   FirmwareVerifier fv;
@@ -113,7 +119,7 @@ static void test_write_chunk() {
       FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
   bf.validateSignedImage(buf, (uint32_t)len);
   bf.beginFlash();
-  TEST_ASSERT_TRUE(bf.writeChunk(4));
+  TEST_ASSERT_TRUE(bf.writeChunk(payloadPtr(buf), 4));
   TEST_ASSERT_EQUAL(4, (int)bf.progress().bytesWritten);
 }
 
@@ -128,8 +134,36 @@ static void test_write_chunk_failure() {
   bf.validateSignedImage(buf, (uint32_t)len);
   bf.beginFlash();
   bf.injectWriteFailure(true);
-  TEST_ASSERT_FALSE(bf.writeChunk(4));
+  TEST_ASSERT_FALSE(bf.writeChunk(payloadPtr(buf), 4));
   TEST_ASSERT_EQUAL(FlashStage::FAILED, bf.progress().stage);
+  TEST_ASSERT_EQUAL(FlashError::WRITE_FAILED, bf.progress().error);
+}
+
+static void test_write_chunk_null_data() {
+  FirmwareVerifier fv;
+  fv.loadPublicKey(TEST_KEY);
+  BrowserFlasher bf;
+  bf.setVerifier(&fv);
+  uint8_t buf[256];
+  size_t len =
+      FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
+  bf.validateSignedImage(buf, (uint32_t)len);
+  bf.beginFlash();
+  TEST_ASSERT_FALSE(bf.writeChunk(nullptr, 4));
+  TEST_ASSERT_EQUAL(FlashError::WRITE_FAILED, bf.progress().error);
+}
+
+static void test_write_chunk_overflow() {
+  FirmwareVerifier fv;
+  fv.loadPublicKey(TEST_KEY);
+  BrowserFlasher bf;
+  bf.setVerifier(&fv);
+  uint8_t buf[256];
+  size_t len =
+      FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
+  bf.validateSignedImage(buf, (uint32_t)len);
+  bf.beginFlash();
+  TEST_ASSERT_FALSE(bf.writeChunk(payloadPtr(buf), sizeof(PAYLOAD) + 1));
   TEST_ASSERT_EQUAL(FlashError::WRITE_FAILED, bf.progress().error);
 }
 
@@ -143,7 +177,7 @@ static void test_finalize_success() {
       FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
   bf.validateSignedImage(buf, (uint32_t)len);
   bf.beginFlash();
-  bf.writeChunk(sizeof(PAYLOAD));
+  bf.writeChunk(payloadPtr(buf), sizeof(PAYLOAD));
   TEST_ASSERT_TRUE(bf.finalize());
   TEST_ASSERT_EQUAL(FlashStage::COMPLETE, bf.progress().stage);
   TEST_ASSERT_EQUAL(100, bf.progress().percentComplete);
@@ -159,7 +193,25 @@ static void test_finalize_incomplete() {
       FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
   bf.validateSignedImage(buf, (uint32_t)len);
   bf.beginFlash();
-  bf.writeChunk(2);
+  bf.writeChunk(payloadPtr(buf), 2);
+  TEST_ASSERT_FALSE(bf.finalize());
+  TEST_ASSERT_EQUAL(FlashError::VERIFY_FAILED, bf.progress().error);
+}
+
+static void test_finalize_tampered_data() {
+  FirmwareVerifier fv;
+  fv.loadPublicKey(TEST_KEY);
+  BrowserFlasher bf;
+  bf.setVerifier(&fv);
+  uint8_t buf[256];
+  size_t len =
+      FirmwareVerifier::buildTestImage(PAYLOAD, sizeof(PAYLOAD), 1, 0, TEST_KEY, buf, sizeof(buf));
+  bf.validateSignedImage(buf, (uint32_t)len);
+  bf.beginFlash();
+  uint8_t tampered[sizeof(PAYLOAD)];
+  memcpy(tampered, PAYLOAD, sizeof(PAYLOAD));
+  tampered[0] ^= 0xFF;
+  bf.writeChunk(tampered, sizeof(PAYLOAD));
   TEST_ASSERT_FALSE(bf.finalize());
   TEST_ASSERT_EQUAL(FlashError::VERIFY_FAILED, bf.progress().error);
 }
@@ -245,6 +297,11 @@ static void test_no_unsigned_path_to_flash() {
   TEST_ASSERT_FALSE(bf.isSignatureVerified());
 }
 
+static void test_embedded_key_placeholder() {
+  FirmwareVerifier fv;
+  TEST_ASSERT_FALSE(fv.loadEmbeddedKey());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_validate_signed_image);
@@ -256,8 +313,11 @@ int main() {
   RUN_TEST(test_begin_flash_after_signed_validation);
   RUN_TEST(test_write_chunk);
   RUN_TEST(test_write_chunk_failure);
+  RUN_TEST(test_write_chunk_null_data);
+  RUN_TEST(test_write_chunk_overflow);
   RUN_TEST(test_finalize_success);
   RUN_TEST(test_finalize_incomplete);
+  RUN_TEST(test_finalize_tampered_data);
   RUN_TEST(test_rollback);
   RUN_TEST(test_rollback_idle);
   RUN_TEST(test_abort);
@@ -265,5 +325,6 @@ int main() {
   RUN_TEST(test_export_json);
   RUN_TEST(test_verified_digest_bound);
   RUN_TEST(test_no_unsigned_path_to_flash);
+  RUN_TEST(test_embedded_key_placeholder);
   return UNITY_END();
 }

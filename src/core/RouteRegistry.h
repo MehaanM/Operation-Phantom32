@@ -175,6 +175,33 @@ class RouteRegistry {
     return n;
   }
 
+  enum class PolicyResult : uint8_t { ALLOW, DENY_AUTH, DENY_CSRF, DENY_RATE_LIMIT, UNKNOWN_ROUTE };
+
+  using AuthCheckFn = bool (*)();
+  using CsrfCheckFn = bool (*)();
+  using RateLimitCheckFn = bool (*)(uint16_t perMinute);
+
+  void setEnforcementCallbacks(AuthCheckFn authFn, CsrfCheckFn csrfFn,
+                               RateLimitCheckFn rlFn = nullptr) {
+    authCheckFn_ = authFn;
+    csrfCheckFn_ = csrfFn;
+    rateLimitCheckFn_ = rlFn;
+  }
+
+  PolicyResult enforcePolicy(const char *path, HttpMethod method) const {
+    const RoutePolicy *policy = lookup(path, method);
+    if (!policy)
+      return PolicyResult::UNKNOWN_ROUTE;
+    if (policy->auth != AuthLevel::NONE && authCheckFn_ && !authCheckFn_())
+      return PolicyResult::DENY_AUTH;
+    if (policy->csrfRequired && csrfCheckFn_ && !csrfCheckFn_())
+      return PolicyResult::DENY_CSRF;
+    if (policy->rateLimit != RateLimitTier::NONE && rateLimitCheckFn_ &&
+        !rateLimitCheckFn_(policy->rateLimitPerMinute))
+      return PolicyResult::DENY_RATE_LIMIT;
+    return PolicyResult::ALLOW;
+  }
+
   // Export as JSON to a buffer.
   size_t exportJson(char *buf, size_t bufLen) const {
     if (!buf || bufLen < 16)
@@ -208,4 +235,7 @@ class RouteRegistry {
   RoutePolicy routes_[RR_MAX_ROUTES] = {};
   size_t count_ = 0;
   uint32_t warnings_ = 0;
+  AuthCheckFn authCheckFn_ = nullptr;
+  CsrfCheckFn csrfCheckFn_ = nullptr;
+  RateLimitCheckFn rateLimitCheckFn_ = nullptr;
 };

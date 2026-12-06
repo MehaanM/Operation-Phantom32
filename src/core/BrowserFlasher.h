@@ -3,6 +3,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#ifdef PHANTOM32_NATIVE_TEST
+#include <vector>
+#endif
 
 // BrowserFlasher — firmware update verification and staging.
 //
@@ -102,11 +105,12 @@ class BrowserFlasher {
       progress_.stage = FlashStage::FAILED;
       return false;
     }
+    writeHashInit();
     progress_.stage = FlashStage::FLASHING;
     return true;
   }
 
-  bool writeChunk(uint32_t chunkSize) {
+  bool writeChunk(const uint8_t *data, uint32_t chunkSize) {
     if (progress_.stage != FlashStage::FLASHING) {
       progress_.error = FlashError::WRITE_FAILED;
       return false;
@@ -116,6 +120,17 @@ class BrowserFlasher {
       progress_.stage = FlashStage::FAILED;
       return false;
     }
+    if (!data || chunkSize == 0) {
+      progress_.error = FlashError::WRITE_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+    if (progress_.bytesWritten + chunkSize > progress_.totalBytes) {
+      progress_.error = FlashError::WRITE_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+    writeHashUpdate(data, chunkSize);
     progress_.bytesWritten += chunkSize;
     if (progress_.totalBytes > 0)
       progress_.percentComplete =
@@ -129,7 +144,14 @@ class BrowserFlasher {
       return false;
     }
     progress_.stage = FlashStage::VERIFYING;
-    if (progress_.bytesWritten < progress_.totalBytes) {
+    if (progress_.bytesWritten != progress_.totalBytes) {
+      progress_.error = FlashError::VERIFY_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+    uint8_t finalHash[32];
+    writeHashFinalize(finalHash);
+    if (memcmp(finalHash, verifiedDigest_, 32) != 0) {
       progress_.error = FlashError::VERIFY_FAILED;
       progress_.stage = FlashStage::FAILED;
       return false;
@@ -189,6 +211,33 @@ class BrowserFlasher {
     progress_.stage = FlashStage::IDLE;
   }
 
+  void writeHashInit() {
+#ifndef PHANTOM32_NATIVE_TEST
+    mbedtls_sha256_init(&sha256Ctx_);
+    mbedtls_sha256_starts(&sha256Ctx_, 0);
+#else
+    writeHashBuf_.clear();
+#endif
+  }
+
+  void writeHashUpdate(const uint8_t *data, uint32_t len) {
+#ifndef PHANTOM32_NATIVE_TEST
+    mbedtls_sha256_update(&sha256Ctx_, data, len);
+#else
+    writeHashBuf_.insert(writeHashBuf_.end(), data, data + len);
+#endif
+  }
+
+  void writeHashFinalize(uint8_t out[32]) {
+#ifndef PHANTOM32_NATIVE_TEST
+    mbedtls_sha256_finish(&sha256Ctx_, out);
+    mbedtls_sha256_free(&sha256Ctx_);
+#else
+    FirmwareVerifier::testComputeSha256(writeHashBuf_.data(), (uint32_t)writeHashBuf_.size(), out);
+    writeHashBuf_.clear();
+#endif
+  }
+
   FlashProgress progress_ = {};
   FirmwareInfo firmware_ = {};
   FirmwareVerifier *verifier_ = nullptr;
@@ -197,4 +246,9 @@ class BrowserFlasher {
   uint32_t rollbackCount_ = 0;
   uint8_t verifiedDigest_[32] = {};
   uint32_t verifiedImageSize_ = 0;
+#ifndef PHANTOM32_NATIVE_TEST
+  mbedtls_sha256_context sha256Ctx_ = {};
+#else
+  std::vector<uint8_t> writeHashBuf_;
+#endif
 };

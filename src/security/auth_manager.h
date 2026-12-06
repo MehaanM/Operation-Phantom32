@@ -830,38 +830,47 @@ static void am_handle_change_password() {
     return;
   }
 
-  // Save old state for rollback on NVS failure.
-  char prev_hash[AM_PBKDF2_KEY_LEN * 2 + 1];
-  uint8_t prev_salt[AM_PBKDF2_SALT_LEN];
-  memcpy(prev_hash, g_am_password_hash, sizeof(prev_hash));
-  memcpy(prev_salt, g_am_password_salt, sizeof(prev_salt));
+  // Backup current values for BrownoutGuard recovery.
+  char old_salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1] = {};
+  am_bytes_to_hex(g_am_password_salt, AM_PBKDF2_SALT_LEN, old_salt_hex);
+  g_brownout_guard.backup(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
+  g_brownout_guard.backup(AM_NVS_PASS_SALT_KEY, old_salt_hex);
+  g_brownout_guard.beginCriticalWrite();
 
   // New random salt on every password change.
   uint8_t new_salt[AM_PBKDF2_SALT_LEN];
   esp_fill_random(new_salt, AM_PBKDF2_SALT_LEN);
   char new_salt_hex[AM_PBKDF2_SALT_LEN * 2 + 1];
   am_bytes_to_hex(new_salt, AM_PBKDF2_SALT_LEN, new_salt_hex);
-  memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
-  am_pbkdf2_password(new_pass.c_str(), g_am_password_salt, g_am_password_hash);
 
-  Preferences prefs;
-  prefs.begin(AM_NVS_NS, false);
-  size_t w1 = prefs.putString(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-  size_t w2 = prefs.putString(AM_NVS_PASS_SALT_KEY, new_salt_hex);
-  prefs.end();
+  char new_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
+  am_pbkdf2_password(new_pass.c_str(), new_salt, new_hash);
 
-  if (w1 == 0 || w2 == 0) {
-    memcpy(g_am_password_hash, prev_hash, sizeof(prev_hash));
-    memcpy(g_am_password_salt, prev_salt, sizeof(prev_salt));
-    Serial.printf("[AUTH] NVS write failed during password change\n");
+  TransactionalNvs txn;
+  txn.begin(AM_NVS_NS);
+  txn.stage(AM_NVS_PASS_HASH_KEY, new_hash, g_am_password_hash);
+  txn.stage(AM_NVS_PASS_SALT_KEY, new_salt_hex, old_salt_hex);
+
+  if (!txn.commit()) {
+    g_brownout_guard.endCriticalWrite();
+    g_event_bus.emit("auth", EventSeverity::ERROR, "PASS_CHANGE_FAIL",
+                     "Transactional password change failed — rolled back", millis());
+    Serial.printf("[AUTH] ERROR: Password change rolled back\n");
     server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
     return;
   }
 
+  // Commit succeeded — update in-memory state.
+  strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
+  memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
+  g_brownout_guard.endCriticalWrite();
+  g_brownout_guard.clearBackups();
+
   // Invalidate all existing sessions (force re-login with new password).
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
 
-  Serial.printf("[AUTH] Password changed\n");
+  g_event_bus.emit("auth", EventSeverity::INFO, "PASS_CHANGE", "Password changed", millis());
+  Serial.printf("[AUTH] Password changed (transactional)\n");
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
@@ -891,22 +900,31 @@ static void am_handle_change_wifi_password() {
     server.send(400, "application/json", "{\"error\":\"WiFi password must be 8-63 characters\"}");
     return;
   }
-  char old_wifi[AM_WIFI_PASS_LEN + 1];
-  strlcpy(old_wifi, g_am_ap_wifi_password, sizeof(old_wifi));
+  // Backup current value for BrownoutGuard recovery.
+  g_brownout_guard.backup(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
+  g_brownout_guard.beginCriticalWrite();
 
-  strlcpy(g_am_ap_wifi_password, new_pass.c_str(), AM_WIFI_PASS_LEN + 1);
-  Preferences prefs;
-  prefs.begin(AM_NVS_NS, false);
-  size_t w = prefs.putString(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
-  prefs.end();
+  TransactionalNvs txn;
+  txn.begin(AM_NVS_NS);
+  txn.stage(AM_NVS_AP_WIFI_PW_KEY, new_pass.c_str(), g_am_ap_wifi_password);
 
-  if (w == 0) {
-    strlcpy(g_am_ap_wifi_password, old_wifi, sizeof(g_am_ap_wifi_password));
-    Serial.printf("[AUTH] NVS write failed during WiFi password change\n");
+  if (!txn.commit()) {
+    g_brownout_guard.endCriticalWrite();
+    g_event_bus.emit("auth", EventSeverity::ERROR, "WIFI_PASS_FAIL",
+                     "Transactional WiFi password change failed — rolled back", millis());
+    Serial.printf("[AUTH] ERROR: WiFi password change rolled back\n");
     server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
     return;
   }
-  Serial.printf("[AUTH] WiFi password changed — restart to apply\n");
+
+  // Commit succeeded — update in-memory state.
+  strlcpy(g_am_ap_wifi_password, new_pass.c_str(), AM_WIFI_PASS_LEN + 1);
+  g_brownout_guard.endCriticalWrite();
+  g_brownout_guard.clearBackups();
+
+  g_event_bus.emit("auth", EventSeverity::INFO, "WIFI_PASS_CHANGE", "WiFi password changed",
+                   millis());
+  Serial.printf("[AUTH] WiFi password changed (transactional) — restart to apply\n");
   server.send(200, "application/json",
               "{\"ok\":true,\"note\":\"Restart device to apply new WiFi password\"}");
 }

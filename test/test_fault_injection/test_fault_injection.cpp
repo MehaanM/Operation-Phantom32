@@ -356,6 +356,10 @@ static const uint8_t FI_TEST_KEY[FV_KEY_LEN] = {
     0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20};
 static const uint8_t FI_PAYLOAD[] = {0xE9, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
 
+static const uint8_t *payloadPtr(const uint8_t *image) {
+  return image + FV_HEADER_SIZE;
+}
+
 void test_firmware_update_write_failure(void) {
   FirmwareVerifier fv;
   fv.loadPublicKey(FI_TEST_KEY);
@@ -368,7 +372,7 @@ void test_firmware_update_write_failure(void) {
 
   bf.injectWriteFailure(true);
   TEST_ASSERT_TRUE(bf.beginFlash());
-  TEST_ASSERT_FALSE(bf.writeChunk(1024));
+  TEST_ASSERT_FALSE(bf.writeChunk(payloadPtr(buf), sizeof(FI_PAYLOAD)));
   TEST_ASSERT_EQUAL(FlashError::WRITE_FAILED, bf.progress().error);
 
   TEST_ASSERT_TRUE(bf.requestRollback());
@@ -385,7 +389,7 @@ void test_firmware_update_incomplete_write(void) {
                                                 buf, sizeof(buf));
   TEST_ASSERT_TRUE(bf.validateSignedImage(buf, (uint32_t)len));
   TEST_ASSERT_TRUE(bf.beginFlash());
-  bf.writeChunk(4);
+  bf.writeChunk(payloadPtr(buf), 4);
   TEST_ASSERT_FALSE(bf.finalize());
   TEST_ASSERT_EQUAL(FlashError::VERIFY_FAILED, bf.progress().error);
 }

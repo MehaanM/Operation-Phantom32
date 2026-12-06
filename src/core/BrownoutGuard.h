@@ -59,14 +59,14 @@ class BrownoutGuard {
 
   // Backup a key-value pair before modifying it.
   // Persists to NVS so backups survive power loss.
+  // Returns false if NVS persistence fails (RAM state is still updated).
   bool backup(const char *key, const char *value) {
     if (!key || !key[0] || !value)
       return false;
     for (size_t i = 0; i < backupCount_; ++i) {
       if (strncmp(backups_[i].key, key, 31) == 0) {
         strncpy(backups_[i].value, value, BG_VALUE_SIZE - 1);
-        persistBackups();
-        return true;
+        return persistBackups();
       }
     }
     if (backupCount_ >= BG_MAX_KEYS)
@@ -76,8 +76,7 @@ class BrownoutGuard {
     strncpy(b.key, key, 31);
     strncpy(b.value, value, BG_VALUE_SIZE - 1);
     b.valid = true;
-    persistBackups();
-    return true;
+    return persistBackups();
   }
 
   // Load persisted write-in-progress marker and backup snapshots from NVS.
@@ -114,20 +113,28 @@ class BrownoutGuard {
 
   // Restore backed-up values to NVS and mark config as recovered.
   // Returns number of keys successfully restored.
+  // Clears backups and recovery marker ONLY when every key restores.
+  // On partial failure, backups are retained for a retry on next boot.
   size_t recover(const char *ns = nullptr) {
     if (!needsRecovery())
       return 0;
     size_t restored = 0;
+    size_t validCount = 0;
     for (size_t i = 0; i < backupCount_; ++i) {
       if (!backups_[i].valid)
         continue;
+      ++validCount;
       if (restoreKey(ns, backups_[i].key, backups_[i].value))
         ++restored;
     }
-    configState_ = ConfigState::RECOVERED;
     ++recoveryCount_;
-    clearBackups();
-    persistMarker(false);
+    if (restored == validCount) {
+      configState_ = ConfigState::RECOVERED;
+      clearBackups();
+      persistMarker(false);
+    } else {
+      configState_ = ConfigState::DIRTY;
+    }
     return restored;
   }
 
@@ -202,20 +209,27 @@ class BrownoutGuard {
 #endif
   }
 
-  void persistBackups() {
+  bool persistBackups() {
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
-    if (prefs.begin(BG_NVS_NS, false)) {
-      prefs.putUInt("bg_cnt", (uint32_t)backupCount_);
-      for (size_t i = 0; i < backupCount_; ++i) {
-        char kKey[16], vKey[16];
-        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
-        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
-        prefs.putString(kKey, backups_[i].key);
-        prefs.putString(vKey, backups_[i].value);
-      }
-      prefs.end();
+    if (!prefs.begin(BG_NVS_NS, false))
+      return false;
+    bool ok = true;
+    if (prefs.putUInt("bg_cnt", (uint32_t)backupCount_) == 0)
+      ok = false;
+    for (size_t i = 0; i < backupCount_; ++i) {
+      char kKey[16], vKey[16];
+      snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+      snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+      if (prefs.putString(kKey, backups_[i].key) == 0)
+        ok = false;
+      if (prefs.putString(vKey, backups_[i].value) == 0)
+        ok = false;
     }
+    prefs.end();
+    return ok;
+#else
+    return true;
 #endif
   }
 

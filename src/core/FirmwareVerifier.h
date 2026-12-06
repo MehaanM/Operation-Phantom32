@@ -54,10 +54,30 @@ struct FirmwareHeader {
   uint8_t signature[FV_SIG_LEN];
 };
 
+// Embedded publisher public key — replace with the real Ed25519 key before release.
+// Generate with: openssl genpkey -algorithm Ed25519 | openssl pkey -pubout -outform DER
+// then extract the 32-byte raw key from the DER encoding.
+#ifndef FV_PUBLISHER_KEY
+#define FV_PUBLISHER_KEY_PLACEHOLDER
+static const uint8_t FV_EMBEDDED_PUBKEY[FV_KEY_LEN] = {0};
+#else
+static const uint8_t FV_EMBEDDED_PUBKEY[FV_KEY_LEN] = FV_PUBLISHER_KEY;
+#endif
+
 struct FirmwareVerifier {
   void loadPublicKey(const uint8_t key[FV_KEY_LEN]) {
     memcpy(pubkey_, key, FV_KEY_LEN);
     keyLoaded_ = true;
+  }
+
+  bool loadEmbeddedKey() {
+#ifdef FV_PUBLISHER_KEY_PLACEHOLDER
+    return false;
+#else
+    memcpy(pubkey_, FV_EMBEDDED_PUBKEY, FV_KEY_LEN);
+    keyLoaded_ = true;
+    return true;
+#endif
   }
 
   bool hasKey() const { return keyLoaded_; }
@@ -289,7 +309,13 @@ struct FirmwareVerifier {
 #endif
   }
 
+ public:
 #ifdef PHANTOM32_NATIVE_TEST
+  static void testComputeSha256(const uint8_t *data, uint32_t len, uint8_t out[32]) {
+    computeSha256(data, len, out);
+  }
+
+ private:
   static void hmacSha256(const uint8_t *key, size_t keyLen, const uint8_t *data, size_t dataLen,
                          uint8_t out[32]) {
     uint8_t kPad[64];

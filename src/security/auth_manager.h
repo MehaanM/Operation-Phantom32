@@ -855,8 +855,6 @@ static void am_handle_status() {
     return;
   }
   AmSession *sess = am_current_session();
-  if (sess)
-    am_rotate_session_csrf(sess);
   String s = "{";
   s += "\"sessions\":" + String(am_session_count());
   s += ",\"csrf_token\":\"" + String(sess ? sess->csrf_token : "") + "\"";

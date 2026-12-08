@@ -255,11 +255,11 @@ static RlaIpSlot *rla_ip_find_or_add(const char *ip) {
 
 static bool rla_check_http(const char *ip, uint16_t perMinute = 0) {
   if (!rla_lock())
-    return true;
+    return false;
   RlaIpSlot *s = rla_ip_find_or_add(ip);
   if (!s) {
     rla_unlock();
-    return true;
+    return false;
   }
   uint32_t now_s = millis() / 1000;
   if ((now_s - s->window_start_s) >= RLA_IP_WINDOW_S) {
@@ -303,6 +303,10 @@ static void rla_save_config() {
 // ============================================================
 
 static void rla_handle_status() {
+  if (!rla_lock()) {
+    server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
+    return;
+  }
   String s = "{\"global\":{";
   s += "\"max_fps\":" + String(g_rla_global.max_fps);
   s += ",\"tokens\":" + String((int)g_rla_global.tokens);
@@ -326,24 +330,29 @@ static void rla_handle_status() {
     s += ",\"blocked\":" + String(g_rla_tools[i].total_blocked) + "}";
   }
   s += "]}";
+  rla_unlock();
   server.send(200, "application/json", s);
 }
 
 static void rla_handle_set_global() {
+  if (!rla_lock()) {
+    server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
+    return;
+  }
   if (server.hasArg("max_fps")) {
     uint32_t fps = (uint32_t)server.arg("max_fps").toInt();
     if (fps > 0 && fps <= 1000) {
       g_rla_global.max_fps = fps;
-      rla_save_config();
     }
   }
   if (server.hasArg("http_rpm")) {
     uint32_t rpm = (uint32_t)server.arg("http_rpm").toInt();
     if (rpm > 0 && rpm <= 10000) {
       g_rla_http_rpm = rpm;
-      rla_save_config();
     }
   }
+  rla_unlock();
+  rla_save_config();
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
@@ -352,9 +361,14 @@ static void rla_handle_set_tool() {
     server.send(400, "application/json", "{\"error\":\"name required\"}");
     return;
   }
+  if (!rla_lock()) {
+    server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
+    return;
+  }
   String name = server.arg("name");
   RlaToolSlot *s = rla_get_or_create(name.c_str());
   if (!s) {
+    rla_unlock();
     server.send(503, "application/json", "{\"error\":\"table full\"}");
     return;
   }
@@ -368,12 +382,17 @@ static void rla_handle_set_tool() {
     if (burst > 0 && burst <= 1000)
       s->burst_capacity = burst;
   }
+  rla_unlock();
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
 static void rla_handle_reset_tool() {
   if (!server.hasArg("name")) {
     server.send(400, "application/json", "{\"error\":\"name required\"}");
+    return;
+  }
+  if (!rla_lock()) {
+    server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
     return;
   }
   String name = server.arg("name");
@@ -383,10 +402,12 @@ static void rla_handle_reset_tool() {
       g_rla_tools[i].total_blocked = 0;
       g_rla_tools[i].recent_fps = 0;
       g_rla_tools[i].tokens = g_rla_tools[i].max_fps;
+      rla_unlock();
       server.send(200, "application/json", "{\"ok\":true}");
       return;
     }
   }
+  rla_unlock();
   server.send(404, "application/json", "{\"error\":\"tool not found\"}");
 }
 

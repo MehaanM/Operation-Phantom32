@@ -39,18 +39,14 @@ static void m0882_stop() {
 static void m0882_routes() {
   extern WebServer server;
   server.on("/api/rssi kalman/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rssi kalman", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rssi kalman/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rssi kalman");
     server.send(200, "application/json", "{\"ok\":1}");
   });

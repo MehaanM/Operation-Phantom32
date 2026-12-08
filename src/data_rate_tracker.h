@@ -229,10 +229,8 @@ inline void drt_routes() {
     server.send(200, "application/json", drt_json_all());
   });
   server.on("/api/drt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_drt, 0, sizeof(g_drt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

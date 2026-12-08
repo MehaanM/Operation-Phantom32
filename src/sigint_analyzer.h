@@ -39,18 +39,14 @@ static void sa1_stop() {
 static void sa1_routes() {
   extern WebServer server;
   server.on("/api/sigint analyzer/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sigint analyzer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sigint analyzer/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sigint analyzer");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void cdet_stop() {
 static void cdet_routes() {
   extern WebServer server;
   server.on("/api/chain deauth evil twin/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("chain deauth evil twin", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/chain deauth evil twin/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("chain deauth evil twin");
     server.send(200, "application/json", "{\"ok\":1}");
   });

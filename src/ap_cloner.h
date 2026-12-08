@@ -272,10 +272,8 @@ inline void apc_routes() {
             []() { server.send(200, "application/json", apc_json_status()); });
 
   server.on("/api/apc/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("ssid") || !server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing ssid or bssid\"}");
       return;
@@ -291,10 +289,8 @@ inline void apc_routes() {
   });
 
   server.on("/api/apc/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     apc_stop_all();
     server.send(200, "application/json", "{\"ok\":true}");
   });

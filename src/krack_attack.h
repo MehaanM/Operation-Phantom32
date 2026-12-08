@@ -39,18 +39,14 @@ static void ka_stop() {
 static void ka_routes() {
   extern WebServer server;
   server.on("/api/krack attack/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("krack attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/krack attack/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("krack attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -170,10 +170,8 @@ static void saq_stop() {
 static void saq_routes() {
   extern WebServer server;
   server.on("/api/sa_query/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -184,10 +182,8 @@ static void saq_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/sa_query/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sa_query_tester");
     server.send(200, "application/json", "{\"ok\":1}");
   });

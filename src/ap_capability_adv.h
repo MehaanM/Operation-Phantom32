@@ -39,18 +39,14 @@ static void m0690_stop() {
 static void m0690_routes() {
   extern WebServer server;
   server.on("/api/ap capability adv/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ap capability adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap capability adv/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ap capability adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -492,10 +492,8 @@ static void rg_routes() {
   extern WebServer server;
 
   server.on("/api/rg/generate", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = rg_generate("/report.html", 0, 0, 0, 0, 0, 0, 0);
     if (ok) {
       server.send(200, "application/json", "{\"ok\":1,\"path\":\"/report.html\"}");
@@ -532,10 +530,8 @@ static void rg_routes() {
   });
 
   server.on("/api/rg/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = LittleFS.remove("/report.html");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"error\":\"failed\"}");
   });

@@ -39,18 +39,14 @@ static void m0860_stop() {
 static void m0860_routes() {
   extern WebServer server;
   server.on("/api/zigbee mesh map/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("zigbee mesh map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zigbee mesh map/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("zigbee mesh map");
     server.send(200, "application/json", "{\"ok\":1}");
   });

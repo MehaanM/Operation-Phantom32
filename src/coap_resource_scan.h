@@ -39,18 +39,14 @@ static void crs_stop() {
 static void crs_routes() {
   extern WebServer server;
   server.on("/api/coap resource scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("coap resource scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coap resource scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("coap resource scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

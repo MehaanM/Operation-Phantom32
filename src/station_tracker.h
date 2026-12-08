@@ -585,19 +585,15 @@ static void st_routes() {
             []() { server.send(200, "application/json", st_summary_json()); });
 
   server.on("/api/st/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_st, 0, sizeof(g_st));
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/st/age", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     uint32_t ms = server.hasArg("ms") ? server.arg("ms").toInt() : 60000;
     st_age(ms);
     server.send(200, "application/json", "{\"ok\":1}");

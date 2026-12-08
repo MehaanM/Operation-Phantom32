@@ -39,18 +39,14 @@ static void aa_stop() {
 static void aa_routes() {
   extern WebServer server;
   server.on("/api/auto alert/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("auto alert", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/auto alert/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("auto alert");
     server.send(200, "application/json", "{\"ok\":1}");
   });

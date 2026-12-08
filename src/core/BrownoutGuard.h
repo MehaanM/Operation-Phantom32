@@ -89,31 +89,37 @@ class BrownoutGuard {
   }
 
   // Load persisted write-in-progress marker and backup snapshots from NVS.
-  void loadPersistedState() {
+  // Returns false if NVS could not be opened (state is indeterminate).
+  bool loadPersistedState() {
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
-    if (prefs.begin(BG_NVS_NS, true)) {
-      if (prefs.getBool("bg_wip", false))
-        configState_ = ConfigState::WRITE_IN_PROGRESS;
-      backupCount_ = prefs.getUInt("bg_cnt", 0);
-      if (backupCount_ > BG_MAX_KEYS)
-        backupCount_ = BG_MAX_KEYS;
-      for (size_t i = 0; i < backupCount_; ++i) {
-        char kKey[16], vKey[16];
-        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
-        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
-        String k = prefs.getString(kKey, "");
-        String v = prefs.getString(vKey, "");
-        if (k.length() > 0) {
-          strncpy(backups_[i].key, k.c_str(), 31);
-          strncpy(backups_[i].value, v.c_str(), BG_VALUE_SIZE - 1);
-          backups_[i].valid = true;
-        }
-      }
-      prefs.end();
+    if (!prefs.begin(BG_NVS_NS, true)) {
+      persistLoadFailed_ = true;
+      return false;
     }
+    if (prefs.getBool("bg_wip", false))
+      configState_ = ConfigState::WRITE_IN_PROGRESS;
+    backupCount_ = prefs.getUInt("bg_cnt", 0);
+    if (backupCount_ > BG_MAX_KEYS)
+      backupCount_ = BG_MAX_KEYS;
+    for (size_t i = 0; i < backupCount_; ++i) {
+      char kKey[16], vKey[16];
+      snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+      snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+      String k = prefs.getString(kKey, "");
+      String v = prefs.getString(vKey, "");
+      if (k.length() > 0) {
+        strncpy(backups_[i].key, k.c_str(), 31);
+        strncpy(backups_[i].value, v.c_str(), BG_VALUE_SIZE - 1);
+        backups_[i].valid = true;
+      }
+    }
+    prefs.end();
 #endif
+    return true;
   }
+
+  bool persistLoadFailed() const { return persistLoadFailed_; }
 
   // Check if recovery is needed after boot.
   // The persistent write-in-progress marker is sufficient — a physical power
@@ -259,10 +265,8 @@ class BrownoutGuard {
       char kKey[16], vKey[16];
       snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
       snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
-      if (!prefs.remove(kKey))
-        ok = false;
-      if (!prefs.remove(vKey))
-        ok = false;
+      prefs.remove(kKey);
+      prefs.remove(vKey);
     }
     prefs.end();
     return ok;
@@ -293,4 +297,5 @@ class BrownoutGuard {
   ConfigState configState_ = ConfigState::CLEAN;
   uint32_t recoveryCount_ = 0;
   uint32_t brownoutCount_ = 0;
+  bool persistLoadFailed_ = false;
 };

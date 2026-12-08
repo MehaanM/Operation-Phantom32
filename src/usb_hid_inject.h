@@ -39,18 +39,14 @@ static void uhi_stop() {
 static void uhi_routes() {
   extern WebServer server;
   server.on("/api/usb hid inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("usb hid inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/usb hid inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("usb hid inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

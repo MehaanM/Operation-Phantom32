@@ -39,18 +39,14 @@ static void bb_stop() {
 static void bb_routes() {
   extern WebServer server;
   server.on("/api/behavioral baseline/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("behavioral baseline", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/behavioral baseline/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("behavioral baseline");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -444,28 +444,22 @@ inline void pmk_routes() {
             []() { server.send(200, "application/json", pmk_json_status()); });
 
   server.on("/api/pmk/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     pmk_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pmk/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     pmk_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/pmk/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     pmk_clear();
     server.send(200, "application/json", "{\"ok\":true}");
   });
@@ -480,10 +474,8 @@ inline void pmk_routes() {
   });
 
   server.on("/api/pmk/target", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing bssid\"}");
       return;

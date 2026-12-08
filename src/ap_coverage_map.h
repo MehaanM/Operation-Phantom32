@@ -39,18 +39,14 @@ static void m0696_stop() {
 static void m0696_routes() {
   extern WebServer server;
   server.on("/api/ap coverage map/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ap coverage map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ap coverage map/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ap coverage map");
     server.send(200, "application/json", "{\"ok\":1}");
   });

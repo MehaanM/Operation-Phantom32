@@ -94,18 +94,14 @@ static String llc_mac_str(const uint8_t *m) {
 static void llc_routes() {
   extern WebServer server;
   server.on("/api/llc/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_llc.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/llc/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_llc.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -136,10 +132,8 @@ static void llc_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/llc/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_llc, 0, sizeof(g_llc));
     server.send(200, "application/json", "{\"ok\":1}");
   });

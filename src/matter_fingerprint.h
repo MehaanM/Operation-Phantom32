@@ -39,18 +39,14 @@ static void m0832_stop() {
 static void m0832_routes() {
   extern WebServer server;
   server.on("/api/matter fingerprint/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("matter fingerprint", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/matter fingerprint/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("matter fingerprint");
     server.send(200, "application/json", "{\"ok\":1}");
   });

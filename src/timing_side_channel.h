@@ -39,18 +39,14 @@ static void tsc_stop() {
 static void tsc_routes() {
   extern WebServer server;
   server.on("/api/timing side channel/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("timing side channel", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/timing side channel/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("timing side channel");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void sra_stop() {
 static void sra_routes() {
   extern WebServer server;
   server.on("/api/spatial reuse adv/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("spatial reuse adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/spatial reuse adv/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("spatial reuse adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });

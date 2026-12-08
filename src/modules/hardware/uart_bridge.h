@@ -30,10 +30,8 @@ static void uart_loop() {
 static void uart_routes() {
   extern WebServer server;
   server.on("/api/uart/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -44,10 +42,8 @@ static void uart_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/uart/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("uart");
     server.send(200, "application/json", "{\"ok\":1}");
   });

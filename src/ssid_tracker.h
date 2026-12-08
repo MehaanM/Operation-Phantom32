@@ -268,10 +268,8 @@ inline void sst_routes() {
   });
 
   server.on("/api/sst/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_sst, 0, sizeof(g_sst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

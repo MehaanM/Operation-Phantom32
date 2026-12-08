@@ -39,18 +39,14 @@ static void m0781_stop() {
 static void m0781_routes() {
   extern WebServer server;
   server.on("/api/active os detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("active os detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/active os detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("active os detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void pi1_stop() {
 static void pi1_routes() {
   extern WebServer server;
   server.on("/api/pmkid inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pmkid inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pmkid inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pmkid inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

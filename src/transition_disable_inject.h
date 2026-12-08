@@ -39,18 +39,14 @@ static void m0809_stop() {
 static void m0809_routes() {
   extern WebServer server;
   server.on("/api/transition disable inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("transition disable inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/transition disable inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("transition disable inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

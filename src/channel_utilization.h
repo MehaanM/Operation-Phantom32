@@ -235,10 +235,8 @@ inline void cut_routes() {
   server.on("/api/cut/all", HTTP_GET,
             []() { server.send(200, "application/json", cut_json_all()); });
   server.on("/api/cut/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_cut, 0, sizeof(g_cut));
     server.send(200, "application/json", "{\"ok\":true}");
   });

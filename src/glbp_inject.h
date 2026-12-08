@@ -39,18 +39,14 @@ static void c3_043_stop() {
 static void c3_043_routes() {
   extern WebServer server;
   server.on("/api/glbp inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("glbp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/glbp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("glbp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

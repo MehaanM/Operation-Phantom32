@@ -39,18 +39,14 @@ static void m0669_stop() {
 static void m0669_routes() {
   extern WebServer server;
   server.on("/api/pcap decrypt/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pcap decrypt", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap decrypt/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pcap decrypt");
     server.send(200, "application/json", "{\"ok\":1}");
   });

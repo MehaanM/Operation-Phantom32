@@ -218,10 +218,8 @@ inline void frt_routes() {
   server.on("/api/frt/channels", HTTP_GET,
             []() { server.send(200, "application/json", frt_json_channels()); });
   server.on("/api/frt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_frt, 0, sizeof(g_frt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

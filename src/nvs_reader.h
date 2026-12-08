@@ -39,18 +39,14 @@ static void nr1_stop() {
 static void nr1_routes() {
   extern WebServer server;
   server.on("/api/nvs reader/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("nvs reader", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/nvs reader/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("nvs reader");
     server.send(200, "application/json", "{\"ok\":1}");
   });

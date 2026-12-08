@@ -1014,10 +1014,8 @@ static void pw_routes() {
   });
 
   server.on("/api/pwnface/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -1029,19 +1027,15 @@ static void pw_routes() {
   });
 
   server.on("/api/pwnface/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pwnface");
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/pwnface/personality", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     int p = server.arg("p").toInt();
     if (p >= 0 && p <= 2) {
       pw_personality = (uint8_t)p;

@@ -39,18 +39,14 @@ static void rlt_stop() {
 static void rlt_routes() {
   extern WebServer server;
   server.on("/api/rssi location track/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rssi location track", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rssi location track/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rssi location track");
     server.send(200, "application/json", "{\"ok\":1}");
   });

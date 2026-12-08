@@ -39,18 +39,14 @@ static void lt_stop() {
 static void lt_routes() {
   extern WebServer server;
   server.on("/api/latency test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("latency test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/latency test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("latency test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

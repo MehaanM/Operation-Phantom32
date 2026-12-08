@@ -282,10 +282,8 @@ inline void ci_routes() {
             []() { server.send(200, "application/json", ci_json_status()); });
 
   server.on("/api/ci/probe", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("src") || !server.hasArg("dst") || !server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -309,10 +307,8 @@ inline void ci_routes() {
   });
 
   server.on("/api/ci/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ci, 0, sizeof(g_ci));
     server.send(200, "application/json", "{\"ok\":true}");
   });

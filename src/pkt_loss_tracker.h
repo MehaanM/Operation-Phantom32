@@ -188,10 +188,8 @@ inline void plt_routes() {
     server.send(200, "application/json", plt_json_all());
   });
   server.on("/api/plt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_plt, 0, sizeof(g_plt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,18 +39,14 @@ static void m0656_stop() {
 static void m0656_routes() {
   extern WebServer server;
   server.on("/api/quiet channel inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("quiet channel inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/quiet channel inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("quiet channel inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

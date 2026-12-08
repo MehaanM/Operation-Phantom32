@@ -454,19 +454,15 @@ inline void auto_routes() {
             []() { server.send(200, "application/json", auto_json_rules()); });
 
   server.on("/api/auto/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     auto_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/auto/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     auto_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
@@ -475,10 +471,8 @@ inline void auto_routes() {
             []() { server.send(200, "application/json", auto_json_events()); });
 
   server.on("/api/auto/rule/add", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     int idx = auto_alloc_rule();
     if (idx < 0) {
       server.send(400, "application/json", "{\"error\":\"rule table full\"}");
@@ -516,10 +510,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/rule/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -534,10 +526,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/rule/enable", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -552,10 +542,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/rule/disable", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -570,10 +558,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/fire", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("name")) {
       server.send(400, "application/json", "{\"error\":\"missing name\"}");
       return;
@@ -603,10 +589,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/vars/set", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("key") || !server.hasArg("val")) {
       server.send(400, "application/json", "{\"error\":\"missing key or val\"}");
       return;
@@ -616,10 +600,8 @@ inline void auto_routes() {
   });
 
   server.on("/api/auto/clear_events", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_auto.event_head = 0;
     server.send(200, "application/json", "{\"ok\":true}");
   });

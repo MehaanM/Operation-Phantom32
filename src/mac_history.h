@@ -39,18 +39,14 @@ static void mh_stop() {
 static void mh_routes() {
   extern WebServer server;
   server.on("/api/mac history/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mac history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mac history/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mac history");
     server.send(200, "application/json", "{\"ok\":1}");
   });

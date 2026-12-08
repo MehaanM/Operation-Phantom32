@@ -39,18 +39,14 @@ static void ms5_stop() {
 static void ms5_routes() {
   extern WebServer server;
   server.on("/api/mdns scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mdns scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mdns scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mdns scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -245,10 +245,8 @@ inline void bcq_routes() {
   server.on("/api/bcq/all", HTTP_GET,
             []() { server.send(200, "application/json", bcq_json_all()); });
   server.on("/api/bcq/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_bcq, 0, sizeof(g_bcq));
     server.send(200, "application/json", "{\"ok\":true}");
   });

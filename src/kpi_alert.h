@@ -39,18 +39,14 @@ static void ka1_stop() {
 static void ka1_routes() {
   extern WebServer server;
   server.on("/api/kpi alert/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("kpi alert", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/kpi alert/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("kpi alert");
     server.send(200, "application/json", "{\"ok\":1}");
   });

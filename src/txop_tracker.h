@@ -125,18 +125,14 @@ static String txop_mac_str(const uint8_t *m) {
 static void txop_routes() {
   extern WebServer server;
   server.on("/api/txop/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_txop.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/txop/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_txop.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -168,10 +164,8 @@ static void txop_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/txop/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_txop, 0, sizeof(g_txop));
     server.send(200, "application/json", "{\"ok\":1}");
   });

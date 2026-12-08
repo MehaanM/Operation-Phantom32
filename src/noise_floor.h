@@ -210,10 +210,8 @@ inline void nfl_routes() {
   server.on("/api/nfl/all", HTTP_GET,
             []() { server.send(200, "application/json", nfl_json_all()); });
   server.on("/api/nfl/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_nfl, 0, sizeof(g_nfl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

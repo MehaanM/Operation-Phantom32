@@ -223,28 +223,22 @@ static String mfpa_json_all() {
 static void mfpa_routes() {
   extern WebServer server;
   server.on("/api/mfp_auditor/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_mfpa.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mfp_auditor/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_mfpa.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mfp_auditor/all", HTTP_GET,
             []() { server.send(200, "application/json", mfpa_json_all()); });
   server.on("/api/mfp_auditor/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_mfpa, 0, sizeof(g_mfpa));
     server.send(200, "application/json", "{\"ok\":1}");
   });

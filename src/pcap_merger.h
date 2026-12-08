@@ -39,18 +39,14 @@ static void pm_stop() {
 static void pm_routes() {
   extern WebServer server;
   server.on("/api/pcap merger/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pcap merger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap merger/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pcap merger");
     server.send(200, "application/json", "{\"ok\":1}");
   });

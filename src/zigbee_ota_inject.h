@@ -39,18 +39,14 @@ static void m0852_stop() {
 static void m0852_routes() {
   extern WebServer server;
   server.on("/api/zigbee ota inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("zigbee ota inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zigbee ota inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("zigbee ota inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

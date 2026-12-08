@@ -392,10 +392,8 @@ inline void fsc_routes() {
   });
 
   server.on("/api/fsc/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     int dwell = server.hasArg("dwell") ? server.arg("dwell").toInt() : 150;
     bool inc5 = server.hasArg("5ghz");
     bool passive = !server.hasArg("active");
@@ -404,19 +402,15 @@ inline void fsc_routes() {
   });
 
   server.on("/api/fsc/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     fsc_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/fsc/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool sc = g_fsc.scanning;
     memset(g_fsc.aps, 0, sizeof(g_fsc.aps));
     memset(g_fsc.ch24, 0, sizeof(g_fsc.ch24));

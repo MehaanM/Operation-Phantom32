@@ -302,10 +302,8 @@ inline void cac_routes() {
   server.on("/api/cac/all", HTTP_GET,
             []() { server.send(200, "application/json", cac_json_all()); });
   server.on("/api/cac/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_cac, 0, sizeof(g_cac));
     server.send(200, "application/json", "{\"ok\":true}");
   });

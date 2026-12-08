@@ -39,18 +39,14 @@ static void bm2_stop() {
 static void bm2_routes() {
   extern WebServer server;
   server.on("/api/behavior model/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("behavior model", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/behavior model/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("behavior model");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -537,10 +537,8 @@ static void wps_routes() {
   });
 
   server.on("/api/wps/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_wps, 0, sizeof(WpsState));
     server.send(200, "application/json", "{\"ok\":1}");
   });

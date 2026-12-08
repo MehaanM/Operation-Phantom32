@@ -39,18 +39,14 @@ static void sp_stop() {
 static void sp_routes() {
   extern WebServer server;
   server.on("/api/sdcard pcap/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sdcard pcap", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sdcard pcap/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sdcard pcap");
     server.send(200, "application/json", "{\"ok\":1}");
   });

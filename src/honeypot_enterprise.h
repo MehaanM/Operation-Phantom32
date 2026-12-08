@@ -39,18 +39,14 @@ static void he1_stop() {
 static void he1_routes() {
   extern WebServer server;
   server.on("/api/honeypot enterprise/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("honeypot enterprise", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/honeypot enterprise/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("honeypot enterprise");
     server.send(200, "application/json", "{\"ok\":1}");
   });

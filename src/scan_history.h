@@ -184,10 +184,8 @@ inline void sch_routes() {
   server.on("/api/sch/stats", HTTP_GET,
             []() { server.send(200, "application/json", sch_json_stats()); });
   server.on("/api/sch/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     // Clear in-memory ring
     memset(g_sch.ring, 0, sizeof(g_sch.ring));
     g_sch.head = 0;

@@ -39,18 +39,14 @@ static void m0824_stop() {
 static void m0824_routes() {
   extern WebServer server;
   server.on("/api/thread pcap writer/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("thread pcap writer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/thread pcap writer/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("thread pcap writer");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void smt_stop() {
 static void smt_routes() {
   extern WebServer server;
   server.on("/api/state machine test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("state machine test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/state machine test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("state machine test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

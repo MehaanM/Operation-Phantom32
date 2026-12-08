@@ -39,18 +39,14 @@ static void m0838_stop() {
 static void m0838_routes() {
   extern WebServer server;
   server.on("/api/zigbee inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("zigbee inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zigbee inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("zigbee inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

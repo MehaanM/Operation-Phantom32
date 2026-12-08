@@ -307,20 +307,16 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/reset", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     server.send(200, "application/json", "{\"ok\":1}");
     delay(200);
     ESP.restart();
   });
 
   server.on("/api/sys/event", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("msg")) {
       server.send(400, "application/json", "{\"error\":\"msg required\"}");
       return;
@@ -347,10 +343,8 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/set_channel", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"ch required\"}");
       return;
@@ -365,10 +359,8 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/scan_start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     // Trigger WiFi scan
     WiFi.scanNetworks(true, true);
     server.send(200, "application/json", "{\"ok\":1,\"async\":1}");
@@ -407,10 +399,8 @@ static void ud_routes() {
   });
 
   server.on("/api/sys/promiscuous", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool en = server.hasArg("enable") && server.arg("enable") != "0";
     esp_wifi_set_promiscuous(en);
     server.send(200, "application/json",

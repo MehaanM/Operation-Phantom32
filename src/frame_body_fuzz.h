@@ -39,18 +39,14 @@ static void m0752_stop() {
 static void m0752_routes() {
   extern WebServer server;
   server.on("/api/frame body fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("frame body fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame body fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("frame body fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

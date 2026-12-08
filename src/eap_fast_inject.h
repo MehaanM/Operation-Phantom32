@@ -39,18 +39,14 @@ static void efi_stop() {
 static void efi_routes() {
   extern WebServer server;
   server.on("/api/eap fast inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("eap fast inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap fast inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("eap fast inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void tc_stop() {
 static void tc_routes() {
   extern WebServer server;
   server.on("/api/time correlation/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("time correlation", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/time correlation/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("time correlation");
     server.send(200, "application/json", "{\"ok\":1}");
   });

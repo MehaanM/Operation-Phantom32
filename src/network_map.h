@@ -409,20 +409,16 @@ static void nm_routes() {
             []() { server.send(200, "application/json", nm_ssids_json()); });
 
   server.on("/api/nm/age", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     uint32_t ms = server.hasArg("ms") ? server.arg("ms").toInt() : 30000;
     nm_age(ms);
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/nm/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_nm, 0, sizeof(g_nm));
     server.send(200, "application/json", "{\"ok\":1}");
   });

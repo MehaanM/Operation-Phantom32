@@ -312,10 +312,8 @@ void clih_serial_poll() {
 inline void clih_routes() {
   // POST /api/cli — run a command, return JSON result
   server.on("/api/cli", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("cmd")) {
       server.send(400, "application/json", "{\"error\":\"missing cmd\"}");
       return;

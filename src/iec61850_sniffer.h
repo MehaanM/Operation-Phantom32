@@ -39,18 +39,14 @@ static void is_stop() {
 static void is_routes() {
   extern WebServer server;
   server.on("/api/iec61850 sniffer/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("iec61850 sniffer", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/iec61850 sniffer/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("iec61850 sniffer");
     server.send(200, "application/json", "{\"ok\":1}");
   });

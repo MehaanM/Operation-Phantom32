@@ -39,18 +39,14 @@ static void plm_stop() {
 static void plm_routes() {
   extern WebServer server;
   server.on("/api/path loss model/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("path loss model", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/path loss model/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("path loss model");
     server.send(200, "application/json", "{\"ok\":1}");
   });

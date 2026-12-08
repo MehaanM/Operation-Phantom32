@@ -272,19 +272,15 @@ inline void app_routes() {
             []() { server.send(200, "application/json", app_json_summary()); });
 
   server.on("/api/app/save", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     app_save_baseline();
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/app/load", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     app_load_baseline();
     server.send(
         200, "application/json",
@@ -301,10 +297,8 @@ inline void app_routes() {
   });
 
   server.on("/api/app/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_app.profiles, 0, sizeof(g_app.profiles));
     g_app.new_count = 0;
     g_app.changed_count = 0;

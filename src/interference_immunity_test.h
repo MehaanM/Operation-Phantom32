@@ -39,18 +39,14 @@ static void iit_stop() {
 static void iit_routes() {
   extern WebServer server;
   server.on("/api/interference immunity test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("interference immunity test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/interference immunity test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("interference immunity test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void m0908_stop() {
 static void m0908_routes() {
   extern WebServer server;
   server.on("/api/rssi history/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rssi history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rssi history/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rssi history");
     server.send(200, "application/json", "{\"ok\":1}");
   });

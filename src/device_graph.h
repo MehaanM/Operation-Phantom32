@@ -39,18 +39,14 @@ static void dg_stop() {
 static void dg_routes() {
   extern WebServer server;
   server.on("/api/device graph/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("device graph", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/device graph/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("device graph");
     server.send(200, "application/json", "{\"ok\":1}");
   });

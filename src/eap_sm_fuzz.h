@@ -39,18 +39,14 @@ static void m0762_stop() {
 static void m0762_routes() {
   extern WebServer server;
   server.on("/api/eap sm fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("eap sm fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap sm fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("eap sm fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

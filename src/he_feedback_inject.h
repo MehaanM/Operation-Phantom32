@@ -39,18 +39,14 @@ static void hfi_stop() {
 static void hfi_routes() {
   extern WebServer server;
   server.on("/api/he feedback inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("he feedback inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/he feedback inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("he feedback inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

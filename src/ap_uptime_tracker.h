@@ -218,10 +218,8 @@ inline void aut_routes() {
   server.on("/api/aut/all", HTTP_GET,
             []() { server.send(200, "application/json", aut_json_all()); });
   server.on("/api/aut/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_aut, 0, sizeof(g_aut));
     server.send(200, "application/json", "{\"ok\":true}");
   });

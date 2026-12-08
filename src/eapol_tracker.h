@@ -313,10 +313,8 @@ inline void eap2_routes() {
   });
 
   server.on("/api/eap2/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_eap2, 0, sizeof(g_eap2));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,18 +39,14 @@ static void m0743_stop() {
 static void m0743_routes() {
   extern WebServer server;
   server.on("/api/channel plan audit/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("channel plan audit", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/channel plan audit/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("channel plan audit");
     server.send(200, "application/json", "{\"ok\":1}");
   });

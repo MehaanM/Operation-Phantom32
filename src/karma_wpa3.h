@@ -39,18 +39,14 @@ static void m0629_stop() {
 static void m0629_routes() {
   extern WebServer server;
   server.on("/api/karma wpa3/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("karma wpa3", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/karma wpa3/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("karma wpa3");
     server.send(200, "application/json", "{\"ok\":1}");
   });

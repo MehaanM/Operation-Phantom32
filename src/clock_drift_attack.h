@@ -39,18 +39,14 @@ static void cda_stop() {
 static void cda_routes() {
   extern WebServer server;
   server.on("/api/clock drift attack/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("clock drift attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/clock drift attack/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("clock drift attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });

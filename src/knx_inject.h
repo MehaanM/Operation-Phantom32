@@ -39,18 +39,14 @@ static void ki_stop() {
 static void ki_routes() {
   extern WebServer server;
   server.on("/api/knx inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("knx inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/knx inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("knx inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

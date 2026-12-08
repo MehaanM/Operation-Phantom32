@@ -222,10 +222,8 @@ inline void pkc_routes() {
   server.on("/api/pkc/channels", HTTP_GET,
             []() { server.send(200, "application/json", pkc_json_channels()); });
   server.on("/api/pkc/reset", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_pkc, 0, sizeof(g_pkc));
     pkc_init();
     server.send(200, "application/json", "{\"ok\":true}");

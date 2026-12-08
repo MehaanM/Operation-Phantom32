@@ -39,18 +39,14 @@ static void m0771_stop() {
 static void m0771_routes() {
   extern WebServer server;
   server.on("/api/ieee802 1x fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ieee802 1x fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ieee802 1x fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ieee802 1x fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

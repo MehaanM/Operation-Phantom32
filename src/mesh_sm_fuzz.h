@@ -39,18 +39,14 @@ static void m0768_stop() {
 static void m0768_routes() {
   extern WebServer server;
   server.on("/api/mesh sm fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mesh sm fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mesh sm fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mesh sm fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

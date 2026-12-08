@@ -357,10 +357,8 @@ inline void das_routes() {
   server.on("/api/das/all", HTTP_GET,
             []() { server.send(200, "application/json", das_json_all()); });
   server.on("/api/das/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_das, 0, sizeof(g_das));
     server.send(200, "application/json", "{\"ok\":true}");
   });

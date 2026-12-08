@@ -331,10 +331,8 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/set", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("key") || !server.hasArg("value")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -344,10 +342,8 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("key")) {
       server.send(400, "application/json", "{\"error\":\"missing key\"}");
       return;
@@ -357,28 +353,22 @@ inline void cfg_routes() {
   });
 
   server.on("/api/cfg/flush", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = cfg_flush();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"flush failed\"}");
   });
 
   server.on("/api/cfg/load", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = cfg_load();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"load failed\"}");
   });
 
   server.on("/api/cfg/reset", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_cfg, 0, sizeof(g_cfg));
     cfg_init_defaults();
     server.send(200, "application/json", "{\"ok\":true}");

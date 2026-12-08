@@ -105,10 +105,8 @@ static void eap_stop() {
 static void eap_routes() {
   extern WebServer server;
   server.on("/api/eapflood/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -119,10 +117,8 @@ static void eap_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/eapflood/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("eapflood");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void im4_stop() {
 static void im4_routes() {
   extern WebServer server;
   server.on("/api/interference map/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("interference map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/interference map/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("interference map");
     server.send(200, "application/json", "{\"ok\":1}");
   });

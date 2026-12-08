@@ -209,28 +209,22 @@ static String axc_json_all() {
 static void axc_routes() {
   extern WebServer server;
   server.on("/api/ax_caps/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_axc.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ax_caps/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_axc.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/ax_caps/all", HTTP_GET,
             []() { server.send(200, "application/json", axc_json_all()); });
   server.on("/api/ax_caps/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_axc, 0, sizeof(g_axc));
     server.send(200, "application/json", "{\"ok\":1}");
   });

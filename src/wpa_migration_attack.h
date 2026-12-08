@@ -39,18 +39,14 @@ static void m0805_stop() {
 static void m0805_routes() {
   extern WebServer server;
   server.on("/api/wpa migration attack/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wpa migration attack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wpa migration attack/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wpa migration attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });

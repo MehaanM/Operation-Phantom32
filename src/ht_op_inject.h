@@ -39,18 +39,14 @@ static void hoi_stop() {
 static void hoi_routes() {
   extern WebServer server;
   server.on("/api/ht op inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ht op inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ht op inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ht op inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

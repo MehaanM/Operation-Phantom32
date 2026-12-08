@@ -39,18 +39,14 @@ static void rad_stop() {
 static void rad_routes() {
   extern WebServer server;
   server.on("/api/rf anomaly detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rf anomaly detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rf anomaly detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rf anomaly detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

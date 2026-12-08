@@ -39,18 +39,14 @@ static void c3_011_stop() {
 static void c3_011_routes() {
   extern WebServer server;
   server.on("/api/gre inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("gre inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/gre inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("gre inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void prf_stop() {
 static void prf_routes() {
   extern WebServer server;
   server.on("/api/probe response forge/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("probe response forge", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/probe response forge/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("probe response forge");
     server.send(200, "application/json", "{\"ok\":1}");
   });

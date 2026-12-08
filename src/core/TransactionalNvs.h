@@ -44,6 +44,8 @@ class TransactionalNvs {
   bool begin(const char *ns) {
     if (!ns || !ns[0] || state_ != TxnState::IDLE)
       return false;
+    if (strlen(ns) >= sizeof(ns_))
+      return false;
     strncpy(ns_, ns, sizeof(ns_) - 1);
     ns_[sizeof(ns_) - 1] = '\0';
     state_ = TxnState::STAGING;
@@ -54,6 +56,10 @@ class TransactionalNvs {
 
   bool stage(const char *key, const char *newValue, const char *currentValue = nullptr) {
     if (!key || !key[0] || !newValue || state_ != TxnState::STAGING)
+      return false;
+    if (strlen(key) > 31 || strlen(newValue) >= PHANTOM_TNV_VALUE_SIZE)
+      return false;
+    if (currentValue && strlen(currentValue) >= PHANTOM_TNV_VALUE_SIZE)
       return false;
     if (count_ >= PHANTOM_TNV_MAX_KEYS)
       return false;

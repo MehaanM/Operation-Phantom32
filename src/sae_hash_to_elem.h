@@ -39,18 +39,14 @@ static void m0726_stop() {
 static void m0726_routes() {
   extern WebServer server;
   server.on("/api/sae hash to elem/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sae hash to elem", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sae hash to elem/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sae hash to elem");
     server.send(200, "application/json", "{\"ok\":1}");
   });

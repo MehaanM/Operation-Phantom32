@@ -39,18 +39,14 @@ static void cst_stop() {
 static void cst_routes() {
   extern WebServer server;
   server.on("/api/channel stress test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("channel stress test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/channel stress test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("channel stress test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void bt1_stop() {
 static void bt1_routes() {
   extern WebServer server;
   server.on("/api/button trigger/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("button trigger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/button trigger/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("button trigger");
     server.send(200, "application/json", "{\"ok\":1}");
   });

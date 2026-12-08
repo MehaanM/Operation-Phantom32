@@ -39,18 +39,14 @@ static void os_stop() {
 static void os_routes() {
   extern WebServer server;
   server.on("/api/owe spoof/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("owe spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/owe spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("owe spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });

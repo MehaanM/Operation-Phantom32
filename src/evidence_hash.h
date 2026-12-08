@@ -39,18 +39,14 @@ static void eh_stop() {
 static void eh_routes() {
   extern WebServer server;
   server.on("/api/evidence hash/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("evidence hash", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/evidence hash/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("evidence hash");
     server.send(200, "application/json", "{\"ok\":1}");
   });

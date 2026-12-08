@@ -201,10 +201,8 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     // Clear ring
     memset(g_pcaps.ring, 0, sizeof(g_pcaps.ring));
     g_pcaps.write_head = 0;
@@ -217,10 +215,8 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_pcaps.capturing = false;
     server.send(200, "application/json", "{\"ok\":true}");
   });
@@ -259,10 +255,8 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/filter/add", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (g_pcaps.filter_count >= PCAPS_FILTER_COUNT) {
       server.send(400, "application/json", "{\"error\":\"filter list full\"}");
       return;
@@ -289,10 +283,8 @@ inline void pcaps_routes() {
   });
 
   server.on("/api/pcaps/filter/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_pcaps.filter_count = 0;
     memset(g_pcaps.filters, 0, sizeof(g_pcaps.filters));
     server.send(200, "application/json", "{\"ok\":true}");

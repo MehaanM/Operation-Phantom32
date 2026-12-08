@@ -39,18 +39,14 @@ static void ei2_stop() {
 static void ei2_routes() {
   extern WebServer server;
   server.on("/api/erp inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("erp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/erp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("erp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

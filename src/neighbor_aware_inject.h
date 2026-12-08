@@ -39,18 +39,14 @@ static void nai_stop() {
 static void nai_routes() {
   extern WebServer server;
   server.on("/api/neighbor aware inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("neighbor aware inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/neighbor aware inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("neighbor aware inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

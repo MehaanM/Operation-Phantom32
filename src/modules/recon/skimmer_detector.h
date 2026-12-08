@@ -201,18 +201,14 @@ static const char *sd_threat_str(SdThreatLevel t) {
 static void sd_routes() {
   extern WebServer server;
   server.on("/api/skimmer_detector/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = sd_start("");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/skimmer_detector/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     sd_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });

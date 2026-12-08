@@ -39,18 +39,14 @@ static void sm_stop() {
 static void sm_routes() {
   extern WebServer server;
   server.on("/api/sleep manager/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sleep manager", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sleep manager/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sleep manager");
     server.send(200, "application/json", "{\"ok\":1}");
   });

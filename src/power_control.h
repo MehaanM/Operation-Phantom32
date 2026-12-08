@@ -39,18 +39,14 @@ static void pc_stop() {
 static void pc_routes() {
   extern WebServer server;
   server.on("/api/power control/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("power control", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/power control/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("power control");
     server.send(200, "application/json", "{\"ok\":1}");
   });

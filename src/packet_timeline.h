@@ -245,10 +245,8 @@ inline void ptl_routes() {
   server.on("/api/ptl/flows", HTTP_GET,
             []() { server.send(200, "application/json", ptl_json_flows()); });
   server.on("/api/ptl/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ptl, 0, sizeof(g_ptl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

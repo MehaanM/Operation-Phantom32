@@ -39,18 +39,14 @@ static void css_stop() {
 static void css_routes() {
   extern WebServer server;
   server.on("/api/cipher suite scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("cipher suite scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cipher suite scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("cipher suite scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

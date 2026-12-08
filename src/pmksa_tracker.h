@@ -134,18 +134,14 @@ static String pst_mac_str(const uint8_t *m) {
 static void pst_routes() {
   extern WebServer server;
   server.on("/api/pmksa/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_pst.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pmksa/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_pst.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -161,10 +157,8 @@ static void pst_routes() {
                     ",\"expired\":" + String(g_pst.cache_expires) + "}");
   });
   server.on("/api/pmksa/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_pst, 0, sizeof(g_pst));
     server.send(200, "application/json", "{\"ok\":1}");
   });

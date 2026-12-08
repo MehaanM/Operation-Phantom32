@@ -39,18 +39,14 @@ static void m0683_stop() {
 static void m0683_routes() {
   extern WebServer server;
   server.on("/api/sta qos behaviour/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sta qos behaviour", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sta qos behaviour/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sta qos behaviour");
     server.send(200, "application/json", "{\"ok\":1}");
   });

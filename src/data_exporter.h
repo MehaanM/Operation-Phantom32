@@ -211,10 +211,8 @@ static String dexp_json_jobs() {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void dexp_routes() {
   server.on("/api/dexp/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     int src = server.hasArg("source") ? server.arg("source").toInt() : 0;
     int fmt = server.hasArg("format") ? server.arg("format").toInt() : 0;
     if (src < 0 || src > 5)
@@ -233,10 +231,8 @@ inline void dexp_routes() {
             []() { server.send(200, "application/json", dexp_list_files()); });
 
   server.on("/api/dexp/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("path")) {
       server.send(400, "application/json", "{\"error\":\"missing path\"}");
       return;

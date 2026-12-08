@@ -39,18 +39,14 @@ static void tmd_stop() {
 static void tmd_routes() {
   extern WebServer server;
   server.on("/api/transition mode detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("transition mode detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/transition mode detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("transition mode detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

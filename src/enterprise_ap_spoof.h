@@ -39,18 +39,14 @@ static void eas_stop() {
 static void eas_routes() {
   extern WebServer server;
   server.on("/api/enterprise ap spoof/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("enterprise ap spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/enterprise ap spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("enterprise ap spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });

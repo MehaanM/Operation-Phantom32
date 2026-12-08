@@ -680,10 +680,8 @@ static String cli_dispatch(const String &input) {
 inline void cli_routes() {
   extern WebServer server;
   server.on("/api/cli", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String cmd = server.arg("plain");
     if (!cmd.length())
       cmd = server.arg("cmd");
@@ -1438,10 +1436,8 @@ static String cli_dispatch_full(const String &raw) {
 inline void cli_routes_extended() {
   extern WebServer server;
   server.on("/api/cli/ext", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String cmd = server.arg("plain");
     if (!cmd.length())
       cmd = server.arg("cmd");

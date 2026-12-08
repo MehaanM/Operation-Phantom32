@@ -233,10 +233,8 @@ inline void bsp_routes() {
   server.on("/api/bsp/all", HTTP_GET,
             []() { server.send(200, "application/json", bsp_json_all()); });
   server.on("/api/bsp/add", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     const char *ssid = server.hasArg("ssid") ? server.arg("ssid").c_str() : nullptr;
     uint8_t ch = server.hasArg("ch") ? server.arg("ch").toInt() : 6;
     bool hidden = server.hasArg("hidden");
@@ -246,10 +244,8 @@ inline void bsp_routes() {
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/bsp/remove", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (server.hasArg("idx")) {
       bsp_remove(server.arg("idx").toInt());
       server.send(200, "application/json", "{\"ok\":true}");
@@ -258,26 +254,20 @@ inline void bsp_routes() {
     }
   });
   server.on("/api/bsp/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bsp_start();
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/bsp/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bsp_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/bsp/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bsp_stop();
     memset(&g_bsp, 0, sizeof(g_bsp));
     server.send(200, "application/json", "{\"ok\":true}");

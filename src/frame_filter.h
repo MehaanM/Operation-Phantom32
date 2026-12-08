@@ -258,10 +258,8 @@ inline void ff_routes() {
             []() { server.send(200, "application/json", ff_json_rules()); });
 
   server.on("/api/ff/add", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("match") || !server.hasArg("action")) {
       server.send(400, "application/json", "{\"error\":\"missing params\"}");
       return;
@@ -331,10 +329,8 @@ inline void ff_routes() {
   });
 
   server.on("/api/ff/remove", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"missing id\"}");
       return;
@@ -344,10 +340,8 @@ inline void ff_routes() {
   });
 
   server.on("/api/ff/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ff, 0, sizeof(g_ff));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -110,10 +110,8 @@ static void cfe_stop() {
 static void cfe_routes() {
   extern WebServer server;
   server.on("/api/cf_end/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -124,10 +122,8 @@ static void cfe_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/cf_end/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("cf_end_inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

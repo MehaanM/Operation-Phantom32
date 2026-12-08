@@ -39,18 +39,14 @@ static void qf_stop() {
 static void qf_routes() {
   extern WebServer server;
   server.on("/api/qos flood/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("qos flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/qos flood/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("qos flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -226,10 +226,8 @@ inline void apt_routes() {
   server.on("/api/apt/all", HTTP_GET,
             []() { server.send(200, "application/json", apt_json_all()); });
   server.on("/api/apt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_apt, 0, sizeof(g_apt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

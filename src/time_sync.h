@@ -193,10 +193,8 @@ inline void ntp_routes() {
   });
 
   server.on("/api/ntp/sync", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = ntp_sync(server.hasArg("server") ? server.arg("server").c_str() : nullptr);
     char time_str[32] = "";
     if (ok)

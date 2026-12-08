@@ -39,18 +39,14 @@ static void m0709_stop() {
 static void m0709_routes() {
   extern WebServer server;
   server.on("/api/wps enrollee spoof/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wps enrollee spoof", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wps enrollee spoof/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wps enrollee spoof");
     server.send(200, "application/json", "{\"ok\":1}");
   });

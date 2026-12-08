@@ -39,18 +39,14 @@ static void dh_stop() {
 static void dh_routes() {
   extern WebServer server;
   server.on("/api/dns hijack/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("dns hijack", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dns hijack/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("dns hijack");
     server.send(200, "application/json", "{\"ok\":1}");
   });

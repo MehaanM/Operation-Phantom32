@@ -39,18 +39,14 @@ static void m0727_stop() {
 static void m0727_routes() {
   extern WebServer server;
   server.on("/api/sae hunting peck/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sae hunting peck", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sae hunting peck/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sae hunting peck");
     server.send(200, "application/json", "{\"ok\":1}");
   });

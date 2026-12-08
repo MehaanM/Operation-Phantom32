@@ -125,18 +125,14 @@ void muep_ingest_frame(const uint8_t *payload, int payload_len, const uint8_t *b
 static void muep_routes() {
   extern WebServer server;
   server.on("/api/mu_edca/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_muep.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/mu_edca/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_muep.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -170,10 +166,8 @@ static void muep_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/mu_edca/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_muep, 0, sizeof(g_muep));
     server.send(200, "application/json", "{\"ok\":1}");
   });

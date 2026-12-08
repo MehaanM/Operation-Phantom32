@@ -39,18 +39,14 @@ static void wsp_stop() {
 static void wsp_routes() {
   extern WebServer server;
   server.on("/api/wifi sensing presence/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wifi sensing presence", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wifi sensing presence/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wifi sensing presence");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -266,10 +266,8 @@ inline void pkc_routes() {
   });
 
   server.on("/api/pkc/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_pkc, 0, sizeof(g_pkc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -270,10 +270,8 @@ inline void asc_routes() {
             []() { server.send(200, "application/json", asc_json_status()); });
 
   server.on("/api/asc/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_asc, 0, sizeof(g_asc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

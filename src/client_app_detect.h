@@ -39,18 +39,14 @@ static void m0786_stop() {
 static void m0786_routes() {
   extern WebServer server;
   server.on("/api/client app detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("client app detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/client app detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("client app detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

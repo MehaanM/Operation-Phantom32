@@ -39,18 +39,14 @@ static void m0802_stop() {
 static void m0802_routes() {
   extern WebServer server;
   server.on("/api/captive portal brute/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("captive portal brute", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/captive portal brute/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("captive portal brute");
     server.send(200, "application/json", "{\"ok\":1}");
   });

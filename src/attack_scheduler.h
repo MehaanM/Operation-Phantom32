@@ -377,28 +377,22 @@ static void as_routes() {
   });
 
   server.on("/api/sched/estop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     as_emergency_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/sched/clear_stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     as_clear_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/sched/cancel", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;
@@ -409,10 +403,8 @@ static void as_routes() {
   });
 
   server.on("/api/sched/deauth", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     // Quick deauth job via API
     if (!server.hasArg("bssid")) {
       server.send(400, "application/json", "{\"error\":\"bssid required\"}");
@@ -444,10 +436,8 @@ static void as_routes() {
   });
 
   server.on("/api/sched/pause", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;
@@ -457,10 +447,8 @@ static void as_routes() {
   });
 
   server.on("/api/sched/resume", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("id")) {
       server.send(400, "application/json", "{\"error\":\"id required\"}");
       return;

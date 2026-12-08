@@ -39,18 +39,14 @@ static void qr1_stop() {
 static void qr1_routes() {
   extern WebServer server;
   server.on("/api/qos report/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("qos report", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/qos report/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("qos report");
     server.send(200, "application/json", "{\"ok\":1}");
   });

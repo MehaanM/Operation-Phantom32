@@ -141,6 +141,30 @@ static bool am_hex_to_bytes(const char *hex, uint8_t *out, int len) {
   return true;
 }
 
+static bool am_is_valid_hex(const char *s, size_t expected_len) {
+  if (!s)
+    return false;
+  size_t len = strlen(s);
+  if (len != expected_len)
+    return false;
+  for (size_t i = 0; i < len; i++) {
+    char c = s[i];
+    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+      return false;
+  }
+  return true;
+}
+
+static void am_wipe_string(String &s) {
+  size_t len = s.length();
+  if (len > 0) {
+    volatile char *p = const_cast<volatile char *>(s.c_str());
+    for (size_t i = 0; i < len; ++i)
+      p[i] = 0;
+  }
+  s = "";
+}
+
 static void am_gen_token(char *out) {
   uint8_t raw[AM_TOKEN_LEN];
   esp_fill_random(raw, AM_TOKEN_LEN);
@@ -387,7 +411,12 @@ static int am_session_count() {
 
 static void am_load_or_generate_creds() {
   Preferences prefs;
-  prefs.begin(AM_NVS_NS, false);
+  if (!prefs.begin(AM_NVS_NS, false)) {
+    Serial.printf("[AUTH] CRITICAL: Cannot open NVS namespace — rebooting\n");
+    Serial.flush();
+    esp_restart();
+    return;
+  }
 
   bool initialized = prefs.getBool(AM_NVS_INITIALIZED, false);
   String cred_ver = prefs.getString(AM_NVS_CRED_VER_KEY, "");
@@ -464,6 +493,20 @@ static void am_load_or_generate_creds() {
     String s = prefs.getString(AM_NVS_PASS_SALT_KEY, "");
     String k = prefs.getString(AM_NVS_APIKEY_KEY, "");
     String pw = prefs.getString(AM_NVS_AP_WIFI_PW_KEY, "");
+    if (!am_is_valid_hex(h.c_str(), AM_PBKDF2_KEY_LEN * 2) ||
+        !am_is_valid_hex(s.c_str(), AM_PBKDF2_SALT_LEN * 2) ||
+        !am_is_valid_hex(k.c_str(), AM_API_KEY_LEN * 2) || pw.length() < 8 ||
+        pw.length() > AM_WIFI_PASS_LEN) {
+      Serial.printf("[AUTH] CRITICAL: Stored credentials malformed — regenerating\n");
+      prefs.end();
+      need_reset = true;
+      prefs.begin(AM_NVS_NS, false);
+      // Fall through — will be handled by a recursive call or inline regeneration.
+      // For safety, reboot to trigger fresh credential generation.
+      prefs.end();
+      esp_restart();
+      return;
+    }
     strncpy(g_am_password_hash, h.c_str(), AM_PBKDF2_KEY_LEN * 2);
     g_am_password_hash[AM_PBKDF2_KEY_LEN * 2] = '\0';
     am_hex_to_bytes(s.c_str(), g_am_password_salt, AM_PBKDF2_SALT_LEN);
@@ -471,7 +514,7 @@ static void am_load_or_generate_creds() {
     g_am_api_key[AM_API_KEY_LEN * 2] = '\0';
     strncpy(g_am_ap_wifi_password, pw.c_str(), AM_WIFI_PASS_LEN);
     g_am_ap_wifi_password[AM_WIFI_PASS_LEN] = '\0';
-    Serial.printf("[AUTH] Credentials loaded from NVS\n");
+    Serial.printf("[AUTH] Credentials loaded and validated from NVS\n");
   }
   prefs.end();
 }
@@ -513,10 +556,13 @@ static bool am_reset_credentials(char *out_plaintext) {
   am_bytes_to_hex(key_raw, AM_API_KEY_LEN, new_api_key);
 
   TransactionalNvs txn;
-  txn.begin(AM_NVS_NS);
-  txn.stage(AM_NVS_PASS_HASH_KEY, new_hash, g_am_password_hash);
-  txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex, old_salt_hex);
-  txn.stage(AM_NVS_APIKEY_KEY, new_api_key, g_am_api_key);
+  if (!txn.begin(AM_NVS_NS) || !txn.stage(AM_NVS_PASS_HASH_KEY, new_hash, g_am_password_hash) ||
+      !txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex, old_salt_hex) ||
+      !txn.stage(AM_NVS_APIKEY_KEY, new_api_key, g_am_api_key)) {
+    g_brownout_guard.endCriticalWrite();
+    memset(plaintext, 0, sizeof(plaintext));
+    return false;
+  }
 
   if (!txn.commit()) {
     if (txn.result().state == TxnState::ROLLED_BACK)
@@ -682,6 +728,20 @@ static void auth_reject_locked() {
               "{\"error\":\"Locked\",\"hint\":\"Too many failed attempts. Try again later.\"}");
 }
 
+// Combined auth + CSRF check for POST endpoints.
+// Sends appropriate error response (401 or 403) on failure.
+static bool auth_check_post() {
+  if (!auth_check()) {
+    auth_reject();
+    return false;
+  }
+  if (!am_check_csrf()) {
+    server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+    return false;
+  }
+  return true;
+}
+
 // ============================================================
 // LOGIN HTML PAGE (PROGMEM)
 // ============================================================
@@ -803,10 +863,14 @@ static void am_handle_login() {
 
   char submitted_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
   if (!am_pbkdf2_password(password.c_str(), g_am_password_salt, submitted_hash)) {
+    am_wipe_string(password);
+    am_wipe_string(body);
     memset(submitted_hash, 0, sizeof(submitted_hash));
     server.send(500, "application/json", "{\"error\":\"Internal authentication error\"}");
     return;
   }
+  am_wipe_string(password);
+  am_wipe_string(body);
   if (!am_ct_strcmp(submitted_hash, g_am_password_hash)) {
     am_ip_record_fail(client_ip.c_str());
     g_am_total_failures++;
@@ -836,10 +900,8 @@ static void am_handle_login() {
 }
 
 static void am_handle_logout() {
-  if (!auth_check()) {
-    auth_reject();
+  if (!auth_check_post())
     return;
-  }
   String tok = am_extract_token_from_request();
   if (tok.length() > 0)
     am_session_destroy(tok.c_str());
@@ -974,11 +1036,15 @@ static void am_handle_change_password() {
 
   char new_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
   if (!am_pbkdf2_password(new_pass.c_str(), new_salt, new_hash)) {
+    am_wipe_string(old_pass);
+    am_wipe_string(new_pass);
     g_brownout_guard.endCriticalWrite();
     memset(new_hash, 0, sizeof(new_hash));
     server.send(500, "application/json", "{\"error\":\"Key derivation failed\"}");
     return;
   }
+  am_wipe_string(old_pass);
+  am_wipe_string(new_pass);
 
   TransactionalNvs txn;
   txn.begin(AM_NVS_NS);

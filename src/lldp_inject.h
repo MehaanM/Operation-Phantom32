@@ -39,18 +39,14 @@ static void c3_016_stop() {
 static void c3_016_routes() {
   extern WebServer server;
   server.on("/api/lldp inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("lldp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/lldp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("lldp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

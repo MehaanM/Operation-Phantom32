@@ -39,18 +39,14 @@ static void ai3_stop() {
 static void ai3_routes() {
   extern WebServer server;
   server.on("/api/aggregate inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("aggregate inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/aggregate inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("aggregate inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -281,21 +281,65 @@ static bool rla_check_http(const char *ip, uint16_t perMinute = 0) {
 // CONFIGURATION PERSISTENCE
 // ============================================================
 
+static bool rla_is_valid_name(const char *name) {
+  if (!name || !name[0])
+    return false;
+  for (const char *p = name; *p; ++p) {
+    char c = *p;
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' ||
+          c == '_' || c == '-'))
+      return false;
+  }
+  return true;
+}
+
+static String rla_json_escape(const char *s) {
+  String out;
+  for (const char *p = s; *p; ++p) {
+    if (*p == '"')
+      out += "\\\"";
+    else if (*p == '\\')
+      out += "\\\\";
+    else if ((uint8_t)*p < 0x20)
+      out += ' ';
+    else
+      out += *p;
+  }
+  return out;
+}
+
+static bool rla_parse_uint(const String &s, uint32_t &out) {
+  if (s.length() == 0)
+    return false;
+  char *end = nullptr;
+  unsigned long v = strtoul(s.c_str(), &end, 10);
+  if (end == s.c_str() || *end != '\0' || v > UINT32_MAX)
+    return false;
+  out = (uint32_t)v;
+  return true;
+}
+
 static void rla_load_config() {
   Preferences prefs;
-  prefs.begin(RLA_NVS_NS, true);
+  if (!prefs.begin(RLA_NVS_NS, true))
+    return;
   g_rla_global.max_fps = prefs.getUInt(RLA_NVS_GLOBAL_FPS, RLA_GLOBAL_FPS);
   g_rla_global.tokens = g_rla_global.max_fps;
   g_rla_http_rpm = prefs.getUInt(RLA_NVS_HTTP_RPM, RLA_HTTP_REQ_PM);
   prefs.end();
 }
 
-static void rla_save_config() {
+static bool rla_save_config() {
   Preferences prefs;
-  prefs.begin(RLA_NVS_NS, false);
-  prefs.putUInt(RLA_NVS_GLOBAL_FPS, g_rla_global.max_fps);
-  prefs.putUInt(RLA_NVS_HTTP_RPM, g_rla_http_rpm);
+  if (!prefs.begin(RLA_NVS_NS, false))
+    return false;
+  bool ok = true;
+  if (prefs.putUInt(RLA_NVS_GLOBAL_FPS, g_rla_global.max_fps) == 0)
+    ok = false;
+  if (prefs.putUInt(RLA_NVS_HTTP_RPM, g_rla_http_rpm) == 0)
+    ok = false;
   prefs.end();
+  return ok;
 }
 
 // ============================================================
@@ -321,7 +365,7 @@ static void rla_handle_status() {
     if (!first)
       s += ",";
     first = false;
-    s += "{\"name\":\"" + String(g_rla_tools[i].name) + "\"";
+    s += "{\"name\":\"" + rla_json_escape(g_rla_tools[i].name) + "\"";
     s += ",\"max_fps\":" + String(g_rla_tools[i].max_fps);
     s += ",\"burst\":" + String(g_rla_tools[i].burst_capacity);
     s += ",\"tokens\":" + String((int)g_rla_tools[i].tokens);
@@ -339,20 +383,28 @@ static void rla_handle_set_global() {
     server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
     return;
   }
+  uint32_t val;
   if (server.hasArg("max_fps")) {
-    uint32_t fps = (uint32_t)server.arg("max_fps").toInt();
-    if (fps > 0 && fps <= 1000) {
-      g_rla_global.max_fps = fps;
+    if (!rla_parse_uint(server.arg("max_fps"), val) || val == 0 || val > 1000) {
+      rla_unlock();
+      server.send(400, "application/json", "{\"error\":\"max_fps must be 1-1000\"}");
+      return;
     }
+    g_rla_global.max_fps = val;
   }
   if (server.hasArg("http_rpm")) {
-    uint32_t rpm = (uint32_t)server.arg("http_rpm").toInt();
-    if (rpm > 0 && rpm <= 10000) {
-      g_rla_http_rpm = rpm;
+    if (!rla_parse_uint(server.arg("http_rpm"), val) || val == 0 || val > 10000) {
+      rla_unlock();
+      server.send(400, "application/json", "{\"error\":\"http_rpm must be 1-10000\"}");
+      return;
     }
+    g_rla_http_rpm = val;
   }
   rla_unlock();
-  rla_save_config();
+  if (!rla_save_config()) {
+    server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+    return;
+  }
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
@@ -361,26 +413,37 @@ static void rla_handle_set_tool() {
     server.send(400, "application/json", "{\"error\":\"name required\"}");
     return;
   }
+  String name = server.arg("name");
+  if (name.length() == 0 || name.length() > 23 || !rla_is_valid_name(name.c_str())) {
+    server.send(400, "application/json", "{\"error\":\"invalid tool name\"}");
+    return;
+  }
   if (!rla_lock()) {
     server.send(503, "application/json", "{\"error\":\"rate limiter busy\"}");
     return;
   }
-  String name = server.arg("name");
   RlaToolSlot *s = rla_get_or_create(name.c_str());
   if (!s) {
     rla_unlock();
     server.send(503, "application/json", "{\"error\":\"table full\"}");
     return;
   }
+  uint32_t val;
   if (server.hasArg("max_fps")) {
-    uint32_t fps = (uint32_t)server.arg("max_fps").toInt();
-    if (fps > 0 && fps <= 500)
-      s->max_fps = fps;
+    if (!rla_parse_uint(server.arg("max_fps"), val) || val == 0 || val > 500) {
+      rla_unlock();
+      server.send(400, "application/json", "{\"error\":\"max_fps must be 1-500\"}");
+      return;
+    }
+    s->max_fps = val;
   }
   if (server.hasArg("burst")) {
-    uint32_t burst = (uint32_t)server.arg("burst").toInt();
-    if (burst > 0 && burst <= 1000)
-      s->burst_capacity = burst;
+    if (!rla_parse_uint(server.arg("burst"), val) || val == 0 || val > 1000) {
+      rla_unlock();
+      server.send(400, "application/json", "{\"error\":\"burst must be 1-1000\"}");
+      return;
+    }
+    s->burst_capacity = val;
   }
   rla_unlock();
   server.send(200, "application/json", "{\"ok\":true}");
@@ -401,7 +464,7 @@ static void rla_handle_reset_tool() {
       g_rla_tools[i].total_allowed = 0;
       g_rla_tools[i].total_blocked = 0;
       g_rla_tools[i].recent_fps = 0;
-      g_rla_tools[i].tokens = g_rla_tools[i].max_fps;
+      g_rla_tools[i].tokens = g_rla_tools[i].burst_capacity;
       rla_unlock();
       server.send(200, "application/json", "{\"ok\":true}");
       return;

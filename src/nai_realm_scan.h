@@ -155,18 +155,14 @@ static const char *nrs_eap_name(uint8_t type) {
 static void nrs_routes() {
   extern WebServer server;
   server.on("/api/nai_realm/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_nrs.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/nai_realm/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_nrs.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
@@ -199,10 +195,8 @@ static void nrs_routes() {
     server.send(200, "application/json", s);
   });
   server.on("/api/nai_realm/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_nrs, 0, sizeof(g_nrs));
     server.send(200, "application/json", "{\"ok\":1}");
   });

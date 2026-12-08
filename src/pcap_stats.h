@@ -39,18 +39,14 @@ static void m0665_stop() {
 static void m0665_routes() {
   extern WebServer server;
   server.on("/api/pcap stats/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pcap stats", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap stats/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pcap stats");
     server.send(200, "application/json", "{\"ok\":1}");
   });

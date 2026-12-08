@@ -39,18 +39,14 @@ static void dwd_stop() {
 static void dwd_routes() {
   extern WebServer server;
   server.on("/api/dh weak detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("dh weak detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dh weak detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("dh weak detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

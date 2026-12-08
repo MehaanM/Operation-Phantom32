@@ -1217,10 +1217,8 @@ inline void vnd_routes() {
     vnd_handle_lookup();
   });
   server.on("/api/vendor/batch", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     vnd_handle_batch();
   });
   server.on("/api/vendor/info", HTTP_GET, []() {

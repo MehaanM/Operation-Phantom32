@@ -39,18 +39,14 @@ static void bc1_stop() {
 static void bc1_routes() {
   extern WebServer server;
   server.on("/api/baseline capture/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("baseline capture", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/baseline capture/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("baseline capture");
     server.send(200, "application/json", "{\"ok\":1}");
   });

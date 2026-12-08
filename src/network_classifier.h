@@ -368,10 +368,8 @@ inline void ncl_routes() {
   });
 
   server.on("/api/ncl/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ncl, 0, sizeof(g_ncl));
     server.send(200, "application/json", "{\"ok\":true}");
   });

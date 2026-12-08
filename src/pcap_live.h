@@ -210,19 +210,15 @@ inline void pcl_routes() {
   });
 
   server.on("/api/pcl/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = pcl_start();
     server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"error\":\"start failed\"}");
   });
 
   server.on("/api/pcl/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     pcl_stop();
     server.send(200, "application/json", "{\"ok\":true}");
   });

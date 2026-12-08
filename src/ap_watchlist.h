@@ -219,10 +219,8 @@ static inline void awl_routes() {
   });
 
   server.on("/api/watchlist", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (g_awl.count >= AWL_MAX_ENTRIES) {
       server.send(400, "application/json", "{\"error\":\"watchlist full\"}");
       return;

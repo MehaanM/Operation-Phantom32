@@ -39,18 +39,14 @@ static void dgi_stop() {
 static void dgi_routes() {
   extern WebServer server;
   server.on("/api/dot11u gas inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("dot11u gas inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dot11u gas inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("dot11u gas inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

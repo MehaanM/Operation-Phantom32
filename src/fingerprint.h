@@ -471,10 +471,8 @@ static void fp_routes() {
   });
 
   server.on("/api/fp/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(g_fp_profiles, 0, sizeof(g_fp_profiles));
     g_fp_count = 0;
     server.send(200, "application/json", "{\"ok\":1}");

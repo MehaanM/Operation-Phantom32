@@ -39,18 +39,14 @@ static void ul_stop() {
 static void ul_routes() {
   extern WebServer server;
   server.on("/api/uart logger/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("uart logger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/uart logger/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("uart logger");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void m0801_stop() {
 static void m0801_routes() {
   extern WebServer server;
   server.on("/api/wpa2 enterprise dict/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wpa2 enterprise dict", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wpa2 enterprise dict/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wpa2 enterprise dict");
     server.send(200, "application/json", "{\"ok\":1}");
   });

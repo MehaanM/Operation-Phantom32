@@ -39,18 +39,14 @@ static void c3_015_stop() {
 static void c3_015_routes() {
   extern WebServer server;
   server.on("/api/stp bpdu flood/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("stp bpdu flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/stp bpdu flood/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("stp bpdu flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });

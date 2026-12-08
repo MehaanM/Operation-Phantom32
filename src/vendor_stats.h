@@ -178,10 +178,8 @@ inline void vst_routes() {
   server.on("/api/vst/summary", HTTP_GET,
             []() { server.send(200, "application/json", vst_json_summary()); });
   server.on("/api/vst/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_vst, 0, sizeof(g_vst));
     server.send(200, "application/json", "{\"ok\":true}");
   });

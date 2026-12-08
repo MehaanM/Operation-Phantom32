@@ -619,10 +619,8 @@ static void cu_routes() {
 
   // POST /api/cu/pmk?pass=PASS&ssid=SSID  — derive WPA2 PMK (slow ~2s)
   server.on("/api/cu/pmk", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("pass") || !server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"pass and ssid required\"}");
       return;
@@ -634,10 +632,8 @@ static void cu_routes() {
 
   // POST /api/cu/hmac_sha1 (hex key + hex msg)
   server.on("/api/cu/hmac_sha1", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("key") || !server.hasArg("msg")) {
       server.send(400, "application/json", "{\"error\":\"key and msg required\"}");
       return;
@@ -662,10 +658,8 @@ static void cu_routes() {
   });
 
   server.on("/api/cu/sha256", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("data")) {
       server.send(400, "application/json", "{\"error\":\"data required\"}");
       return;

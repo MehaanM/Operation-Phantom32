@@ -369,10 +369,8 @@ inline void taf_routes() {
   });
 
   server.on("/api/taf/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_taf, 0, sizeof(g_taf));
     g_taf.start_ts = millis() / 1000;
     server.send(200, "application/json", "{\"ok\":true}");

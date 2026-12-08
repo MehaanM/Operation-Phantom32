@@ -39,18 +39,14 @@ static void eta_stop() {
 static void eta_routes() {
   extern WebServer server;
   server.on("/api/evil twin alert/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("evil twin alert", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/evil twin alert/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("evil twin alert");
     server.send(200, "application/json", "{\"ok\":1}");
   });

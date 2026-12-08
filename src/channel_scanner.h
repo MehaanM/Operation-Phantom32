@@ -430,10 +430,8 @@ static void cs_routes() {
   extern WebServer server;
 
   server.on("/api/cs/scan", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (g_cs.scanning) {
       server.send(200, "application/json", "{\"status\":\"scanning\"}");
       return;

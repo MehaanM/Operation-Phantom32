@@ -39,18 +39,14 @@ static void m0609_stop() {
 static void m0609_routes() {
   extern WebServer server;
   server.on("/api/beacon wpa inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("beacon wpa inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/beacon wpa inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("beacon wpa inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -224,10 +224,8 @@ inline void bcr_routes() {
   });
 
   server.on("/api/bcr/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_bcr, 0, sizeof(g_bcr));
     server.send(200, "application/json", "{\"ok\":true}");
   });

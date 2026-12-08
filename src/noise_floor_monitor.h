@@ -284,10 +284,8 @@ static inline void nfm_routes() {
   });
 
   server.on("/api/nfm/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     for (uint8_t c = 0; c < NFM_CHANNELS; c++) {
       NfmChannel &ch = g_nfm.ch[c];
       ch.noise_est = -100;

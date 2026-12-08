@@ -39,18 +39,14 @@ static void mpi_stop() {
 static void mpi_routes() {
   extern WebServer server;
   server.on("/api/mqtt payload inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mqtt payload inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mqtt payload inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mqtt payload inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void m0834_stop() {
 static void m0834_routes() {
   extern WebServer server;
   server.on("/api/matter replay/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("matter replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/matter replay/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("matter replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });

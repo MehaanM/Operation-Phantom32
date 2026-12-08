@@ -39,18 +39,14 @@ static void m0798_stop() {
 static void m0798_routes() {
   extern WebServer server;
   server.on("/api/access control detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("access control detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/access control detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("access control detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void wsm_stop() {
 static void wsm_routes() {
   extern WebServer server;
   server.on("/api/wifi sensing motion/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wifi sensing motion", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wifi sensing motion/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wifi sensing motion");
     server.send(200, "application/json", "{\"ok\":1}");
   });

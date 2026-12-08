@@ -39,18 +39,14 @@ static void rci1_stop() {
 static void rci1_routes() {
   extern WebServer server;
   server.on("/api/rts cts inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rts cts inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rts cts inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rts cts inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

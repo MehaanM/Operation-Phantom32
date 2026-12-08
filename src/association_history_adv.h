@@ -39,18 +39,14 @@ static void m0910_stop() {
 static void m0910_routes() {
   extern WebServer server;
   server.on("/api/association history adv/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("association history adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/association history adv/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("association history adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });

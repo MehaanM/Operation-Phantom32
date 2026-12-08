@@ -195,10 +195,8 @@ inline void snr_routes() {
   server.on("/api/snr/all", HTTP_GET,
             []() { server.send(200, "application/json", snr_json_all()); });
   server.on("/api/snr/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_snr, 0, sizeof(g_snr));
     server.send(200, "application/json", "{\"ok\":true}");
   });

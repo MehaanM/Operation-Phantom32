@@ -240,10 +240,8 @@ inline void ash_routes() {
   server.on("/api/ash/clients", HTTP_GET,
             []() { server.send(200, "application/json", ash_json_clients()); });
   server.on("/api/ash/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ash, 0, sizeof(g_ash));
     server.send(200, "application/json", "{\"ok\":true}");
   });

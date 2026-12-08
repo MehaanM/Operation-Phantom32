@@ -39,18 +39,14 @@ static void bar_stop() {
 static void bar_routes() {
   extern WebServer server;
   server.on("/api/ble adv replay/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ble adv replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble adv replay/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ble adv replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });

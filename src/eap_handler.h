@@ -445,10 +445,8 @@ static void eaph_routes() {
             []() { server.send(200, "application/json", eap_log_json()); });
 
   server.on("/api/eap/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_eap, 0, sizeof(g_eap));
     server.send(200, "application/json", "{\"ok\":1}");
   });

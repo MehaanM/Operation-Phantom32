@@ -39,18 +39,14 @@ static void m0818_stop() {
 static void m0818_routes() {
   extern WebServer server;
   server.on("/api/thread flood/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("thread flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/thread flood/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("thread flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });

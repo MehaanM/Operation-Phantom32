@@ -215,10 +215,8 @@ inline void rta_routes() {
   server.on("/api/rta/summary", HTTP_GET,
             []() { server.send(200, "application/json", rta_json_summary()); });
   server.on("/api/rta/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_rta, 0, sizeof(g_rta));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -281,10 +281,8 @@ inline void pmf_routes() {
   server.on("/api/pmf/all", HTTP_GET,
             []() { server.send(200, "application/json", pmf_json_all()); });
   server.on("/api/pmf/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_pmf, 0, sizeof(g_pmf));
     server.send(200, "application/json", "{\"ok\":true}");
   });

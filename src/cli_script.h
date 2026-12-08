@@ -39,18 +39,14 @@ static void m0933_stop() {
 static void m0933_routes() {
   extern WebServer server;
   server.on("/api/cli script/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("cli script", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli script/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("cli script");
     server.send(200, "application/json", "{\"ok\":1}");
   });

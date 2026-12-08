@@ -217,10 +217,8 @@ inline void chs_routes() {
   });
 
   server.on("/api/chs/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     for (int i = 0; i < CHS_MAX_CHANNELS; i++) {
       ChsChannel &c = g_chs.channels[i];
       c.frames_total = c.frames_mgmt = c.frames_data = c.frames_ctrl = 0;

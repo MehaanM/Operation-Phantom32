@@ -39,18 +39,14 @@ static void m0873_stop() {
 static void m0873_routes() {
   extern WebServer server;
   server.on("/api/zwave switch inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("zwave switch inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/zwave switch inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("zwave switch inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -79,6 +79,8 @@ class ConfigManager {
     ConfigValue v = {};
     v.type = ConfigType::STRING;
     if (defaultVal) {
+      if (strlen(defaultVal) >= sizeof(v.raw.s))
+        return false;
       strncpy(v.raw.s, defaultVal, sizeof(v.raw.s) - 1);
       v.raw.s[sizeof(v.raw.s) - 1] = '\0';
     }
@@ -88,6 +90,8 @@ class ConfigManager {
   bool setRange(const char *key, int32_t min, int32_t max) {
     ConfigField *f = findField(key);
     if (!f || f->type != ConfigType::INT32)
+      return false;
+    if (min > max)
       return false;
     f->hasRange = true;
     f->minI = min;
@@ -263,9 +267,12 @@ class ConfigManager {
     size_t n = profiles_[slot].fieldCount;
     if (n > count_)
       n = count_;
-    for (size_t i = 0; i < n; ++i)
-      setField(fields_[i].key, profiles_[slot].vals[i]);
-    return true;
+    bool allOk = true;
+    for (size_t i = 0; i < n; ++i) {
+      if (!setField(fields_[i].key, profiles_[slot].vals[i]))
+        allOk = false;
+    }
+    return allOk;
   }
   bool resetToDefaults() {
     for (size_t i = 0; i < count_; ++i) {

@@ -39,18 +39,14 @@ static void eti1_stop() {
 static void eti1_routes() {
   extern WebServer server;
   server.on("/api/eap ttls inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("eap ttls inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap ttls inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("eap ttls inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

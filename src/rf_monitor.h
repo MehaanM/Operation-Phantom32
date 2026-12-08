@@ -480,10 +480,8 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     uint8_t band = (uint8_t)(server.hasArg("band") ? server.arg("band").toInt() : 0);
     bool hop = !server.hasArg("hop") || server.arg("hop") != "0";
     uint32_t dwell = server.hasArg("dwell") ? server.arg("dwell").toInt() : RFM_DWELL_MS_DEFAULT;
@@ -492,19 +490,15 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     rfm_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/rfm/set_chan", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("ch")) {
       server.send(400, "application/json", "{\"error\":\"ch required\"}");
       return;
@@ -521,10 +515,8 @@ static void rfm_routes() {
   });
 
   server.on("/api/rfm/dwell", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("ms")) {
       server.send(400, "application/json", "{\"error\":\"ms required\"}");
       return;

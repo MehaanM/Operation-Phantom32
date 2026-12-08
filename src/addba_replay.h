@@ -39,18 +39,14 @@ static void ar3_stop() {
 static void ar3_routes() {
   extern WebServer server;
   server.on("/api/addba replay/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("addba replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/addba replay/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("addba replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });

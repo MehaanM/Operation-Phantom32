@@ -39,18 +39,14 @@ static void er_stop() {
 static void er_routes() {
   extern WebServer server;
   server.on("/api/eap replay/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("eap replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/eap replay/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("eap replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });

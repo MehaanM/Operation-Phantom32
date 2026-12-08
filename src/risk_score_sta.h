@@ -39,18 +39,14 @@ static void rss_stop() {
 static void rss_routes() {
   extern WebServer server;
   server.on("/api/risk score sta/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("risk score sta", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/risk score sta/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("risk score sta");
     server.send(200, "application/json", "{\"ok\":1}");
   });

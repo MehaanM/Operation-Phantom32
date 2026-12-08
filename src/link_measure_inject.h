@@ -39,18 +39,14 @@ static void lmi_stop() {
 static void lmi_routes() {
   extern WebServer server;
   server.on("/api/link measure inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("link measure inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/link measure inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("link measure inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

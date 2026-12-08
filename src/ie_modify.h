@@ -39,18 +39,14 @@ static void im_stop() {
 static void im_routes() {
   extern WebServer server;
   server.on("/api/ie modify/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ie modify", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ie modify/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ie modify");
     server.send(200, "application/json", "{\"ok\":1}");
   });

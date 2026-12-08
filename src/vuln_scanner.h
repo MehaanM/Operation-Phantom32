@@ -461,10 +461,8 @@ static void vs_routes() {
             []() { server.send(200, "application/json", vs_severity_dist_json()); });
 
   server.on("/api/vs/ack", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     int start = (g_vs.finding_head + VS_MAX_FINDINGS - g_vs.finding_count) % VS_MAX_FINDINGS;
     for (uint8_t i = 0; i < g_vs.finding_count; i++) {
       int idx = (start + i) % VS_MAX_FINDINGS;
@@ -475,10 +473,8 @@ static void vs_routes() {
   });
 
   server.on("/api/vs/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_vs, 0, sizeof(g_vs));
     server.send(200, "application/json", "{\"ok\":1}");
   });

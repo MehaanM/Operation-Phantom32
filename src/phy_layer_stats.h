@@ -295,10 +295,8 @@ inline void phy_routes() {
   server.on("/api/phy/all", HTTP_GET,
             []() { server.send(200, "application/json", phy_json_all()); });
   server.on("/api/phy/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_phy, 0, sizeof(g_phy));
     server.send(200, "application/json", "{\"ok\":true}");
   });

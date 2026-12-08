@@ -548,10 +548,8 @@ inline void fexp_routes() {
   });
 
   server.on("/api/fexp/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     fexp_clear();
     server.send(200, "application/json", "{\"ok\":true}");
   });

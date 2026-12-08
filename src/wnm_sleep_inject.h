@@ -39,18 +39,14 @@ static void wsi_stop() {
 static void wsi_routes() {
   extern WebServer server;
   server.on("/api/wnm sleep inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wnm sleep inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wnm sleep inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wnm sleep inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

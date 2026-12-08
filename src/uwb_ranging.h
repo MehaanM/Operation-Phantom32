@@ -39,18 +39,14 @@ static void ur1_stop() {
 static void ur1_routes() {
   extern WebServer server;
   server.on("/api/uwb ranging/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("uwb ranging", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/uwb ranging/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("uwb ranging");
     server.send(200, "application/json", "{\"ok\":1}");
   });

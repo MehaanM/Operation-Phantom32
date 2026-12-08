@@ -39,18 +39,14 @@ static void m0909_stop() {
 static void m0909_routes() {
   extern WebServer server;
   server.on("/api/rate history/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rate history", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rate history/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rate history");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void i1s3_stop() {
 static void i1s3_routes() {
   extern WebServer server;
   server.on("/api/ieee802 11u scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ieee802 11u scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ieee802 11u scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ieee802 11u scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

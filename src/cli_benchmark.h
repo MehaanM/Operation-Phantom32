@@ -39,18 +39,14 @@ static void m0940_stop() {
 static void m0940_routes() {
   extern WebServer server;
   server.on("/api/cli benchmark/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("cli benchmark", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli benchmark/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("cli benchmark");
     server.send(200, "application/json", "{\"ok\":1}");
   });

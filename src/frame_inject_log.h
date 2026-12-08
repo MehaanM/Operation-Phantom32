@@ -223,10 +223,8 @@ inline void fil_routes() {
   server.on("/api/fil/all", HTTP_GET,
             []() { server.send(200, "application/json", fil_json_all()); });
   server.on("/api/fil/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_fil, 0, sizeof(g_fil));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,18 +39,14 @@ static void mpm_stop() {
 static void mpm_routes() {
   extern WebServer server;
   server.on("/api/mesh path map/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mesh path map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mesh path map/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mesh path map");
     server.send(200, "application/json", "{\"ok\":1}");
   });

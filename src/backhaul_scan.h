@@ -39,18 +39,14 @@ static void bs2_stop() {
 static void bs2_routes() {
   extern WebServer server;
   server.on("/api/backhaul scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("backhaul scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/backhaul scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("backhaul scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

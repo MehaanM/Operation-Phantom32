@@ -247,10 +247,8 @@ inline void evl_routes() {
   });
 
   server.on("/api/evl/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_evl.ring, 0, sizeof(g_evl.ring));
     g_evl.head = 0;
     g_evl.total = 0;
@@ -260,19 +258,15 @@ inline void evl_routes() {
   });
 
   server.on("/api/evl/persist/enable", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_evl.persist_enabled = true;
     server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/evl/persist/disable", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_evl.persist_enabled = false;
     server.send(200, "application/json", "{\"ok\":true}");
   });
@@ -293,10 +287,8 @@ inline void evl_routes() {
   });
 
   server.on("/api/evl/rotate", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     LittleFS.remove("/events.log.1");
     LittleFS.rename(EVL_LOG_FILE, "/events.log.1");
     g_evl.bytes_written = 0;

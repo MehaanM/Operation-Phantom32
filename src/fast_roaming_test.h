@@ -39,18 +39,14 @@ static void frt_stop() {
 static void frt_routes() {
   extern WebServer server;
   server.on("/api/fast roaming test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("fast roaming test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/fast roaming test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("fast roaming test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

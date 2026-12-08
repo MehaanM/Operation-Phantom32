@@ -39,18 +39,14 @@ static void m0639_stop() {
 static void m0639_routes() {
   extern WebServer server;
   server.on("/api/bssid collision/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("bssid collision", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/bssid collision/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("bssid collision");
     server.send(200, "application/json", "{\"ok\":1}");
   });

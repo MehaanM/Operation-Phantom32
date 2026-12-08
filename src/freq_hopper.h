@@ -191,18 +191,14 @@ inline void fhp_routes() {
   server.on("/api/fhp/status", HTTP_GET,
             []() { server.send(200, "application/json", fhp_json_status()); });
   server.on("/api/fhp/hop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     fhp_tick();
     server.send(200, "application/json", "{\"ch\":" + String(g_fhp.current_ch) + "}");
   });
   server.on("/api/fhp/set_mode", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (server.hasArg("mode")) {
       uint8_t m = server.arg("mode").toInt();
       if (m <= 3) {
@@ -217,10 +213,8 @@ inline void fhp_routes() {
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/fhp/set_channel", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (server.hasArg("ch")) {
       uint8_t ch = server.arg("ch").toInt();
       if (ch >= 1 && ch <= 13) {

@@ -39,18 +39,14 @@ static void aap_stop() {
 static void aap_routes() {
   extern WebServer server;
   server.on("/api/ai attack plan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ai attack plan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ai attack plan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ai attack plan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

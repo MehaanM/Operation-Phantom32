@@ -39,18 +39,14 @@ static void m0745_stop() {
 static void m0745_routes() {
   extern WebServer server;
   server.on("/api/frame replay adv/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("frame replay adv", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/frame replay adv/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("frame replay adv");
     server.send(200, "application/json", "{\"ok\":1}");
   });

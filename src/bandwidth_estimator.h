@@ -216,10 +216,8 @@ inline void bwe_routes() {
   server.on("/api/bwe/all", HTTP_GET,
             []() { server.send(200, "application/json", bwe_json_all()); });
   server.on("/api/bwe/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_bwe, 0, sizeof(g_bwe));
     server.send(200, "application/json", "{\"ok\":true}");
   });

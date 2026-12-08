@@ -39,18 +39,14 @@ static void m0885_stop() {
 static void m0885_routes() {
   extern WebServer server;
   server.on("/api/ndp sounding/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ndp sounding", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ndp sounding/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ndp sounding");
     server.send(200, "application/json", "{\"ok\":1}");
   });

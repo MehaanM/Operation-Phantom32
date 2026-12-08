@@ -195,10 +195,8 @@ inline void art_routes() {
     server.send(200, "application/json", art_json_all());
   });
   server.on("/api/art/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_art, 0, sizeof(g_art));
     server.send(200, "application/json", "{\"ok\":true}");
   });

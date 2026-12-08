@@ -39,18 +39,14 @@ static void csi_stop() {
 static void csi_routes() {
   extern WebServer server;
   server.on("/api/channel switch inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("channel switch inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/channel switch inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("channel switch inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

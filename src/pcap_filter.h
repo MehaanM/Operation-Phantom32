@@ -251,18 +251,14 @@ static void pf_routes() {
                     ",\"default_accept\":" + String(g_pf.default_accept ? 1 : 0) + "}");
   });
   server.on("/api/pcap_filter/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     pf_clear();
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/pcap_filter/add_rssi", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String v = server.arg("min");
     if (!v.length()) {
       server.send(400, "application/json", "{\"err\":\"need min\"}");
@@ -272,20 +268,16 @@ static void pf_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"err\":\"full\"}");
   });
   server.on("/api/pcap_filter/add_ssid", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String ssid = server.arg("ssid");
     String neg = server.arg("negate");
     bool ok = pf_add_ssid_rule(ssid.c_str(), PF_OP_CONTAINS, neg == "1");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"err\":\"full\"}");
   });
   server.on("/api/pcap_filter/default", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String v = server.arg("accept");
     g_pf.default_accept = (v != "0");
     server.send(200, "application/json", "{\"ok\":1}");

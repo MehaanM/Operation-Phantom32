@@ -227,28 +227,22 @@ static String hs_json_all() {
 static void hs_routes() {
   extern WebServer server;
   server.on("/api/hs20_scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_hs.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/hs20_scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_hs.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/hs20_scan/all", HTTP_GET,
             []() { server.send(200, "application/json", hs_json_all()); });
   server.on("/api/hs20_scan/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_hs, 0, sizeof(g_hs));
     server.send(200, "application/json", "{\"ok\":1}");
   });

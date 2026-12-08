@@ -39,18 +39,14 @@ static void m0932_stop() {
 static void m0932_routes() {
   extern WebServer server;
   server.on("/api/cli scheduler/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("cli scheduler", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/cli scheduler/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("cli scheduler");
     server.send(200, "application/json", "{\"ok\":1}");
   });

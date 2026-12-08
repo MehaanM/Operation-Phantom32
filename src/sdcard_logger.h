@@ -39,18 +39,14 @@ static void sl_stop() {
 static void sl_routes() {
   extern WebServer server;
   server.on("/api/sdcard logger/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("sdcard logger", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/sdcard logger/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("sdcard logger");
     server.send(200, "application/json", "{\"ok\":1}");
   });

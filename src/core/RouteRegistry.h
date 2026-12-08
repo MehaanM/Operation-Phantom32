@@ -58,6 +58,8 @@ class RouteRegistry {
                      const char *description = nullptr, bool inputValidation = false) {
     if (!path || !path[0])
       return false;
+    if (strlen(path) >= RR_PATH_LEN)
+      return false;
 
     // Check for duplicate
     for (size_t i = 0; i < count_; ++i) {

@@ -507,10 +507,8 @@ static void cli2_routes() {
   });
 
   server.on("/api/cli/run", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String cmd = server.hasArg("cmd") ? server.arg("cmd") : server.arg("plain");
     String result = cli2_run(cmd.c_str());
     result.replace("\\", "\\\\");

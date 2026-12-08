@@ -39,18 +39,14 @@ static void df1_stop() {
 static void df1_routes() {
   extern WebServer server;
   server.on("/api/delba flood/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("delba flood", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/delba flood/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("delba flood");
     server.send(200, "application/json", "{\"ok\":1}");
   });

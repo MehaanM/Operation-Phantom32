@@ -923,7 +923,11 @@ void setup() {
   // ---- Brownout detection and recovery (must run before auth_init so
   //       recovered NVS credentials are loaded correctly) ----
   g_brownout_guard.detectBootReason();
-  g_brownout_guard.loadPersistedState();
+  if (!g_brownout_guard.loadPersistedState()) {
+    Serial.printf("[doom] CRITICAL: Cannot read brownout guard state from NVS\n");
+    g_event_bus.emit("system", EventSeverity::CRITICAL, "BG_NVS_FAIL",
+                     "Cannot read brownout guard NVS — credentials may be inconsistent", millis());
+  }
   if (g_brownout_guard.wasUncleanShutdown()) {
     Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
                   (unsigned)g_brownout_guard.bootReason());
@@ -933,6 +937,12 @@ void setup() {
     Serial.printf("[doom] Write-in-progress marker found — running recovery\n");
     size_t restored = g_brownout_guard.recover(AM_NVS_NS);
     Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
+    if (g_brownout_guard.configState() == ConfigState::DIRTY) {
+      Serial.printf("[doom] WARNING: Recovery incomplete — credentials may be inconsistent\n");
+      g_event_bus.emit("system", EventSeverity::CRITICAL, "BG_RECOVERY_DIRTY",
+                       "Brownout recovery incomplete — credential state may be inconsistent",
+                       millis());
+    }
   }
 
   // ---- Auth init (must run before WiFi AP — provides per-device AP password) ----

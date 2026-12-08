@@ -700,10 +700,8 @@ static void anl_routes() {
   });
 
   server.on("/api/anl/reset", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     anl_reset();
     server.send(200, "application/json", "{\"ok\":1}");
   });

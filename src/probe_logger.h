@@ -271,10 +271,8 @@ inline void plog_routes() {
             []() { server.send(200, "application/json", plog_json_stas()); });
 
   server.on("/api/plog/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_plog, 0, sizeof(g_plog));
     server.send(200, "application/json", "{\"ok\":true}");
   });

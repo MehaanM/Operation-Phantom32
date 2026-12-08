@@ -328,10 +328,8 @@ static void ps_routes() {
   extern WebServer server;
 
   server.on("/api/ps/scan", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String ip_arg = server.hasArg("ip") ? server.arg("ip") : "";
     if (ip_arg.length() == 0 || ip_arg == "subnet") {
       ps_scan_subnet("192.168.4");
@@ -386,10 +384,8 @@ static void ps_routes() {
   });
 
   server.on("/api/ps/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ps, 0, sizeof(g_ps));
     server.send(200, "application/json", "{\"ok\":1}");
   });

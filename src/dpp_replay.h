@@ -39,18 +39,14 @@ static void dr_stop() {
 static void dr_routes() {
   extern WebServer server;
   server.on("/api/dpp replay/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("dpp replay", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dpp replay/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("dpp replay");
     server.send(200, "application/json", "{\"ok\":1}");
   });

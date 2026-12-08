@@ -274,10 +274,8 @@ inline void ssc_routes() {
   server.on("/api/ssc/all", HTTP_GET,
             []() { server.send(200, "application/json", ssc_json_all()); });
   server.on("/api/ssc/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_ssc, 0, sizeof(g_ssc));
     server.send(200, "application/json", "{\"ok\":true}");
   });

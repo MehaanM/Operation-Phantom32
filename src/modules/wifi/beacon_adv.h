@@ -167,10 +167,8 @@ static void ba_stop() {
 static void ba_routes() {
   extern WebServer server;
   server.on("/api/beaconadv/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -181,10 +179,8 @@ static void ba_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/beaconadv/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("beaconadv");
     server.send(200, "application/json", "{\"ok\":1}");
   });

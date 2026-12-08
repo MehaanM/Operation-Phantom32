@@ -39,18 +39,14 @@ static void cb_stop() {
 static void cb_routes() {
   extern WebServer server;
   server.on("/api/coap brute/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("coap brute", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/coap brute/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("coap brute");
     server.send(200, "application/json", "{\"ok\":1}");
   });

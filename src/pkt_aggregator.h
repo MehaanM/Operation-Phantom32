@@ -287,10 +287,8 @@ inline void pag_routes() {
             []() { server.send(200, "application/json", pag_json_bssids()); });
 
   server.on("/api/pag/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_pag, 0, sizeof(g_pag));
     server.send(200, "application/json", "{\"ok\":true}");
   });

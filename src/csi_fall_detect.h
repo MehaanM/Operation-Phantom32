@@ -39,18 +39,14 @@ static void cfd_stop() {
 static void cfd_routes() {
   extern WebServer server;
   server.on("/api/csi fall detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("csi fall detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/csi fall detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("csi fall detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

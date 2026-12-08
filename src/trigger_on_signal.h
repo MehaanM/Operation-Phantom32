@@ -39,18 +39,14 @@ static void tos1_stop() {
 static void tos1_routes() {
   extern WebServer server;
   server.on("/api/trigger on signal/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("trigger on signal", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/trigger on signal/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("trigger on signal");
     server.send(200, "application/json", "{\"ok\":1}");
   });

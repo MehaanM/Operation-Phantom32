@@ -39,18 +39,14 @@ static void ns1_stop() {
 static void ns1_routes() {
   extern WebServer server;
   server.on("/api/nan scan/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("nan scan", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/nan scan/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("nan scan");
     server.send(200, "application/json", "{\"ok\":1}");
   });

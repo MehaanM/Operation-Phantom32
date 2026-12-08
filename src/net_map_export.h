@@ -39,18 +39,14 @@ static void m0730_stop() {
 static void m0730_routes() {
   extern WebServer server;
   server.on("/api/net map export/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("net map export", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/net map export/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("net map export");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void m0767_stop() {
 static void m0767_routes() {
   extern WebServer server;
   server.on("/api/p2p sm fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("p2p sm fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/p2p sm fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("p2p sm fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

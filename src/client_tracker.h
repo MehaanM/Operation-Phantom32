@@ -542,10 +542,8 @@ inline void clt_routes() {
     server.send(200, "application/json", clt_json_all());
   });
   server.on("/api/clt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_clt, 0, sizeof(g_clt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

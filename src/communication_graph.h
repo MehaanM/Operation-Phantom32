@@ -39,18 +39,14 @@ static void cg_stop() {
 static void cg_routes() {
   extern WebServer server;
   server.on("/api/communication graph/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("communication graph", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/communication graph/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("communication graph");
     server.send(200, "application/json", "{\"ok\":1}");
   });

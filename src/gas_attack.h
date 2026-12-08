@@ -142,10 +142,8 @@ static void ga_stop() {
 static void ga_routes() {
   extern WebServer server;
   server.on("/api/gas_attack/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -156,10 +154,8 @@ static void ga_routes() {
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0,\"err\":\"busy\"}");
   });
   server.on("/api/gas_attack/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("gas_attack");
     server.send(200, "application/json", "{\"ok\":1}");
   });

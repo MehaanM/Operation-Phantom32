@@ -39,18 +39,14 @@ static void gi_stop() {
 static void gi_routes() {
   extern WebServer server;
   server.on("/api/gcmp inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("gcmp inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/gcmp inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("gcmp inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

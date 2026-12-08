@@ -479,10 +479,8 @@ static void sf_routes() {
   extern WebServer server;
 
   server.on("/api/ssidfuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String q;
     for (int i = 0; i < server.args(); i++) {
       if (i)
@@ -494,10 +492,8 @@ static void sf_routes() {
   });
 
   server.on("/api/ssidfuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ssidfuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

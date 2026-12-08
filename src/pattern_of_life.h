@@ -39,18 +39,14 @@ static void pol_stop() {
 static void pol_routes() {
   extern WebServer server;
   server.on("/api/pattern of life/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pattern of life", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pattern of life/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pattern of life");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -56,10 +56,8 @@ static void pcapmgr_routes() {
   });
   // Delete a specific file
   server.on("/api/pcap/del", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String name = server.arg("f");
     if (!name.length() || !name.endsWith(".pcap")) {
       server.send(400, "application/json", "{\"ok\":0,\"err\":\"invalid\"}");

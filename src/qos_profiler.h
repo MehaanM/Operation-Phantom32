@@ -222,28 +222,22 @@ static String qp_json_all() {
 static void qp_routes() {
   extern WebServer server;
   server.on("/api/qos_profiler/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_qp.running = true;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/qos_profiler/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_qp.running = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
   server.on("/api/qos_profiler/all", HTTP_GET,
             []() { server.send(200, "application/json", qp_json_all()); });
   server.on("/api/qos_profiler/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_qp, 0, sizeof(g_qp));
     server.send(200, "application/json", "{\"ok\":1}");
   });

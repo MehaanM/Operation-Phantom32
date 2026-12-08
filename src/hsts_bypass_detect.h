@@ -39,18 +39,14 @@ static void hbd_stop() {
 static void hbd_routes() {
   extern WebServer server;
   server.on("/api/hsts bypass detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("hsts bypass detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/hsts bypass detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("hsts bypass detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

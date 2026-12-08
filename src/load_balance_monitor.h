@@ -310,10 +310,8 @@ inline void lbm_routes() {
   server.on("/api/lbm/all", HTTP_GET,
             []() { server.send(200, "application/json", lbm_json_all()); });
   server.on("/api/lbm/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_lbm, 0, sizeof(g_lbm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

@@ -39,18 +39,14 @@ static void mri_stop() {
 static void mri_routes() {
   extern WebServer server;
   server.on("/api/mesh route inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("mesh route inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/mesh route inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("mesh route inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

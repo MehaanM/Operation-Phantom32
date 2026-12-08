@@ -39,18 +39,14 @@ static void tt2_stop() {
 static void tt2_routes() {
   extern WebServer server;
   server.on("/api/tdls timing/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("tdls timing", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/tdls timing/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("tdls timing");
     server.send(200, "application/json", "{\"ok\":1}");
   });

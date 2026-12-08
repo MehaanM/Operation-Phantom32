@@ -39,18 +39,14 @@ static void m0812_stop() {
 static void m0812_routes() {
   extern WebServer server;
   server.on("/api/osen inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("osen inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/osen inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("osen inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

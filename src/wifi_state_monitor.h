@@ -39,18 +39,14 @@ static void m0945_stop() {
 static void m0945_routes() {
   extern WebServer server;
   server.on("/api/wifi state monitor/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("wifi state monitor", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/wifi state monitor/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("wifi state monitor");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -14,6 +14,7 @@
 #include <WebServer.h>
 #include <string.h>
 #include <ctype.h>
+#include <errno.h>
 
 extern WebServer server;
 
@@ -203,6 +204,23 @@ static bool iv_is_multicast_mac(const uint8_t *mac) {
   return (mac[0] & 0x01) != 0;
 }
 
+static bool iv_check_mac_unicast(const char *mac_str, uint8_t *out = nullptr) {
+  uint8_t buf[6];
+  if (!iv_parse_mac(mac_str, buf))
+    return false;
+  if (iv_is_broadcast_mac(buf)) {
+    iv_set_error("Broadcast MAC not allowed");
+    return false;
+  }
+  if (iv_is_multicast_mac(buf)) {
+    iv_set_error("Multicast MAC not allowed");
+    return false;
+  }
+  if (out)
+    memcpy(out, buf, 6);
+  return true;
+}
+
 // ============================================================
 // CHANNEL VALIDATION
 // ============================================================
@@ -239,14 +257,19 @@ static bool iv_check_channel_str(const char *ch_str, int *out_ch = nullptr) {
 
 static bool iv_check_int_range(const char *val_str, long min_val, long max_val,
                                long *out = nullptr) {
-  if (!val_str) {
-    iv_set_error("Value is null");
+  if (!val_str || !val_str[0]) {
+    iv_set_error("Value is null or empty");
     return false;
   }
   char *end;
+  errno = 0;
   long v = strtol(val_str, &end, 10);
-  if (*end != '\0') {
+  if (end == val_str || *end != '\0') {
     iv_set_error("'%s' is not a valid integer", val_str);
+    return false;
+  }
+  if (errno == ERANGE) {
+    iv_set_error("Integer overflow in '%s'", val_str);
     return false;
   }
   if (v < min_val || v > max_val) {

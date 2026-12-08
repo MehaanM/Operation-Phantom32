@@ -304,10 +304,8 @@ inline void rom_routes() {
   server.on("/api/rom/all", HTTP_GET,
             []() { server.send(200, "application/json", rom_json_all()); });
   server.on("/api/rom/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_rom, 0, sizeof(g_rom));
     server.send(200, "application/json", "{\"ok\":true}");
   });

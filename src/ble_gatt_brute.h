@@ -39,18 +39,14 @@ static void bgb_stop() {
 static void bgb_routes() {
   extern WebServer server;
   server.on("/api/ble gatt brute/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ble gatt brute", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ble gatt brute/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ble gatt brute");
     server.send(200, "application/json", "{\"ok\":1}");
   });

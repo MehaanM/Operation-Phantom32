@@ -39,18 +39,14 @@ static void ce_stop() {
 static void ce_routes() {
   extern WebServer server;
   server.on("/api/credential extractor/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("credential extractor", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/credential extractor/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("credential extractor");
     server.send(200, "application/json", "{\"ok\":1}");
   });

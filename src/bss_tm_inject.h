@@ -39,18 +39,14 @@ static void bti_stop() {
 static void bti_routes() {
   extern WebServer server;
   server.on("/api/bss tm inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("bss tm inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/bss tm inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("bss tm inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

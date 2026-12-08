@@ -39,18 +39,14 @@ static void m0952_stop() {
 static void m0952_routes() {
   extern WebServer server;
   server.on("/api/boot config/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("boot config", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/boot config/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("boot config");
     server.send(200, "application/json", "{\"ok\":1}");
   });

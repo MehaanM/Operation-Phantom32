@@ -39,18 +39,14 @@ static void m0668_stop() {
 static void m0668_routes() {
   extern WebServer server;
   server.on("/api/pcap anonymize/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("pcap anonymize", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/pcap anonymize/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("pcap anonymize");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -235,10 +235,8 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/save", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     RepFormat fmt = REP_FMT_JSON;
     if (server.hasArg("format")) {
       String f = server.arg("format");
@@ -310,10 +308,8 @@ inline void rep_routes() {
   });
 
   server.on("/api/rep/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("path")) {
       server.send(400, "application/json", "{\"error\":\"missing path\"}");
       return;

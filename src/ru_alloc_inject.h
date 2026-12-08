@@ -39,18 +39,14 @@ static void rai_stop() {
 static void rai_routes() {
   extern WebServer server;
   server.on("/api/ru alloc inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ru alloc inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ru alloc inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ru alloc inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -254,10 +254,8 @@ inline void prt_routes() {
   server.on("/api/prt/correlations", HTTP_GET,
             []() { server.send(200, "application/json", prt_json_correlations(50)); });
   server.on("/api/prt/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_prt, 0, sizeof(g_prt));
     server.send(200, "application/json", "{\"ok\":true}");
   });

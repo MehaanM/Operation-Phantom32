@@ -39,18 +39,14 @@ static void icd_stop() {
 static void icd_routes() {
   extern WebServer server;
   server.on("/api/imsi catcher detect/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("imsi catcher detect", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/imsi catcher detect/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("imsi catcher detect");
     server.send(200, "application/json", "{\"ok\":1}");
   });

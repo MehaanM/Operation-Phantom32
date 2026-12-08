@@ -39,18 +39,14 @@ static void ta_stop() {
 static void ta_routes() {
   extern WebServer server;
   server.on("/api/temporal analysis/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("temporal analysis", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/temporal analysis/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("temporal analysis");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -39,18 +39,14 @@ static void ti4_stop() {
 static void ti4_routes() {
   extern WebServer server;
   server.on("/api/tdls inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("tdls inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/tdls inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("tdls inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

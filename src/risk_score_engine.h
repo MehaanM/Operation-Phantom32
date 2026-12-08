@@ -39,18 +39,14 @@ static void rse_stop() {
 static void rse_routes() {
   extern WebServer server;
   server.on("/api/risk score engine/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("risk score engine", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/risk score engine/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("risk score engine");
     server.send(200, "application/json", "{\"ok\":1}");
   });

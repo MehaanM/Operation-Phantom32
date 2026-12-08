@@ -39,18 +39,14 @@ static void m0899_stop() {
 static void m0899_routes() {
   extern WebServer server;
   server.on("/api/congestion map/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("congestion map", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/congestion map/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("congestion map");
     server.send(200, "application/json", "{\"ok\":1}");
   });

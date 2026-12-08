@@ -39,18 +39,14 @@ static void m0773_stop() {
 static void m0773_routes() {
   extern WebServer server;
   server.on("/api/dhcp fuzz/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("dhcp fuzz", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/dhcp fuzz/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("dhcp fuzz");
     server.send(200, "application/json", "{\"ok\":1}");
   });

@@ -346,10 +346,8 @@ inline void mitm_routes() {
             []() { server.send(200, "application/json", mitm_json_status()); });
 
   server.on("/api/mitm/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_mitm, 0, sizeof(g_mitm));
     server.send(200, "application/json", "{\"ok\":true}");
   });

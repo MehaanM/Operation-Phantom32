@@ -39,18 +39,14 @@ static void rat_stop() {
 static void rat_routes() {
   extern WebServer server;
   server.on("/api/rate adaptation test/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("rate adaptation test", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/rate adaptation test/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("rate adaptation test");
     server.send(200, "application/json", "{\"ok\":1}");
   });

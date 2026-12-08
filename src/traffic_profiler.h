@@ -307,10 +307,8 @@ inline void trp_routes() {
             []() { server.send(200, "application/json", trp_json_flows()); });
 
   server.on("/api/trp/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_trp, 0, sizeof(g_trp));
     server.send(200, "application/json", "{\"ok\":true}");
   });

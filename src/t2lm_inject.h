@@ -39,18 +39,14 @@ static void ti3_stop() {
 static void ti3_routes() {
   extern WebServer server;
   server.on("/api/t2lm inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("t2lm inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/t2lm inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("t2lm inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

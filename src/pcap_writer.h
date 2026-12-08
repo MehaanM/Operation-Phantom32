@@ -295,29 +295,23 @@ static void pcw_routes() {
             []() { server.send(200, "application/json", pcw_list_json()); });
 
   server.on("/api/pcw/open", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String path = server.hasArg("path") ? server.arg("path") : "/cap.pcap";
     bool ok = pcw_open(path.c_str(), true);
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"error\":\"open failed\"}");
   });
 
   server.on("/api/pcw/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_pcw.active = false;
     server.send(200, "application/json", "{\"ok\":1}");
   });
 
   server.on("/api/pcw/ring_flush", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     uint32_t n = pcw_flush_ring();
     char buf[32];
     snprintf(buf, sizeof(buf), "{\"written\":%u}", (unsigned)n);
@@ -340,10 +334,8 @@ static void pcw_routes() {
   });
 
   server.on("/api/pcw/delete", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     String path = server.hasArg("path") ? server.arg("path") : "";
     if (path.length() == 0 || !path.startsWith("/")) {
       server.send(400, "application/json", "{\"error\":\"invalid path\"}");

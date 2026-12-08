@@ -331,10 +331,8 @@ inline void dat_routes() {
   });
 
   server.on("/api/dat/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     memset(&g_dat, 0, sizeof(g_dat));
     server.send(200, "application/json", "{\"ok\":true}");
   });

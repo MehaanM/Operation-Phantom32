@@ -39,18 +39,14 @@ static void m0612_stop() {
 static void m0612_routes() {
   extern WebServer server;
   server.on("/api/beacon he inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("beacon he inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/beacon he inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("beacon he inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

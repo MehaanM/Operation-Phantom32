@@ -39,18 +39,14 @@ static void mdi_stop() {
 static void mdi_routes() {
   extern WebServer server;
   server.on("/api/ml device id/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ml device id", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ml device id/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ml device id");
     server.send(200, "application/json", "{\"ok\":1}");
   });

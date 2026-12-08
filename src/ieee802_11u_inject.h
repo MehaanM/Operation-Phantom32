@@ -39,18 +39,14 @@ static void i1i3_stop() {
 static void i1i3_routes() {
   extern WebServer server;
   server.on("/api/ieee802 11u inject/start", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     bool ok = tool_start("ieee802 11u inject", "");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
   server.on("/api/ieee802 11u inject/stop", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     tool_stop("ieee802 11u inject");
     server.send(200, "application/json", "{\"ok\":1}");
   });

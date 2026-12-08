@@ -265,10 +265,8 @@ static String smu_json_results() {
 // ─── Routes ──────────────────────────────────────────────────────────────────
 inline void smu_routes() {
   server.on("/api/smu/mutate", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     if (!server.hasArg("ssid")) {
       server.send(400, "application/json", "{\"error\":\"missing ssid\"}");
       return;
@@ -299,10 +297,8 @@ inline void smu_routes() {
             []() { server.send(200, "application/json", smu_json_results()); });
 
   server.on("/api/smu/clear", HTTP_POST, []() {
-    if (!auth_check()) {
-      auth_reject();
+    if (!auth_check_post())
       return;
-    }
     g_smu.input_count = 0;
     g_smu.result_count = 0;
     server.send(200, "application/json", "{\"ok\":true}");

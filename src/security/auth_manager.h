@@ -77,8 +77,8 @@ struct AmSession {
   bool active;
   char token[AM_TOKEN_LEN * 2 + 1];      // hex string, 64 chars + NUL
   char csrf_token[AM_CSRF_LEN * 2 + 1];  // per-session CSRF token (32 hex chars)
-  uint32_t last_active_s;                 // millis()/1000 at last request
-  char client_ip[16];                     // dotted-decimal
+  uint32_t last_active_s;                // millis()/1000 at last request
+  char client_ip[16];                    // dotted-decimal
 };
 
 struct AmIpRecord {

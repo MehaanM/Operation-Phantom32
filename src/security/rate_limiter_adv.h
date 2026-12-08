@@ -104,7 +104,9 @@ static inline void rla_unlock() {
     xSemaphoreGive(g_rla_mutex);
 }
 #else
-static inline bool rla_lock() { return true; }
+static inline bool rla_lock() {
+  return true;
+}
 static inline void rla_unlock() {}
 #endif
 

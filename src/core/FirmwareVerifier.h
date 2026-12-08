@@ -216,8 +216,12 @@ struct FirmwareVerifier {
 
   static bool computeSha256(const uint8_t *data, uint32_t len, uint8_t out[32]) {
 #ifndef PHANTOM32_NATIVE_TEST
-    if (mbedtls_sha256(data, len, out, 0) != 0)
-      return false;
+    mbedtls_sha256_context ctx;
+    mbedtls_sha256_init(&ctx);
+    mbedtls_sha256_starts(&ctx, 0);
+    mbedtls_sha256_update(&ctx, data, len);
+    mbedtls_sha256_finish(&ctx, out);
+    mbedtls_sha256_free(&ctx);
 #else
     uint32_t h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
     uint32_t h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;

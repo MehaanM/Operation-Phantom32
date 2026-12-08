@@ -5,6 +5,7 @@
 #include <string.h>
 #ifndef PHANTOM32_NATIVE_TEST
 #include <mbedtls/sha256.h>
+#include <Update.h>
 #endif
 #ifdef PHANTOM32_NATIVE_TEST
 #include <vector>
@@ -108,6 +109,13 @@ class BrowserFlasher {
       progress_.stage = FlashStage::FAILED;
       return false;
     }
+#ifndef PHANTOM32_NATIVE_TEST
+    if (!Update.begin(firmware_.size)) {
+      progress_.error = FlashError::WRITE_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+#endif
     writeHashInit();
     progress_.stage = FlashStage::FLASHING;
     return true;
@@ -133,6 +141,13 @@ class BrowserFlasher {
       progress_.stage = FlashStage::FAILED;
       return false;
     }
+#ifndef PHANTOM32_NATIVE_TEST
+    if (Update.write(const_cast<uint8_t *>(data), chunkSize) != chunkSize) {
+      progress_.error = FlashError::WRITE_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+#endif
     writeHashUpdate(data, chunkSize);
     progress_.bytesWritten += chunkSize;
     if (progress_.totalBytes > 0)
@@ -155,10 +170,20 @@ class BrowserFlasher {
     uint8_t finalHash[32];
     writeHashFinalize(finalHash);
     if (memcmp(finalHash, verifiedDigest_, 32) != 0) {
+#ifndef PHANTOM32_NATIVE_TEST
+      Update.abort();
+#endif
       progress_.error = FlashError::VERIFY_FAILED;
       progress_.stage = FlashStage::FAILED;
       return false;
     }
+#ifndef PHANTOM32_NATIVE_TEST
+    if (!Update.end(true)) {
+      progress_.error = FlashError::WRITE_FAILED;
+      progress_.stage = FlashStage::FAILED;
+      return false;
+    }
+#endif
     progress_.stage = FlashStage::COMPLETE;
     progress_.percentComplete = 100;
     return true;
@@ -173,7 +198,13 @@ class BrowserFlasher {
     return true;
   }
 
-  void abort() { resetProgress(); }
+  void abort() {
+#ifndef PHANTOM32_NATIVE_TEST
+    if (progress_.stage == FlashStage::FLASHING)
+      Update.abort();
+#endif
+    resetProgress();
+  }
 
   const FlashProgress &progress() const { return progress_; }
   const FirmwareInfo &firmware() const { return firmware_; }

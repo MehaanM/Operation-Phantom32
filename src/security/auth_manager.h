@@ -50,6 +50,7 @@ extern BrownoutGuard g_brownout_guard;
 #define AM_PASS_LEN 12         // device-unique password length
 #define AM_WIFI_PASS_LEN 63    // max WiFi AP password length (WPA2 spec)
 #define AM_API_KEY_LEN 32      // API key length
+#define AM_CSRF_LEN 8          // CSRF token bytes (hex: 16 chars; 2^64 entropy)
 #define AM_MAX_IPS 16          // IPs to track for lockout
 #define AM_LOCKOUT_ATTEMPTS 5  // failed logins before lockout
 #define AM_LOCKOUT_S 300       // lockout duration in seconds
@@ -74,9 +75,10 @@ extern BrownoutGuard g_brownout_guard;
 
 struct AmSession {
   bool active;
-  char token[AM_TOKEN_LEN * 2 + 1];  // hex string, 64 chars + NUL
-  uint32_t last_active_s;            // millis()/1000 at last request
-  char client_ip[16];                // dotted-decimal
+  char token[AM_TOKEN_LEN * 2 + 1];      // hex string, 64 chars + NUL
+  char csrf_token[AM_CSRF_LEN * 2 + 1];  // per-session CSRF token (32 hex chars)
+  uint32_t last_active_s;                 // millis()/1000 at last request
+  char client_ip[16];                     // dotted-decimal
 };
 
 struct AmIpRecord {
@@ -98,7 +100,6 @@ static uint8_t g_am_password_salt[AM_PBKDF2_SALT_LEN] = {};      // random salt
 static char g_am_ap_wifi_password[AM_WIFI_PASS_LEN + 1] = {};    // per-device AP WiFi password
 static char g_am_api_key[AM_API_KEY_LEN * 2 + 1] = {};
 static bool g_am_initialized = false;
-static char g_am_csrf_token[AM_TOKEN_LEN * 2 + 1] = {};
 
 static uint32_t g_am_total_logins = 0;
 static uint32_t g_am_total_failures = 0;
@@ -144,6 +145,12 @@ static void am_gen_token(char *out) {
   uint8_t raw[AM_TOKEN_LEN];
   esp_fill_random(raw, AM_TOKEN_LEN);
   am_bytes_to_hex(raw, AM_TOKEN_LEN, out);
+}
+
+static void am_gen_csrf_token(char *out) {
+  uint8_t raw[AM_CSRF_LEN];
+  esp_fill_random(raw, AM_CSRF_LEN);
+  am_bytes_to_hex(raw, AM_CSRF_LEN, out);
 }
 
 static void am_gen_password(char *out, int len) {
@@ -198,29 +205,6 @@ static bool am_ct_strcmp(const char *a, const char *b) {
   for (size_t i = 0; i < la; i++)
     diff |= (uint8_t)(a[i] ^ b[i]);
   return diff == 0;
-}
-
-// ============================================================
-// CSRF PROTECTION
-// ============================================================
-
-static void am_rotate_csrf() {
-  am_gen_token(g_am_csrf_token);
-}
-
-static bool am_check_csrf() {
-  String hdr = server.header("X-CSRF-Token");
-  if (hdr.length() == 0) {
-    String body = server.arg("plain");
-    int idx = body.indexOf("\"csrf_token\"");
-    if (idx >= 0) {
-      int q1 = body.indexOf('"', idx + 12);
-      int q2 = body.indexOf('"', q1 + 1);
-      if (q1 >= 0 && q2 > q1)
-        hdr = body.substring(q1 + 1, q2);
-    }
-  }
-  return am_ct_strcmp(hdr.c_str(), g_am_csrf_token);
 }
 
 // ============================================================
@@ -352,6 +336,7 @@ static AmSession *am_session_alloc(const char *ip) {
       AmSession &s = g_am_sessions[i];
       s.active = true;
       am_gen_token(s.token);
+      am_gen_csrf_token(s.csrf_token);
       s.last_active_s = millis() / 1000;
       strncpy(s.client_ip, ip ? ip : "", 15);
       return &s;
@@ -365,6 +350,7 @@ static AmSession *am_session_alloc(const char *ip) {
   memset(&s, 0, sizeof(AmSession));
   s.active = true;
   am_gen_token(s.token);
+  am_gen_csrf_token(s.csrf_token);
   s.last_active_s = millis() / 1000;
   strncpy(s.client_ip, ip ? ip : "", 15);
   return &s;
@@ -610,6 +596,42 @@ static String am_extract_api_key() {
 }
 
 // ============================================================
+// CSRF PROTECTION (per-session tokens)
+// ============================================================
+
+static AmSession *am_current_session() {
+  String tok = am_extract_token_from_request();
+  if (tok.length() == 0)
+    return nullptr;
+  return am_session_find(tok.c_str());
+}
+
+static void am_rotate_session_csrf(AmSession *s) {
+  if (s)
+    am_gen_csrf_token(s->csrf_token);
+}
+
+static bool am_check_csrf() {
+  String hdr = server.header("X-CSRF-Token");
+  if (hdr.length() == 0) {
+    String body = server.arg("plain");
+    int idx = body.indexOf("\"csrf_token\"");
+    if (idx >= 0) {
+      int q1 = body.indexOf('"', idx + 12);
+      int q2 = body.indexOf('"', q1 + 1);
+      if (q1 >= 0 && q2 > q1)
+        hdr = body.substring(q1 + 1, q2);
+    }
+  }
+  if (hdr.length() == 0)
+    return false;
+  AmSession *s = am_current_session();
+  if (!s || !s->csrf_token[0])
+    return false;
+  return am_ct_strcmp(hdr.c_str(), s->csrf_token);
+}
+
+// ============================================================
 // AUTHENTICATION CHECK (call from every route handler)
 // ============================================================
 
@@ -832,10 +854,12 @@ static void am_handle_status() {
     auth_reject();
     return;
   }
-  am_rotate_csrf();
+  AmSession *sess = am_current_session();
+  if (sess)
+    am_rotate_session_csrf(sess);
   String s = "{";
   s += "\"sessions\":" + String(am_session_count());
-  s += ",\"csrf_token\":\"" + String(g_am_csrf_token) + "\"";
+  s += ",\"csrf_token\":\"" + String(sess ? sess->csrf_token : "") + "\"";
   s += ",\"total_logins\":" + String(g_am_total_logins);
   s += ",\"total_failures\":" + String(g_am_total_failures);
   s += ",\"total_logouts\":" + String(g_am_total_logouts);
@@ -1069,7 +1093,6 @@ static void am_handle_change_wifi_password() {
 
 inline void auth_init() {
   am_load_or_generate_creds();
-  am_rotate_csrf();
   g_am_initialized = true;
 
   // Public endpoints (no auth required).

@@ -8,6 +8,10 @@
 
 // ota_updater: Push firmware updates over WiFi (OTA)
 // Checks a configurable URL for new firmware, downloads and flashes in-place
+// SAFETY: OTA is disabled by default. The /api/ota/start endpoint returns an
+// error explaining that OTA requires signed firmware verification, which is
+// not yet implemented in the OTA path. Use the BrowserFlasher (web UI) path
+// instead, which enforces Ed25519 signature verification via FirmwareVerifier.
 // Prefix: "ota_"
 
 static bool ota_running = false;
@@ -135,13 +139,21 @@ static void ota_routes() {
       auth_reject();
       return;
     }
-    String url = server.hasArg("url") ? server.arg("url") : "";
-    bool ok = ota_start(url);
-    server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+      return;
+    }
+    server.send(403, "application/json",
+                "{\"error\":\"OTA disabled — unsigned firmware rejected. "
+                "Use web UI flasher with signed .ph32 images.\"}");
   });
   server.on("/api/ota/stop", HTTP_POST, []() {
     if (!auth_check()) {
       auth_reject();
+      return;
+    }
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
       return;
     }
     ota_stop();

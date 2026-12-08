@@ -18,6 +18,10 @@
 #include <WebServer.h>
 #include <Preferences.h>
 #include <string.h>
+#ifndef PHANTOM32_NATIVE_TEST
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#endif
 
 extern WebServer server;
 
@@ -27,7 +31,7 @@ extern WebServer server;
 
 #ifdef PHANTOM32_LITE
 #define RLA_MAX_TOOL_SLOTS 16  // maximum tool entries (reduced for LITE DRAM)
-#define RLA_MAX_IP_SLOTS 8     // IPs to rate-track (reduced for LITE DRAM)
+#define RLA_MAX_IP_SLOTS 6     // IPs to rate-track (reduced for LITE DRAM)
 #else
 #define RLA_MAX_TOOL_SLOTS 32  // maximum tool entries
 #define RLA_MAX_IP_SLOTS 16    // IPs to rate-track
@@ -89,6 +93,20 @@ static RlaGlobalBucket g_rla_global = {.tokens = RLA_GLOBAL_FPS,
                                        .total_allowed = 0,
                                        .total_blocked = 0};
 static uint32_t g_rla_http_rpm = RLA_HTTP_REQ_PM;
+
+#ifndef PHANTOM32_NATIVE_TEST
+static SemaphoreHandle_t g_rla_mutex = nullptr;
+static inline bool rla_lock() {
+  return g_rla_mutex && xSemaphoreTake(g_rla_mutex, pdMS_TO_TICKS(50)) == pdTRUE;
+}
+static inline void rla_unlock() {
+  if (g_rla_mutex)
+    xSemaphoreGive(g_rla_mutex);
+}
+#else
+static inline bool rla_lock() { return true; }
+static inline void rla_unlock() {}
+#endif
 
 // ============================================================
 // HELPERS
@@ -162,11 +180,16 @@ static void rla_refill_global() {
 
 // Returns true if the frame is allowed; false if rate-limited.
 // Call before every esp_wifi_80211_tx() call.
+// Thread-safe: uses a FreeRTOS mutex to protect shared state.
 static bool rla_check(const char *tool_name) {
+  if (!rla_lock())
+    return false;
+
   // 1. Global token bucket
   rla_refill_global();
   if (g_rla_global.tokens < 1.0f) {
     g_rla_global.total_blocked++;
+    rla_unlock();
     return false;
   }
 
@@ -174,12 +197,14 @@ static bool rla_check(const char *tool_name) {
   RlaToolSlot *s = rla_get_or_create(tool_name);
   if (!s) {
     g_rla_global.total_blocked++;
+    rla_unlock();
     return false;
   }
   rla_refill_tool(s);
   if (s->tokens < 1.0f) {
     s->total_blocked++;
     g_rla_global.total_blocked++;
+    rla_unlock();
     return false;
   }
 
@@ -189,6 +214,7 @@ static bool rla_check(const char *tool_name) {
   s->total_allowed++;
   s->recent_count++;
   g_rla_global.total_allowed++;
+  rla_unlock();
   return true;
 }
 
@@ -210,12 +236,12 @@ static RlaIpSlot *rla_ip_find_or_add(const char *ip) {
       return &g_rla_ips[i];
     }
   }
-  // Evict the oldest.
-  uint32_t oldest = UINT32_MAX;
+  // Evict the entry with the fewest lifetime blocks (preserves history of abusers).
+  uint32_t min_blocked = UINT32_MAX;
   int idx = 0;
   for (int i = 0; i < RLA_MAX_IP_SLOTS; i++) {
-    if (g_rla_ips[i].window_start_s < oldest) {
-      oldest = g_rla_ips[i].window_start_s;
+    if (g_rla_ips[i].total_blocked < min_blocked) {
+      min_blocked = g_rla_ips[i].total_blocked;
       idx = i;
     }
   }
@@ -226,9 +252,13 @@ static RlaIpSlot *rla_ip_find_or_add(const char *ip) {
 }
 
 static bool rla_check_http(const char *ip, uint16_t perMinute = 0) {
-  RlaIpSlot *s = rla_ip_find_or_add(ip);
-  if (!s)
+  if (!rla_lock())
     return true;
+  RlaIpSlot *s = rla_ip_find_or_add(ip);
+  if (!s) {
+    rla_unlock();
+    return true;
+  }
   uint32_t now_s = millis() / 1000;
   if ((now_s - s->window_start_s) >= RLA_IP_WINDOW_S) {
     s->req_count = 0;
@@ -238,8 +268,10 @@ static bool rla_check_http(const char *ip, uint16_t perMinute = 0) {
   uint32_t limit = (perMinute > 0) ? perMinute : g_rla_http_rpm;
   if (s->req_count > limit) {
     s->total_blocked++;
+    rla_unlock();
     return false;
   }
+  rla_unlock();
   return true;
 }
 
@@ -361,6 +393,10 @@ static void rla_handle_reset_tool() {
 // ============================================================
 
 inline void rla_init() {
+#ifndef PHANTOM32_NATIVE_TEST
+  if (!g_rla_mutex)
+    g_rla_mutex = xSemaphoreCreateMutex();
+#endif
   rla_load_config();
   g_rla_global.last_refill_us = esp_timer_get_time();
   Serial.printf("[RLA] Rate limiter init. Global max: %u fps, HTTP: %u rpm\n", g_rla_global.max_fps,
@@ -380,11 +416,19 @@ inline void rla_routes() {
       auth_reject();
       return;
     }
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+      return;
+    }
     rla_handle_set_global();
   });
   server.on("/api/rla/tool", HTTP_POST, []() {
     if (!auth_check()) {
       auth_reject();
+      return;
+    }
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
       return;
     }
     rla_handle_set_tool();
@@ -394,6 +438,26 @@ inline void rla_routes() {
       auth_reject();
       return;
     }
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+      return;
+    }
     rla_handle_reset_tool();
   });
 }
+
+// ============================================================
+// SAFE TX WRAPPER
+// ============================================================
+// Centralized wrapper around esp_wifi_80211_tx that enforces rate
+// limiting. All modules should call rla_safe_tx() instead of
+// esp_wifi_80211_tx() directly.
+
+#ifndef PHANTOM32_NATIVE_TEST
+static inline esp_err_t rla_safe_tx(const char *tool_name, wifi_interface_t ifx, const void *buffer,
+                                    int len, bool en_sys_seq) {
+  if (!rla_check(tool_name))
+    return ESP_FAIL;
+  return esp_wifi_80211_tx(ifx, buffer, len, en_sys_seq);
+}
+#endif

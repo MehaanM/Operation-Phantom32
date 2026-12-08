@@ -210,6 +210,77 @@ void test_result_strings(void) {
                            FirmwareVerifier::resultString(VerifyResult::NO_KEY_LOADED));
 }
 
+// ── SHA-256 known-answer tests (NIST FIPS 180-4 vectors) ──
+
+void test_sha256_empty_string(void) {
+  uint8_t out[32];
+  FirmwareVerifier::testComputeSha256((const uint8_t *)"", 0, out);
+  static const uint8_t expected[32] = {0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
+                                       0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
+                                       0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
+                                       0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55};
+  TEST_ASSERT_EQUAL_MEMORY(expected, out, 32);
+}
+
+void test_sha256_abc(void) {
+  uint8_t out[32];
+  FirmwareVerifier::testComputeSha256((const uint8_t *)"abc", 3, out);
+  static const uint8_t expected[32] = {0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea,
+                                       0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
+                                       0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c,
+                                       0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad};
+  TEST_ASSERT_EQUAL_MEMORY(expected, out, 32);
+}
+
+void test_sha256_448bit(void) {
+  uint8_t out[32];
+  const char *msg = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
+  FirmwareVerifier::testComputeSha256((const uint8_t *)msg, strlen(msg), out);
+  static const uint8_t expected[32] = {0x24, 0x8d, 0x6a, 0x61, 0xd2, 0x06, 0x38, 0xb8,
+                                       0xe5, 0xc0, 0x26, 0x93, 0x0c, 0x3e, 0x60, 0x39,
+                                       0xa3, 0x3c, 0xe4, 0x59, 0x64, 0xff, 0x21, 0x67,
+                                       0xf6, 0xec, 0xed, 0xd4, 0x19, 0xdb, 0x06, 0xc1};
+  TEST_ASSERT_EQUAL_MEMORY(expected, out, 32);
+}
+
+// ── Signature verification with multiple key/payload combinations ──
+
+void test_different_payloads_different_signatures(void) {
+  FirmwareVerifier v;
+  v.loadPublicKey(TEST_KEY);
+  uint8_t payload_a[] = {0xAA, 0xBB, 0xCC, 0xDD};
+  uint8_t payload_b[] = {0x11, 0x22, 0x33, 0x44};
+  uint8_t buf_a[256], buf_b[256];
+  size_t len_a =
+      FirmwareVerifier::buildTestImage(payload_a, sizeof(payload_a), 1, 0, TEST_KEY, buf_a, 256);
+  size_t len_b =
+      FirmwareVerifier::buildTestImage(payload_b, sizeof(payload_b), 1, 0, TEST_KEY, buf_b, 256);
+  TEST_ASSERT_EQUAL(VerifyResult::OK, v.verify(buf_a, len_a));
+  TEST_ASSERT_EQUAL(VerifyResult::OK, v.verify(buf_b, len_b));
+  TEST_ASSERT_FALSE(memcmp(buf_a + 42, buf_b + 42, FV_SIG_LEN) == 0);
+}
+
+void test_same_payload_different_keys_reject(void) {
+  uint8_t payload[] = {0x01, 0x02, 0x03};
+  uint8_t buf[256];
+  size_t len =
+      FirmwareVerifier::buildTestImage(payload, sizeof(payload), 1, 0, TEST_KEY, buf, 256);
+  FirmwareVerifier v;
+  v.loadPublicKey(WRONG_KEY);
+  TEST_ASSERT_EQUAL(VerifyResult::SIGNATURE_INVALID, v.verify(buf, len));
+}
+
+void test_zero_key_rejects_nonzero_signed(void) {
+  uint8_t zero_key[FV_KEY_LEN] = {};
+  uint8_t payload[] = {0xDE, 0xAD};
+  uint8_t buf[256];
+  size_t len =
+      FirmwareVerifier::buildTestImage(payload, sizeof(payload), 1, 0, TEST_KEY, buf, 256);
+  FirmwareVerifier v;
+  v.loadPublicKey(zero_key);
+  TEST_ASSERT_EQUAL(VerifyResult::SIGNATURE_INVALID, v.verify(buf, len));
+}
+
 // ── Build test image edge cases ──
 
 void test_build_image_buffer_too_small(void) {
@@ -264,6 +335,12 @@ int main(void) {
   RUN_TEST(test_parse_header);
   RUN_TEST(test_parse_header_too_short);
   RUN_TEST(test_result_strings);
+  RUN_TEST(test_sha256_empty_string);
+  RUN_TEST(test_sha256_abc);
+  RUN_TEST(test_sha256_448bit);
+  RUN_TEST(test_different_payloads_different_signatures);
+  RUN_TEST(test_same_payload_different_keys_reject);
+  RUN_TEST(test_zero_key_rejects_nonzero_signed);
   RUN_TEST(test_build_image_buffer_too_small);
   RUN_TEST(test_empty_payload);
   RUN_TEST(test_last_result_persists);

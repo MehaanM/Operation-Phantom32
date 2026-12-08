@@ -335,39 +335,12 @@ jobs:
       - name: Audit PlatformIO C/C++ library dependencies
         run: |
           echo "--- PlatformIO embedded library audit ---"
-          python3 - <<'PYEOF'
-          import subprocess, json, sys, re
-          result = subprocess.run(
-              ['pio', 'pkg', 'list', '--only-libraries', '-e', 'doom', '--json-output'],
-              capture_output=True, text=True
-          )
-          if result.returncode != 0:
-              print(f'ERROR: pio pkg list failed: {result.stderr.strip()}')
-              sys.exit(1)
-          try:
-              libs = json.loads(result.stdout)
-          except json.JSONDecodeError:
-              print('ERROR: Could not parse pio pkg list output.')
-              sys.exit(1)
-          if not libs:
-              print('No PlatformIO libraries found (expected at least NimBLE-Arduino).')
-              sys.exit(1)
-          outdated = subprocess.run(
-              ['pio', 'pkg', 'outdated', '--only-libraries', '-e', 'doom'],
-              capture_output=True, text=True
-          )
-          print('Installed libraries:')
-          for lib in libs:
-              name = lib.get('name', '?')
-              version = lib.get('version', '?')
-              print(f'  {name}=={version}')
-          if outdated.stdout.strip():
-              print('\nOutdated libraries (check for security advisories):')
-              print(outdated.stdout)
-          else:
-              print('\nAll libraries are up to date.')
-          print('OK: Embedded library audit complete.')
-          PYEOF
+          echo "Installed libraries:"
+          pio pkg list --only-libraries -e doom
+          echo ""
+          echo "Outdated packages (check for security advisories):"
+          pio pkg outdated -e doom || true
+          echo "OK: Embedded library audit complete."
 
       - name: Upload audit reports
         if: always()

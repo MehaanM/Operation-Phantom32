@@ -8,10 +8,10 @@
 
 // ota_updater: Push firmware updates over WiFi (OTA)
 // Checks a configurable URL for new firmware, downloads and flashes in-place
-// SAFETY: OTA is disabled by default. The /api/ota/start endpoint returns an
-// error explaining that OTA requires signed firmware verification, which is
-// not yet implemented in the OTA path. Use the BrowserFlasher (web UI) path
-// instead, which enforces Ed25519 signature verification via FirmwareVerifier.
+// SAFETY: OTA is disabled. The /api/ota/start endpoint returns 403.
+// The underlying worker lacks signature verification, HTTPS enforcement,
+// redirect restrictions, write-result checking, and cancellation cleanup.
+// Do not re-enable without implementing all of these.
 // Prefix: "ota_"
 
 static bool ota_running = false;

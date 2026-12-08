@@ -4,6 +4,7 @@
 #include <string.h>
 #ifndef PHANTOM32_NATIVE_TEST
 #include <mbedtls/sha256.h>
+#include <sodium/crypto_sign_ed25519.h>
 #endif
 
 // FirmwareVerifier — cryptographic firmware image authentication (Phase 20).
@@ -45,7 +46,8 @@ enum class VerifyResult : uint8_t {
   SIZE_MISMATCH,
   HASH_MISMATCH,
   SIGNATURE_INVALID,
-  NO_KEY_LOADED
+  NO_KEY_LOADED,
+  VERSION_TOO_OLD
 };
 
 struct FirmwareHeader {
@@ -84,6 +86,11 @@ struct FirmwareVerifier {
   }
 
   bool hasKey() const { return keyLoaded_; }
+
+  void setMinimumVersion(uint8_t major, uint8_t minor) {
+    minMajor_ = major;
+    minMinor_ = minor;
+  }
 
   bool parseHeader(const uint8_t *image, size_t imageLen, FirmwareHeader &out) const {
     if (!image || imageLen < FV_HEADER_SIZE)
@@ -129,7 +136,10 @@ struct FirmwareVerifier {
 
     const uint8_t *payload = image + FV_HEADER_SIZE;
     uint8_t computed[FV_HASH_LEN];
-    computeSha256(payload, hdr.payloadSize, computed);
+    if (!computeSha256(payload, hdr.payloadSize, computed)) {
+      lastResult_ = VerifyResult::HASH_MISMATCH;
+      return lastResult_;
+    }
     if (memcmp(computed, hdr.sha256, FV_HASH_LEN) != 0) {
       lastResult_ = VerifyResult::HASH_MISMATCH;
       return lastResult_;
@@ -137,6 +147,13 @@ struct FirmwareVerifier {
 
     if (!verifyEd25519(image, 42, hdr.signature, pubkey_)) {
       lastResult_ = VerifyResult::SIGNATURE_INVALID;
+      return lastResult_;
+    }
+
+    uint16_t imgVer = ((uint16_t)hdr.versionMajor << 8) | hdr.versionMinor;
+    uint16_t minVer = ((uint16_t)minMajor_ << 8) | minMinor_;
+    if (imgVer < minVer) {
+      lastResult_ = VerifyResult::VERSION_TOO_OLD;
       return lastResult_;
     }
 
@@ -180,6 +197,8 @@ struct FirmwareVerifier {
         return "SIGNATURE_INVALID";
       case VerifyResult::NO_KEY_LOADED:
         return "NO_KEY_LOADED";
+      case VerifyResult::VERSION_TOO_OLD:
+        return "VERSION_TOO_OLD";
     }
     return "UNKNOWN";
   }
@@ -187,15 +206,18 @@ struct FirmwareVerifier {
  private:
   uint8_t pubkey_[FV_KEY_LEN] = {};
   bool keyLoaded_ = false;
+  uint8_t minMajor_ = 0;
+  uint8_t minMinor_ = 0;
   VerifyResult lastResult_ = VerifyResult::TOO_SHORT;
   uint32_t verifiedPayloadSize_ = 0;
   uint8_t verifiedMajor_ = 0;
   uint8_t verifiedMinor_ = 0;
   uint8_t verifiedDigest_[FV_HASH_LEN] = {};
 
-  static void computeSha256(const uint8_t *data, uint32_t len, uint8_t out[32]) {
+  static bool computeSha256(const uint8_t *data, uint32_t len, uint8_t out[32]) {
 #ifndef PHANTOM32_NATIVE_TEST
-    mbedtls_sha256(data, len, out, 0);
+    if (mbedtls_sha256(data, len, out, 0) != 0)
+      return false;
 #else
     uint32_t h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
     uint32_t h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
@@ -264,42 +286,16 @@ struct FirmwareVerifier {
       for (int j = 0; j < 4; ++j)
         out[i * 4 + j] = (uint8_t)(hv[i] >> (24 - j * 8));
 #endif
+    return true;
   }
 
   // Ed25519 signature verification.
-  // On firmware builds, delegates to mbedtls. On native test builds,
-  // uses a simplified HMAC-based scheme for deterministic testing
-  // (real Ed25519 requires a substantial field-arithmetic library).
+  // On firmware builds, uses libsodium (bundled with ESP-IDF 4.4+).
+  // On native test builds, uses HMAC-SHA256 for deterministic testing.
   static bool verifyEd25519(const uint8_t *msg, size_t msgLen, const uint8_t sig[FV_SIG_LEN],
                             const uint8_t pubkey[FV_KEY_LEN]) {
 #ifndef PHANTOM32_NATIVE_TEST
-    // On ESP32, use mbedtls Ed25519 (available in ESP-IDF ≥ 5.x with
-    // mbedtls 3.x). For older IDF versions, falls back to rejecting
-    // all signatures until the platform is upgraded.
-#if defined(MBEDTLS_VERSION_MAJOR) && MBEDTLS_VERSION_MAJOR >= 3
-    // mbedtls 3.x Ed25519 path
-    mbedtls_pk_context pk;
-    mbedtls_pk_init(&pk);
-    int ret = mbedtls_pk_setup(&pk, mbedtls_pk_info_from_type(MBEDTLS_PK_EDDSA));
-    if (ret != 0) {
-      mbedtls_pk_free(&pk);
-      return false;
-    }
-    ret = mbedtls_pk_parse_public_key(&pk, pubkey, FV_KEY_LEN);
-    if (ret != 0) {
-      mbedtls_pk_free(&pk);
-      return false;
-    }
-    ret = mbedtls_pk_verify(&pk, MBEDTLS_MD_NONE, msg, msgLen, sig, FV_SIG_LEN);
-    mbedtls_pk_free(&pk);
-    return ret == 0;
-#else
-    (void)msg;
-    (void)msgLen;
-    (void)sig;
-    (void)pubkey;
-    return false;
-#endif
+    return crypto_sign_ed25519_verify_detached(sig, msg, msgLen, pubkey) == 0;
 #else
     // Native test builds: HMAC-SHA256 scheme for deterministic testing.
     // sig[0..31] = HMAC-SHA256(key=pubkey, data=msg)

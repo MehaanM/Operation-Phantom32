@@ -933,6 +933,10 @@ static void am_handle_change_password() {
     server.send(400, "application/json", "{\"error\":\"Provide old_password and new_password\"}");
     return;
   }
+  if (old_pass.length() > 128) {
+    server.send(400, "application/json", "{\"error\":\"Invalid password\"}");
+    return;
+  }
 
   char old_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
   if (!am_pbkdf2_password(old_pass.c_str(), g_am_password_salt, old_hash)) {
@@ -945,8 +949,8 @@ static void am_handle_change_password() {
     return;
   }
 
-  if (new_pass.length() < 8) {
-    server.send(400, "application/json", "{\"error\":\"Password must be at least 8 characters\"}");
+  if (new_pass.length() < 8 || new_pass.length() > 128) {
+    server.send(400, "application/json", "{\"error\":\"Password must be 8-128 characters\"}");
     return;
   }
 
@@ -1007,11 +1011,13 @@ static void am_handle_change_password() {
   g_event_bus.emit("auth", EventSeverity::INFO, "PASS_CHANGE", "Password changed", millis());
   Serial.printf("[AUTH] Password changed (transactional, finalized=%s)\n",
                 pw_finalized ? "yes" : "NO");
-  if (pw_finalized)
+  if (pw_finalized) {
     server.send(200, "application/json", "{\"ok\":true}");
-  else
-    server.send(200, "application/json",
-                "{\"ok\":true,\"warning\":\"Password saved but cleanup incomplete\"}");
+  } else {
+    server.send(500, "application/json",
+                "{\"error\":\"Password saved but transaction marker not cleared — "
+                "reboot may restore old credentials\"}");
+  }
 }
 
 static void am_handle_change_wifi_password() {
@@ -1076,13 +1082,14 @@ static void am_handle_change_wifi_password() {
                    millis());
   Serial.printf("[AUTH] WiFi password changed (transactional, finalized=%s) — restart to apply\n",
                 wifi_finalized ? "yes" : "NO");
-  if (wifi_finalized)
+  if (wifi_finalized) {
     server.send(200, "application/json",
                 "{\"ok\":true,\"note\":\"Restart device to apply new WiFi password\"}");
-  else
-    server.send(200, "application/json",
-                "{\"ok\":true,\"note\":\"Restart to apply\","
-                "\"warning\":\"Password saved but cleanup incomplete\"}");
+  } else {
+    server.send(500, "application/json",
+                "{\"error\":\"WiFi password saved but transaction marker not cleared — "
+                "reboot may restore old credentials\"}");
+  }
 }
 
 // ============================================================

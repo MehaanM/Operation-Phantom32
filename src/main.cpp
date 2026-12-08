@@ -624,7 +624,8 @@ static bool rl_check_callback(uint16_t perMinute) {
 // Returns true if the request is allowed; sends the appropriate rejection and
 // returns false otherwise.  Unknown (unregistered) routes are denied.
 static bool route_enforce(bool isHtml = false) {
-  const char *uri = server.uri().c_str();
+  String uriStr = server.uri();
+  const char *uri = uriStr.c_str();
   HttpMethod hm = httpMethodFromServer();
   auto result = g_route_registry.enforcePolicy(uri, hm);
   switch (result) {
@@ -919,6 +920,21 @@ void setup() {
       tool_stop(g_active);
   };
 
+  // ---- Brownout detection and recovery (must run before auth_init so
+  //       recovered NVS credentials are loaded correctly) ----
+  g_brownout_guard.detectBootReason();
+  g_brownout_guard.loadPersistedState();
+  if (g_brownout_guard.wasUncleanShutdown()) {
+    Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
+                  (unsigned)g_brownout_guard.bootReason());
+    g_brownout_guard.recordBrownout();
+  }
+  if (g_brownout_guard.needsRecovery()) {
+    Serial.printf("[doom] Write-in-progress marker found — running recovery\n");
+    size_t restored = g_brownout_guard.recover(AM_NVS_NS);
+    Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
+  }
+
   // ---- Auth init (must run before WiFi AP — provides per-device AP password) ----
   auth_init();
 
@@ -982,9 +998,13 @@ void setup() {
       return;
     listModules();
   });
-  server.on("/api/scan", HTTP_GET, []() {
+  server.on("/api/scan", HTTP_POST, []() {
     if (!route_enforce())
       return;
+    if (!am_check_csrf()) {
+      server.send(403, "application/json", "{\"error\":\"Invalid or missing CSRF token\"}");
+      return;
+    }
     scanAPs();
   });
 
@@ -1060,21 +1080,7 @@ void setup() {
     server.send(302, "text/plain", "");
   });
 
-  // ---- Brownout detection and recovery ----
-  g_brownout_guard.detectBootReason();
-  g_brownout_guard.loadPersistedState();
-  if (g_brownout_guard.wasUncleanShutdown()) {
-    Serial.printf("[doom] Unclean shutdown detected (reason: %u)\n",
-                  (unsigned)g_brownout_guard.bootReason());
-    g_brownout_guard.recordBrownout();
-  }
-  if (g_brownout_guard.needsRecovery()) {
-    Serial.printf("[doom] Write-in-progress marker found — running recovery\n");
-    size_t restored = g_brownout_guard.recover(AM_NVS_NS);
-    Serial.printf("[doom] Recovered %u config keys from backup\n", (unsigned)restored);
-    g_event_bus.emit("system", EventSeverity::WARNING, "RECOVERY",
-                     "Restored config after interrupted write", millis());
-  }
+  // (brownout recovery was moved before auth_init)
 
 #ifndef PHANTOM32_LITE
   // ---- Firmware verifier — load embedded publisher key if provisioned ----
@@ -1091,7 +1097,7 @@ void setup() {
   // ---- Route registry — declare security policy for core routes ----
   g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/modules", HttpMethod::GET, AuthLevel::SESSION);
-  g_route_registry.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/scan", HttpMethod::POST, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::POST, AuthLevel::SESSION, true,
                                  RateLimitTier::RL_MEDIUM, 30);

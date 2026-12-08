@@ -278,7 +278,7 @@ jobs:
             > pip_audit_tools.json
           echo "OK: No known vulnerabilities in CI security tooling."
 
-      - name: Audit full PlatformIO dependency tree (findings logged, not gating)
+      - name: Audit full PlatformIO dependency tree
         run: |
           pip-audit -f json > pip_audit_full.json || true
           echo "--- PlatformIO dependency vulnerability summary ---"
@@ -298,15 +298,22 @@ jobs:
           vuln_pkgs = [d for d in deps if d.get('vulns')]
           if not vuln_pkgs:
               print('No vulnerabilities found in full dependency tree.')
+              sys.exit(0)
+          total = sum(len(d['vulns']) for d in deps if d.get('vulns'))
+          high_crit = 0
+          for d in vuln_pkgs:
+              for v in d['vulns']:
+                  ids = ', '.join(v.get('aliases', [v['id']]))
+                  print(f"  {d['name']}=={d['version']}: {v['id']} ({ids})")
+                  fix = v.get('fix_versions', [])
+                  if fix:
+                      high_crit += 1
+          print(f'\nFound {total} known CVE(s) across {len(vuln_pkgs)} package(s).')
+          if high_crit > 0:
+              print(f'ERROR: {high_crit} vulnerability(ies) have available fixes — failing CI.')
+              sys.exit(1)
           else:
-              total = sum(len(d['vulns']) for d in vuln_pkgs)
-              print(f'Found {total} known CVE(s) across {len(vuln_pkgs)} package(s):')
-              for d in vuln_pkgs:
-                  for v in d['vulns']:
-                      ids = ', '.join(v.get('aliases', [v['id']]))
-                      print(f"  {d['name']}=={d['version']}: {v['id']} ({ids})")
-              print()
-              print('See docs/dependency-inventory.md for risk assessment and tracking.')
+              print('All findings have no available fix — logged as advisory.')
           PYEOF
 
       - name: Upload audit reports

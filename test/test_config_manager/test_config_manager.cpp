@@ -4,6 +4,7 @@
 
 #include "unity.h"
 #include "core/ConfigManager.h"
+#include "core/BrownoutGuard.h"
 
 void setUp() {}
 void tearDown() {}
@@ -373,6 +374,49 @@ static void test_set_float_nan_rejected() {
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, f);
 }
 
+static void test_set_float_positive_infinity_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setFloat("gain", INFINITY));
+  float f = 0.0f;
+  cm.getFloat("gain", &f);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, f);
+}
+
+static void test_set_float_negative_infinity_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setFloat("gain", -INFINITY));
+  float f = 0.0f;
+  cm.getFloat("gain", &f);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, f);
+}
+
+static void test_set_range_f_nan_bounds_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setRangeF("gain", NAN, 10.0f));
+  TEST_ASSERT_FALSE(cm.setRangeF("gain", 0.0f, NAN));
+}
+
+static void test_set_range_f_infinity_bounds_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setRangeF("gain", -INFINITY, 10.0f));
+  TEST_ASSERT_FALSE(cm.setRangeF("gain", 0.0f, INFINITY));
+}
+
+static void test_set_range_f_reversed_bounds_rejected() {
+  ConfigManager cm;
+  cm.define("gain", 1.0f);
+  TEST_ASSERT_FALSE(cm.setRangeF("gain", 10.0f, 1.0f));
+}
+
+static void test_clear_backups_returns_bool() {
+  BrownoutGuard bg;
+  TEST_ASSERT_TRUE(bg.clearBackups());
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 int main() {
@@ -433,6 +477,12 @@ int main() {
   RUN_TEST(test_listener_fires_for_multiple_fields);
 
   RUN_TEST(test_set_float_nan_rejected);
+  RUN_TEST(test_set_float_positive_infinity_rejected);
+  RUN_TEST(test_set_float_negative_infinity_rejected);
+  RUN_TEST(test_set_range_f_nan_bounds_rejected);
+  RUN_TEST(test_set_range_f_infinity_bounds_rejected);
+  RUN_TEST(test_set_range_f_reversed_bounds_rejected);
+  RUN_TEST(test_clear_backups_returns_bool);
 
   return UNITY_END();
 }

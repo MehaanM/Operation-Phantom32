@@ -98,6 +98,14 @@ class ConfigManager {
     ConfigField *f = findField(key);
     if (!f || f->type != ConfigType::FLOAT32)
       return false;
+    if (min != min || max != max)
+      return false;
+    if (min == __builtin_huge_valf() || min == -__builtin_huge_valf())
+      return false;
+    if (max == __builtin_huge_valf() || max == -__builtin_huge_valf())
+      return false;
+    if (min > max)
+      return false;
     f->hasRange = true;
     f->minF = min;
     f->maxF = max;
@@ -214,6 +222,8 @@ class ConfigManager {
       }
     } else if (f->type == ConfigType::FLOAT32) {
       if (val.raw.f != val.raw.f)
+        return false;
+      if (val.raw.f == __builtin_huge_valf() || val.raw.f == -__builtin_huge_valf())
         return false;
       if (f->hasRange && (val.raw.f < f->minF || val.raw.f > f->maxF))
         return false;

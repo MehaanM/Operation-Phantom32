@@ -152,11 +152,12 @@ class BrownoutGuard {
   }
 
   // Clear backups after a successful write cycle.
-  void clearBackups() {
+  // Returns false if persisted backup cleanup failed (RAM is still cleared).
+  bool clearBackups() {
     for (size_t i = 0; i < BG_MAX_KEYS; ++i)
       backups_[i] = ConfigBackup{};
     backupCount_ = 0;
-    clearPersistedBackups();
+    return clearPersistedBackups();
   }
 
   ConfigState configState() const { return configState_; }
@@ -248,20 +249,25 @@ class BrownoutGuard {
 #endif
   }
 
-  void clearPersistedBackups() {
+  bool clearPersistedBackups() {
 #ifndef PHANTOM32_NATIVE_TEST
     Preferences prefs;
-    if (prefs.begin(BG_NVS_NS, false)) {
-      prefs.putUInt("bg_cnt", 0);
-      for (size_t i = 0; i < BG_MAX_KEYS; ++i) {
-        char kKey[16], vKey[16];
-        snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
-        snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
-        prefs.remove(kKey);
-        prefs.remove(vKey);
-      }
-      prefs.end();
+    if (!prefs.begin(BG_NVS_NS, false))
+      return false;
+    bool ok = (prefs.putUInt("bg_cnt", 0) > 0);
+    for (size_t i = 0; i < BG_MAX_KEYS; ++i) {
+      char kKey[16], vKey[16];
+      snprintf(kKey, sizeof(kKey), "bg_k%u", (unsigned)i);
+      snprintf(vKey, sizeof(vKey), "bg_v%u", (unsigned)i);
+      if (!prefs.remove(kKey))
+        ok = false;
+      if (!prefs.remove(vKey))
+        ok = false;
     }
+    prefs.end();
+    return ok;
+#else
+    return true;
 #endif
   }
 

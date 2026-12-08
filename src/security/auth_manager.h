@@ -162,16 +162,29 @@ static void am_gen_password(char *out, int len) {
 // PBKDF2-HMAC-SHA256 of password with a random per-device salt.
 // Salt is generated once at first boot and stored in NVS; it makes NVS dumps
 // non-transferable and forces per-password cost even if the salt leaks.
-static void am_pbkdf2_password(const char *password, const uint8_t *salt, char *hash_hex_out) {
-  uint8_t key[AM_PBKDF2_KEY_LEN];
+static bool am_pbkdf2_password(const char *password, const uint8_t *salt, char *hash_hex_out) {
+  uint8_t key[AM_PBKDF2_KEY_LEN] = {};
   mbedtls_md_context_t ctx;
   const mbedtls_md_info_t *info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
   mbedtls_md_init(&ctx);
-  mbedtls_md_setup(&ctx, info, 1);
-  mbedtls_pkcs5_pbkdf2_hmac(&ctx, (const uint8_t *)password, strlen(password), salt,
-                            AM_PBKDF2_SALT_LEN, AM_PBKDF2_ITER, AM_PBKDF2_KEY_LEN, key);
+  int ret = mbedtls_md_setup(&ctx, info, 1);
+  if (ret != 0) {
+    mbedtls_md_free(&ctx);
+    memset(key, 0, sizeof(key));
+    hash_hex_out[0] = '\0';
+    return false;
+  }
+  ret = mbedtls_pkcs5_pbkdf2_hmac(&ctx, (const uint8_t *)password, strlen(password), salt,
+                                  AM_PBKDF2_SALT_LEN, AM_PBKDF2_ITER, AM_PBKDF2_KEY_LEN, key);
   mbedtls_md_free(&ctx);
+  if (ret != 0) {
+    memset(key, 0, sizeof(key));
+    hash_hex_out[0] = '\0';
+    return false;
+  }
   am_bytes_to_hex(key, AM_PBKDF2_KEY_LEN, hash_hex_out);
+  memset(key, 0, sizeof(key));
+  return true;
 }
 
 // Constant-time string comparison to prevent timing attacks.
@@ -413,7 +426,14 @@ static void am_load_or_generate_creds() {
     memcpy(g_am_password_salt, salt_raw, AM_PBKDF2_SALT_LEN);
 
     // Derive PBKDF2 key from random password — plaintext never stored.
-    am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash);
+    if (!am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash)) {
+      Serial.printf("[AUTH] CRITICAL: PBKDF2 derivation failed. Rebooting.\n");
+      Serial.flush();
+      memset(plaintext, 0, sizeof(plaintext));
+      prefs.end();
+      esp_restart();
+      return;
+    }
 
     // Generate cryptographically random per-device AP WiFi password.
     am_gen_password(g_am_ap_wifi_password, AM_PASS_LEN);
@@ -424,19 +444,28 @@ static void am_load_or_generate_creds() {
     am_bytes_to_hex(key_raw, AM_API_KEY_LEN, g_am_api_key);
 
     TransactionalNvs txn;
-    txn.begin(AM_NVS_NS);
-    txn.stage(AM_NVS_PASS_HASH_KEY, g_am_password_hash);
-    txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex);
-    txn.stage(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password);
-    txn.stage(AM_NVS_APIKEY_KEY, g_am_api_key);
-
-    if (!txn.commit()) {
+    if (!txn.begin(AM_NVS_NS) || !txn.stage(AM_NVS_PASS_HASH_KEY, g_am_password_hash) ||
+        !txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex) ||
+        !txn.stage(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password) ||
+        !txn.stage(AM_NVS_APIKEY_KEY, g_am_api_key) || !txn.commit()) {
       Serial.printf(
           "[AUTH] CRITICAL: NVS write failed during first-boot credential "
-          "generation — flash may be full or corrupt.\n");
+          "generation — flash may be full or corrupt. Rebooting.\n");
+      Serial.flush();
+      memset(plaintext, 0, sizeof(plaintext));
+      prefs.end();
+      esp_restart();
+      return;
     }
-    prefs.putBool(AM_NVS_INITIALIZED, true);
-    prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
+    if (!prefs.putBool(AM_NVS_INITIALIZED, true) ||
+        !prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER)) {
+      Serial.printf("[AUTH] CRITICAL: Could not mark credentials initialized. Rebooting.\n");
+      Serial.flush();
+      memset(plaintext, 0, sizeof(plaintext));
+      prefs.end();
+      esp_restart();
+      return;
+    }
 
     Serial.printf("[AUTH] Random credentials generated for this device\n");
     Serial.printf("[AUTH]   Dashboard password : %s\n", plaintext);
@@ -486,7 +515,11 @@ static bool am_reset_credentials(char *out_plaintext) {
   am_bytes_to_hex(new_salt, AM_PBKDF2_SALT_LEN, salt_hex);
 
   char new_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
-  am_pbkdf2_password(plaintext, new_salt, new_hash);
+  if (!am_pbkdf2_password(plaintext, new_salt, new_hash)) {
+    g_brownout_guard.endCriticalWrite();
+    memset(plaintext, 0, sizeof(plaintext));
+    return false;
+  }
 
   uint8_t key_raw[AM_API_KEY_LEN];
   esp_fill_random(key_raw, AM_API_KEY_LEN);
@@ -513,20 +546,25 @@ static bool am_reset_credentials(char *out_plaintext) {
   strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
   memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
   strncpy(g_am_api_key, new_api_key, AM_API_KEY_LEN * 2);
-  if (g_brownout_guard.endCriticalWrite())
+  bool finalized = g_brownout_guard.endCriticalWrite();
+  if (finalized)
     g_brownout_guard.clearBackups();
+  else
+    g_event_bus.emit("auth", EventSeverity::WARNING, "CRED_MARKER_FAIL",
+                     "Credential reset committed but WIP marker not cleared", millis());
 
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
   g_event_bus.emit("auth", EventSeverity::INFO, "CRED_RESET", "Credentials reset successfully",
                    millis());
-  Serial.printf("[AUTH] Credentials reset (transactional)\n");
+  Serial.printf("[AUTH] Credentials reset (transactional, finalized=%s)\n",
+                finalized ? "yes" : "NO");
 
   if (out_plaintext) {
     strncpy(out_plaintext, plaintext, AM_PASS_LEN);
     out_plaintext[AM_PASS_LEN] = '\0';
   }
   memset(plaintext, 0, sizeof(plaintext));
-  return true;
+  return finalized;
 }
 
 // ============================================================
@@ -741,8 +779,12 @@ static void am_handle_login() {
     return;
   }
 
-  char submitted_hash[AM_PBKDF2_KEY_LEN * 2 + 1];
-  am_pbkdf2_password(password.c_str(), g_am_password_salt, submitted_hash);
+  char submitted_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
+  if (!am_pbkdf2_password(password.c_str(), g_am_password_salt, submitted_hash)) {
+    memset(submitted_hash, 0, sizeof(submitted_hash));
+    server.send(500, "application/json", "{\"error\":\"Internal authentication error\"}");
+    return;
+  }
   if (!am_ct_strcmp(submitted_hash, g_am_password_hash)) {
     am_ip_record_fail(client_ip.c_str());
     g_am_total_failures++;
@@ -772,6 +814,10 @@ static void am_handle_login() {
 }
 
 static void am_handle_logout() {
+  if (!auth_check()) {
+    auth_reject();
+    return;
+  }
   String tok = am_extract_token_from_request();
   if (tok.length() > 0)
     am_session_destroy(tok.c_str());
@@ -866,8 +912,12 @@ static void am_handle_change_password() {
     return;
   }
 
-  char old_hash[AM_PBKDF2_KEY_LEN * 2 + 1];
-  am_pbkdf2_password(old_pass.c_str(), g_am_password_salt, old_hash);
+  char old_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
+  if (!am_pbkdf2_password(old_pass.c_str(), g_am_password_salt, old_hash)) {
+    memset(old_hash, 0, sizeof(old_hash));
+    server.send(500, "application/json", "{\"error\":\"Internal authentication error\"}");
+    return;
+  }
   if (!am_ct_strcmp(old_hash, g_am_password_hash)) {
     server.send(401, "application/json", "{\"error\":\"Wrong current password\"}");
     return;
@@ -897,7 +947,12 @@ static void am_handle_change_password() {
   am_bytes_to_hex(new_salt, AM_PBKDF2_SALT_LEN, new_salt_hex);
 
   char new_hash[AM_PBKDF2_KEY_LEN * 2 + 1] = {};
-  am_pbkdf2_password(new_pass.c_str(), new_salt, new_hash);
+  if (!am_pbkdf2_password(new_pass.c_str(), new_salt, new_hash)) {
+    g_brownout_guard.endCriticalWrite();
+    memset(new_hash, 0, sizeof(new_hash));
+    server.send(500, "application/json", "{\"error\":\"Key derivation failed\"}");
+    return;
+  }
 
   TransactionalNvs txn;
   txn.begin(AM_NVS_NS);
@@ -917,15 +972,24 @@ static void am_handle_change_password() {
   // Commit succeeded — update in-memory state.
   strncpy(g_am_password_hash, new_hash, AM_PBKDF2_KEY_LEN * 2);
   memcpy(g_am_password_salt, new_salt, AM_PBKDF2_SALT_LEN);
-  if (g_brownout_guard.endCriticalWrite())
+  bool pw_finalized = g_brownout_guard.endCriticalWrite();
+  if (pw_finalized)
     g_brownout_guard.clearBackups();
+  else
+    g_event_bus.emit("auth", EventSeverity::WARNING, "PASS_MARKER_FAIL",
+                     "Password changed but WIP marker not cleared", millis());
 
   // Invalidate all existing sessions (force re-login with new password).
   memset(g_am_sessions, 0, sizeof(g_am_sessions));
 
   g_event_bus.emit("auth", EventSeverity::INFO, "PASS_CHANGE", "Password changed", millis());
-  Serial.printf("[AUTH] Password changed (transactional)\n");
-  server.send(200, "application/json", "{\"ok\":true}");
+  Serial.printf("[AUTH] Password changed (transactional, finalized=%s)\n",
+                pw_finalized ? "yes" : "NO");
+  if (pw_finalized)
+    server.send(200, "application/json", "{\"ok\":true}");
+  else
+    server.send(200, "application/json",
+                "{\"ok\":true,\"warning\":\"Password saved but cleanup incomplete\"}");
 }
 
 static void am_handle_change_wifi_password() {
@@ -979,14 +1043,24 @@ static void am_handle_change_wifi_password() {
 
   // Commit succeeded — update in-memory state.
   strlcpy(g_am_ap_wifi_password, new_pass.c_str(), AM_WIFI_PASS_LEN + 1);
-  if (g_brownout_guard.endCriticalWrite())
+  bool wifi_finalized = g_brownout_guard.endCriticalWrite();
+  if (wifi_finalized)
     g_brownout_guard.clearBackups();
+  else
+    g_event_bus.emit("auth", EventSeverity::WARNING, "WIFI_MARKER_FAIL",
+                     "WiFi password changed but WIP marker not cleared", millis());
 
   g_event_bus.emit("auth", EventSeverity::INFO, "WIFI_PASS_CHANGE", "WiFi password changed",
                    millis());
-  Serial.printf("[AUTH] WiFi password changed (transactional) — restart to apply\n");
-  server.send(200, "application/json",
-              "{\"ok\":true,\"note\":\"Restart device to apply new WiFi password\"}");
+  Serial.printf("[AUTH] WiFi password changed (transactional, finalized=%s) — restart to apply\n",
+                wifi_finalized ? "yes" : "NO");
+  if (wifi_finalized)
+    server.send(200, "application/json",
+                "{\"ok\":true,\"note\":\"Restart device to apply new WiFi password\"}");
+  else
+    server.send(200, "application/json",
+                "{\"ok\":true,\"note\":\"Restart to apply\","
+                "\"warning\":\"Password saved but cleanup incomplete\"}");
 }
 
 // ============================================================
@@ -1002,7 +1076,6 @@ inline void auth_init() {
   server.on("/login", HTTP_GET, am_handle_login_page);
   server.on("/login", HTTP_POST, am_handle_login);
   server.on("/logout", HTTP_POST, am_handle_logout);
-  server.on("/logout", HTTP_GET, am_handle_logout);
 
   // Protected auth management endpoints.
   server.on("/api/auth/status", HTTP_GET, am_handle_status);

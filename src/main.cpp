@@ -1115,8 +1115,7 @@ void setup() {
   // Auth routes — public (enforcement is inside auth_manager itself).
   g_route_registry.registerRoute("/login", HttpMethod::GET, AuthLevel::NONE);
   g_route_registry.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE);
-  g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::NONE);
-  g_route_registry.registerRoute("/logout", HttpMethod::GET, AuthLevel::NONE);
+  g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::SESSION);
   // Auth management — protected with CSRF.
   g_route_registry.registerRoute("/api/auth/status", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/auth/reset-creds", HttpMethod::POST, AuthLevel::SESSION,

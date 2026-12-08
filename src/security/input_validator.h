@@ -438,7 +438,8 @@ static bool iv_check_reason_code(uint16_t rc) {
 }
 
 // Validate 802.11 frame TX power (dBm).
-static bool iv_check_tx_power(int8_t dbm) {
+// Accepts int to catch values that would wrap during narrowing to int8_t.
+static bool iv_check_tx_power(int dbm) {
   if (dbm < -127 || dbm > 20) {
     iv_set_error("TX power %d dBm out of range [-127,20]", dbm);
     return false;

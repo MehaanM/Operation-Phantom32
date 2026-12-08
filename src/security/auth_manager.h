@@ -155,6 +155,48 @@ static bool am_is_valid_hex(const char *s, size_t expected_len) {
   return true;
 }
 
+static String am_json_extract_string(const String &json, const char *key) {
+  String needle = String("\"") + key + "\"";
+  int idx = json.indexOf(needle);
+  if (idx < 0)
+    return String();
+  int colon = json.indexOf(':', idx + needle.length());
+  if (colon < 0)
+    return String();
+  int q1 = json.indexOf('"', colon + 1);
+  if (q1 < 0)
+    return String();
+  String result;
+  for (int i = q1 + 1; i < (int)json.length(); i++) {
+    char c = json.charAt(i);
+    if (c == '"')
+      return result;
+    if (c == '\\' && i + 1 < (int)json.length()) {
+      char next = json.charAt(i + 1);
+      if (next == '"' || next == '\\' || next == '/') {
+        result += next;
+        i++;
+        continue;
+      }
+      if (next == 'n') {
+        result += '\n';
+        i++;
+        continue;
+      }
+      if (next == 't') {
+        result += '\t';
+        i++;
+        continue;
+      }
+      result += next;
+      i++;
+      continue;
+    }
+    result += c;
+  }
+  return String();
+}
+
 static void am_wipe_string(String &s) {
   size_t len = s.length();
   if (len > 0) {
@@ -661,13 +703,7 @@ static bool am_check_csrf() {
   String hdr = server.header("X-CSRF-Token");
   if (hdr.length() == 0) {
     String body = server.arg("plain");
-    int idx = body.indexOf("\"csrf_token\"");
-    if (idx >= 0) {
-      int q1 = body.indexOf('"', idx + 12);
-      int q2 = body.indexOf('"', q1 + 1);
-      if (q1 >= 0 && q2 > q1)
-        hdr = body.substring(q1 + 1, q2);
-    }
+    hdr = am_json_extract_string(body, "csrf_token");
   }
   if (hdr.length() == 0)
     return false;
@@ -823,20 +859,9 @@ static void am_handle_login() {
     return;
   }
 
-  // Parse JSON body: {"password":"..."}
   String body = server.arg("plain");
-  String password;
+  String password = am_json_extract_string(body, "password");
 
-  // Simple JSON field extraction (avoid full JSON parser dependency).
-  int idx = body.indexOf("\"password\"");
-  if (idx >= 0) {
-    int q1 = body.indexOf('"', idx + 10);
-    int q2 = body.indexOf('"', q1 + 1);
-    if (q1 >= 0 && q2 > q1)
-      password = body.substring(q1 + 1, q2);
-  }
-
-  // Also accept form-encoded: password=...
   if (password.length() == 0 && server.hasArg("password")) {
     password = server.arg("password");
   }
@@ -975,21 +1000,8 @@ static void am_handle_change_password() {
     return;
   }
   String body = server.arg("plain");
-  String old_pass, new_pass;
-
-  auto extract = [&](const String &b, const char *key) -> String {
-    int idx = b.indexOf(key);
-    if (idx < 0)
-      return "";
-    int q1 = b.indexOf('"', idx + strlen(key));
-    int q2 = b.indexOf('"', q1 + 1);
-    if (q1 < 0 || q2 <= q1)
-      return "";
-    return b.substring(q1 + 1, q2);
-  };
-
-  old_pass = extract(body, "\"old_password\"");
-  new_pass = extract(body, "\"new_password\"");
+  String old_pass = am_json_extract_string(body, "old_password");
+  String new_pass = am_json_extract_string(body, "new_password");
 
   if (old_pass.length() == 0 || new_pass.length() == 0) {
     server.send(400, "application/json", "{\"error\":\"Provide old_password and new_password\"}");
@@ -1096,18 +1108,11 @@ static void am_handle_change_wifi_password() {
     return;
   }
   String body = server.arg("plain");
-  int idx = body.indexOf("\"new_password\"");
-  if (idx < 0) {
+  String new_pass = am_json_extract_string(body, "new_password");
+  if (new_pass.length() == 0) {
     server.send(400, "application/json", "{\"error\":\"Provide new_password\"}");
     return;
   }
-  int q1 = body.indexOf('"', idx + 14);
-  int q2 = body.indexOf('"', q1 + 1);
-  if (q1 < 0 || q2 <= q1) {
-    server.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
-    return;
-  }
-  String new_pass = body.substring(q1 + 1, q2);
   if (new_pass.length() < 8 || new_pass.length() > 63) {
     server.send(400, "application/json", "{\"error\":\"WiFi password must be 8-63 characters\"}");
     return;

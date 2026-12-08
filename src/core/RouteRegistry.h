@@ -175,17 +175,27 @@ class RouteRegistry {
     return n;
   }
 
-  enum class PolicyResult : uint8_t { ALLOW, DENY_AUTH, DENY_CSRF, DENY_RATE_LIMIT, UNKNOWN_ROUTE };
+  enum class PolicyResult : uint8_t {
+    ALLOW,
+    DENY_AUTH,
+    DENY_CSRF,
+    DENY_RATE_LIMIT,
+    DENY_INPUT,
+    UNKNOWN_ROUTE
+  };
 
   using AuthCheckFn = bool (*)();
   using CsrfCheckFn = bool (*)();
   using RateLimitCheckFn = bool (*)(uint16_t perMinute);
+  using InputValidationCheckFn = bool (*)(const char *path);
 
   void setEnforcementCallbacks(AuthCheckFn authFn, CsrfCheckFn csrfFn,
-                               RateLimitCheckFn rlFn = nullptr) {
+                               RateLimitCheckFn rlFn = nullptr,
+                               InputValidationCheckFn ivFn = nullptr) {
     authCheckFn_ = authFn;
     csrfCheckFn_ = csrfFn;
     rateLimitCheckFn_ = rlFn;
+    inputValidationCheckFn_ = ivFn;
   }
 
   PolicyResult enforcePolicy(const char *path, HttpMethod method) const {
@@ -203,6 +213,10 @@ class RouteRegistry {
     if (policy->rateLimit != RateLimitTier::NONE) {
       if (!rateLimitCheckFn_ || !rateLimitCheckFn_(policy->rateLimitPerMinute))
         return PolicyResult::DENY_RATE_LIMIT;
+    }
+    if (policy->inputValidation) {
+      if (!inputValidationCheckFn_ || !inputValidationCheckFn_(path))
+        return PolicyResult::DENY_INPUT;
     }
     return PolicyResult::ALLOW;
   }
@@ -262,4 +276,5 @@ class RouteRegistry {
   AuthCheckFn authCheckFn_ = nullptr;
   CsrfCheckFn csrfCheckFn_ = nullptr;
   RateLimitCheckFn rateLimitCheckFn_ = nullptr;
+  InputValidationCheckFn inputValidationCheckFn_ = nullptr;
 };

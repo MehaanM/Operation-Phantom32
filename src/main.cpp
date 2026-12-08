@@ -619,6 +619,21 @@ static bool rl_check_callback(uint16_t perMinute) {
   return rla_check_http(ip.c_str(), perMinute);
 }
 
+static bool iv_check_callback(const char *path) {
+  if (strcmp(path, "/api/wifi/channel") == 0) {
+    if (server.hasArg("ch")) {
+      int ch;
+      return iv_check_channel_str(server.arg("ch").c_str(), &ch);
+    }
+  } else if (strcmp(path, "/api/scan") == 0) {
+    if (server.hasArg("ch")) {
+      long ch;
+      return iv_check_int_range(server.arg("ch").c_str(), 1, 14, &ch);
+    }
+  }
+  return true;
+}
+
 // Centralized policy enforcement — every route handler calls this instead of
 // ad-hoc auth_check() / am_check_csrf() / rate-limit checks.
 // Returns true if the request is allowed; sends the appropriate rejection and
@@ -647,6 +662,9 @@ static bool route_enforce(bool isHtml = false) {
       return false;
     case RouteRegistry::PolicyResult::DENY_RATE_LIMIT:
       server.send(429, "application/json", "{\"error\":\"Rate limit exceeded\"}");
+      return false;
+    case RouteRegistry::PolicyResult::DENY_INPUT:
+      server.send(400, "application/json", "{\"error\":\"Input validation failed\"}");
       return false;
   }
   return true;
@@ -906,9 +924,15 @@ void setup() {
 
   // ---- LittleFS ----
   if (!LittleFS.begin(true)) {
-    Serial.println("[doom] LittleFS mount failed — formatting");
-    LittleFS.format();
-    LittleFS.begin(false);
+    Serial.println("[doom] LittleFS mount failed — retrying");
+    delay(100);
+    if (!LittleFS.begin(true)) {
+      Serial.println("[doom] LittleFS mount failed again — formatting");
+      g_event_bus.emit("system", EventSeverity::CRITICAL, "FS_FORMAT",
+                       "LittleFS double mount fail — formatting (data loss)", millis());
+      LittleFS.format();
+      LittleFS.begin(false);
+    }
   }
   Serial.printf("[doom] FS: %u/%u bytes used\n", LittleFS.usedBytes(), LittleFS.totalBytes());
 
@@ -1082,7 +1106,8 @@ void setup() {
 
   // Wire enforcement callbacks so RouteRegistry can check auth, CSRF, and
   // rate limiting centrally without depending on auth_manager types.
-  g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, rl_check_callback);
+  g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, rl_check_callback,
+                                            iv_check_callback);
 
   // ---- 404 handler ----
   server.onNotFound([]() {
@@ -1107,7 +1132,8 @@ void setup() {
   // ---- Route registry — declare security policy for core routes ----
   g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/modules", HttpMethod::GET, AuthLevel::SESSION);
-  g_route_registry.registerRoute("/api/scan", HttpMethod::POST, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/api/scan", HttpMethod::POST, AuthLevel::SESSION, true,
+                                   RateLimitTier::RL_MEDIUM, 10, "", true);
   g_route_registry.registerRoute("/api/hop", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::POST, AuthLevel::SESSION, true,
                                  RateLimitTier::RL_MEDIUM, 30);
@@ -1130,8 +1156,9 @@ void setup() {
   g_route_registry.registerRoute("/api/ext/toggle", HttpMethod::POST, AuthLevel::SESSION, true);
   // Auth routes — public (enforcement is inside auth_manager itself).
   g_route_registry.registerRoute("/login", HttpMethod::GET, AuthLevel::NONE);
-  g_route_registry.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE);
-  g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::SESSION);
+  g_route_registry.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE, false,
+                                   RateLimitTier::RL_LOW, 10);
+  g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::SESSION, true);
   // Auth management — protected with CSRF.
   g_route_registry.registerRoute("/api/auth/status", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/auth/reset-creds", HttpMethod::POST, AuthLevel::SESSION,

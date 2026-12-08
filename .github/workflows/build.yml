@@ -295,25 +295,38 @@ jobs:
               deps = data.get('dependencies', data.get('results', []))
           else:
               deps = []
+          BUILD_TOOL_PKGS = {
+              'setuptools', 'pip', 'wheel', 'packaging', 'distlib',
+              'virtualenv', 'certifi', 'urllib3', 'requests', 'idna',
+          }
           vuln_pkgs = [d for d in deps if d.get('vulns')]
           if not vuln_pkgs:
               print('No vulnerabilities found in full dependency tree.')
               sys.exit(0)
           total = sum(len(d['vulns']) for d in deps if d.get('vulns'))
           high_crit = 0
+          advisory = 0
           for d in vuln_pkgs:
+              pkg = d['name'].lower()
+              is_build_tool = pkg in BUILD_TOOL_PKGS
               for v in d['vulns']:
                   ids = ', '.join(v.get('aliases', [v['id']]))
-                  print(f"  {d['name']}=={d['version']}: {v['id']} ({ids})")
+                  tag = ' [build-tool]' if is_build_tool else ''
+                  print(f"  {d['name']}=={d['version']}: {v['id']} ({ids}){tag}")
                   fix = v.get('fix_versions', [])
                   if fix:
-                      high_crit += 1
+                      if is_build_tool:
+                          advisory += 1
+                      else:
+                          high_crit += 1
           print(f'\nFound {total} known CVE(s) across {len(vuln_pkgs)} package(s).')
+          if advisory > 0:
+              print(f'Advisory: {advisory} finding(s) in build-tool transitive deps (cannot update independently of PlatformIO).')
           if high_crit > 0:
-              print(f'ERROR: {high_crit} vulnerability(ies) have available fixes — failing CI.')
+              print(f'ERROR: {high_crit} vulnerability(ies) in project deps have available fixes — failing CI.')
               sys.exit(1)
           else:
-              print('All findings have no available fix — logged as advisory.')
+              print('No actionable project-dependency vulnerabilities found.')
           PYEOF
 
       - name: Upload audit reports

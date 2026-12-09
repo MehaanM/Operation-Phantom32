@@ -832,6 +832,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
   try{
     const r=await fetch('/login',{method:'POST',
       headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
       body:JSON.stringify({password:pw})});
     const d=await r.json();
     if(r.ok && d.ok){window.location.href='/';}
@@ -919,7 +920,7 @@ static void am_handle_login() {
   // Set HttpOnly cookie — do NOT return token in body (browser JS cannot read it).
   String cookie = "phantom32_token=";
   cookie += s->token;
-  cookie += "; Path=/; HttpOnly; SameSite=Strict";
+  cookie += "; Path=/; HttpOnly; SameSite=Lax";
   server.sendHeader("Set-Cookie", cookie);
   server.send(200, "application/json", "{\"ok\":true}");
 }

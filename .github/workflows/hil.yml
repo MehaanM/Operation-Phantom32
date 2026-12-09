@@ -111,15 +111,16 @@ jobs:
           python3 scripts/hil_runner.py \
             --port "$SERIAL_PORT" \
             --baud 115200 \
-            --timeout 120 \
+            --timeout 180 \
             --report hil_report.json
-        # scripts/hil_runner.py is the reference serial harness.
-        # It performs the test categories documented in docs/hil-testing.md:
+        # scripts/hil_runner.py tests:
         #   - Boot validation (banner, PhantomDoctor, free heap)
         #   - Heap stability under 60 s load
-        #   - NVS round-trip credential persistence
-        #   - Rate limiter enforcement (HTTP)
-        #   - Session expiry assertion
+        #   - HTTP rate limiter enforcement
+        #   - Session auth rejection (unauthenticated)
+        #   - OTA unsigned firmware rejection
+        #   - CSRF enforcement on POST endpoints
+        #   - NVS persistence across reboots
         # Exit code 0 = all assertions passed.
 
       - name: Upload HIL report

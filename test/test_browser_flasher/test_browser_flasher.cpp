@@ -297,9 +297,10 @@ static void test_no_unsigned_path_to_flash() {
   TEST_ASSERT_FALSE(bf.isSignatureVerified());
 }
 
-static void test_embedded_key_placeholder() {
+static void test_embedded_key_loads() {
   FirmwareVerifier fv;
-  TEST_ASSERT_FALSE(fv.loadEmbeddedKey());
+  TEST_ASSERT_TRUE(fv.loadEmbeddedKey());
+  TEST_ASSERT_TRUE(fv.hasKey());
 }
 
 int main() {
@@ -325,6 +326,6 @@ int main() {
   RUN_TEST(test_export_json);
   RUN_TEST(test_verified_digest_bound);
   RUN_TEST(test_no_unsigned_path_to_flash);
-  RUN_TEST(test_embedded_key_placeholder);
+  RUN_TEST(test_embedded_key_loads);
   return UNITY_END();
 }

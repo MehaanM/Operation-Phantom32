@@ -62,12 +62,7 @@ struct FirmwareHeader {
 // Embedded publisher public key — replace with the real Ed25519 key before release.
 // Generate with: openssl genpkey -algorithm Ed25519 | openssl pkey -pubout -outform DER
 // then extract the 32-byte raw key from the DER encoding.
-#ifndef FV_PUBLISHER_KEY
-#define FV_PUBLISHER_KEY_PLACEHOLDER
-static const uint8_t FV_EMBEDDED_PUBKEY[FV_KEY_LEN] = {0};
-#else
-static const uint8_t FV_EMBEDDED_PUBKEY[FV_KEY_LEN] = FV_PUBLISHER_KEY;
-#endif
+#include "fv_pubkey.h"
 
 struct FirmwareVerifier {
   void loadPublicKey(const uint8_t key[FV_KEY_LEN]) {
@@ -76,13 +71,10 @@ struct FirmwareVerifier {
   }
 
   bool loadEmbeddedKey() {
-#ifdef FV_PUBLISHER_KEY_PLACEHOLDER
-    return false;
-#else
+    static_assert(sizeof(FV_EMBEDDED_PUBKEY) == FV_KEY_LEN, "publisher key must be 32 bytes");
     memcpy(pubkey_, FV_EMBEDDED_PUBKEY, FV_KEY_LEN);
     keyLoaded_ = true;
     return true;
-#endif
   }
 
   bool hasKey() const { return keyLoaded_; }

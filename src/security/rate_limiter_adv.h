@@ -393,17 +393,36 @@ static bool rla_save_tool_config(const char *name, uint32_t max_fps, uint32_t bu
   snprintf(nk, sizeof(nk), "rla_tn%u", (unsigned)slot);
   snprintf(fk, sizeof(fk), "rla_tf%u", (unsigned)slot);
   snprintf(bk, sizeof(bk), "rla_tb%u", (unsigned)slot);
-  bool ok = true;
-  if (prefs.putString(nk, name) == 0)
-    ok = false;
-  if (prefs.putUInt(fk, max_fps) == 0)
-    ok = false;
-  if (prefs.putUInt(bk, burst) == 0)
-    ok = false;
-  if (ok && new_slot)
-    prefs.putUInt(RLA_NVS_TOOL_CNT, tcnt + 1);
+
+  if (prefs.putString(nk, name) == 0) {
+    prefs.end();
+    return false;
+  }
+  if (prefs.putUInt(fk, max_fps) == 0) {
+    if (new_slot)
+      prefs.remove(nk);
+    prefs.end();
+    return false;
+  }
+  if (prefs.putUInt(bk, burst) == 0) {
+    if (new_slot) {
+      prefs.remove(nk);
+      prefs.remove(fk);
+    }
+    prefs.end();
+    return false;
+  }
+  if (new_slot) {
+    if (prefs.putUInt(RLA_NVS_TOOL_CNT, tcnt + 1) == 0) {
+      prefs.remove(nk);
+      prefs.remove(fk);
+      prefs.remove(bk);
+      prefs.end();
+      return false;
+    }
+  }
   prefs.end();
-  return ok;
+  return true;
 }
 
 // ============================================================

@@ -200,8 +200,13 @@ class BrowserFlasher {
     const esp_partition_t *prev = esp_ota_get_last_invalid_partition();
     if (!prev)
       prev = esp_ota_get_next_update_partition(nullptr);
-    if (prev)
-      esp_ota_set_boot_partition(prev);
+    if (!prev)
+      return false;
+    esp_err_t err = esp_ota_set_boot_partition(prev);
+    if (err != ESP_OK)
+      return false;
+    delay(500);
+    ESP.restart();
 #endif
     return true;
   }

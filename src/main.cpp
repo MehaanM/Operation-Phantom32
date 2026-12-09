@@ -112,6 +112,11 @@ uint16_t g_seq = 0;
 #include "modules/hardware/spi_sniff.h"
 #include "modules/hardware/uart_bridge.h"
 
+// ---- Integrated architecture components (before modules that use them) ----
+#include "core/BrowserFlasher.h"
+static FirmwareVerifier *g_firmware_verifier;
+static BrowserFlasher *g_browser_flasher;
+
 // ---- System modules ----
 #include "modules/system/honeypot.h"
 #include "modules/system/pcap_mgr.h"
@@ -134,9 +139,6 @@ uint16_t g_seq = 0;
 #include "core/RouteRegistry.h"
 #include "core/TransactionalNvs.h"
 #include "core/BrownoutGuard.h"
-#ifndef PHANTOM32_LITE
-#include "core/BrowserFlasher.h"
-#endif
 #include "core/ResourceBudget.h"
 #include "core/EventIntegration.h"
 #include "core/SessionManager.h"
@@ -146,6 +148,8 @@ uint16_t g_seq = 0;
 // ============================================================
 
 #define PHANTOM32_VERSION "3.6.0"
+#define PHANTOM32_VERSION_MAJOR 3
+#define PHANTOM32_VERSION_MINOR 6
 #define PHANTOM32_BUILD_DATE __DATE__ " " __TIME__
 #define AP_SSID "Phantom32"
 #define AP_IP "192.168.4.1"
@@ -172,10 +176,6 @@ EventBus g_event_bus;
 static RouteRegistry g_route_registry;
 BrownoutGuard g_brownout_guard;
 static ResourceBudget<8> g_resource_budget;
-#ifndef PHANTOM32_LITE
-static FirmwareVerifier *g_firmware_verifier;
-static BrowserFlasher *g_browser_flasher;
-#endif
 static EventIntegration g_event_integration(g_event_bus);
 
 static uint32_t g_boot_ts = 0;
@@ -1120,17 +1120,17 @@ void setup() {
 
   // (brownout recovery was moved before auth_init)
 
-#ifndef PHANTOM32_LITE
   // ---- Firmware verifier — load embedded publisher key if provisioned ----
   g_firmware_verifier = new FirmwareVerifier();
   g_browser_flasher = new BrowserFlasher();
   if (g_firmware_verifier->loadEmbeddedKey()) {
+    g_firmware_verifier->setMinimumVersion(PHANTOM32_VERSION_MAJOR, PHANTOM32_VERSION_MINOR);
     g_browser_flasher->setVerifier(g_firmware_verifier);
-    Serial.println("[doom] Firmware verifier: embedded key loaded");
+    Serial.println("[doom] Firmware verifier: embedded key loaded, min version " +
+                   String(PHANTOM32_VERSION_MAJOR) + "." + String(PHANTOM32_VERSION_MINOR));
   } else {
     Serial.println("[doom] Firmware verifier: no production key (placeholder)");
   }
-#endif
 
   // ---- Route registry — declare security policy for core routes ----
   g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);

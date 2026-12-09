@@ -43,11 +43,81 @@ jobs:
           echo "{\"date\":\"$DATE\",\"clones\":$CLONES,\"views\":$VIEWS,\"stars\":$STARS,\"forks\":$FORKS,\"downloads\":$DOWNLOADS,\"referrers\":$REFERRERS,\"paths\":$PATHS}" \
             >> traffic/stats.jsonl
 
+      - name: Update lifetime stats
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os
+
+          LIFETIME_FILE = "traffic/lifetime.json"
+
+          if os.path.exists(LIFETIME_FILE):
+              with open(LIFETIME_FILE) as f:
+                  lifetime = json.load(f)
+          else:
+              lifetime = {
+                  "clones": 0, "unique_cloners": 0,
+                  "views": 0, "unique_viewers": 0,
+                  "stars": 0, "forks": 0, "downloads": 0,
+                  "last_updated": "", "tracking_since": "",
+                  "daily_clones": {}, "daily_views": {}
+              }
+
+          # Read per-day breakdowns from the stats.jsonl (latest entry)
+          with open("traffic/stats.jsonl") as f:
+              lines = f.readlines()
+          latest = json.loads(lines[-1].strip())
+
+          # Get per-day clone/view data from API
+          import subprocess
+          clone_data = json.loads(subprocess.check_output([
+              "gh", "api", "repos/" + os.environ.get("GITHUB_REPOSITORY", "MehaanM/Operation-Phantom32") + "/traffic/clones"
+          ]))
+          view_data = json.loads(subprocess.check_output([
+              "gh", "api", "repos/" + os.environ.get("GITHUB_REPOSITORY", "MehaanM/Operation-Phantom32") + "/traffic/views"
+          ]))
+
+          daily_clones = lifetime.get("daily_clones", {})
+          daily_views = lifetime.get("daily_views", {})
+
+          for entry in clone_data.get("clones", []):
+              day = entry["timestamp"][:10]
+              daily_clones[day] = entry["count"]
+
+          for entry in view_data.get("views", []):
+              day = entry["timestamp"][:10]
+              daily_views[day] = entry["count"]
+
+          lifetime["clones"] = sum(daily_clones.values())
+          lifetime["unique_cloners"] = latest["clones"]["uniques"]
+          lifetime["views"] = sum(daily_views.values())
+          lifetime["unique_viewers"] = latest["views"]["uniques"]
+          lifetime["stars"] = latest.get("stars", 0)
+          lifetime["forks"] = latest.get("forks", 0)
+          lifetime["downloads"] = sum(
+              d["downloads"] for d in latest.get("downloads", []) if d.get("downloads")
+          )
+          lifetime["last_updated"] = latest["date"]
+          if not lifetime.get("tracking_since"):
+              lifetime["tracking_since"] = latest["date"]
+          lifetime["daily_clones"] = daily_clones
+          lifetime["daily_views"] = daily_views
+
+          with open(LIFETIME_FILE, "w") as f:
+              json.dump(lifetime, f, indent=2)
+              f.write("\n")
+
+          print(f"Lifetime clones: {lifetime['clones']}")
+          print(f"Lifetime views: {lifetime['views']}")
+          print(f"Downloads: {lifetime['downloads']}")
+          PYEOF
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add traffic/stats.jsonl
+          git add traffic/stats.jsonl traffic/lifetime.json
           git diff --cached --quiet && echo "No new data" && exit 0
           git commit -m "chore: daily traffic snapshot $(date -u +%Y-%m-%d)"
           git push

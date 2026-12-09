@@ -250,6 +250,10 @@ static bool g_rl_result = false;
 static bool stubRateLimitCheck(uint16_t) {
   return g_rl_result;
 }
+static bool g_iv_result = false;
+static bool stubInputValidationCheck(const char *) {
+  return g_iv_result;
+}
 
 static void test_enforce_failing_auth_callback_denies() {
   RouteRegistry rr;
@@ -280,6 +284,38 @@ static void test_enforce_failing_rate_limit_callback_denies() {
                    5);
   auto result = rr.enforcePolicy("/api/data", HttpMethod::POST);
   TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_RATE_LIMIT, (int)result);
+}
+
+static void test_enforce_null_input_validation_callback_denies() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck);
+  rr.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION, false, RateLimitTier::NONE, 0,
+                   nullptr, true);
+  auto result = rr.enforcePolicy("/api/scan", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_INPUT, (int)result);
+}
+
+static void test_enforce_failing_input_validation_callback_denies() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  g_iv_result = false;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, nullptr, stubInputValidationCheck);
+  rr.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION, false, RateLimitTier::NONE, 0,
+                   nullptr, true);
+  auto result = rr.enforcePolicy("/api/scan", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::DENY_INPUT, (int)result);
+}
+
+static void test_enforce_passing_input_validation_allows() {
+  RouteRegistry rr;
+  g_auth_result = true;
+  g_iv_result = true;
+  rr.setEnforcementCallbacks(stubAuthCheck, stubCsrfCheck, nullptr, stubInputValidationCheck);
+  rr.registerRoute("/api/scan", HttpMethod::GET, AuthLevel::SESSION, false, RateLimitTier::NONE, 0,
+                   nullptr, true);
+  auto result = rr.enforcePolicy("/api/scan", HttpMethod::GET);
+  TEST_ASSERT_EQUAL((int)RouteRegistry::PolicyResult::ALLOW, (int)result);
 }
 
 static void test_enforce_all_pass_allows() {
@@ -348,6 +384,9 @@ int main() {
   RUN_TEST(test_enforce_failing_auth_callback_denies);
   RUN_TEST(test_enforce_failing_csrf_callback_denies);
   RUN_TEST(test_enforce_failing_rate_limit_callback_denies);
+  RUN_TEST(test_enforce_null_input_validation_callback_denies);
+  RUN_TEST(test_enforce_failing_input_validation_callback_denies);
+  RUN_TEST(test_enforce_passing_input_validation_allows);
   RUN_TEST(test_enforce_all_pass_allows);
   RUN_TEST(test_enforce_unknown_route);
   RUN_TEST(test_route_at_valid);

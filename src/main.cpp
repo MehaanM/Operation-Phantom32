@@ -1107,7 +1107,7 @@ void setup() {
   // Wire enforcement callbacks so RouteRegistry can check auth, CSRF, and
   // rate limiting centrally without depending on auth_manager types.
   g_route_registry.setEnforcementCallbacks(auth_check, am_check_csrf, rl_check_callback,
-                                            iv_check_callback);
+                                           iv_check_callback);
 
   // ---- 404 handler ----
   server.onNotFound([]() {
@@ -1133,7 +1133,7 @@ void setup() {
   g_route_registry.registerRoute("/api/sys", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/modules", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/scan", HttpMethod::POST, AuthLevel::SESSION, true,
-                                   RateLimitTier::RL_MEDIUM, 10, "", true);
+                                 RateLimitTier::RL_MEDIUM, 10, "", true);
   g_route_registry.registerRoute("/api/hop", HttpMethod::GET, AuthLevel::SESSION);
   g_route_registry.registerRoute("/api/hop", HttpMethod::POST, AuthLevel::SESSION, true,
                                  RateLimitTier::RL_MEDIUM, 30);
@@ -1157,7 +1157,7 @@ void setup() {
   // Auth routes — public (enforcement is inside auth_manager itself).
   g_route_registry.registerRoute("/login", HttpMethod::GET, AuthLevel::NONE);
   g_route_registry.registerRoute("/login", HttpMethod::POST, AuthLevel::NONE, false,
-                                   RateLimitTier::RL_LOW, 10);
+                                 RateLimitTier::RL_LOW, 10);
   g_route_registry.registerRoute("/logout", HttpMethod::POST, AuthLevel::SESSION, true);
   // Auth management — protected with CSRF.
   g_route_registry.registerRoute("/api/auth/status", HttpMethod::GET, AuthLevel::SESSION);

@@ -17,6 +17,10 @@
 **FOR AUTHORIZED USE IN ENVIRONMENTS YOU OWN OR HAVE WRITTEN PERMISSION TO TEST.**
 Read [LEGAL.md](./LEGAL.md) before deploying this firmware.
 
+### Demo
+
+[![Phantom32 Demo](https://img.youtube.com/vi/75shu5DCqmM/maxresdefault.jpg)](https://www.youtube.com/watch?v=75shu5DCqmM)
+
 ---
 
 **Navigation**

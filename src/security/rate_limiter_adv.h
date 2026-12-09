@@ -47,6 +47,8 @@ extern WebServer server;
 #define RLA_NVS_NS "phantom32"
 #define RLA_NVS_GLOBAL_FPS "rla_gfps"
 #define RLA_NVS_HTTP_RPM "rla_hrpm"
+#define RLA_NVS_TOOL_CNT "rla_tcnt"
+#define RLA_MAX_PERSISTED_TOOLS 4
 
 // ============================================================
 // DATA STRUCTURES
@@ -326,6 +328,24 @@ static void rla_load_config() {
   g_rla_global.max_fps = prefs.getUInt(RLA_NVS_GLOBAL_FPS, RLA_GLOBAL_FPS);
   g_rla_global.tokens = g_rla_global.max_fps;
   g_rla_http_rpm = prefs.getUInt(RLA_NVS_HTTP_RPM, RLA_HTTP_REQ_PM);
+  uint32_t tcnt = prefs.getUInt(RLA_NVS_TOOL_CNT, 0);
+  if (tcnt > RLA_MAX_PERSISTED_TOOLS)
+    tcnt = RLA_MAX_PERSISTED_TOOLS;
+  for (uint32_t i = 0; i < tcnt; i++) {
+    char nk[16], fk[16], bk[16];
+    snprintf(nk, sizeof(nk), "rla_tn%u", (unsigned)i);
+    snprintf(fk, sizeof(fk), "rla_tf%u", (unsigned)i);
+    snprintf(bk, sizeof(bk), "rla_tb%u", (unsigned)i);
+    String name = prefs.getString(nk, "");
+    if (name.length() == 0)
+      continue;
+    RlaToolSlot *s = rla_get_or_create(name.c_str());
+    if (s) {
+      s->max_fps = prefs.getUInt(fk, RLA_DEFAULT_TX_FPS);
+      s->burst_capacity = prefs.getUInt(bk, RLA_DEFAULT_BURST);
+      s->tokens = s->burst_capacity;
+    }
+  }
   prefs.end();
 }
 
@@ -337,6 +357,47 @@ static bool rla_save_config() {
   if (prefs.putUInt(RLA_NVS_GLOBAL_FPS, g_rla_global.max_fps) == 0)
     ok = false;
   if (prefs.putUInt(RLA_NVS_HTTP_RPM, g_rla_http_rpm) == 0)
+    ok = false;
+  prefs.end();
+  return ok;
+}
+
+static bool rla_save_tool_config(const char *name, uint32_t max_fps, uint32_t burst) {
+  Preferences prefs;
+  if (!prefs.begin(RLA_NVS_NS, false))
+    return false;
+  bool ok = true;
+  uint32_t tcnt = prefs.getUInt(RLA_NVS_TOOL_CNT, 0);
+  if (tcnt > RLA_MAX_PERSISTED_TOOLS)
+    tcnt = RLA_MAX_PERSISTED_TOOLS;
+  int slot = -1;
+  for (uint32_t i = 0; i < tcnt; i++) {
+    char nk[16];
+    snprintf(nk, sizeof(nk), "rla_tn%u", (unsigned)i);
+    String existing = prefs.getString(nk, "");
+    if (existing == name) {
+      slot = (int)i;
+      break;
+    }
+  }
+  if (slot < 0) {
+    if (tcnt >= RLA_MAX_PERSISTED_TOOLS) {
+      prefs.end();
+      return false;
+    }
+    slot = (int)tcnt;
+    if (prefs.putUInt(RLA_NVS_TOOL_CNT, tcnt + 1) == 0)
+      ok = false;
+  }
+  char nk[16], fk[16], bk[16];
+  snprintf(nk, sizeof(nk), "rla_tn%u", (unsigned)slot);
+  snprintf(fk, sizeof(fk), "rla_tf%u", (unsigned)slot);
+  snprintf(bk, sizeof(bk), "rla_tb%u", (unsigned)slot);
+  if (prefs.putString(nk, name) == 0)
+    ok = false;
+  if (prefs.putUInt(fk, max_fps) == 0)
+    ok = false;
+  if (prefs.putUInt(bk, burst) == 0)
     ok = false;
   prefs.end();
   return ok;
@@ -445,7 +506,13 @@ static void rla_handle_set_tool() {
     }
     s->burst_capacity = val;
   }
+  uint32_t save_fps = s->max_fps;
+  uint32_t save_burst = s->burst_capacity;
   rla_unlock();
+  if (!rla_save_tool_config(name.c_str(), save_fps, save_burst)) {
+    server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+    return;
+  }
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
@@ -544,6 +611,24 @@ static inline esp_err_t rla_safe_tx(const char *tool_name, wifi_interface_t ifx,
                                     int len, bool en_sys_seq) {
   if (!rla_check(tool_name))
     return ESP_FAIL;
-  return esp_wifi_80211_tx(ifx, buffer, len, en_sys_seq);
+  return (esp_wifi_80211_tx)(ifx, buffer, len, en_sys_seq);
 }
+
+static inline esp_err_t rla_global_tx(wifi_interface_t ifx, const void *buffer, int len,
+                                      bool en_sys_seq) {
+  if (!rla_lock())
+    return ESP_FAIL;
+  rla_refill_global();
+  if (g_rla_global.tokens < 1.0f) {
+    g_rla_global.total_blocked++;
+    rla_unlock();
+    return ESP_FAIL;
+  }
+  g_rla_global.tokens -= 1.0f;
+  g_rla_global.total_allowed++;
+  rla_unlock();
+  return (esp_wifi_80211_tx)(ifx, buffer, len, en_sys_seq);
+}
+
+#define esp_wifi_80211_tx rla_global_tx
 #endif

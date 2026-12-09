@@ -899,8 +899,13 @@ static String cli_script_list() {
 // ═══════════════════════════════════════════════════════════════════════════════
 // CLI HISTORY
 // ═══════════════════════════════════════════════════════════════════════════════
+#ifdef PHANTOM32_LITE
+#define CLI_HIST_MAX 20
+#define CLI_HIST_LEN 80
+#else
 #define CLI_HIST_MAX 50
 #define CLI_HIST_LEN 100
+#endif
 static char g_cli_hist[CLI_HIST_MAX][CLI_HIST_LEN];
 static int g_cli_hist_count = 0;
 static int g_cli_hist_head = 0;

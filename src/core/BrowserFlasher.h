@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 #ifndef PHANTOM32_NATIVE_TEST
+#include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
 #include <Update.h>
 #endif
@@ -195,6 +196,13 @@ class BrowserFlasher {
     progress_.error = FlashError::ROLLBACK_NEEDED;
     progress_.stage = FlashStage::IDLE;
     rollbackCount_++;
+#ifndef PHANTOM32_NATIVE_TEST
+    const esp_partition_t *prev = esp_ota_get_last_invalid_partition();
+    if (!prev)
+      prev = esp_ota_get_next_update_partition(nullptr);
+    if (prev)
+      esp_ota_set_boot_partition(prev);
+#endif
     return true;
   }
 

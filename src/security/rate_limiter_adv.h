@@ -341,8 +341,10 @@ static void rla_load_config() {
       continue;
     RlaToolSlot *s = rla_get_or_create(name.c_str());
     if (s) {
-      s->max_fps = prefs.getUInt(fk, RLA_DEFAULT_TX_FPS);
-      s->burst_capacity = prefs.getUInt(bk, RLA_DEFAULT_BURST);
+      uint32_t fps = prefs.getUInt(fk, RLA_DEFAULT_TX_FPS);
+      uint32_t bst = prefs.getUInt(bk, RLA_DEFAULT_BURST);
+      s->max_fps = (fps > 0 && fps <= 500) ? fps : RLA_DEFAULT_TX_FPS;
+      s->burst_capacity = (bst > 0 && bst <= 1000) ? bst : RLA_DEFAULT_BURST;
       s->tokens = s->burst_capacity;
     }
   }
@@ -366,7 +368,6 @@ static bool rla_save_tool_config(const char *name, uint32_t max_fps, uint32_t bu
   Preferences prefs;
   if (!prefs.begin(RLA_NVS_NS, false))
     return false;
-  bool ok = true;
   uint32_t tcnt = prefs.getUInt(RLA_NVS_TOOL_CNT, 0);
   if (tcnt > RLA_MAX_PERSISTED_TOOLS)
     tcnt = RLA_MAX_PERSISTED_TOOLS;
@@ -380,25 +381,27 @@ static bool rla_save_tool_config(const char *name, uint32_t max_fps, uint32_t bu
       break;
     }
   }
-  if (slot < 0) {
+  bool new_slot = (slot < 0);
+  if (new_slot) {
     if (tcnt >= RLA_MAX_PERSISTED_TOOLS) {
       prefs.end();
       return false;
     }
     slot = (int)tcnt;
-    if (prefs.putUInt(RLA_NVS_TOOL_CNT, tcnt + 1) == 0)
-      ok = false;
   }
   char nk[16], fk[16], bk[16];
   snprintf(nk, sizeof(nk), "rla_tn%u", (unsigned)slot);
   snprintf(fk, sizeof(fk), "rla_tf%u", (unsigned)slot);
   snprintf(bk, sizeof(bk), "rla_tb%u", (unsigned)slot);
+  bool ok = true;
   if (prefs.putString(nk, name) == 0)
     ok = false;
   if (prefs.putUInt(fk, max_fps) == 0)
     ok = false;
   if (prefs.putUInt(bk, burst) == 0)
     ok = false;
+  if (ok && new_slot)
+    prefs.putUInt(RLA_NVS_TOOL_CNT, tcnt + 1);
   prefs.end();
   return ok;
 }
@@ -489,6 +492,8 @@ static void rla_handle_set_tool() {
     server.send(503, "application/json", "{\"error\":\"table full\"}");
     return;
   }
+  uint32_t prev_fps = s->max_fps;
+  uint32_t prev_burst = s->burst_capacity;
   uint32_t val;
   if (server.hasArg("max_fps")) {
     if (!rla_parse_uint(server.arg("max_fps"), val) || val == 0 || val > 500) {
@@ -510,7 +515,14 @@ static void rla_handle_set_tool() {
   uint32_t save_burst = s->burst_capacity;
   rla_unlock();
   if (!rla_save_tool_config(name.c_str(), save_fps, save_burst)) {
-    server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+    if (!rla_lock()) {
+      server.send(500, "application/json", "{\"error\":\"NVS write failed\"}");
+      return;
+    }
+    s->max_fps = prev_fps;
+    s->burst_capacity = prev_burst;
+    rla_unlock();
+    server.send(500, "application/json", "{\"error\":\"NVS write failed — settings reverted\"}");
     return;
   }
   server.send(200, "application/json", "{\"ok\":true}");
@@ -616,6 +628,9 @@ static inline esp_err_t rla_safe_tx(const char *tool_name, wifi_interface_t ifx,
 
 static inline esp_err_t rla_global_tx(wifi_interface_t ifx, const void *buffer, int len,
                                       bool en_sys_seq) {
+  const char *tool = g_active;
+  if (tool)
+    return rla_safe_tx(tool, ifx, buffer, len, en_sys_seq);
   if (!rla_lock())
     return ESP_FAIL;
   rla_refill_global();

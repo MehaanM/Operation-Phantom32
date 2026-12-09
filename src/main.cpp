@@ -625,13 +625,16 @@ static bool iv_check_callback(const char *path) {
       int ch;
       return iv_check_channel_str(server.arg("ch").c_str(), &ch);
     }
-  } else if (strcmp(path, "/api/scan") == 0) {
+    return true;
+  }
+  if (strcmp(path, "/api/scan") == 0) {
     if (server.hasArg("ch")) {
       long ch;
       return iv_check_int_range(server.arg("ch").c_str(), 1, 14, &ch);
     }
+    return true;
   }
-  return true;
+  return false;
 }
 
 // Centralized policy enforcement — every route handler calls this instead of
@@ -923,10 +926,10 @@ void setup() {
   g_boot_ts = millis();
 
   // ---- LittleFS ----
-  if (!LittleFS.begin(true)) {
+  if (!LittleFS.begin(false)) {
     Serial.println("[doom] LittleFS mount failed — retrying");
     delay(100);
-    if (!LittleFS.begin(true)) {
+    if (!LittleFS.begin(false)) {
       Serial.println("[doom] LittleFS mount failed again — formatting");
       g_event_bus.emit("system", EventSeverity::CRITICAL, "FS_FORMAT",
                        "LittleFS double mount fail — formatting (data loss)", millis());

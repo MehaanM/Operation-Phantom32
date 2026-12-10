@@ -532,14 +532,6 @@ a:hover { text-decoration: underline; }
   .webui-sidebar.open { display: flex; }
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   PAGE: ABOUT
-════════════════════════════════════════════════════════════════════ */
-.about-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; margin-top: 40px; }
-.about-card { background: var(--bg1); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
-.about-card-label { font-family: var(--ff-mono); font-size: 11px; color: var(--green); letter-spacing: .08em; margin-bottom: 10px; }
-.about-card-title { font-family: var(--ff-head); font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
-.about-card-desc { font-size: 14px; color: var(--fg2); line-height: 1.6; }
 
 /* ── Footer ───────────────────────────────────────────────────────── */
 .footer { border-top: 1px solid var(--border); padding: 32px max(24px, env(safe-area-inset-left,0px)); }
@@ -592,7 +584,7 @@ a:hover { text-decoration: underline; }
       <li><a id="nav-home"  onclick="showPage('home')"  href="#home">Home</a></li>
       <li><a id="nav-flash" onclick="showPage('flash')" href="#flash">Flash</a></li>
       <li><a id="nav-webui" onclick="showPage('webui')" href="#webui">Web UI</a></li>
-      <li><a id="nav-about" onclick="showPage('about')" href="#about">About</a></li>
+
       <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener" class="cta">GitHub ↗</a></li>
     </ul>
   </div>
@@ -717,9 +709,9 @@ a:hover { text-decoration: underline; }
   <hr class="divider">
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.6.0</div>
+      <div class="footer-left">© 2026 OPERATION PHANTOM32 · v3.6.0</div>
       <ul class="footer-links">
-        <li><a href="mailto:mehaan.minocha@gmail.com">Contact ↗</a></li>
+
         <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
         <li><a href="https://github.com/MehaanM/Operation-Phantom32/releases" target="_blank" rel="noopener">Releases ↗</a></li>
       </ul>
@@ -769,9 +761,9 @@ a:hover { text-decoration: underline; }
   </div>
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.6.0</div>
+      <div class="footer-left">© 2026 OPERATION PHANTOM32 · v3.6.0</div>
       <ul class="footer-links">
-        <li><a href="mailto:mehaan.minocha@gmail.com">Contact ↗</a></li>
+
         <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
       </ul>
     </div>
@@ -1047,33 +1039,6 @@ a:hover { text-decoration: underline; }
 
 </div>
 
-<div class="page" id="page-about">
-  <div class="container section-pad">
-    <div class="section-label">About</div>
-    <h2 class="section-title">Built by Mehaan Minocha</h2>
-    <p class="section-sub">Security researcher, hardware hacker, and the person who decided that a $4 microcontroller should be more dangerous than a $4,000 laptop. Phantom32 started as a personal lab tool — it became the most feature-dense open-source wireless security firmware ever shipped.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;">
-      <a class="btn-primary" href="mailto:mehaan.minocha@gmail.com">Contact Me ↗</a>
-      <a class="btn-secondary" href="https://github.com/MehaanM" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">Operation Phantom32 ↗</a>
-    </div>
-    <div class="about-grid">
-      <div class="about-card"><div class="about-card-label">// MISSION</div><div class="about-card-title">Free. Forever.</div><div class="about-card-desc">Every module is open-source under MIT. No paywalls, no subscriptions, no "pro tier." If you have an ESP32 and a USB cable, you have the full arsenal.</div></div>
-      <div class="about-card"><div class="about-card-label">// PHILOSOPHY</div><div class="about-card-title">Your Device. Your Data.</div><div class="about-card-desc">Zero telemetry. Zero cloud. Zero phone-home. The ESP32 is the server, the client, and the weapon. Everything stays on your hardware.</div></div>
-      <div class="about-card"><div class="about-card-label">// COVERAGE</div><div class="about-card-title">1,465 Modules Deep</div><div class="about-card-desc">802.11a/b/g/n/ac/ax, BLE 5.x, WPA3/SAE, raw frame injection, tracker detection, skimmer scanning, PCAP export, BLE chaos — across 5 chip families and 15,000+ board variants.</div></div>
-      <div class="about-card"><div class="about-card-label">// CONTACT</div><div class="about-card-title">Get In Touch</div><div class="about-card-desc">Bug reports, feature requests, security disclosures, or just want to say hi — reach out at <a href="mailto:mehaan.minocha@gmail.com" style="color:var(--green)">mehaan.minocha@gmail.com</a></div></div>
-    </div>
-  </div>
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-left">© 2026 MEHAAN MINOCHA · OPERATION PHANTOM32 · v3.6.0</div>
-      <ul class="footer-links">
-        <li><a href="mailto:mehaan.minocha@gmail.com">Contact ↗</a></li>
-        <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
-      </ul>
-    </div>
-  </footer>
-</div>
 
 <script>
 /* ── Page Router ────────────────────────────────────────────────────── */

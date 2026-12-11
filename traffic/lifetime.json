@@ -1,8 +1,8 @@
 {
   "tracking_since": "2026-12-04",
-  "last_updated": "2026-12-09",
-  "stars": 2,
-  "forks": 0,
+  "last_updated": "2026-12-11",
+  "stars": 204,
+  "forks": 37,
   "daily_clones": {
     "2026-11-25": 513,
     "2026-11-26": 843,
@@ -123,9 +123,9 @@
       "uniques": 1
     }
   },
-  "downloads": 4100,
+  "downloads": 4162,
   "download_history": {
-    "v3.4.0": 3814,
+    "v3.4.0": 3876,
     "v3.3.0": 260,
     "v3.2.1": 26
   },

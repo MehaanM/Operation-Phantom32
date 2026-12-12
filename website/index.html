@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Phantom32</title>
-<meta name="description" content="The most advanced open-source wireless security firmware ever built for ESP32. 1,465 offensive and defensive modules. Full web dashboard on-device — zero cloud, zero app, zero trust required.">
+<meta name="description" content="All-in-one ESP32 wireless security firmware. 1,465 modules — WiFi deauth, BLE attacks, AirTag scanning, skimmer detection, and more. Web dashboard on-device, flash from your browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script type="module" src="https://unpkg.com/esp-web-tools@10.0.1/dist/web/install-button.js?module" integrity="sha384-10fZ+k5aDUkFxZUVwV7848a+sl3X2KMyZr7OpohLUle85E2kfe8DaFQQM/bJ9lAX" crossorigin="anonymous"></script>
 <style>
@@ -597,8 +597,8 @@ a:hover { text-decoration: underline; }
   <section>
     <div class="hero">
       <div class="hero-eyebrow">Open-source ESP32 Firmware · v3.6.0</div>
-      <h1 class="hero-h1">The world's most dangerous<br><span class="accent">pocket-sized</span> security lab.</h1>
-      <p class="hero-p">1,465 attack and analysis modules. WiFi deauth, BLE chaos, tracker detection, PCAP capture, rickrolling — all running on a $4 chip with a full web dashboard. No cloud. No app. No mercy.</p>
+      <h1 class="hero-h1">Every ESP32 hacking tool.<br><span class="accent">One firmware.</span></h1>
+      <p class="hero-p">1,465 modules — WiFi deauth, beacon spam, BLE attacks, AirTag scanning, skimmer detection, PCAP capture, and more. Runs on a $4 chip with a web dashboard. Flash it from your browser.</p>
       <div class="hero-actions">
         <button class="btn-primary" onclick="showPage('flash')">⚡ Flash Now</button>
         <button class="btn-secondary" onclick="showPage('webui')">Open Web UI →</button>
@@ -618,11 +618,11 @@ a:hover { text-decoration: underline; }
   <section>
     <div class="container section-pad">
       <div class="section-label">What it does</div>
-      <h2 class="section-title">1,465 modules. Zero limits.</h2>
-      <p class="section-sub">Every wireless attack vector, defense mechanism, and analysis tool — running bare-metal on a chip smaller than your thumb.</p>
+      <h2 class="section-title">What's included</h2>
+      <p class="section-sub">WiFi attacks, BLE tools, defensive scanning, packet capture, and a bunch of infrastructure to keep it all running.</p>
       <div class="features-grid">
-        <div class="feature-card"><div class="feature-icon">📡</div><div class="feature-name">WiFi Arsenal</div><div class="feature-desc">Deauth storms, beacon floods, evil twin APs, probe injection, karma attacks — raw 802.11 frame crafting at the hardware level.</div></div>
-        <div class="feature-card"><div class="feature-icon">🔵</div><div class="feature-name">BLE Chaos Engine</div><div class="feature-desc">Apple AirPod popups, Samsung Galaxy spam, Windows Swift Pair floods, GATT enumeration — cycle every payload automatically.</div></div>
+        <div class="feature-card"><div class="feature-icon">📡</div><div class="feature-name">WiFi Tools</div><div class="feature-desc">Deauth, beacon spam, evil twin, probe flood, karma attacks, handshake capture, PMKID hunt, and more. 29 WiFi tools total.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔵</div><div class="feature-name">BLE Attacks</div><div class="feature-desc">Apple AirPod popups, Samsung Galaxy spam, Windows Swift Pair floods. Cycles through payloads automatically.</div></div>
         <div class="feature-card"><div class="feature-icon">🎵</div><div class="feature-name">WiFi Rickroll</div><div class="feature-desc">Broadcast Rick Astley lyrics as 16 visible WiFi networks. Every nearby device sees "Never gonna give you up" in their network list.</div></div>
         <div class="feature-card"><div class="feature-icon">🔍</div><div class="feature-name">Tracker Scanner</div><div class="feature-desc">Detect AirTags, SmartTags, Tiles, and Chipolos following you. Alerts when an unknown tracker appears across multiple scans.</div></div>
         <div class="feature-card"><div class="feature-icon">🏧</div><div class="feature-name">Skimmer Detector</div><div class="feature-desc">Scan for Bluetooth card skimmers at ATMs and gas pumps. Flags HC-05/HC-06 modules by name, signal strength, and SPP UUID.</div></div>
@@ -661,8 +661,8 @@ a:hover { text-decoration: underline; }
   <section>
     <div class="container section-pad">
       <div class="section-label">How it compares</div>
-      <h2 class="section-title">More modules than every alternative combined</h2>
-      <p class="section-sub">Phantom32 ships 1,465 modules — over 20x more than every other open-source ESP32 security firmware on Earth. Combined.</p>
+      <h2 class="section-title">Compared to other firmwares</h2>
+      <p class="section-sub">I built this because I was tired of switching between Marauder, GhostESP, and others just to get different features.</p>
       <div class="compare-wrap">
         <table class="compare-table">
           <thead><tr><th>Feature</th><th>Phantom32</th><th>ESP32 Marauder</th><th>GhostESP</th><th>ESP32-DIV</th></tr></thead>
@@ -694,8 +694,8 @@ a:hover { text-decoration: underline; }
   <section>
     <div class="container section-pad">
       <div class="section-label">Community</div>
-      <h2 class="section-title">The numbers speak for themselves</h2>
-      <p class="section-sub">Every metric that matters. No other ESP32 security firmware comes close.</p>
+      <h2 class="section-title">Project stats</h2>
+      <p class="section-sub">Where the project is at right now.</p>
       <div class="stats-row">
         <div class="stats-card"><div class="stats-num" data-count="1630">0</div><div class="stats-label">Firmware Downloads</div></div>
         <div class="stats-card"><div class="stats-num" data-count="1465">0</div><div class="stats-label">Attack Modules</div></div>
@@ -752,11 +752,43 @@ a:hover { text-decoration: underline; }
       <div class="postflash-title">Flash complete — connect to your board</div>
       <ol class="postflash-steps">
         <li>Unplug and replug the USB cable — the ESP32 will reboot into Phantom32.</li>
-        <li>Open WiFi settings on your phone or laptop. Look for a network named <code>Phantom32</code> or <code>ESP32-XXXX</code>.</li>
-        <li>Connect to it. The default password is printed on the serial console (115200 baud). Most boards use <code>phantom32</code>.</li>
-        <li>Open a browser and go to <code>192.168.4.1</code> — the full Phantom32 dashboard loads from the device.</li>
-        <li>Done. Every module runs locally on your ESP32 — no internet needed.</li>
+        <li>Open WiFi settings on your phone or laptop. Look for a network named <code>Phantom32</code>.</li>
+        <li>Connect to it. The WiFi password is printed on the serial console (see troubleshooting below).</li>
+        <li>Open a browser and go to <code>192.168.4.1</code>.</li>
+        <li>Log in with the dashboard password (also printed on serial — it's different from the WiFi password).</li>
       </ol>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="postflash" id="troubleshooting" style="margin-top:24px;">
+      <div class="postflash-title">Troubleshooting</div>
+      <div style="margin-top:12px;">
+        <p style="color:var(--accent);font-weight:600;margin-bottom:4px;">Flash button does nothing</p>
+        <ul class="postflash-steps" style="list-style:disc;padding-left:20px;">
+          <li>Make sure you're using <strong>Chrome or Edge</strong>. Web Serial doesn't work on Firefox or Safari.</li>
+          <li>Put your board in boot mode: hold the <strong>BOOT</strong> button, plug in USB, release BOOT, then click Flash.</li>
+          <li>Try a different USB cable — some cables are charge-only and don't carry data.</li>
+          <li>For ESP32-S3 with native USB: hold BOOT while plugging in the cable.</li>
+        </ul>
+      </div>
+      <div style="margin-top:16px;">
+        <p style="color:var(--accent);font-weight:600;margin-bottom:4px;">Can't find the dashboard password</p>
+        <ul class="postflash-steps" style="list-style:disc;padding-left:20px;">
+          <li>There are <strong>two passwords</strong> — the WiFi password gets you on the network, the dashboard password logs you into the web UI. Both are shown on serial.</li>
+          <li>Open a serial monitor at <strong>115200 baud</strong> (Arduino IDE, PlatformIO, or <a href="https://serial.huhn.me" target="_blank" rel="noopener">serial.huhn.me</a>).</li>
+          <li>Press the <strong>EN/Reset</strong> button on your board.</li>
+          <li>Look for: <code>[auth] Generated new password: Ccd229bkMNFP</code> — that's your dashboard password.</li>
+          <li>The password is saved in flash, so it stays the same across reboots. Just reset the board with serial open to see it again.</li>
+        </ul>
+      </div>
+      <div style="margin-top:16px;">
+        <p style="color:var(--accent);font-weight:600;margin-bottom:4px;">Login page keeps looping</p>
+        <ul class="postflash-steps" style="list-style:disc;padding-left:20px;">
+          <li>If serial says "Login OK" but you're stuck on the login page, your browser isn't saving the session cookie.</li>
+          <li>Don't use the captive portal popup on Android/iOS — open <strong>Chrome or Safari</strong> manually and go to <code>http://192.168.4.1/dashboard</code>.</li>
+          <li>Make sure you're not in incognito/private mode.</li>
+        </ul>
+      </div>
     </div>
   </div>
   <footer class="footer">

@@ -139,10 +139,10 @@ rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
 [doom] Chip: ESP32 rev3 @ 240 MHz  Free heap: 162232 bytes
 [doom] FS: 36864/3964928 bytes used
 [doom] AP: ssid=Phantom32 ip=192.168.4.1 ch=6
-[auth] Generated new password: Ccd229bkMNFP
+[auth] Generated new password: <device-generated-password>
 [doom] HTTP server started on port 80
 [doom] Ready!
-[doom] Connect: SSID=Phantom32 PASS=Ccd229bkMNFP
+[doom] Connect: SSID=Phantom32 PASS=<device-generated-password>
 [doom] Browse:  http://192.168.4.1/dashboard
 [doom] ========================================
 ```

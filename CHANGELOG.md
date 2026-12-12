@@ -8,6 +8,20 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Require authentication on `/api/et/status`, `/api/et/creds`, `/api/etd/all`, `/api/pmk/status`, `/api/pmk/entries`, `/api/eap/sessions` and `/api/eap/log`.
+- Escape SSIDs and reason text in the evil-twin UI before rendering (stored XSS fix).
+- Require CSRF tokens on rate-limiter and safety POST routes (`auth_check_post`).
+- Lockout table no longer evicts records with failures inside the lockout window.
+- Authenticate `/api/cfg/all` and escape config JSON output (the config module is not currently compiled in).
+- Clamp numeric inputs: safety rates to uint16, hop dwell to 50-5000 ms, evil-twin channel to 1-14.
+- Refuse `/api/fs/format` while a capture file is open.
+- Remove the AP password settings field and the `phantom32` default password.
+- Redact a device-generated password from README and CHANGELOG.
+
+### Fixed
+- `hil.yml` passes the board input through an environment variable; `release.yml` removes the temporary signing key on failure.
+
 ### Added
 - **FirmwareVerifier** (`src/core/FirmwareVerifier.h`) — Ed25519 signature verification
   over SHA-256 digests with PH32 image format, enforced before flash via BrowserFlasher
@@ -28,7 +42,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - **Hardware validation results** (`docs/hardware-validation.md`) — ESP32-WROOM-32D
   (rev3 @ 240 MHz, 4 MB flash) tested 2026-11-25:
   - Boot: chip detected, free heap 162,232 bytes, HTTP server started, Aegis active
-  - AP password `Ccd229bkMNFP` (12-char device-unique, not "phantom32") confirmed
+  - AP password `<device-generated-password>` (12-char device-unique, not "phantom32") confirmed
   - NVS persistence: identical credentials after RTS reboot, "[AUTH] Credentials loaded from NVS"
   - RAM: 35.3% used; Flash: 85.0% used; all within budget
 

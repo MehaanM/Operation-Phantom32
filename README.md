@@ -6,7 +6,7 @@ All-in-one ESP32 wireless security firmware. WiFi deauth, beacon spam, BLE attac
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: ESP32](https://img.shields.io/badge/platform-ESP32-red.svg)](https://www.espressif.com/en/products/socs/esp32)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO%206.2.0-orange.svg)](https://platformio.org)
-[![Tests](https://img.shields.io/badge/tests-2170%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
+[![Tests](https://img.shields.io/badge/tests-2197%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
 [![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
@@ -26,8 +26,8 @@ I got tired of switching between Marauder, GhostESP, and other firmwares just to
 | | Phantom32 | ESP32 Marauder | GhostESP | ESP32-DIV |
 |---|---|---|---|---|
 | Tools | **80+** | ~30 | ~40 | ~25 |
-| Boards in CI | **13** | 3 | 4 | 2 |
-| Automated tests | **2,170** | 0 | 0 | 0 |
+| Boards in CI | **16** | 3 | 4 | 2 |
+| Automated tests | **2,197** | 0 | 0 | 0 |
 | Browser flasher | **Yes** | Yes | Yes | Yes |
 | Web dashboard | **Yes** | LCD only | Yes | Yes |
 | Screen/keyboard UI | **Yes** (OLED + TFT) | LCD only | No | No |
@@ -136,7 +136,7 @@ The web dashboard isn't just wide open — it has real auth:
 
 ## Hardware
 
-Works on any ESP32 board with 4MB flash. Tested on 13 boards:
+Works on any ESP32 board with 4MB flash. Tested on 16 boards:
 
 | Board | Chip | PSRAM | Status |
 |---|---|---|---|
@@ -153,6 +153,9 @@ Works on any ESP32 board with 4MB flash. Tested on 13 boards:
 | TTGO T-Display-S3 | ESP32-S3 | 8MB | CI builds |
 | M5Stack CoreS3 | ESP32-S3 | 8MB | CI builds |
 | Seeed XIAO C3 | ESP32-C3 | No | CI builds |
+| ESP32-S2 Saola-1 (WiFi only) | ESP32-S2 | No | CI builds |
+| Wemos S2 Mini (WiFi only) | ESP32-S2 | No | CI builds |
+| Adafruit Feather S2 (WiFi only) | ESP32-S2 | No | CI builds |
 
 Boards without PSRAM run in LITE mode — core tools work, but analytics, Sub-GHz, SD logging, plugin scripting, and pentest reports are compiled out, and pool sizes are halved to fit in 320KB DRAM. See [docs/memory-constraints.md](./docs/memory-constraints.md) for the full breakdown.
 
@@ -220,11 +223,11 @@ More detail in [docs/architecture.md](./docs/architecture.md).
 
 Every push runs:
 
-- 2,170 unit tests (native + AddressSanitizer + UBSan)
+- 2,197 unit tests (native + AddressSanitizer + UBSan)
 - Coverage check (85% line, 80% branch minimum)
 - Static analysis + secret scanning (gitleaks on full history)
 - Dependency audit (pip-audit)
-- Build all 13 boards with firmware artifacts + SHA-256 checksums
+- Build 16 boards with firmware artifacts + SHA-256 checksums
 
 ---
 

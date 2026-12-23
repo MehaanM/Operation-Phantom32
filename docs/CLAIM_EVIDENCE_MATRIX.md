@@ -25,7 +25,7 @@ claim is listed here with its evidence, verification method, and current status.
 | 1635 tests pass under AddressSanitizer + UBSan | `test-output-asan` CI artifact | `pio test -e native_asan` | Automated | ✅ Verified | 2026-12-03 (every push) |
 | ≥85% line coverage on `src/` | `coverage-report` CI artifact | lcov measurement; job fails if threshold not met | Automated | ✅ Verified | 2026-11-26 (every push) |
 | ≥80% branch coverage on `src/` | `coverage-report` CI artifact | lcov measurement; job fails if threshold not met or data missing | Automated | ✅ Verified | 2026-11-26 (every push) |
-| All 13 firmware environments compile | `phantom32-*` CI artifacts | `pio run -e <env>` on all 13 environments | Automated | ✅ Verified | 2026-11-26 (every push) |
+| All 16 firmware environments compile | `phantom32-*` CI artifacts | `pio run -e <env>` on all 16 environments | Automated | ✅ Verified | 2026-11-26 (every push) |
 | RAM budget ≤85% enforced per CI build | CI `build` job output | PlatformIO linker report; build fails if exceeded | Automated | ✅ Verified | 2026-11-26 (every push) |
 | Flash budget ≤90% (LITE) / ≤96% (PSRAM) enforced | CI `build` job output | PlatformIO linker report; build fails if exceeded | Automated | ✅ Verified | 2026-11-26 (every push) |
 

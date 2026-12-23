@@ -160,7 +160,7 @@ For NVS-dependent logic, use in-memory stubs as shown in `test_auth_manager.cpp`
 | `lint` | All pushes/PRs | Format violation, hardcoded credential, unguarded route |
 | `secret-scan` | All pushes/PRs | Secret detected in git history |
 | `dep-scan` | All pushes/PRs | Known CVE in CI Python dependencies |
-| `build` (matrix) | All pushes/PRs | Compile error on any of 13 boards |
+| `build` (matrix) | All pushes/PRs | Compile error on any of 16 boards |
 | `build` memory check | All pushes/PRs | Flash > 90% (LITE) / 96% (PSRAM), RAM > 85% |
 
 ---
@@ -199,7 +199,7 @@ physical hardware.
 | Evil Twin credential ring stores and ages entries | `src/evil_twin.h` | `test/test_evil_twin/` (29 tests) | Verified |
 | Device Tracker deduplicates by MAC address | `src/device_tracker.h` | `test/test_device_tracker/` (28 tests) | Verified |
 | Session token is not stored in NVS or flash | `src/security/auth_manager.h` | `test/test_security/` (`test_session_not_persisted`) | Verified |
-| All 13 board environments compile without error | `platformio.ini` + all `src/` | CI build matrix (13 environments) | CI-validated on every push |
+| All 16 board environments compile without error | `platformio.ini` + all `src/` | CI build matrix (16 environments) | CI-validated on every push |
 | Coverage ≥ 85% line, ≥ 80% branch on src/ | All `src/` files | CI `native-coverage` job | Enforced by CI |
 | No secrets appear in git history | — | CI `secret-scan` job (gitleaks) | Enforced by CI |
 | CycloneDX SBOM is generated on every build | `build.yml` | CI `sbom-gen` job | CI-validated |

@@ -132,7 +132,7 @@ Test files must:
    should be in separate PRs.
 
 3. All CI checks must pass before review:
-   - `Build` matrix (all 13 environments)
+   - `Build` matrix (all 16 environments)
    - `Native tests` + `Sanitizers (ASan + UBSan)` + `Coverage (gcov)`
    - `Static analysis` — hardcoded credential check, route auth audit, `zmuldefs`
      rejection, LITE/PSRAM coverage, clang-format compliance

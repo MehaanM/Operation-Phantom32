@@ -12,12 +12,12 @@ The following is validated on every commit via GitHub Actions:
 
 | Check | Method | Boards covered |
 |-------|--------|---------------|
-| Compilation success | `pio run -e <env>` | All 13 environments |
-| RAM budget (≤ 85% DRAM) | PlatformIO memory report | All 13 environments |
-| Flash budget | PlatformIO size report | All 13 environments |
-| Unit logic (2,170 tests) | `pio test -e native` on Ubuntu | Host (native) |
+| Compilation success | `pio run -e <env>` | All 16 environments |
+| RAM budget (≤ 85% DRAM) | PlatformIO memory report | All 16 environments |
+| Flash budget | PlatformIO size report | All 16 environments |
+| Unit logic (2,197 tests) | `pio test -e native` on Ubuntu | Host (native) |
 | Memory safety | ASan + UBSan | Host (native) |
-| LITE/PSRAM flag coverage | Python config check | All 13 environments |
+| LITE/PSRAM flag coverage | Python config check | All 16 environments |
 | Auth route guards | Python regex audit | Source-level |
 
 Firmware artifacts (`.bin`, SHA-256 checksums, build manifests) are uploaded for

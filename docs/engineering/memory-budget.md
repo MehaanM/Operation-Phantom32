@@ -82,7 +82,7 @@ Firmware occupies 1,559,309 of 1,835,008 bytes available in `app0` (85.0%). No O
 ## CI Budget Enforcement
 
 The CI build matrix enforces:
-- **RAM ≤ 85%** on all 13 board builds (enforced — build fails)
+- **RAM ≤ 85%** on all 16 board builds (enforced — build fails)
 - **Flash ≤ 90%** on LITE builds, **≤ 96%** on PSRAM builds (enforced — build fails)
 - **Line coverage ≥ 85%** (enforced)
 - **Branch coverage ≥ 65%** (enforced; GCC-15-calibrated — equivalent to ≥ 70% on GCC 11/12; see note below)

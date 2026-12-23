@@ -13,9 +13,9 @@ which require physical hardware:
 
 | Layer | What it covers | What it misses |
 |---|---|---|
-| Native unit tests (2,170 tests) | Logic, security paths, edge cases | Real WiFi/BLE driver behavior |
+| Native unit tests (2,197 tests) | Logic, security paths, edge cases | Real WiFi/BLE driver behavior |
 | AddressSanitizer + UBSan | Memory safety, undefined behavior | Hardware-specific timing |
-| Firmware build matrix (13 boards) | Compilation correctness, link-time memory budgets | Runtime correctness on target |
+| Firmware build matrix (16 boards) | Compilation correctness, link-time memory budgets | Runtime correctness on target |
 
 The gap is runtime behavior on physical silicon: promiscuous callback
 scheduling, actual heap consumption at steady state, 802.11 frame injection
@@ -41,7 +41,7 @@ WiFi, and asserts expected behavior against live output. It catches:
   partition-table correctness cannot be exercised with native stubs.
 - **Timing correctness** — rate limiters, session expiry, and channel hopper
   intervals depend on real `millis()` / `esp_timer_get_time()` clock sources.
-- **Boot reliability** — the firmware must boot cleanly on all 13 target
+- **Boot reliability** — the firmware must boot cleanly on all 16 target
   boards, not just compile for them.
 
 ---

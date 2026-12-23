@@ -41,7 +41,7 @@ available in Chrome and Edge on desktop. See
 
 **Q: Which boards are supported?**
 
-13 boards across three chip families. See [hardware-compatibility.md](hardware-compatibility.md)
+16 boards across four chip families. See [hardware-compatibility.md](hardware-compatibility.md)
 for the full list with flash offsets and tier information.
 
 **Q: What is the difference between LITE and PSRAM builds?**

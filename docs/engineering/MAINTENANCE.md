@@ -16,7 +16,7 @@
 
 - [ ] Update PlatformIO core and platform packages
 - [ ] Review and update NimBLE-Arduino if new patch releases available
-- [ ] Run full 13-board build locally to catch environment-specific regressions
+- [ ] Run full 16-board build locally to catch environment-specific regressions
 - [ ] Review memory budget trends — check RAM/Flash usage deltas
 - [ ] Audit NVS key usage — ensure no namespace collisions from new modules
 
@@ -42,7 +42,7 @@
 
 1. Create a feature branch
 2. Update the dependency in `platformio.ini`
-3. Build all 13 environments locally
+3. Build all 16 environments locally
 4. Run native test suite with sanitizers
 5. Review changelog for breaking changes
 6. Test BLE functionality if NimBLE updated
@@ -71,7 +71,7 @@ When changing the credential scheme (hash algorithm, iteration count, key deriva
 
 1. Assess severity (CVSS if applicable)
 2. Develop fix on a private branch
-3. Test fix across all 13 build environments
+3. Test fix across all 16 build environments
 4. Push fix, verify CI passes
 5. Tag a patch release
 6. Update `docs/security/audit-report.md`
@@ -99,7 +99,7 @@ See `docs/release-checklist.md` for the full pre-release procedure.
 
 Key gates:
 
-- All 13 board builds pass
+- All 16 board builds pass
 - Coverage ≥ 85% line / 80% branch
 - No gitleaks findings
 - No cppcheck errors

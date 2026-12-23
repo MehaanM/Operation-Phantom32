@@ -104,7 +104,7 @@ These are deliberate boundaries, verified by build, not oversights:
   dead-code elimination ADR-009 relied on survives the split. `-flto` was not
   needed.
 - **Test parity unchanged.** The native test build (ADR-004) still compiles the
-  same module sources; the 2170-case suite passes throughout.
+  same module sources; the 2197-case suite passes throughout.
 
 ## Consequences
 

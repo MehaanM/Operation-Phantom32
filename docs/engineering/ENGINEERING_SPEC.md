@@ -80,13 +80,14 @@
 
 ## 4. Build Matrix
 
-13 board environments across 3 chip families:
+16 board environments across 4 chip families:
 
 | Chip | Boards | Mode |
 |------|--------|------|
 | ESP32 (Xtensa LX6) | WROOM-32D, NodeMCU-32S, M5Stack Basic/Core2, TTGO T-Display/T-Call, Heltec WiFi Kit 32, ESP-WROVER-KIT | LITE (7) + PSRAM (1) |
 | ESP32-S3 (Xtensa LX7) | XIAO ESP32-S3, T-Display S3, M5Stack CoreS3, S3 DevKitC-1 | PSRAM (3) + LITE (1) |
 | ESP32-C3 (RISC-V) | C3 DevKit | LITE (1) |
+| ESP32-S2 (Xtensa LX7, WiFi-only) | S2 Saola-1, Wemos S2 Mini, Feather S2 | LITE (3) |
 
 ---
 
@@ -105,7 +106,7 @@ All gates must pass before merge:
 9. **Route inventory** — cross-check docs/route-inventory.json against source
 10. **Markdown lint** — markdownlint-cli2 on all .md files
 11. **Doc links** — markdown-link-check on relative links
-12. **Build matrix** — all 13 board environments compile
+12. **Build matrix** — all 16 board environments compile
 13. **Memory budget** — RAM ≤ 85%, Flash within per-tier limits
 14. **SBOM** — CycloneDX generation for supply chain tracking
 

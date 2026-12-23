@@ -180,7 +180,10 @@ static void test_tostring_with_prerelease() {
 
 static void test_tostring_null_buf_safe() {
   SemanticVersion v = SemanticVersion::parse("1.0.0");
-  v.toString(nullptr, 0); // must not crash
+  v.toString(nullptr, 0);  // null/zero buffer: must be a safe no-op, not a crash
+  char buf[16] = {0};
+  v.toString(buf, sizeof(buf));  // a real buffer still formats correctly
+  TEST_ASSERT_EQUAL_STRING("1.0.0", buf);
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────

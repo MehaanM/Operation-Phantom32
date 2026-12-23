@@ -211,14 +211,14 @@ static void test_undocumented_public_count_zero() {
 static void test_undocumented_public_count_nonzero() {
   DocRegistry dr;
   APIDocEntry e = makeAPIEntry("fn");
-  e.description[0] = '\0'; // no description → undocumented
+  e.description[0] = '\0';  // no description → undocumented
   dr.addAPIEntry(e);
   TEST_ASSERT_EQUAL(1, (int)dr.undocumentedPublicCount());
 }
 
 static void test_private_undocumented_not_counted() {
   DocRegistry dr;
-  APIDocEntry e = makeAPIEntry("internal_fn", false); // isPublic=false
+  APIDocEntry e = makeAPIEntry("internal_fn", false);  // isPublic=false
   e.description[0] = '\0';
   dr.addAPIEntry(e);
   TEST_ASSERT_EQUAL(0, (int)dr.undocumentedPublicCount());
@@ -228,7 +228,12 @@ static void test_private_undocumented_not_counted() {
 
 static void test_generate_report_does_not_crash_null() {
   DocRegistry dr;
-  dr.generateReport(nullptr); // must not crash
+  dr.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  dr.generateReport(f);  // the registry is still usable and actually emits a report
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

@@ -52,29 +52,25 @@ static void test_create_spec_full_fails() {
 static void test_add_test_case_ok() {
   TestGenerator tg;
   tg.createSpec("BLE", "IBLE");
-  TEST_ASSERT_TRUE(tg.addTestCase("BLE", TestCaseType::HAPPY_PATH,
-                                  "test_scan_ok", "Scan returns results",
-                                  "Init BLE first"));
+  TEST_ASSERT_TRUE(tg.addTestCase("BLE", TestCaseType::HAPPY_PATH, "test_scan_ok",
+                                  "Scan returns results", "Init BLE first"));
   TEST_ASSERT_EQUAL(1, (int)tg.caseCount("BLE"));
 }
 
 static void test_add_test_case_null_module_fails() {
   TestGenerator tg;
-  TEST_ASSERT_FALSE(tg.addTestCase(nullptr, TestCaseType::HAPPY_PATH,
-                                   "test_ok", "desc", ""));
+  TEST_ASSERT_FALSE(tg.addTestCase(nullptr, TestCaseType::HAPPY_PATH, "test_ok", "desc", ""));
 }
 
 static void test_add_test_case_null_name_fails() {
   TestGenerator tg;
   tg.createSpec("BLE", "IBLE");
-  TEST_ASSERT_FALSE(
-      tg.addTestCase("BLE", TestCaseType::HAPPY_PATH, nullptr, "desc", ""));
+  TEST_ASSERT_FALSE(tg.addTestCase("BLE", TestCaseType::HAPPY_PATH, nullptr, "desc", ""));
 }
 
 static void test_add_test_case_unknown_module_fails() {
   TestGenerator tg;
-  TEST_ASSERT_FALSE(tg.addTestCase("missing", TestCaseType::HAPPY_PATH,
-                                   "test_ok", "desc", ""));
+  TEST_ASSERT_FALSE(tg.addTestCase("missing", TestCaseType::HAPPY_PATH, "test_ok", "desc", ""));
 }
 
 // ── generateFromInterface ─────────────────────────────────────────────────────
@@ -83,7 +79,7 @@ static void test_generate_happy_path_only() {
   TestGenerator tg;
   tg.createSpec("WiFi", "INet");
   TEST_ASSERT_TRUE(tg.generateFromInterface("WiFi", "scan", false, false));
-  TEST_ASSERT_EQUAL(1, (int)tg.caseCount("WiFi")); // only happy path
+  TEST_ASSERT_EQUAL(1, (int)tg.caseCount("WiFi"));  // only happy path
 }
 
 static void test_generate_with_null_params() {
@@ -145,7 +141,12 @@ static void test_case_count_null_zero() {
 
 static void test_print_skeleton_null_safe() {
   TestGenerator tg;
-  tg.printSkeleton("WiFi", nullptr); // must not crash
+  tg.printSkeleton("WiFi", nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  tg.printSkeleton("WiFi", f);  // still usable and actually emits skeleton text
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_print_skeleton_produces_output() {

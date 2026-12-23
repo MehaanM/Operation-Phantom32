@@ -22,7 +22,8 @@
 
 // ---- constant-time strcmp ----
 static bool ct_strcmp(const char *a, const char *b) {
-  if (!a || !b) return false;
+  if (!a || !b)
+    return false;
   size_t la = strlen(a), lb = strlen(b);
   volatile uint8_t diff = (la != lb) ? 1 : 0;
   size_t lmax = la > lb ? la : lb;
@@ -42,53 +43,83 @@ static void set_error(const char *msg) {
 }
 
 static bool check_ssid(const char *ssid, int max_len) {
-  if (!ssid) { set_error("null"); return false; }
+  if (!ssid) {
+    set_error("null");
+    return false;
+  }
   int len = (int)strlen(ssid);
-  if (len == 0) { set_error("empty"); return false; }
-  if (len > max_len) { set_error("too long"); return false; }
+  if (len == 0) {
+    set_error("empty");
+    return false;
+  }
+  if (len > max_len) {
+    set_error("too long");
+    return false;
+  }
   for (int i = 0; i < len; i++) {
     uint8_t c = (uint8_t)ssid[i];
-    if (c < 0x20 || c > 0x7E) { set_error("non-printable"); return false; }
+    if (c < 0x20 || c > 0x7E) {
+      set_error("non-printable");
+      return false;
+    }
   }
   return true;
 }
 
 static bool check_mac_str(const char *m) {
-  if (!m) return false;
+  if (!m)
+    return false;
   int len = (int)strlen(m);
   if (len == 17) {
     for (int i = 0; i < 17; i++) {
-      if (i % 3 == 2) { if (m[i] != ':') return false; }
-      else { if (!isxdigit(m[i])) return false; }
+      if (i % 3 == 2) {
+        if (m[i] != ':')
+          return false;
+      } else {
+        if (!isxdigit(m[i]))
+          return false;
+      }
     }
     return true;
   } else if (len == 12) {
-    for (int i = 0; i < 12; i++) if (!isxdigit(m[i])) return false;
+    for (int i = 0; i < 12; i++)
+      if (!isxdigit(m[i]))
+        return false;
     return true;
   }
   return false;
 }
 
-static bool check_channel(int ch) { return ch >= 1 && ch <= 14; }
+static bool check_channel(int ch) {
+  return ch >= 1 && ch <= 14;
+}
 
 static bool check_int_range(const char *s, long mn, long mx, long *out) {
-  if (!s) return false;
+  if (!s)
+    return false;
   char *end;
   long v = strtol(s, &end, 10);
-  if (*end != '\0') return false;
-  if (v < mn || v > mx) return false;
-  if (out) *out = v;
+  if (*end != '\0')
+    return false;
+  if (v < mn || v > mx)
+    return false;
+  if (out)
+    *out = v;
   return true;
 }
 
 static bool check_ip(const char *ip) {
-  if (!ip) return false;
+  if (!ip)
+    return false;
   int len = (int)strlen(ip);
-  if (len < 7 || len > 15) return false;
+  if (len < 7 || len > 15)
+    return false;
   int dots = 0;
   for (int i = 0; i < len; i++) {
-    if (ip[i] == '.') dots++;
-    else if (!isdigit(ip[i])) return false;
+    if (ip[i] == '.')
+      dots++;
+    else if (!isdigit(ip[i]))
+      return false;
   }
   return dots == 3;
 }
@@ -98,15 +129,44 @@ static void json_escape(const char *in, char *out, int out_sz) {
   int o = 0;
   for (int i = 0; in[i] && o < out_sz - 2; i++) {
     char c = in[i];
-    if (c == '"' && o + 2 < out_sz)        { out[o++] = '\\'; out[o++] = '"'; }
-    else if (c == '\\' && o + 2 < out_sz)  { out[o++] = '\\'; out[o++] = '\\'; }
-    else if (c == '\n' && o + 2 < out_sz)  { out[o++] = '\\'; out[o++] = 'n'; }
-    else if (c == '\r' && o + 2 < out_sz)  { out[o++] = '\\'; out[o++] = 'r'; }
-    else if (c == '\t' && o + 2 < out_sz)  { out[o++] = '\\'; out[o++] = 't'; }
-    else if (c == '<' && o + 4 < out_sz)   { out[o++]='\\'; out[o++]='u'; out[o++]='0'; out[o++]='0'; out[o++]='3'; out[o++]='c'; }
-    else if (c == '>' && o + 4 < out_sz)   { out[o++]='\\'; out[o++]='u'; out[o++]='0'; out[o++]='0'; out[o++]='3'; out[o++]='e'; }
-    else if (c == '&' && o + 4 < out_sz)   { out[o++]='\\'; out[o++]='u'; out[o++]='0'; out[o++]='0'; out[o++]='2'; out[o++]='6'; }
-    else out[o++] = c;
+    if (c == '"' && o + 2 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = '"';
+    } else if (c == '\\' && o + 2 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = '\\';
+    } else if (c == '\n' && o + 2 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 'n';
+    } else if (c == '\r' && o + 2 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 'r';
+    } else if (c == '\t' && o + 2 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 't';
+    } else if (c == '<' && o + 4 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 'u';
+      out[o++] = '0';
+      out[o++] = '0';
+      out[o++] = '3';
+      out[o++] = 'c';
+    } else if (c == '>' && o + 4 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 'u';
+      out[o++] = '0';
+      out[o++] = '0';
+      out[o++] = '3';
+      out[o++] = 'e';
+    } else if (c == '&' && o + 4 < out_sz) {
+      out[o++] = '\\';
+      out[o++] = 'u';
+      out[o++] = '0';
+      out[o++] = '0';
+      out[o++] = '2';
+      out[o++] = '6';
+    } else
+      out[o++] = c;
   }
   out[o] = '\0';
 }
@@ -119,27 +179,33 @@ struct Bucket {
 };
 
 static void bucket_init(Bucket *b, int32_t cap, int32_t refill) {
-  if (!b) return;
+  if (!b)
+    return;
   b->capacity = cap;
-  b->tokens   = cap;
-  b->refill   = refill;
+  b->tokens = cap;
+  b->refill = refill;
 }
 
 static bool bucket_consume(Bucket *b, int32_t n) {
-  if (!b || n <= 0) return false;
-  if (b->tokens < n) return false;
+  if (!b || n <= 0)
+    return false;
+  if (b->tokens < n)
+    return false;
   b->tokens -= n;
   return true;
 }
 
 static void bucket_refill(Bucket *b) {
-  if (!b) return;
+  if (!b)
+    return;
   b->tokens += b->refill;
-  if (b->tokens > b->capacity) b->tokens = b->capacity;
+  if (b->tokens > b->capacity)
+    b->tokens = b->capacity;
 }
 
 static bool bucket_empty(Bucket *b) {
-  if (!b) return true;
+  if (!b)
+    return true;
   return b->tokens == 0;
 }
 
@@ -151,17 +217,39 @@ static bool bucket_empty(Bucket *b) {
 #define PASS_MAX 64
 
 static bool validate_password(const char *pw, char *err_out) {
-  if (!pw) { if (err_out) strcpy(err_out, "null"); return false; }
+  if (!pw) {
+    if (err_out)
+      strcpy(err_out, "null");
+    return false;
+  }
   int len = (int)strlen(pw);
-  if (len < PASS_MIN) { if (err_out) snprintf(err_out, 64, "too short (%d)", len); return false; }
-  if (len > PASS_MAX) { if (err_out) snprintf(err_out, 64, "too long (%d)", len); return false; }
+  if (len < PASS_MIN) {
+    if (err_out)
+      snprintf(err_out, 64, "too short (%d)", len);
+    return false;
+  }
+  if (len > PASS_MAX) {
+    if (err_out)
+      snprintf(err_out, 64, "too long (%d)", len);
+    return false;
+  }
   bool has_upper = false, has_digit = false;
   for (int i = 0; i < len; i++) {
-    if (isupper((unsigned char)pw[i])) has_upper = true;
-    if (isdigit((unsigned char)pw[i])) has_digit = true;
+    if (isupper((unsigned char)pw[i]))
+      has_upper = true;
+    if (isdigit((unsigned char)pw[i]))
+      has_digit = true;
   }
-  if (!has_upper) { if (err_out) strcpy(err_out, "needs uppercase"); return false; }
-  if (!has_digit) { if (err_out) strcpy(err_out, "needs digit"); return false; }
+  if (!has_upper) {
+    if (err_out)
+      strcpy(err_out, "needs uppercase");
+    return false;
+  }
+  if (!has_digit) {
+    if (err_out)
+      strcpy(err_out, "needs digit");
+    return false;
+  }
   return true;
 }
 
@@ -552,8 +640,11 @@ void test_password_error_message_needs_digit() {
 // ============================================================
 
 void test_bucket_null_init() {
-  bucket_init(nullptr, 10, 1);  // should not crash
-  TEST_ASSERT_TRUE(true);       // survived
+  bucket_init(nullptr, 10, 1);  // null bucket: must be a safe no-op, not a crash
+  Bucket b;
+  bucket_init(&b, 10, 1);
+  TEST_ASSERT_TRUE(bucket_consume(&b, 10));  // a fresh bucket is filled to capacity
+  TEST_ASSERT_FALSE(bucket_consume(&b, 1));  // and is empty once drained
 }
 
 void test_bucket_null_consume() {
@@ -573,8 +664,11 @@ void test_bucket_consume_negative() {
 }
 
 void test_bucket_null_refill() {
-  bucket_refill(nullptr);  // should not crash
-  TEST_ASSERT_TRUE(true);
+  Bucket b;
+  bucket_init(&b, 10, 1);
+  bucket_consume(&b, 10);  // drain it
+  bucket_refill(nullptr);  // null bucket: must be a safe no-op that leaves b untouched
+  TEST_ASSERT_FALSE(bucket_consume(&b, 1));  // b is still empty — the null refill did nothing
 }
 
 void test_bucket_refill_caps_at_capacity() {

@@ -10,22 +10,21 @@ void tearDown() {}
 
 static void test_add_entry_ok() {
   ObservabilityDashboard od;
-  TEST_ASSERT_TRUE(od.addEntry(DashboardEntryType::LOG, EntryLevel::INFO,
-                               "WiFi", "scan started", 1000));
+  TEST_ASSERT_TRUE(
+      od.addEntry(DashboardEntryType::LOG, EntryLevel::INFO, "WiFi", "scan started", 1000));
   TEST_ASSERT_EQUAL(1, (int)od.entryCount());
 }
 
 static void test_add_entry_null_source_ok() {
   ObservabilityDashboard od;
-  TEST_ASSERT_TRUE(od.addEntry(DashboardEntryType::DIAGNOSTIC, EntryLevel::DEBUG,
-                               nullptr, "event", 500));
+  TEST_ASSERT_TRUE(
+      od.addEntry(DashboardEntryType::DIAGNOSTIC, EntryLevel::DEBUG, nullptr, "event", 500));
   TEST_ASSERT_EQUAL(1, (int)od.entryCount());
 }
 
 static void test_add_entry_null_message_ok() {
   ObservabilityDashboard od;
-  TEST_ASSERT_TRUE(od.addEntry(DashboardEntryType::LOG, EntryLevel::WARN,
-                               "src", nullptr, 500));
+  TEST_ASSERT_TRUE(od.addEntry(DashboardEntryType::LOG, EntryLevel::WARN, "src", nullptr, 500));
   TEST_ASSERT_EQUAL(1, (int)od.entryCount());
 }
 
@@ -143,7 +142,12 @@ static void test_module_status_for_unknown_null() {
 
 static void test_generate_report_null_safe() {
   ObservabilityDashboard od;
-  od.generateReport(nullptr);
+  od.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  od.generateReport(f);  // the object is still usable and actually emits a report
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

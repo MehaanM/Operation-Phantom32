@@ -71,8 +71,16 @@ static void test_log_delivers_to_sink() {
 }
 
 static void test_log_no_sinks_is_safe() {
-  // No sinks registered — must not crash.
-  Logger::global().log(LogLevel::INFO, "X", "msg");
+  // A logger with no sinks must drop the message safely, not crash.
+  Logger lg;
+  lg.log(LogLevel::INFO, "X", "msg");
+  TEST_ASSERT_EQUAL_UINT(0, lg.sinkCount());
+  // Once a sink is attached, the same call is delivered intact.
+  CaptureSink s;
+  TEST_ASSERT_TRUE(lg.addSink(&s));
+  lg.log(LogLevel::INFO, "X", "msg");
+  TEST_ASSERT_EQUAL_INT(1, s.callCount);
+  TEST_ASSERT_EQUAL_STRING("msg", s.lastMsg);
 }
 
 static void test_log_delivers_to_multiple_sinks() {

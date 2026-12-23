@@ -10,22 +10,20 @@ void tearDown() {}
 
 static void test_register_code_ok() {
   ErrorContext ec;
-  TEST_ASSERT_TRUE(ec.registerCode(0x0001, "ERR_BOOT", "Boot failed",
-                                   "Check power supply", ErrorSeverity::ERROR));
+  TEST_ASSERT_TRUE(ec.registerCode(0x0001, "ERR_BOOT", "Boot failed", "Check power supply",
+                                   ErrorSeverity::ERROR));
   TEST_ASSERT_EQUAL(1, (int)ec.registeredCount());
 }
 
 static void test_register_null_name_fails() {
   ErrorContext ec;
-  TEST_ASSERT_FALSE(ec.registerCode(0x0001, nullptr, "desc", "hint",
-                                    ErrorSeverity::WARNING));
+  TEST_ASSERT_FALSE(ec.registerCode(0x0001, nullptr, "desc", "hint", ErrorSeverity::WARNING));
 }
 
 static void test_register_updates_existing_code() {
   ErrorContext ec;
   ec.registerCode(0x0001, "ERR_A", "first", "h1", ErrorSeverity::INFO);
-  TEST_ASSERT_TRUE(ec.registerCode(0x0001, "ERR_B", "second", "h2",
-                                   ErrorSeverity::ERROR));
+  TEST_ASSERT_TRUE(ec.registerCode(0x0001, "ERR_B", "second", "h2", ErrorSeverity::ERROR));
   TEST_ASSERT_EQUAL(1, (int)ec.registeredCount());
   const ErrorCode *c = ec.codeFor(0x0001);
   TEST_ASSERT_NOT_NULL(c);
@@ -124,7 +122,12 @@ static void test_active_at_out_of_range_null() {
 
 static void test_generate_report_null_safe() {
   ErrorContext ec;
-  ec.generateReport(nullptr);
+  ec.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  ec.generateReport(f);  // still usable; emits "No active errors." for an empty context
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

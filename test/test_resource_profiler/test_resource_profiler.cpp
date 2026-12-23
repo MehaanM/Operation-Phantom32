@@ -121,7 +121,7 @@ static void test_ram_regression_positive() {
   rp.registerModule("WiFi");
   rp.recordRam("WiFi", 4096);
   rp.saveSnapshot("v1", 1000);
-  rp.recordRam("WiFi", 5000); // regression = 5000 - 4096 = 904
+  rp.recordRam("WiFi", 5000);  // regression = 5000 - 4096 = 904
   TEST_ASSERT_EQUAL(904, (int)rp.ramRegressionVs("v1", "WiFi"));
 }
 
@@ -130,7 +130,7 @@ static void test_ram_regression_negative_on_improvement() {
   rp.registerModule("WiFi");
   rp.recordRam("WiFi", 5000);
   rp.saveSnapshot("v1", 1000);
-  rp.recordRam("WiFi", 4000); // improvement = -1000
+  rp.recordRam("WiFi", 4000);  // improvement = -1000
   TEST_ASSERT_EQUAL(-1000, (int)rp.ramRegressionVs("v1", "WiFi"));
 }
 
@@ -161,7 +161,12 @@ static void test_profile_for_unknown_returns_null() {
 
 static void test_generate_report_null_safe() {
   ResourceProfiler rp;
-  rp.generateReport(nullptr);
+  rp.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  rp.generateReport(f);  // the profiler is still usable and actually emits a report
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

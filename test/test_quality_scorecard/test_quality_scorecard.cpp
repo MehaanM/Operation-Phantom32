@@ -230,7 +230,12 @@ static void test_metric_for_null_returns_null() {
 
 static void test_generate_report_null_safe() {
   QualityScorecard qs;
-  qs.generateReport(nullptr);  // must not crash
+  qs.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  qs.generateReport(f);  // the scorecard is still usable and actually emits a report
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

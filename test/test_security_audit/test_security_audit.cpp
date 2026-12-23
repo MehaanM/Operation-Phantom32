@@ -197,7 +197,10 @@ static void test_export_json_valid_format() {
 
 static void test_export_json_null_buf_safe() {
   SecurityAuditLog log;
-  log.exportJson(nullptr, 0);  // must not crash
+  log.exportJson(nullptr, 0);  // null/zero buffer: must be a safe no-op, not a crash
+  char buf[64] = {0};
+  log.exportJson(buf, sizeof(buf));  // a real buffer yields valid JSON for an empty log
+  TEST_ASSERT_EQUAL_STRING("{\"events\":[]}", buf);
 }
 
 static void test_export_json_empty_log() {

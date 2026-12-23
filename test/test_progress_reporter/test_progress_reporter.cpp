@@ -69,7 +69,7 @@ static void test_advance_step_capped_at_total() {
   pr.startOp("flash", 2);
   pr.advanceStep("flash", "s1");
   pr.advanceStep("flash", "s2");
-  pr.advanceStep("flash", "s3"); // should be capped
+  pr.advanceStep("flash", "s3");  // should be capped
   TEST_ASSERT_EQUAL(100, (int)pr.percentComplete("flash"));
 }
 
@@ -93,7 +93,8 @@ static void test_complete_op_ok() {
 
 static void test_complete_op_null_safe() {
   ProgressReporter pr;
-  pr.completeOp(nullptr); // must not crash
+  // A null name matches no operation, so completeOp must safely return false.
+  TEST_ASSERT_FALSE(pr.completeOp(nullptr));
 }
 
 // ── percentComplete ───────────────────────────────────────────────────────────

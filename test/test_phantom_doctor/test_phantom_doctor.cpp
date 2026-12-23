@@ -230,7 +230,12 @@ static void test_check_for_unknown_returns_null() {
 
 static void test_generate_report_null_safe() {
   PhantomDoctor pd;
-  pd.generateReport(nullptr);  // must not crash
+  pd.generateReport(nullptr);  // null sink: must be a safe no-op, not a crash
+  FILE *f = tmpfile();
+  TEST_ASSERT_NOT_NULL(f);
+  pd.generateReport(f);  // the doctor is still usable and actually emits a report
+  TEST_ASSERT_GREATER_THAN(0, ftell(f));
+  fclose(f);
 }
 
 static void test_generate_report_produces_output() {

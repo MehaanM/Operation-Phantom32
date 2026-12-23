@@ -1,4 +1,8 @@
 // ble_spam.cpp — BLE spam (ADR-009 translation unit).
+// Compiled out on BLE-less targets such as the ESP32-S2 (no Bluetooth radio).
+// The tool is also left unregistered there, so none of these symbols are
+// referenced and NimBLE is never pulled into the build.
+#ifndef PHANTOM32_NO_BLE
 #include "ble_spam.h"
 #include "auth_manager.h"
 #include "module.h"  // tool_start, tool_stop
@@ -502,3 +506,4 @@ void blespam_routesW() {
                     String(g_bleTick) + "\"}");
   });
 }
+#endif  // PHANTOM32_NO_BLE

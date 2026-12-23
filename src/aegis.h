@@ -846,7 +846,9 @@ void handleUntrust() {
   server.send(200, "application/json", "{\"ok\":1}");
 }
 String stationStats();
+#ifndef PHANTOM32_NO_BLE
 String bleStats();
+#endif
 void handleStats() {
   long ago = (lastAttackMs == 0) ? -1 : (long)((millis() - lastAttackMs) / 1000);
   long csaAgo = (lastCsaMs == 0) ? -1 : (long)((millis() - lastCsaMs) / 1000);
@@ -882,7 +884,9 @@ void handleStats() {
        "\",\"foreign\":" + String(alertForeign ? 1 : 0) + ",\"gone\":" + String(alertGone ? 1 : 0) +
        ",\"chan\":" + String(alertChan ? 1 : 0) + ",\"foreignBssid\":\"" + foreignBssid + "\",";
   s += stationStats() + ",";
+#ifndef PHANTOM32_NO_BLE
   s += bleStats() + ",";
+#endif
   s += "\"heap\":" + String(ESP.getFreeHeap()) + ",\"uptime\":" + String(millis() / 1000) + "}";
   server.send(200, "application/json", s);
 }

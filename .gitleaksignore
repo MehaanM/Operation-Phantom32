@@ -1,0 +1,32 @@
+# gitleaks false positives, reviewed and confirmed benign.
+#
+# Every entry below is the "generic-api-key" high-entropy heuristic firing on a
+# non-secret: short mode/auth labels, a test fixture, and an old docs example.
+# Fingerprints are commit:file:rule:line, so each line suppresses only that one
+# known finding and nothing else. A full-history `gitleaks detect` is clean with
+# these in place; CI's push-scoped scan was never affected by them.
+
+# WPA3-flood mode label "transition_deauth" in a comment/registration, not a key.
+2a7a299dec3f76ff0ff28220c50dd7bd87fdba60:src/modules/wifi/wpa3_flood.cpp:generic-api-key:17
+2ad02ff87c9adb83e31f7d92ea19ee5b4b979ed5:src/wpa3_flood.h:generic-api-key:15
+26119f320eccc314b95c7e8d82dfe479004d1d1d:src/wpa3_flood.h:generic-api-key:15
+
+# Route-auth unit test fills a mock API key with the repeating pattern
+# "0123456789abcdef"; it is a fixture, never a real credential.
+62c732277d9d17b55e0c52a65af8387ddb7ac06c:test/test_route_auth/test_route_auth.cpp:generic-api-key:175
+
+# Example AP password shown in an old revision of the README's quick-start.
+7e46e4a1c4d4fb32f25c1ef98ff0d5de6d913c48:README.md:generic-api-key:202
+417bef0ba57c857a6fcbfe8048d85bc9125c26d2:README.md:generic-api-key:202
+
+# channel_scanner.h (reservoir) returns short WIFI_AUTH_* display labels.
+458312ee45977cdccc3a342ecf1a276d30320185:src/channel_scanner.h:generic-api-key:211
+458312ee45977cdccc3a342ecf1a276d30320185:src/channel_scanner.h:generic-api-key:212
+458312ee45977cdccc3a342ecf1a276d30320185:src/channel_scanner.h:generic-api-key:213
+458312ee45977cdccc3a342ecf1a276d30320185:src/channel_scanner.h:generic-api-key:214
+458312ee45977cdccc3a342ecf1a276d30320185:src/channel_scanner.h:generic-api-key:215
+d0ed432ca99163fd226aafeb838564a4258cd86b:src/channel_scanner.h:generic-api-key:211
+d0ed432ca99163fd226aafeb838564a4258cd86b:src/channel_scanner.h:generic-api-key:212
+d0ed432ca99163fd226aafeb838564a4258cd86b:src/channel_scanner.h:generic-api-key:213
+d0ed432ca99163fd226aafeb838564a4258cd86b:src/channel_scanner.h:generic-api-key:214
+d0ed432ca99163fd226aafeb838564a4258cd86b:src/channel_scanner.h:generic-api-key:215

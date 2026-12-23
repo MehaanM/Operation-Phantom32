@@ -716,6 +716,11 @@ jobs:
           - doom_c3
           # S3 DevKitC-1 (unknown PSRAM variant, PHANTOM32_LITE)
           - doom_s3_devkit
+          # S2 (Xtensa, WiFi-only / no BLE, PHANTOM32_LITE) — one per config so
+          # the BLE gating, board IDs, and USB-DRAM fit stay covered.
+          - doom_s2_saola    # NOPSRAM, UART USB (reference board)
+          - doom_s2_mini     # PSRAM variant
+          - doom_feather_s2  # NOPSRAM, TinyUSB disabled to fit internal DRAM
 
     steps:
       - name: Checkout
@@ -798,10 +803,12 @@ jobs:
              artifacts/${{ matrix.env }}/ 2>/dev/null || true
           sha256sum artifacts/${{ matrix.env }}/*.bin \
             > artifacts/${{ matrix.env }}/SHA256SUMS.txt 2>/dev/null || true
+          VERSION=$(grep -oE '#define PHANTOM32_VERSION "[^"]+"' src/main.cpp \
+                    | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
           cat > artifacts/${{ matrix.env }}/BUILD_MANIFEST.json <<EOF
           {
             "project": "Phantom32",
-            "version": "3.2.0",
+            "version": "${VERSION}",
             "build_env": "${{ matrix.env }}",
             "git_commit": "${{ github.sha }}",
             "git_ref": "${{ github.ref }}",
@@ -891,6 +898,9 @@ jobs:
             [doom_s3]="XIAO ESP32-S3  | PSRAM | ESP32-S3"
             [doom_tdisplay_s3]="T-Display S3  | PSRAM | ESP32-S3"
             [doom_m5cores3]="M5Stack CoreS3 | PSRAM | ESP32-S3"
+            [doom_s2_saola]="ESP32-S2 Saola-1 | LITE | ESP32-S2"
+            [doom_s2_mini]="Wemos S2 Mini  | LITE  | ESP32-S2"
+            [doom_feather_s2]="Feather ESP32-S2 | LITE | ESP32-S2"
           )
 
           echo "# Compatibility Matrix" > matrix.md
@@ -902,7 +912,7 @@ jobs:
           echo "|-------|------|------|-------|" >> matrix.md
 
           PASS=0; FAIL=0
-          for env in doom doom_nodemcu doom_m5stack doom_m5core2 doom_ttgo doom_tcall doom_heltec doom_s3_devkit doom_c3 doom_wrover doom_s3 doom_tdisplay_s3 doom_m5cores3; do
+          for env in doom doom_nodemcu doom_m5stack doom_m5core2 doom_ttgo doom_tcall doom_heltec doom_s3_devkit doom_c3 doom_wrover doom_s3 doom_tdisplay_s3 doom_m5cores3 doom_s2_saola doom_s2_mini doom_feather_s2; do
             info="${BOARDS[$env]}"
             # Check if the artifact directory (and firmware.bin) exists
             if ls build_results/phantom32-${env}-*/firmware.bin >/dev/null 2>&1; then
@@ -916,7 +926,7 @@ jobs:
           done
 
           echo "" >> matrix.md
-          echo "**${PASS}/13 passed, ${FAIL} failed**" >> matrix.md
+          echo "**${PASS}/$((PASS+FAIL)) passed, ${FAIL} failed**" >> matrix.md
           cat matrix.md
 
           # Also emit JSON for tooling
@@ -924,7 +934,8 @@ jobs:
           import json, os, glob
           boards = ["doom","doom_nodemcu","doom_m5stack","doom_m5core2","doom_ttgo",
                     "doom_tcall","doom_heltec","doom_s3_devkit","doom_c3",
-                    "doom_wrover","doom_s3","doom_tdisplay_s3","doom_m5cores3"]
+                    "doom_wrover","doom_s3","doom_tdisplay_s3","doom_m5cores3",
+                    "doom_s2_saola","doom_s2_mini","doom_feather_s2"]
           results = {}
           for b in boards:
               matches = glob.glob(f"build_results/phantom32-{b}-*/firmware.bin")

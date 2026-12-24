@@ -1,5 +1,6 @@
 #pragma once
 #include <NimBLEDevice.h>
+#include "../recon/drone_id.h"  // di_ble_ingest — Open Drone ID over BLE
 
 /*
  * Aegis BLE module (passive): inventories nearby Bluetooth-LE devices, detects
@@ -64,6 +65,10 @@ class AegisBleCB : public NimBLEAdvertisedDeviceCallbacks {
     if (md.size() >= 29 && (uint8_t)md[0] == 0x4C && (uint8_t)md[1] == 0x00 &&
         (uint8_t)md[2] == 0x12 && (uint8_t)md[3] == 0x19)
       d->tracker = true;
+    // Open Drone ID (ASTM F3411) over BLE: service data under UUID 0xFFFA.
+    std::string dsd = ad->getServiceData(NimBLEUUID((uint16_t)0xFFFA));
+    if (!dsd.empty())
+      di_ble_ingest((const uint8_t *)dsd.data(), (uint16_t)dsd.size(), ad->getRSSI(), as.c_str());
   }
 };
 AegisBleCB bleCB;

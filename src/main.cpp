@@ -102,6 +102,7 @@ uint16_t g_seq = 0;
 #include "modules/recon/probe_harvest.h"
 #include "modules/recon/pwnface.h"
 #include "modules/recon/device_tracker.h"
+#include "modules/recon/drone_id.h"
 #ifndef PHANTOM32_NO_BLE
 #include "modules/recon/tracker_scanner.h"
 #include "modules/recon/skimmer_detector.h"
@@ -118,6 +119,8 @@ uint16_t g_seq = 0;
 #include "modules/hardware/uart_bridge.h"
 #ifndef PHANTOM32_LITE
 #include "modules/hardware/cc1101_subghz.h"
+#include "modules/hardware/rfid_clone.h"
+#include "modules/hardware/ir_blaster.h"
 #endif
 
 // ---- Display & Input ----
@@ -454,6 +457,8 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
                 ie_data[3] == 0x04) {
               fi.has_wps_ie = true;
             }
+            // Open Drone ID (ASD-STAN) Wi-Fi Beacon broadcast (OUI FA-0B-BC).
+            di_wifi_ingest(ie_data, ie_len, fi.rssi);
             break;
           case 107:  // Interworking
             fi.has_interworking = true;
@@ -892,10 +897,20 @@ static void register_tools() {
   tool_register({"devtrack", "Device Tracker",
                  "Passive 802.11 device fingerprinting — vendor, type, probes, RSSI history.", 1,
                  true, nullptr, nullptr, devt_routes, devt_start, devt_stop});
+  tool_register({"droneid", "Drone Remote ID",
+                 "Passive Open Drone ID detector (ASTM F3411) — WiFi beacon + BLE, drone + "
+                 "operator location.",
+                 1, true, nullptr, di_loop, di_routes, nullptr, nullptr});
 #ifndef PHANTOM32_LITE
   tool_register({"subghz", "Sub-GHz Radio",
                  "CC1101 433/868/915 MHz — RX/TX, signal replay, freq scan, jammer detection.", 0,
                  false, nullptr, nullptr, subghz_routes, subghz_start, subghz_stop});
+  tool_register({"rfid", "RFID Clone",
+                 "PN532 13.56MHz ISO14443A — read UID, dump MIFARE, clone to magic card.", 0, false,
+                 nullptr, nullptr, rfid_routes, rfid_start, rfid_stop});
+  tool_register({"ir", "IR Blaster",
+                 "IR TX (TV-B-Gone power codes, NEC/Sony) + learn/replay from a receiver.", 0,
+                 false, nullptr, nullptr, ir_routes, ir_start, ir_stop});
   tool_register({"pentest", "Pentest Report",
                  "Automated wireless security assessment with HTML report.", 0, false, nullptr,
                  nullptr, pentest_routes, pentest_start, pentest_stop});

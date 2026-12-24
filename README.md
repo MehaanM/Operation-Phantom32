@@ -6,7 +6,7 @@ All-in-one ESP32 wireless security firmware. WiFi deauth, beacon spam, BLE attac
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: ESP32](https://img.shields.io/badge/platform-ESP32-red.svg)](https://www.espressif.com/en/products/socs/esp32)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO%206.2.0-orange.svg)](https://platformio.org)
-[![Tests](https://img.shields.io/badge/tests-2197%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
+[![Tests](https://img.shields.io/badge/tests-2222%20passing-brightgreen.svg)](https://github.com/MehaanM/Operation-Phantom32/actions)
 [![Downloads](https://img.shields.io/github/downloads/MehaanM/Operation-Phantom32/total?label=downloads&color=58a6ff)](https://github.com/MehaanM/Operation-Phantom32/releases)
 [![Flash from Browser](https://img.shields.io/badge/flash-from%20browser-ff7b72.svg)](https://mehaanm.github.io/Operation-Phantom32/#flash)
 
@@ -27,7 +27,7 @@ I got tired of switching between Marauder, GhostESP, and other firmwares just to
 |---|---|---|---|---|
 | Tools | **80+** | ~30 | ~40 | ~25 |
 | Boards in CI | **16** | 3 | 4 | 2 |
-| Automated tests | **2,197** | 0 | 0 | 0 |
+| Automated tests | **2,222** | 0 | 0 | 0 |
 | Browser flasher | **Yes** | Yes | Yes | Yes |
 | Web dashboard | **Yes** | LCD only | Yes | Yes |
 | Screen/keyboard UI | **Yes** (OLED + TFT) | LCD only | No | No |
@@ -37,6 +37,9 @@ I got tired of switching between Marauder, GhostESP, and other firmwares just to
 | AirTag scanner | **Yes** | No | No | No |
 | PCAP export | **Yes** | No | Yes | No |
 | Sub-GHz (CC1101) | **Yes** | No | No | No |
+| Drone Remote ID | **Yes** | Yes | No | No |
+| RFID clone (PN532) | **Yes** | No | No | Yes |
+| IR TX / learn | **Yes** | No | No | Yes |
 | SD card logging | **Yes** | No | No | No |
 | Plugin scripting | **Yes** | No | No | No |
 | Pentest reports | **Yes** | No | No | No |
@@ -66,6 +69,7 @@ BLE advertisement spam (Apple/Samsung/Google spoofing) and Aegis BLE (scan anoma
 
 - **Skimmer detection** — scans for suspicious BLE devices at gas pumps/ATMs
 - **AirTag/tracker scanner** — finds hidden Bluetooth trackers nearby
+- **Drone Remote ID detection** — passive Open Drone ID (ASTM F3411) decoder over WiFi beacons and BLE; inventories nearby drones with their UAS ID, operator ID, and reported location
 - **Aegis** — passive WiFi monitoring that alerts on deauth storms, rogue APs, KARMA attacks
 
 ### Display & Input
@@ -85,6 +89,22 @@ Wire up a CC1101 module ($3) and get 433/868/915 MHz capabilities:
 - **Signal recording & replay** — capture a signal and retransmit it
 - **Frequency scanner** — sweep a range and visualize RSSI across the spectrum
 - **Jammer detection** — monitors for sustained high-power interference
+
+### RFID (PN532)
+
+Wire up a PN532 module over I2C (13.56 MHz ISO14443A / MIFARE Classic):
+
+- **Read** — capture a card's UID, SAK, and ATQA
+- **Dump** — read MIFARE Classic sectors with the default key
+- **Clone** — write a stored dump back to a writable (magic) card to duplicate it
+
+### Infrared (IR)
+
+Wire up an IR LED (and optionally a TSOP receiver) for TV-B-Gone-style control:
+
+- **TV power blast** — sweep common NEC and Sony SIRC power-off codes to switch TVs off
+- **Learn** — capture a remote's raw timing from an IR receiver
+- **Replay** — retransmit a learned code for an exact match
 
 ### SD Card Logging
 
@@ -223,7 +243,7 @@ More detail in [docs/architecture.md](./docs/architecture.md).
 
 Every push runs:
 
-- 2,197 unit tests (native + AddressSanitizer + UBSan)
+- 2,222 unit tests (native + AddressSanitizer + UBSan)
 - Coverage check (85% line, 80% branch minimum)
 - Static analysis + secret scanning (gitleaks on full history)
 - Dependency audit (pip-audit)

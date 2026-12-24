@@ -15,7 +15,7 @@ The following is validated on every commit via GitHub Actions:
 | Compilation success | `pio run -e <env>` | All 16 environments |
 | RAM budget (≤ 85% DRAM) | PlatformIO memory report | All 16 environments |
 | Flash budget | PlatformIO size report | All 16 environments |
-| Unit logic (2,197 tests) | `pio test -e native` on Ubuntu | Host (native) |
+| Unit logic (2,222 tests) | `pio test -e native` on Ubuntu | Host (native) |
 | Memory safety | ASan + UBSan | Host (native) |
 | LITE/PSRAM flag coverage | Python config check | All 16 environments |
 | Auth route guards | Python regex audit | Source-level |

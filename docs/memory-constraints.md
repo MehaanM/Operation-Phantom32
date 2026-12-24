@@ -183,7 +183,7 @@ The `build` CI job enforces hard limits on every push:
 
 | Metric | LITE builds | PSRAM builds |
 |---|---|---|
-| Flash budget | ≤ 90% | ≤ 96% |
+| Flash budget | ≤ 90% | ≤ 98.7% |
 | RAM budget | ≤ 85% | ≤ 85% |
 
 Builds that exceed either threshold fail the CI job, preventing firmware from

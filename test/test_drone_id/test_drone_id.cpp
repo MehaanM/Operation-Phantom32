@@ -86,7 +86,7 @@ void setUp() {}
 void tearDown() {}
 
 static void test_basic_id() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_basic_id(m, 1 /*serial number*/, 2 /*UA type*/, "PHANTOM-SN-0042");
   OdidInfo o;
   int n = odid_decode(m, ODID_MSG_SIZE, &o);
@@ -98,7 +98,7 @@ static void test_basic_id() {
 }
 
 static void test_location_latlon() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   // speed_raw 40 at 0.25 m/s steps = 10 m/s; height 50 m
   make_location(m, 37.4219983, -122.0840000, 50.0, 40, 3);
   OdidInfo o;
@@ -113,7 +113,7 @@ static void test_location_latlon() {
 }
 
 static void test_location_speed_highrange() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_location(m, 0.0, 0.0, 0.0, 0, 0);
   m[1] |= 0x01;  // SpeedMult = 1 -> 0.75 m/s steps past 63.75
   m[3] = 10;     // 10 * 0.75 + 63.75 = 71.25 m/s
@@ -123,7 +123,7 @@ static void test_location_speed_highrange() {
 }
 
 static void test_operator_id() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_operator_id(m, "FAA-OP-99887766");
   OdidInfo o;
   odid_decode(m, ODID_MSG_SIZE, &o);
@@ -132,7 +132,7 @@ static void test_operator_id() {
 }
 
 static void test_system_operator_location() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_system(m, 51.5007, -0.1246);  // near London
   OdidInfo o;
   odid_decode(m, ODID_MSG_SIZE, &o);
@@ -142,7 +142,7 @@ static void test_system_operator_location() {
 }
 
 static void test_id_padding_trimmed() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_basic_id(m, 0, 0, "ABC");
   // pad the remainder of the ID field with trailing spaces
   for (int i = 2 + 3; i <= 21; i++)
@@ -153,7 +153,7 @@ static void test_id_padding_trimmed() {
 }
 
 static void test_nonprintable_stripped() {
-  uint8_t m[ODID_MSG_SIZE];
+  uint8_t m[ODID_MSG_SIZE] = {0};
   make_basic_id(m, 0, 0, "A");
   m[3] = 0x07;  // bell control char after 'A'
   m[4] = 'B';
@@ -163,7 +163,7 @@ static void test_nonprintable_stripped() {
 }
 
 static void test_message_pack() {
-  uint8_t buf[3 + 2 * ODID_MSG_SIZE];
+  uint8_t buf[3 + 2 * ODID_MSG_SIZE] = {0};
   buf[0] = hdr(ODID_T_PACK);
   buf[1] = ODID_MSG_SIZE;  // SingleMessageSize
   buf[2] = 2;              // MsgPackSize
@@ -190,7 +190,7 @@ static void test_reject_short_buffer() {
 static void test_pack_overclaim_no_overread() {
   // Pack claims 5 messages but only one fits: decode must stop at the buffer
   // end (ASan/UBSan would trip on any over-read here).
-  uint8_t buf[3 + ODID_MSG_SIZE];
+  uint8_t buf[3 + ODID_MSG_SIZE] = {0};
   buf[0] = hdr(ODID_T_PACK);
   buf[1] = ODID_MSG_SIZE;
   buf[2] = 5;  // lies: only room for 1
@@ -202,7 +202,7 @@ static void test_pack_overclaim_no_overread() {
 }
 
 static void test_pack_bad_single_size() {
-  uint8_t buf[3 + ODID_MSG_SIZE];
+  uint8_t buf[3 + ODID_MSG_SIZE] = {0};
   buf[0] = hdr(ODID_T_PACK);
   buf[1] = 24;  // not 25 -> malformed
   buf[2] = 1;

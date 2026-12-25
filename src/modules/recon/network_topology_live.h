@@ -148,19 +148,23 @@ static void ntl_stop() {
 
 static void ntl_routes() {
   extern WebServer server;
-  server.on("/api/network topology live/start", HTTP_POST, []() {
+  // "network topology live" was never registered in the tool_* module
+  // registry, so routing through tool_start()/tool_stop() always failed
+  // (unknown slug) regardless of the space in the path. Call ntl_start()/
+  // ntl_stop() directly, and use a space-free path.
+  server.on("/api/ntl/start", HTTP_POST, []() {
     if (!auth_check_post())
       return;
-    bool ok = tool_start("network topology live", "");
+    bool ok = ntl_start("");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
-  server.on("/api/network topology live/stop", HTTP_POST, []() {
+  server.on("/api/ntl/stop", HTTP_POST, []() {
     if (!auth_check_post())
       return;
-    tool_stop("network topology live");
+    ntl_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
-  server.on("/api/network topology live/graph", HTTP_GET, []() {
+  server.on("/api/ntl/graph", HTTP_GET, []() {
     if (!auth_check()) {
       auth_reject();
       return;

@@ -331,11 +331,11 @@ static uint8_t sf_mode_from_str(const String &m) {
   for (int i = 0; i < 9; i++)
     if (m == SF_MODE_NAMES[i])
       return (uint8_t)i;
-  return 7;  // "all"
+  return 8;  // "all"
 }
 
 // ── Task ──────────────────────────────────────────────────────────────────────
-static uint8_t sf_mode = 7;       // "all"
+static uint8_t sf_mode = 8;       // "all"
 static uint8_t sf_target_ch = 0;  // 0=rotate
 
 static void sf_run_task(void *) {
@@ -459,7 +459,7 @@ static bool sf_start(const String &args) {
       mv = mv.substring(0, end);
     sf_mode = sf_mode_from_str(mv);
   } else
-    sf_mode = 7;  // all
+    sf_mode = 8;  // all
   // Parse channel
   p = args.indexOf("ch=");
   if (p >= 0)

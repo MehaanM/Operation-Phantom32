@@ -411,6 +411,11 @@ inline void wuf_routes() {
   });
 
   // Live packet feed endpoint (returns recent packets from pkt_stats ring buffer)
-  server.on("/api/pkt/live", HTTP_GET,
-            []() { server.send(200, "application/json", "{\"packets\":[],\"last_idx\":0}"); });
+  server.on("/api/pkt/live", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", "{\"packets\":[],\"last_idx\":0}");
+  });
 }

@@ -330,7 +330,7 @@ static String ddt_summary_json() {
   String j = "{";
   j += "\"enabled\":";
   j += g_ddt.enabled ? 1 : 0;
-  j += "\"total_deauths\":";
+  j += ",\"total_deauths\":";
   j += g_ddt.total_deauths;
   j += ",\"total_alerts\":";
   j += g_ddt.total_alerts;
@@ -422,8 +422,13 @@ static String ddt_tracks_json() {
 
 // ── HTTP routes ───────────────────────────────────────────────────────────────
 static void ddt_routes() {
-  server.on("/api/ddt/summary", HTTP_GET,
-            []() { server.send(200, "application/json", ddt_summary_json()); });
+  server.on("/api/ddt/summary", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", ddt_summary_json());
+  });
 
   server.on("/api/ddt/alerts", HTTP_GET, []() {
     if (!auth_check()) {
@@ -434,8 +439,13 @@ static void ddt_routes() {
     server.send(200, "application/json", ddt_alerts_json(n));
   });
 
-  server.on("/api/ddt/tracks", HTTP_GET,
-            []() { server.send(200, "application/json", ddt_tracks_json()); });
+  server.on("/api/ddt/tracks", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", ddt_tracks_json());
+  });
 
   server.on("/api/ddt/enable", HTTP_POST, []() {
     if (!auth_check_post())

@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <WebServer.h>
 #include <pgmspace.h>
+#include "auth_manager.h"
 
 extern WebServer server;
 
@@ -385,5 +386,9 @@ loadData();
 )rawhtml";
 
 inline void wutopo_routes() {
-  server.on("/topology", HTTP_GET, []() { server.send_P(200, "text/html", WUTOPO_PAGE); });
+  server.on("/topology", HTTP_GET, []() {
+    if (!auth_check_or_redirect(true))
+      return;
+    server.send_P(200, "text/html", WUTOPO_PAGE);
+  });
 }

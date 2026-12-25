@@ -1422,8 +1422,11 @@ static String cli_dispatch_full(const String &raw) {
   if (!input.length())
     return "{\"ok\":1,\"out\":\"\"}";
 
-  // Add to history
-  cli_hist_add(input.c_str());
+  // Add to history — but not history-replay commands themselves ("!!", "!N"),
+  // or "!!" would always recall itself (and recurse) instead of the command
+  // actually run before it.
+  if (!input.startsWith("!"))
+    cli_hist_add(input.c_str());
 
   // Variable expansion
   String expanded = cli_var_expand(input);

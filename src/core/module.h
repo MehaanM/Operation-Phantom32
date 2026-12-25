@@ -49,7 +49,10 @@ inline const ToolModule *tool_find(const char *s) {
 }
 inline bool tool_start(const char *s, const String &a) {
   const ToolModule *m = tool_find(s);
-  if (!m || m->passive || !m->start)
+  // passive alone must not block start: it also means "run loop() every
+  // tick" (see main.cpp dispatcher), which aegis/droneid use without a
+  // start() of their own. Only !m->start actually excludes those two.
+  if (!m || !m->start)
     return false;
   if (g_active)
     return false;  // any active tool blocks start
@@ -60,7 +63,7 @@ inline bool tool_start(const char *s, const String &a) {
       tool_wifi_resume();
     return false;
   }
-  g_active = s;
+  g_active = m->slug;
   return true;
 }
 inline void tool_stop(const char *s) {

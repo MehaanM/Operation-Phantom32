@@ -227,7 +227,7 @@ static void sd_routes() {
       return;
     }
     String j = "[";
-    if (xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
+    if (sd_mutex && xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
       for (uint8_t i = 0; i < sd_count; i++) {
         if (i)
           j += ",";

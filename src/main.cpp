@@ -60,6 +60,16 @@ uint16_t g_seq = 0;
 #ifndef PHANTOM32_NO_BLE
 #include "modules/ble/aegis_ble.h"
 #endif
+
+// doom_suspend()/doom_resume() are defined later in this file, but aegis.h needs
+// them visible at its own include point: its periodic background scan pauses and
+// resumes promiscuous-mode sniffing around a scan (just like the manual "Scan APs"
+// button), and enableDetector() resumes through doom_resume() instead of installing
+// its own raw promiscuous callback. Without these forward declarations the scan ran
+// concurrently with the always-on RX callback and leaked heap until the device wedged.
+static void doom_suspend();
+static void doom_resume();
+
 #include "aegis.h"
 #include "aegis_cli.h"
 
@@ -436,11 +446,13 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
             break;
           case 61:  // HT Operation
             fi.has_ht = true;
-            fi.sec_ch = ie_data[0];
+            if (ie_len >= 1)
+              fi.sec_ch = ie_data[0];
             break;
           case 192:  // VHT Operation
             fi.has_vht = true;
-            fi.ch_bw = ie_data[0];
+            if (ie_len >= 1)
+              fi.ch_bw = ie_data[0];
             break;
           case 255:  // HE Operation (Element ID Extension = 36)
             if (ie_len >= 1 && ie_data[0] == 36) {
@@ -476,8 +488,8 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
       }
     }
 
-    // TSF at payload+24..31 for beacon
-    if (fc_subtype == 8 && len > 32) {
+    // TSF at payload+24..31, beacon interval at payload+32..33, so we need 34 bytes.
+    if (fc_subtype == 8 && len >= 34) {
       fi.tsf = 0;
       for (int i = 7; i >= 0; i--)
         fi.tsf = (fi.tsf << 8) | payload[24 + i];

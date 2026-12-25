@@ -394,11 +394,12 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
     if (((fc0 & 0x0C) >> 2) != 2)
       return;
     int hdr = 24;
-    if ((fc0 & 0x03) == 0x03)
+    // To-DS + From-DS (4-address / WDS frame) live in Frame Control byte 1, not byte 0.
+    if ((pl[1] & 0x03) == 0x03)
       hdr += 6;
     if (((fc0 & 0xF0) >> 4) >= 8)
-      hdr += 2;  // addr4 + QoS
-    if (hdr + 9 > len)
+      hdr += 2;          // addr4 + QoS
+    if (hdr + 10 > len)  // we read pl[hdr + 9], so we need hdr + 10 bytes
       return;
     if (pl[hdr] == 0xAA && pl[hdr + 1] == 0xAA && pl[hdr + 6] == 0x88 && pl[hdr + 7] == 0x8E &&
         pl[hdr + 9] == 1)
@@ -453,6 +454,8 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
         int l = pl[25];
         if (l > 32)
           l = 32;
+        if (26 + l > len)  // SSID element claims more bytes than the frame holds
+          l = len - 26;
         for (int i = 0; i < l; i++) {
           char c = pl[26 + i];
           s[i] = (c >= 32 && c < 127) ? c : '.';
@@ -564,11 +567,12 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
   }
 }
 void enableDetector() {
-  esp_wifi_set_promiscuous_rx_cb(aegisSniff);
-  esp_wifi_set_promiscuous(true);
-  wifi_promiscuous_filter_t f = {};
-  f.filter_mask = WIFI_PROMIS_FILTER_MASK_MGMT | WIFI_PROMIS_FILTER_MASK_DATA;
-  esp_wifi_set_promiscuous_filter(&f);
+  // promisc_cb (main.cpp) already forwards every frame to aegisSniff() while also
+  // running the shared frame counters / FPS / ext_dispatch_frame(). Installing
+  // aegisSniff directly here bypassed all of that for as long as aegis "owned" the
+  // radio — which, since aegisSetup() calls this at boot, was effectively forever.
+  // Resume through the shared path instead.
+  doom_resume();
 }
 
 // ---- helpers ----
@@ -957,7 +961,10 @@ void aegisSetup() {
 }
 
 void aegisRoutes() {
-  server.on("/", HTTP_GET, handleRoot);
+  // main.cpp already registers an authenticated "/" route (route_enforce() +
+  // serveHub()), and WebServer serves the first-registered handler for a path, so
+  // this later, unauthenticated "/" → handleRoot never actually served requests.
+  // Remove it rather than leave a shadowed, auth-bypassing duplicate lying around.
   server.on("/api/scan", HTTP_GET, []() {
     if (!auth_check()) {
       auth_reject();
@@ -1156,8 +1163,14 @@ void aegisLoop() {
       burstLogged = true;
     } else if (atkWindow == 0)
       burstLogged = false;
-    // jamming: traffic collapse while APs are present
-    if (apCount > 0 && mgmtRate == 0)
+    // jamming: traffic collapse while APs are present. Promiscuous sniffing is
+    // deliberately suspended for the duration of an active AP scan (see doom_suspend()
+    // in the scan block below), which also drives mgmtRate to 0 — that expected,
+    // self-inflicted silence is not jamming, so skip the tick entirely rather than
+    // let it build (or reset) the jamming streak.
+    if (scanRunning) {
+      // scan in progress: silence is expected, leave jamStreak untouched
+    } else if (apCount > 0 && mgmtRate == 0)
       jamStreak++;
     else
       jamStreak = 0;
@@ -1200,23 +1213,38 @@ void aegisLoop() {
   else
     LED_OFF;
 
-  // Always check for completed scan, regardless of who started it
-  int scanN = WiFi.scanComplete();
-  if (scanN >= 0) {
-    buildScanJson(scanN);
-    WiFi.scanDelete();
-    scanRunning = false;
-    lastScanDone = millis();
-    enableDetector();
-  } else if (scanN == WIFI_SCAN_FAILED) {
-    WiFi.scanDelete();
-    scanRunning = false;
-    lastScanDone = millis();
-    enableDetector();
-  } else if (scanN == WIFI_SCAN_RUNNING) {
-    // scan in progress — do not trigger another
+  // Check for a completed scan — but only react once per scan *we* started
+  // (scanRunning). WiFi.scanComplete() keeps returning the previous scan's terminal
+  // status (including WIFI_SCAN_FAILED) on every single loop() call until a new scan
+  // starts, not just once. Without this guard a single failed background scan fired
+  // enableDetector()/WiFi.scanDelete()/logEvent() thousands of times per second
+  // forever — that runaway re-processing is what actually drained the heap, not the
+  // scan itself. The guard has to decide whether we look at scanComplete() at all, not
+  // just which branch of its result we take: WIFI_SCAN_RUNNING (-1) doubled as the
+  // "nothing in flight" default and matched the do-nothing branch every tick, so the
+  // "should we start a scan" branch was never reached and the scan could never rerun.
+  if (scanRunning) {
+    int scanN = WiFi.scanComplete();
+    if (scanN >= 0) {
+      buildScanJson(scanN);
+      WiFi.scanDelete();
+      scanRunning = false;
+      lastScanDone = millis();
+      enableDetector();  // resume promiscuous IDS sniffing (suspended below before the scan)
+      logEvent('i', "Background AP scan found " + String(scanN) + " network(s)");
+    } else if (scanN == WIFI_SCAN_FAILED) {
+      WiFi.scanDelete();
+      scanRunning = false;
+      lastScanDone = millis();
+      enableDetector();  // scan failed: still resume sniffing, don't leave it suspended
+      logEvent('w', "Background AP scan failed (WIFI_SCAN_FAILED)");
+    }  // else WIFI_SCAN_RUNNING: still in progress — do not trigger another
   } else if (millis() - lastScanDone > SCAN_INTERVAL && WiFi.softAPgetStationNum() == 0 &&
              millis() > 60000) {
+    // Promiscuous sniffing (always on for passive IDS) must be suspended before an active
+    // scan, exactly as the manual "Scan APs" button does — leaving it on here starved the
+    // WiFi driver of heap on every unattended scan cycle until the device wedged.
+    doom_suspend();
     WiFi.scanNetworks(true, true);
     scanRunning = true;
     lastScanDone = millis();

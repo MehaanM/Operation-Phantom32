@@ -436,11 +436,13 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
             break;
           case 61:  // HT Operation
             fi.has_ht = true;
-            fi.sec_ch = ie_data[0];
+            if (ie_len >= 1)
+              fi.sec_ch = ie_data[0];
             break;
           case 192:  // VHT Operation
             fi.has_vht = true;
-            fi.ch_bw = ie_data[0];
+            if (ie_len >= 1)
+              fi.ch_bw = ie_data[0];
             break;
           case 255:  // HE Operation (Element ID Extension = 36)
             if (ie_len >= 1 && ie_data[0] == 36) {

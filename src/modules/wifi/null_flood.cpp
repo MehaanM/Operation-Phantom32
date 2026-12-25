@@ -1,6 +1,7 @@
 // null_flood.cpp — Null-data flood (ADR-009 translation unit).
 #include "null_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -91,13 +92,9 @@ bool nf2_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&nf2_ap[0], (unsigned *)&nf2_ap[1],
-         (unsigned *)&nf2_ap[2], (unsigned *)&nf2_ap[3], (unsigned *)&nf2_ap[4],
-         (unsigned *)&nf2_ap[5]);
+  iv_parse_mac(bs.c_str(), nf2_ap);
   if (ss.length() == 17)
-    sscanf(ss.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&nf2_sta[0], (unsigned *)&nf2_sta[1],
-           (unsigned *)&nf2_sta[2], (unsigned *)&nf2_sta[3], (unsigned *)&nf2_sta[4],
-           (unsigned *)&nf2_sta[5]);
+    iv_parse_mac(ss.c_str(), nf2_sta);
   nf2_ch = ch.toInt();
   if (!nf2_ch)
     nf2_ch = 6;

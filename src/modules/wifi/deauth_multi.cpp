@@ -1,6 +1,7 @@
 // deauth_multi.cpp — Multi-target deauth flood (ADR-009 translation unit).
 #include "deauth_multi.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -61,11 +62,8 @@ bool dm_start(const String &q) {
     String bs = q.substring(bi, be);
     if (bs.length() != 17)
       break;
-    int m = sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&dm_targets[t].bssid[0],
-                   (unsigned *)&dm_targets[t].bssid[1], (unsigned *)&dm_targets[t].bssid[2],
-                   (unsigned *)&dm_targets[t].bssid[3], (unsigned *)&dm_targets[t].bssid[4],
-                   (unsigned *)&dm_targets[t].bssid[5]);
-    if (m != 6)
+    bool ok = iv_parse_mac(bs.c_str(), dm_targets[t].bssid);
+    if (!ok)
       break;
     int ci = q.indexOf(ck);
     dm_targets[t].ch = 6;

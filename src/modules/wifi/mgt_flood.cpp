@@ -1,6 +1,7 @@
 // mgt_flood.cpp — Management-frame flood (ADR-009 translation unit).
 #include "mgt_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -87,9 +88,7 @@ bool mgf_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&mgf_ap[0], (unsigned *)&mgf_ap[1],
-         (unsigned *)&mgf_ap[2], (unsigned *)&mgf_ap[3], (unsigned *)&mgf_ap[4],
-         (unsigned *)&mgf_ap[5]);
+  iv_parse_mac(bs.c_str(), mgf_ap);
   mgf_ch = ch.toInt();
   if (!mgf_ch)
     mgf_ch = 6;

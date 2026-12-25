@@ -34,17 +34,25 @@ extern WebServer server;
 // ERROR STATE
 // ============================================================
 
-static char g_iv_last_error[128] = {};
+// Single shared last-error buffer. This header is included by many translation units,
+// and a file-scope `static char[128]` would give each one its own copy (~128 B of .bss
+// apiece — enough extra static DRAM to overflow the LITE dram0 segment once the per-tool
+// .cpp files include it). An inline function's local static has external linkage, so all
+// TUs share one instance instead. Zero-initialized, so no thread-safe-init guard is needed.
+inline char *iv_last_error_storage() {
+  static char buf[128] = {};
+  return buf;
+}
 
 static void iv_set_error(const char *fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
-  vsnprintf(g_iv_last_error, sizeof(g_iv_last_error), fmt, ap);
+  vsnprintf(iv_last_error_storage(), 128, fmt, ap);
   va_end(ap);
 }
 
 static const char *iv_error() {
-  return g_iv_last_error;
+  return iv_last_error_storage();
 }
 
 // ============================================================

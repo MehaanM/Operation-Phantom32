@@ -128,7 +128,12 @@ ACTIVE_WIFI = [
     "esp_wifi_scan_start",
     "esp_wifi_action_tx",
 ]
-PASSIVE_WIFI = ["esp_wifi_set_promiscuous", "esp_wifi_scan_start", "WIFI_PROMIS"]
+# A passive WiFi tool proves capture one of two ways: it installs the promiscuous
+# callback (esp_wifi_set_promiscuous / WIFI_PROMIS_*), or it defines the frame handler
+# itself. A function taking a wifi_promiscuous_pkt_t is by definition ingesting sniffed
+# frames, so that type counts even when the actual set_promiscuous() call lives in the
+# shared promisc_cb path in main.cpp rather than in the tool's own file.
+PASSIVE_WIFI = ["esp_wifi_set_promiscuous", "esp_wifi_scan_start", "WIFI_PROMIS", "wifi_promiscuous_pkt_t"]
 BLE_PRIMS = ["NimBLE", "BLEDevice", "esp_ble", "esp_nimble", "ble_gap", "ble_hs", "advertis"]
 # Real HW/OS effects for non-802.11 tools; deliberately NOT server.on/.begin (every
 # tool registers HTTP routes, so those prove nothing).

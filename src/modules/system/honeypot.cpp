@@ -11,7 +11,9 @@
 #include "module.h"        // tool_start, tool_stop, WebServer (via WebServer.h)
 
 #define HP_PORTS 3
-static const uint16_t hp_ports[HP_PORTS] = {22, 80, 2323};
+// Port 80 would collide with the dashboard's own WebServer server(80), so decoy "web"
+// traffic is caught on 8080 instead.
+static const uint16_t hp_ports[HP_PORTS] = {22, 8080, 2323};
 static WiFiServer *hp_srv[HP_PORTS] = {nullptr, nullptr, nullptr};
 static WiFiClient hp_cli[HP_PORTS];
 static bool hp_running = false;

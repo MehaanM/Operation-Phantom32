@@ -118,19 +118,22 @@ static void wc_stop() {
 
 static void wc_routes() {
   extern WebServer server;
-  server.on("/api/workflow chain/start", HTTP_POST, []() {
+  // "workflow chain" was never registered in the tool_* registry, so tool_start()/
+  // tool_stop() always failed on the unknown slug (and the spaces in the path made these
+  // endpoints awkward regardless). Call wc_start()/wc_stop() directly on a space-free path.
+  server.on("/api/wfc/start", HTTP_POST, []() {
     if (!auth_check_post())
       return;
-    bool ok = tool_start("workflow chain", "");
+    bool ok = wc_start("");
     server.send(200, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}");
   });
-  server.on("/api/workflow chain/stop", HTTP_POST, []() {
+  server.on("/api/wfc/stop", HTTP_POST, []() {
     if (!auth_check_post())
       return;
-    tool_stop("workflow chain");
+    wc_stop();
     server.send(200, "application/json", "{\"ok\":1}");
   });
-  server.on("/api/workflow chain/add", HTTP_POST, []() {
+  server.on("/api/wfc/add", HTTP_POST, []() {
     if (!auth_check_post())
       return;
     String trigger = server.arg("trigger");
@@ -140,7 +143,7 @@ static void wc_routes() {
     server.send(200, "application/json",
                 idx >= 0 ? "{\"ok\":1,\"id\":" + String(idx) + "}" : "{\"ok\":0}");
   });
-  server.on("/api/workflow chain/status", HTTP_GET, []() {
+  server.on("/api/wfc/status", HTTP_GET, []() {
     if (!auth_check()) {
       auth_reject();
       return;

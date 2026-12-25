@@ -60,7 +60,7 @@ struct RlaToolSlot {
   uint32_t max_fps;          // configured max frames/second
   uint32_t burst_capacity;   // token bucket burst capacity
   float tokens;              // current token count (token bucket)
-  uint32_t last_refill_us;   // last token refill timestamp (esp_timer_get_time)
+  uint64_t last_refill_us;   // last token refill timestamp (esp_timer_get_time, 64-bit µs)
   uint32_t total_allowed;    // lifetime frames allowed
   uint32_t total_blocked;    // lifetime frames blocked
   uint32_t recent_fps;       // rolling 1s average
@@ -77,7 +77,7 @@ struct RlaIpSlot {
 
 struct RlaGlobalBucket {
   float tokens;
-  uint32_t last_refill_us;
+  uint64_t last_refill_us;  // 64-bit µs (esp_timer_get_time); u32 wrapped after ~71 min
   uint32_t max_fps;
   uint32_t total_allowed;
   uint32_t total_blocked;

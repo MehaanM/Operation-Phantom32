@@ -24,7 +24,14 @@ static void ep_handle_root() {
 static void ep_handle_login() {
   extern WebServer server;
   String u = server.arg("u"), p = server.arg("p");
-  ep_creds += u + ":" + p + "@" + String(millis() / 1000) + "\n";
+  if (u.length() > 64)
+    u = u.substring(0, 64);
+  if (p.length() > 64)
+    p = p.substring(0, 64);
+  // Cap the capture log so an unauthenticated client can't exhaust the heap by
+  // repeatedly POSTing to /portal/login.
+  if (ep_creds.length() < 4096)
+    ep_creds += u + ":" + p + "@" + String(millis() / 1000) + "\n";
   server.send(200, "text/html", "<h2>Connected</h2>");
 }
 bool ep_start(const String &q) {
@@ -49,7 +56,10 @@ void ep_stop() {
   ep_dns.stop();
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_AP_STA);
-  WiFi.softAP("ESP32-DOOM", "doomdoom");
+  // Restore the device's own management AP with its random per-device password, not a
+  // hardcoded fallback — otherwise anyone in range could join the dashboard AP with known
+  // credentials after a portal run. Mirrors main.cpp's AP_SSID / AP_CHANNEL / AP_MAX_CLIENTS.
+  WiFi.softAP("Phantom32", auth_get_ap_wifi_password(), 6, 0, 8);
   ep_running = false;
 }
 void ep_loop() {

@@ -178,7 +178,7 @@ static void ts_stop() {
 
 static String ts_json_list() {
   String j = "[";
-  if (xSemaphoreTake(ts_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
+  if (ts_mutex && xSemaphoreTake(ts_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
     for (uint8_t i = 0; i < ts_count; i++) {
       if (i)
         j += ",";

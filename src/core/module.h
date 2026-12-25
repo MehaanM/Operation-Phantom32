@@ -49,7 +49,12 @@ inline const ToolModule *tool_find(const char *s) {
 }
 inline bool tool_start(const char *s, const String &a) {
   const ToolModule *m = tool_find(s);
-  if (!m || m->passive || !m->start)
+  // "passive" alone must not block start. For aegis/droneid it also means "run loop()
+  // every tick" and they have no start() of their own, so !m->start already excludes
+  // them. But probeharvest/devtrack are registered passive yet have a real start() and
+  // no loop — the old m->passive check made their start route silently always fail.
+  // Only !m->start should exclude a tool here.
+  if (!m || !m->start)
     return false;
   if (g_active)
     return false;  // any active tool blocks start
@@ -60,7 +65,7 @@ inline bool tool_start(const char *s, const String &a) {
       tool_wifi_resume();
     return false;
   }
-  g_active = s;
+  g_active = m->slug;  // store the registry's stable string, not the caller's (maybe temporary) s
   return true;
 }
 inline void tool_stop(const char *s) {

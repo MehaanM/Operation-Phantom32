@@ -551,11 +551,12 @@ static void am_load_or_generate_creds() {
         !am_is_valid_hex(k.c_str(), AM_API_KEY_LEN * 2) || pw.length() < 8 ||
         pw.length() > AM_WIFI_PASS_LEN) {
       Serial.printf("[AUTH] CRITICAL: Stored credentials malformed — regenerating\n");
-      prefs.end();
-      need_reset = true;
-      prefs.begin(AM_NVS_NS, false);
-      // Fall through — will be handled by a recursive call or inline regeneration.
-      // For safety, reboot to trigger fresh credential generation.
+      // Clear the init markers before rebooting. Otherwise AM_NVS_INITIALIZED stays true,
+      // the next boot takes this same "load stored creds" path, finds them malformed
+      // again, and reboots forever. Removing them forces the fresh-generation path on the
+      // next boot.
+      prefs.remove(AM_NVS_INITIALIZED);
+      prefs.remove(AM_NVS_CRED_VER_KEY);
       prefs.end();
       esp_restart();
       return;

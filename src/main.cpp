@@ -60,6 +60,16 @@ uint16_t g_seq = 0;
 #ifndef PHANTOM32_NO_BLE
 #include "modules/ble/aegis_ble.h"
 #endif
+
+// doom_suspend()/doom_resume() (defined below) must be visible to aegis.h's periodic
+// background scan, so it can pause/resume promiscuous-mode sniffing around a scan just
+// like the manual "Scan APs" dashboard button already does (see scanAPs() below) —
+// without this, WiFi.scanNetworks() runs concurrently with the promiscuous RX callback
+// and leaks heap until the device wedges (see issue: heap exhaustion after a scan while
+// no dashboard client is connected).
+static void doom_suspend();
+static void doom_resume();
+
 #include "aegis.h"
 #include "aegis_cli.h"
 

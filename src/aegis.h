@@ -1200,23 +1200,35 @@ void aegisLoop() {
   else
     LED_OFF;
 
-  // Always check for completed scan, regardless of who started it
-  int scanN = WiFi.scanComplete();
+  // Check for a completed scan — but only react once per scan *we* started
+  // (scanRunning). WiFi.scanComplete() keeps returning the last scan's status
+  // (including WIFI_SCAN_FAILED) on every single loop() call until a new scan
+  // starts, not just once — without this guard, a single failed background scan
+  // caused enableDetector()/WiFi.scanDelete()/logEvent() to fire thousands of
+  // times per second forever, which is what actually drained the heap (not the
+  // scan itself).
+  int scanN = scanRunning ? WiFi.scanComplete() : WIFI_SCAN_RUNNING;
   if (scanN >= 0) {
     buildScanJson(scanN);
     WiFi.scanDelete();
     scanRunning = false;
     lastScanDone = millis();
-    enableDetector();
+    enableDetector();  // resumes promiscuous IDS sniffing, suspended below before the scan
+    logEvent('i', "Background AP scan found " + String(scanN) + " network(s)");
   } else if (scanN == WIFI_SCAN_FAILED) {
     WiFi.scanDelete();
     scanRunning = false;
     lastScanDone = millis();
-    enableDetector();
+    enableDetector();  // scan failed: still resume sniffing, don't leave it suspended
+    logEvent('w', "Background AP scan failed (WIFI_SCAN_FAILED)");
   } else if (scanN == WIFI_SCAN_RUNNING) {
-    // scan in progress — do not trigger another
+    // scan in progress (or none tracked) — do not trigger another
   } else if (millis() - lastScanDone > SCAN_INTERVAL && WiFi.softAPgetStationNum() == 0 &&
              millis() > 60000) {
+    // Promiscuous-mode sniffing (always on for passive IDS) must be suspended before an
+    // active scan, same as the manual "Scan APs" button — leaving it on here was starving
+    // the WiFi driver of heap on every unattended scan cycle until the device wedged.
+    doom_suspend();
     WiFi.scanNetworks(true, true);
     scanRunning = true;
     lastScanDone = millis();

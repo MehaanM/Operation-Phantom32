@@ -667,7 +667,7 @@ a{color:var(--blu);text-decoration:none}
     <div class="s-hd">ℹ️ Phantom32 Protocol</div>
     <div class="s-body" style="font-size:.8em;color:var(--dim);line-height:1.8">
       <div>ESP32 WiFi/BLE Security Research Toolkit</div>
-      <div>AP: <span class="mono" style="color:var(--fg)">Phantom32</span> · Pass: <span class="mono" style="color:var(--fg)">phantom32</span></div>
+      <div>AP: <span class="mono" style="color:var(--fg)">Phantom32</span> · Pass: <span class="mono" style="color:var(--fg)">shown on serial at first boot</span></div>
       <div>Web: <span class="mono" style="color:var(--acc)">http://192.168.4.1</span></div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn bx" onclick="exportSession()">⬇ Export Session</button>
@@ -1404,6 +1404,7 @@ async function runScan(live){
 
 function populateScanSel(aps){
   const sel=document.getElementById('scan-sel');if(!sel)return;
+  if(!Array.isArray(aps))return;
   sel.innerHTML='<option value="">— select AP to auto-fill —</option>'+
     aps.sort((a,b)=>b.rssi-a.rssi)
        .map(a=>`<option value="${a.bssid}:${a.ch}:${encodeURIComponent(a.ssid||'')}">${a.ssid||'(hidden)'} [${a.bssid}] ch${a.ch} ${a.rssi}dBm${a.enc?' ('+a.enc+')':''}</option>`)
@@ -2549,7 +2550,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   loadSettings();
   applySettings();
   renderQA();
-  renderGrids({tools:[]});
+  renderGrids([]);
   loadModules();
   loadBoard();
   loadFiles();

@@ -493,8 +493,18 @@ static void am_load_or_generate_creds() {
     am_bytes_to_hex(salt_raw, AM_PBKDF2_SALT_LEN, salt_hex);
     memcpy(g_am_password_salt, salt_raw, AM_PBKDF2_SALT_LEN);
 
+    // ESP32-C3 has a single CPU core, shared by this task and the idle task
+    // that feeds the task watchdog. The PBKDF2 derivation plus the NVS
+    // commit below run for several seconds with no yield point, which on a
+    // first-ever boot (blank NVS, nothing cached yet) is long enough to
+    // starve the idle task and trip the watchdog. Disable it for this one
+    // unavoidable, one-time blocking stretch.
+    disableCore0WDT();
+
     // Derive PBKDF2 key from random password — plaintext never stored.
-    if (!am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash)) {
+    bool pbkdf2_ok = am_pbkdf2_password(plaintext, g_am_password_salt, g_am_password_hash);
+    enableCore0WDT();
+    if (!pbkdf2_ok) {
       Serial.printf("[AUTH] CRITICAL: PBKDF2 derivation failed. Rebooting.\n");
       Serial.flush();
       memset(plaintext, 0, sizeof(plaintext));
@@ -511,23 +521,21 @@ static void am_load_or_generate_creds() {
     esp_fill_random(key_raw, AM_API_KEY_LEN);
     am_bytes_to_hex(key_raw, AM_API_KEY_LEN, g_am_api_key);
 
+    disableCore0WDT();
     TransactionalNvs txn;
-    if (!txn.begin(AM_NVS_NS) || !txn.stage(AM_NVS_PASS_HASH_KEY, g_am_password_hash) ||
-        !txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex) ||
-        !txn.stage(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password) ||
-        !txn.stage(AM_NVS_APIKEY_KEY, g_am_api_key) || !txn.commit()) {
+    bool nvs_ok = txn.begin(AM_NVS_NS) && txn.stage(AM_NVS_PASS_HASH_KEY, g_am_password_hash) &&
+                  txn.stage(AM_NVS_PASS_SALT_KEY, salt_hex) &&
+                  txn.stage(AM_NVS_AP_WIFI_PW_KEY, g_am_ap_wifi_password) &&
+                  txn.stage(AM_NVS_APIKEY_KEY, g_am_api_key) && txn.commit();
+    if (nvs_ok) {
+      nvs_ok = prefs.putBool(AM_NVS_INITIALIZED, true) &&
+               prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER);
+    }
+    enableCore0WDT();
+    if (!nvs_ok) {
       Serial.printf(
           "[AUTH] CRITICAL: NVS write failed during first-boot credential "
           "generation — flash may be full or corrupt. Rebooting.\n");
-      Serial.flush();
-      memset(plaintext, 0, sizeof(plaintext));
-      prefs.end();
-      esp_restart();
-      return;
-    }
-    if (!prefs.putBool(AM_NVS_INITIALIZED, true) ||
-        !prefs.putString(AM_NVS_CRED_VER_KEY, AM_CRED_VER)) {
-      Serial.printf("[AUTH] CRITICAL: Could not mark credentials initialized. Rebooting.\n");
       Serial.flush();
       memset(plaintext, 0, sizeof(plaintext));
       prefs.end();

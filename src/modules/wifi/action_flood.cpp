@@ -1,6 +1,7 @@
 // action_flood.cpp — Action-frame flood (ADR-009 translation unit).
 #include "action_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -96,9 +97,7 @@ bool acf_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&acf_ap[0], (unsigned *)&acf_ap[1],
-         (unsigned *)&acf_ap[2], (unsigned *)&acf_ap[3], (unsigned *)&acf_ap[4],
-         (unsigned *)&acf_ap[5]);
+  iv_parse_mac(bs.c_str(), acf_ap);
   acf_ch = ch.toInt();
   if (!acf_ch)
     acf_ch = 6;

@@ -1,6 +1,7 @@
 // pmkid_hunt.cpp — PMKID hunt (ADR-009 translation unit).
 #include "pmkid_hunt.h"
 #include "auth_manager.h"
+#include "input_validator.h"
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <esp_wifi.h>
@@ -87,9 +88,7 @@ bool ph_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&ph_bssid[0], (unsigned *)&ph_bssid[1],
-         (unsigned *)&ph_bssid[2], (unsigned *)&ph_bssid[3], (unsigned *)&ph_bssid[4],
-         (unsigned *)&ph_bssid[5]);
+  iv_parse_mac(bs.c_str(), ph_bssid);
   ph_ch = ch.toInt();
   if (!ph_ch)
     ph_ch = 6;

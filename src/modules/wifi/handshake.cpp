@@ -1,6 +1,7 @@
 // handshake.cpp — WPA handshake capture (ADR-009 translation unit).
 #include "handshake.h"
 #include "auth_manager.h"
+#include "input_validator.h"
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <esp_wifi.h>
@@ -65,9 +66,7 @@ bool hs_start(const String &q) {
     ch = q.substring(i + 3, e < 0 ? q.length() : e);
   }
   if (bs.length() == 17)
-    sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&hs_bssid[0], (unsigned *)&hs_bssid[1],
-           (unsigned *)&hs_bssid[2], (unsigned *)&hs_bssid[3], (unsigned *)&hs_bssid[4],
-           (unsigned *)&hs_bssid[5]);
+    iv_parse_mac(bs.c_str(), hs_bssid);
   hs_ch = ch.toInt();
   if (!hs_ch)
     hs_ch = 6;

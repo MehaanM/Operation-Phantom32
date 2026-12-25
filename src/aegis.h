@@ -394,11 +394,11 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
     if (((fc0 & 0x0C) >> 2) != 2)
       return;
     int hdr = 24;
-    if ((fc0 & 0x03) == 0x03)
+    if ((pl[1] & 0x03) == 0x03)
       hdr += 6;
     if (((fc0 & 0xF0) >> 4) >= 8)
       hdr += 2;  // addr4 + QoS
-    if (hdr + 9 > len)
+    if (hdr + 10 > len)
       return;
     if (pl[hdr] == 0xAA && pl[hdr + 1] == 0xAA && pl[hdr + 6] == 0x88 && pl[hdr + 7] == 0x8E &&
         pl[hdr + 9] == 1)
@@ -453,6 +453,8 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
         int l = pl[25];
         if (l > 32)
           l = 32;
+        if (26 + l > len)
+          l = len - 26;
         for (int i = 0; i < l; i++) {
           char c = pl[26 + i];
           s[i] = (c >= 32 && c < 127) ? c : '.';
@@ -564,11 +566,12 @@ void aegisSniff(void *buf, wifi_promiscuous_pkt_type_t type) {
   }
 }
 void enableDetector() {
-  esp_wifi_set_promiscuous_rx_cb(aegisSniff);
-  esp_wifi_set_promiscuous(true);
-  wifi_promiscuous_filter_t f = {};
-  f.filter_mask = WIFI_PROMIS_FILTER_MASK_MGMT | WIFI_PROMIS_FILTER_MASK_DATA;
-  esp_wifi_set_promiscuous_filter(&f);
+  // promisc_cb (main.cpp) already forwards every frame to aegisSniff() —
+  // installing aegisSniff directly here bypassed promisc_cb's own frame
+  // counters/FPS/ext_dispatch_frame() for as long as aegis "owned" the
+  // radio, which (since aegisSetup() calls this at boot) was effectively
+  // forever. Resume through the shared path instead.
+  doom_resume();
 }
 
 // ---- helpers ----
@@ -957,7 +960,11 @@ void aegisSetup() {
 }
 
 void aegisRoutes() {
-  server.on("/", HTTP_GET, handleRoot);
+  // main.cpp already registers an authenticated "/" route (route_enforce()
+  // + serveHub()); this duplicate, unauthenticated one registered later
+  // never actually served requests in practice (WebServer matches the
+  // first-registered handler) but is confusing and risky if that ever
+  // changes, so it's removed rather than left as dead/shadowed code.
   server.on("/api/scan", HTTP_GET, []() {
     if (!auth_check()) {
       auth_reject();

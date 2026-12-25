@@ -363,7 +363,7 @@ static String et_status_json() {
   j += ",\"channel\":";
   j += g_et.cfg.channel;
   j += ",\"portal\":\"";
-  j += pmodes[g_et.cfg.portal_mode];
+  j += (g_et.cfg.portal_mode < 4) ? pmodes[g_et.cfg.portal_mode] : "none";
   j += "\"";
   j += ",\"deauth\":";
   j += g_et.cfg.run_deauth ? 1 : 0;
@@ -475,7 +475,8 @@ void et_routes() {
     memset(&cfg, 0, sizeof(cfg));
     strncpy(cfg.ssid, server.arg("ssid").c_str(), ET_SSID_MAX);
     cfg.channel = server.hasArg("ch") ? (uint8_t)constrain(server.arg("ch").toInt(), 1, 14) : 6;
-    cfg.portal_mode = (EtPortalMode)(server.hasArg("portal") ? server.arg("portal").toInt() : 1);
+    cfg.portal_mode =
+        (EtPortalMode)(server.hasArg("portal") ? constrain(server.arg("portal").toInt(), 0, 3) : 1);
     cfg.run_deauth = server.hasArg("deauth") && server.arg("deauth") != "0";
     cfg.deauth_rate_pps = server.hasArg("pps") ? (uint8_t)server.arg("pps").toInt() : 10;
     if (server.hasArg("real_bssid")) {

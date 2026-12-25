@@ -1,6 +1,7 @@
 // eap_flood.cpp — EAP flood (ADR-009 translation unit).
 #include "eap_flood.h"
 #include "auth_manager.h"
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -82,9 +83,7 @@ bool eap_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&eap_bssid[0], (unsigned *)&eap_bssid[1],
-         (unsigned *)&eap_bssid[2], (unsigned *)&eap_bssid[3], (unsigned *)&eap_bssid[4],
-         (unsigned *)&eap_bssid[5]);
+  iv_parse_mac(bs.c_str(), eap_bssid);
   eap_ch = ch.toInt();
   if (!eap_ch)
     eap_ch = 6;

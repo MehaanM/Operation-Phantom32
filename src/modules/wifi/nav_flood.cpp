@@ -1,6 +1,7 @@
 // nav_flood.cpp — CTS/RTS NAV DoS (ADR-009 translation unit).
 #include "nav_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -81,9 +82,7 @@ bool nf_start(const String &q) {
     ch = q.substring(i + 3, e < 0 ? q.length() : e);
   }
   if (tgt.length() == 17)
-    sscanf(tgt.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&nf_target[0], (unsigned *)&nf_target[1],
-           (unsigned *)&nf_target[2], (unsigned *)&nf_target[3], (unsigned *)&nf_target[4],
-           (unsigned *)&nf_target[5]);
+    iv_parse_mac(tgt.c_str(), nf_target);
   else
     memset(nf_target, 0xff, 6);
   nf_mode = (mo == "rts") ? 1 : (mo == "both") ? 2 : 0;

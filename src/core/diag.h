@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include "cli.h"
+#include "input_validator.h"
 #include <WiFi.h>
 
 struct OUIEntry {
@@ -129,8 +130,7 @@ static String diag_ies(const String &bssid_str) {
   extern ApInfo apinfo[];
   extern const int MAXAP;
   uint8_t b[6];
-  if (sscanf(bssid_str.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&b[0], (unsigned *)&b[1],
-             (unsigned *)&b[2], (unsigned *)&b[3], (unsigned *)&b[4], (unsigned *)&b[5]) != 6)
+  if (bssid_str.length() != 17 || !iv_parse_mac(bssid_str.c_str(), b))
     return "bad bssid";
   for (int i = 0; i < MAXAP; i++) {
     if (apinfo[i].used && !memcmp(apinfo[i].bssid, b, 6)) {

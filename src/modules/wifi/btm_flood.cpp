@@ -1,6 +1,7 @@
 // btm_flood.cpp — BSS Transition Management flood (ADR-009 translation unit).
 #include "btm_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include "frames.h"
@@ -76,13 +77,9 @@ bool btm_start(const String &q) {
   }
   if (bs.length() != 17)
     return false;
-  sscanf(bs.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&btm_ap[0], (unsigned *)&btm_ap[1],
-         (unsigned *)&btm_ap[2], (unsigned *)&btm_ap[3], (unsigned *)&btm_ap[4],
-         (unsigned *)&btm_ap[5]);
+  iv_parse_mac(bs.c_str(), btm_ap);
   if (ss.length() == 17)
-    sscanf(ss.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&btm_sta[0], (unsigned *)&btm_sta[1],
-           (unsigned *)&btm_sta[2], (unsigned *)&btm_sta[3], (unsigned *)&btm_sta[4],
-           (unsigned *)&btm_sta[5]);
+    iv_parse_mac(ss.c_str(), btm_sta);
   btm_ch = ch.toInt();
   if (!btm_ch)
     btm_ch = 6;

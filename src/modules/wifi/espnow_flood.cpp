@@ -1,6 +1,7 @@
 // espnow_flood.cpp — ESP-NOW flood (ADR-009 translation unit).
 #include "espnow_flood.h"
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
+#include "input_validator.h"
 #include <Arduino.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
@@ -41,9 +42,7 @@ bool en_start(const String &q) {
     tgt = q.substring(i + 7, e < 0 ? q.length() : e);
   }
   if (tgt.length() == 17)
-    sscanf(tgt.c_str(), "%x:%x:%x:%x:%x:%x", (unsigned *)&en_target[0], (unsigned *)&en_target[1],
-           (unsigned *)&en_target[2], (unsigned *)&en_target[3], (unsigned *)&en_target[4],
-           (unsigned *)&en_target[5]);
+    iv_parse_mac(tgt.c_str(), en_target);
   else
     memset(en_target, 0xff, 6);
   if (!en_initialized) {

@@ -56,6 +56,11 @@ uint16_t g_seq = 0;
 #include "web/hub_gz.h"
 #include "web/dashboard_gz.h"
 
+// doom_resume() (defined below) must be visible to aegis.h's enableDetector(),
+// which resumes sniffing through it rather than installing its own raw
+// promiscuous callback (see fix in aegis.h).
+static void doom_resume();
+
 // ---- BLE modules ----
 #ifndef PHANTOM32_NO_BLE
 #include "modules/ble/aegis_ble.h"
@@ -477,7 +482,7 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
     }
 
     // TSF at payload+24..31 for beacon
-    if (fc_subtype == 8 && len > 32) {
+    if (fc_subtype == 8 && len >= 34) {
       fi.tsf = 0;
       for (int i = 7; i >= 0; i--)
         fi.tsf = (fi.tsf << 8) | payload[24 + i];

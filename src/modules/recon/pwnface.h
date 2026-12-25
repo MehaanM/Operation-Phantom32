@@ -268,17 +268,18 @@ static uint8_t pw_extract_enc(const uint8_t *payload, uint32_t len) {
     uint8_t elen = ie[1];
     if (remain < 2 + elen)
       break;
-    if (id == 48)
-      return 3;  // RSN → WPA2
     if (id == 221 && elen >= 4) {
       if (ie[2] == 0x00 && ie[3] == 0x50 && ie[4] == 0xf2 && ie[5] == 0x01)
         return 2;  // WPA1
     }
-    // Check WPA3 SAE via AKM suite
-    if (id == 48 && elen >= 10) {
-      uint16_t akm_count = (ie[9] | (ie[10] << 8)) > 0 ? 1 : 0;
-      if (akm_count && elen >= 16 && ie[13] == 8)
-        return 4;  // SAE
+    if (id == 48) {
+      // Check WPA3 SAE via AKM suite before falling back to plain WPA2.
+      if (elen >= 10) {
+        uint16_t akm_count = (ie[9] | (ie[10] << 8)) > 0 ? 1 : 0;
+        if (akm_count && elen >= 16 && ie[13] == 8)
+          return 4;  // SAE
+      }
+      return 3;  // RSN → WPA2
     }
     ie += 2 + elen;
     remain -= 2 + elen;
@@ -356,7 +357,8 @@ static void pw_client_add(const uint8_t *sta, const uint8_t *ap, uint8_t ch, int
     for (int ai = 0; ai < pw_ap_count; ai++) {
       if (ap && memcmp(pw_aps[ai].bssid, ap, 6) == 0) {
         pw_aps[ai].clients++;
-        pw_chans[ch - 1].clients++;
+        if (ch >= 1 && ch <= 13)
+          pw_chans[ch - 1].clients++;
         break;
       }
     }
@@ -1007,6 +1009,8 @@ static void pw_routes() {
   extern WebServer server;
 
   server.on("/pwnface", HTTP_GET, []() {
+    if (!auth_check_or_redirect(true))
+      return;
     server.sendHeader("Cache-Control", "no-cache");
     server.send_P(200, "text/html", PW_HTML);
   });

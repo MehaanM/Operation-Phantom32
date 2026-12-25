@@ -1156,8 +1156,14 @@ void aegisLoop() {
       burstLogged = true;
     } else if (atkWindow == 0)
       burstLogged = false;
-    // jamming: traffic collapse while APs are present
-    if (apCount > 0 && mgmtRate == 0)
+    // jamming: traffic collapse while APs are present. Promiscuous sniffing is
+    // deliberately suspended for the duration of an active AP scan (see
+    // doom_suspend() in the scan block below), which also drives mgmtRate to 0
+    // — that expected, self-inflicted silence is not jamming, so skip the tick
+    // entirely rather than let it build (or reset) the jamming streak.
+    if (scanRunning) {
+      // scan in progress: silence is expected, don't touch jamStreak either way
+    } else if (apCount > 0 && mgmtRate == 0)
       jamStreak++;
     else
       jamStreak = 0;
@@ -1207,22 +1213,29 @@ void aegisLoop() {
   // caused enableDetector()/WiFi.scanDelete()/logEvent() to fire thousands of
   // times per second forever, which is what actually drained the heap (not the
   // scan itself).
-  int scanN = scanRunning ? WiFi.scanComplete() : WIFI_SCAN_RUNNING;
-  if (scanN >= 0) {
-    buildScanJson(scanN);
-    WiFi.scanDelete();
-    scanRunning = false;
-    lastScanDone = millis();
-    enableDetector();  // resumes promiscuous IDS sniffing, suspended below before the scan
-    logEvent('i', "Background AP scan found " + String(scanN) + " network(s)");
-  } else if (scanN == WIFI_SCAN_FAILED) {
-    WiFi.scanDelete();
-    scanRunning = false;
-    lastScanDone = millis();
-    enableDetector();  // scan failed: still resume sniffing, don't leave it suspended
-    logEvent('w', "Background AP scan failed (WIFI_SCAN_FAILED)");
-  } else if (scanN == WIFI_SCAN_RUNNING) {
-    // scan in progress (or none tracked) — do not trigger another
+  //
+  // NOTE: scanRunning must gate whether we look at scanComplete() at all, not
+  // just which branch of its result we take — WIFI_SCAN_RUNNING (-1) was
+  // reused below as the "nothing tracked" default, which collided with the
+  // real "scan in progress" value and matched the do-nothing branch on every
+  // tick, so the code never reached the "should we start a scan" branch and
+  // the background scan could never run again.
+  if (scanRunning) {
+    int scanN = WiFi.scanComplete();
+    if (scanN >= 0) {
+      buildScanJson(scanN);
+      WiFi.scanDelete();
+      scanRunning = false;
+      lastScanDone = millis();
+      enableDetector();  // resumes promiscuous IDS sniffing, suspended below before the scan
+      logEvent('i', "Background AP scan found " + String(scanN) + " network(s)");
+    } else if (scanN == WIFI_SCAN_FAILED) {
+      WiFi.scanDelete();
+      scanRunning = false;
+      lastScanDone = millis();
+      enableDetector();  // scan failed: still resume sniffing, don't leave it suspended
+      logEvent('w', "Background AP scan failed (WIFI_SCAN_FAILED)");
+    }  // else WIFI_SCAN_RUNNING: scan still in progress — do not trigger another
   } else if (millis() - lastScanDone > SCAN_INTERVAL && WiFi.softAPgetStationNum() == 0 &&
              millis() > 60000) {
     // Promiscuous-mode sniffing (always on for passive IDS) must be suspended before an

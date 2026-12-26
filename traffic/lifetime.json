@@ -1,8 +1,8 @@
 {
   "tracking_since": "2026-12-04",
-  "last_updated": "2026-12-25",
-  "stars": 654,
-  "forks": 127,
+  "last_updated": "2026-12-26",
+  "stars": 658,
+  "forks": 130,
   "daily_clones": {
     "2026-11-25": 513,
     "2026-11-26": 843,
@@ -31,7 +31,9 @@
     "2026-12-19": 582,
     "2026-12-20": 104,
     "2026-12-21": 1612,
-    "2026-12-22": 251
+    "2026-12-22": 251,
+    "2026-12-23": 197,
+    "2026-12-24": 125
   },
   "daily_clone_uniques": {
     "2026-11-25": 14,
@@ -61,7 +63,9 @@
     "2026-12-19": 60,
     "2026-12-20": 42,
     "2026-12-21": 61,
-    "2026-12-22": 47
+    "2026-12-22": 47,
+    "2026-12-23": 60,
+    "2026-12-24": 47
   },
   "daily_views": {
     "2026-11-25": 129,
@@ -91,7 +95,9 @@
     "2026-12-19": 306,
     "2026-12-20": 263,
     "2026-12-21": 271,
-    "2026-12-22": 273
+    "2026-12-22": 273,
+    "2026-12-23": 239,
+    "2026-12-24": 186
   },
   "daily_view_uniques": {
     "2026-11-25": 2,
@@ -121,7 +127,9 @@
     "2026-12-19": 144,
     "2026-12-20": 118,
     "2026-12-21": 138,
-    "2026-12-22": 134
+    "2026-12-22": 134,
+    "2026-12-23": 123,
+    "2026-12-24": 77
   },
   "referrers": {
     "github.com": {
@@ -129,7 +137,7 @@
       "uniques": 210
     },
     "Google": {
-      "count": 331,
+      "count": 338,
       "uniques": 172
     },
     "operation-phantom32-protocol.pages.dev": {
@@ -149,8 +157,8 @@
       "uniques": 2
     },
     "mehaanm.github.io": {
-      "count": 105,
-      "uniques": 54
+      "count": 122,
+      "uniques": 60
     },
     "teams.public.onecdn.static.microsoft": {
       "count": 5,
@@ -173,15 +181,15 @@
       "uniques": 14
     },
     "t.co": {
-      "count": 888,
-      "uniques": 798
+      "count": 898,
+      "uniques": 804
     },
     "search.brave.com": {
-      "count": 13,
-      "uniques": 12
+      "count": 17,
+      "uniques": 15
     },
     "phantom32.beacon.host": {
-      "count": 49,
+      "count": 52,
       "uniques": 39
     }
   },
@@ -267,30 +275,30 @@
       "uniques": 35
     },
     "/MehaanM/Operation-Phantom32/releases/tag/v3.7.0": {
-      "count": 69,
-      "uniques": 46
+      "count": 70,
+      "uniques": 47
     },
     "/MehaanM/Operation-Phantom32/releases": {
       "count": 57,
       "uniques": 44
     }
   },
-  "downloads": 9178,
+  "downloads": 9313,
   "download_history": {
     "v3.4.0": 4126,
     "v3.3.0": 463,
     "v3.2.1": 289,
     "v3.6.0": 1006,
-    "v3.7.0": 1087,
+    "v3.7.0": 1088,
     "v3.8.0": 1080,
     "v3.9.0": 774,
-    "v3.10.0": 353
+    "v3.10.0": 487
   },
   "totals": {
-    "clones": 10003,
-    "unique_clones": 1442,
-    "views": 11657,
-    "unique_views": 6555,
-    "days_tracked": 28
+    "clones": 10325,
+    "unique_clones": 1549,
+    "views": 12082,
+    "unique_views": 6755,
+    "days_tracked": 30
   }
 }

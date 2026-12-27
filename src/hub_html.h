@@ -563,7 +563,7 @@ a{color:var(--blu);text-decoration:none}
         <div id="cli-out"></div>
         <div class="cli-row">
           <span class="cli-ps">doom&gt;</span>
-          <input id="cli-in" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="type a command…">
+          <input id="cli-in" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="type a command…" onkeydown="cliKeydown(event)">
         </div>
       </div>
     </div>
@@ -1359,16 +1359,26 @@ async function pollStatus(){
       }
     }catch(e){}
   }
-  // Check aegis threat state
+  // Derive a threat level from the live Aegis stats (there is no dedicated
+  // threat endpoint — /api/stats carries the raw detection signals).
   if(g_pt%4===0){
     try{
-      const d=await(await fetch('/api/aegis/threat')).json();
-      if(d){
-        threatAccum+=d.level||0;
-        updateThreat(Math.min(100,threatAccum),d.desc||'');
-        if(d.deauth_attack&&g_settings.notifDeauth){
-          addNotif('Deauth Attack Detected!',`Attacker: ${d.attacker||'unknown'}, ${d.deauth_count||'?'} frames`,'crit');
-        }
+      const s=await(await fetch('/api/stats')).json();
+      let lvl=0; const why=[];
+      if(s.attack){lvl+=55;why.push('deauth/disassoc flood');}
+      if(s.jam){lvl+=40;why.push('channel jam');}
+      if(s.authFlood){lvl+=25;why.push('auth flood');}
+      if(s.assocFlood){lvl+=25;why.push('assoc flood');}
+      if(s.probeFlood){lvl+=15;why.push('probe flood');}
+      if(s.flood){lvl+=15;why.push('beacon flood');}
+      if(s.foreign){lvl+=20;why.push('rogue AP on trusted SSID');}
+      if(s.gone){lvl+=10;why.push('trusted AP vanished');}
+      if(s.chan){lvl+=10;why.push('trusted AP changed channel');}
+      threatAccum+=lvl;
+      const desc=why.length?why.join(', '):(g_active?'Tool running: '+g_active:'No active threats detected');
+      updateThreat(Math.min(100,threatAccum),desc);
+      if(s.attack&&g_settings.notifDeauth){
+        addNotif('Deauth Attack Detected!',`Source: ${s.lastSrc||'unknown'}, ${s.deauth||s.atkWindow||'?'} frames`,'crit');
       }
     }catch(e){
       updateThreat(g_active?20:0,g_active?'Tool running: '+g_active:'No active threats');
@@ -1858,12 +1868,13 @@ async function wfTick(){
       }
     });
   }
-  // Also try aegis channel counts if available
+  // Live per-channel frame counts from the always-on Aegis sniffer.
+  // /api/channels returns a bare array of 14 ints (channels 1-14).
   try{
-    const d=await(await fetch('/api/aegis/channels')).json();
-    if(d&&d.counts){
-      const mx=Math.max(1,...d.counts);
-      d.counts.forEach((v,i)=>{if(i<13)channelEnergy[i]=Math.max(channelEnergy[i],v/mx);});
+    const counts=await(await fetch('/api/channels')).json();
+    if(Array.isArray(counts)&&counts.length){
+      const mx=Math.max(1,...counts);
+      counts.forEach((v,i)=>{if(i<13)channelEnergy[i]=Math.max(channelEnergy[i],v/mx);});
     }
   }catch(e){}
   // Write column
@@ -2030,27 +2041,25 @@ function inspApplyFilter(){
 async function inspFetch(){
   if(g_inspPaused)return;
   try{
-    const d=await(await fetch('/api/aegis/events')).json();
+    // The firmware exposes the Aegis IDS event log ({t,sev,msg}), not raw
+    // frames, so the inspector streams those events newest-first.
+    const d=await(await fetch('/api/events')).json();
     if(!Array.isArray(d))return;
-    // Translate aegis events to frame-like objects
+    const sevCat=s=>{s=(s||'').toLowerCase();
+      return s[0]==='c'?'attack':s[0]==='w'?'ctrl':s[0]==='i'?'data':'mgmt';};
     d.forEach(ev=>{
-      const frame={
-        ts:ev.ts||Date.now(),
-        typeNum:ev.type||0x80,
-        type:ev.name||'Event',
-        src:ev.src||'??:??:??:??:??:??',
-        dst:ev.dst||'FF:FF:FF:FF:FF:FF',
-        ch:ev.ch||0,
-        rssi:ev.rssi||0,
-        info:ev.detail||ev.name||'',
-        raw:ev.raw||null,
-        cat:ev.attack?'attack':ev.type_cat||'mgmt'
-      };
-      // Avoid duplicates by ts+src
-      if(!g_inspFrames.find(f=>f.ts===frame.ts&&f.src===frame.src)){
-        g_inspFrames.unshift(frame);
-        if(g_inspFrames.length>MAX_FRAMES)g_inspFrames.pop();
-      }
+      const key=ev.t+'|'+ev.msg;
+      if(g_inspFrames.find(f=>f.key===key))return;
+      g_inspFrames.unshift({
+        key,
+        ts:String(ev.t)+'s',            // seconds of uptime
+        type:(ev.sev||'EVENT').toUpperCase(),
+        src:'', dst:'', ch:0, rssi:0,
+        info:ev.msg||'',
+        raw:null,
+        cat:sevCat(ev.sev)
+      });
+      if(g_inspFrames.length>MAX_FRAMES)g_inspFrames.pop();
     });
     inspRender();
   }catch(e){}
@@ -2069,7 +2078,7 @@ function inspRender(){
   document.getElementById('insp-count').textContent=frames.length+' frames';
   if(!frames.length){
     body.innerHTML='<div class="empty">'+
-      (g_inspFilter||g_inspTypeFilter?'No frames match filter':'Start Aegis IDS to capture live frames')+
+      (g_inspFilter||g_inspTypeFilter?'No events match filter':'No IDS events yet — activity will appear here')+
       '</div>';
     return;
   }
@@ -2120,7 +2129,7 @@ const CLI_HELP={
   'clear':      'clear  — clear terminal',
   'theme':      'theme [dark|hacker|retro|arctic]  — get or set theme',
   'reboot':     'reboot  — reboot the ESP32',
-  'aegis':      'aegis [status|start|stop|threats]  — IDS control',
+  'aegis':      'aegis [status|events]  — IDS stats and event log',
   'probes':     'probes  — show captured probe requests',
   'deauth':     'deauth <bssid> <ch> [count]  — send deauth frames',
   'beacon':     'beacon <ssid> [count]  — flood beacon frames',
@@ -2155,7 +2164,7 @@ function cliBanner(){
 }
 
 function cliLine(text,cls=''){
-  const out=document.getElementById('cli-output');if(!out)return;
+  const out=document.getElementById('cli-out');if(!out)return;
   const d=document.createElement('div');
   d.className='cli-line'+(cls?' '+cls:'');
   d.textContent=text;
@@ -2164,7 +2173,7 @@ function cliLine(text,cls=''){
 }
 
 function cliPrompt(cmd){
-  const out=document.getElementById('cli-output');if(!out)return;
+  const out=document.getElementById('cli-out');if(!out)return;
   const d=document.createElement('div');
   d.className='cli-line cli-cmd';
   d.innerHTML='<span class="cli-ps">phantom32:~$</span> '+escHtml(cmd);
@@ -2226,7 +2235,7 @@ function cliAutocomplete(el){
 }
 
 function cliClear(){
-  const out=document.getElementById('cli-output');if(out)out.innerHTML='';
+  const out=document.getElementById('cli-out');if(out)out.innerHTML='';
 }
 
 async function cliRun(raw){
@@ -2265,9 +2274,10 @@ async function cliRun(raw){
       try{
         const d=await(await fetch('/api/modules')).json();
         cliLine('Tools:','info');
-        (d.tools||[]).forEach(t=>{
-          const run=t.running?'[RUNNING]':'[STOPPED]';
-          cliLine(`  ${run.padEnd(10)} ${t.slug.padEnd(20)} ${t.name||''}`,t.running?'ok':'dim');
+        (d.modules||[]).forEach(t=>{
+          const running=t.slug===d.active;
+          const run=running?'[RUNNING]':'[STOPPED]';
+          cliLine(`  ${run.padEnd(10)} ${t.slug.padEnd(20)} ${t.name||''}`,running?'ok':'dim');
         });
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
@@ -2275,27 +2285,25 @@ async function cliRun(raw){
       try{
         const b=await(await fetch('/api/board')).json();
         cliLine('Board status:','info');
-        cliLine('  Chip: '+b.chip_model,'');
-        cliLine('  Cores: '+b.cores,'');
-        cliLine('  Freq: '+b.cpu_freq_mhz+' MHz','');
-        cliLine('  Free heap: '+b.free_heap+' bytes','');
-        cliLine('  Flash: '+b.flash_size+' bytes','');
-        cliLine('  Uptime: '+b.uptime_s+' s','');
-        cliLine('  SDK: '+b.sdk_version,'');
+        cliLine('  Model: '+b.model+' ('+b.board+')','');
+        cliLine('  Cores: '+b.cores+'   Rev: '+b.revision,'');
+        cliLine('  Flash: '+b.flash_mb+' MB   PSRAM: '+b.psram_kb+' KB','');
+        cliLine('  Free heap: '+b.heap_kb+' KB','');
+        cliLine('  BLE5: '+(b.bt5?'yes':'no'),'');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'files':
       try{
-        const d=await(await fetch('/api/files')).json();
-        cliLine((d.files?.length||0)+' captured files:','info');
-        (d.files||[]).forEach(f=>cliLine('  '+f.name+'  ('+f.size+' bytes)',''));
+        const d=await(await fetch('/api/pcaps')).json();
+        cliLine((d.length||0)+' captured files:','info');
+        (d||[]).forEach(f=>cliLine('  '+f.name+'  ('+f.size+' bytes)',''));
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'del':
       if(!args[0]){cliLine('Usage: del <filename>','err');break;}
       try{
-        const r=await(await fetch('/api/files?name='+encodeURIComponent(args[0]),{method:'DELETE'})).json();
-        cliLine(r.ok?'Deleted '+args[0]:'Error: '+r.err,r.ok?'ok':'err');
+        const r=await(await fetch('/api/pcap/del',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'f='+encodeURIComponent(args[0])})).json();
+        cliLine(r.ok?'Deleted '+args[0]:'Error: '+(r.err||'failed'),r.ok?'ok':'err');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'start':
@@ -2304,14 +2312,14 @@ async function cliRun(raw){
         const params={};
         args.slice(1).forEach(a=>{const[k,v]=a.split('=');if(k&&v!==undefined)params[k]=v;});
         const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
-        const r=await(await fetch('/api/tool/'+args[0]+'/start'+(qs?'?'+qs:''),{method:'POST'})).json();
+        const r=await(await fetch('/api/'+args[0]+'/start'+(qs?'?'+qs:''),{method:'POST'})).json();
         cliLine(r.ok?'Started '+args[0]:'Error: '+r.err,r.ok?'ok':'err');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'stop':
       if(!args[0]){cliLine('Usage: stop <tool>','err');break;}
       try{
-        const r=await(await fetch('/api/tool/'+args[0]+'/stop',{method:'POST'})).json();
+        const r=await(await fetch('/api/'+args[0]+'/stop',{method:'POST'})).json();
         cliLine(r.ok?'Stopped '+args[0]:'Error: '+r.err,r.ok?'ok':'err');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
@@ -2327,16 +2335,14 @@ async function cliRun(raw){
     case 'aegis':
       {const sub=args[0]||'status';
       try{
-        let url='/api/aegis/'+sub;
-        const r=await(await fetch(url)).json();
-        if(sub==='status'){
-          cliLine('Aegis IDS status:','info');
-          Object.entries(r).forEach(([k,v])=>cliLine('  '+k+': '+JSON.stringify(v),''));
-        }else if(sub==='threats'){
-          (r.threats||[]).forEach(t=>cliLine('  ['+t.level+'] '+t.name+' — '+t.detail,'orn'));
-          if(!(r.threats?.length))cliLine('No active threats','ok');
+        if(sub==='threats'||sub==='events'){
+          const r=await(await fetch('/api/events')).json();
+          if(!(r&&r.length))cliLine('No IDS events','ok');
+          else r.forEach(e=>cliLine('  ['+e.sev+'] t+'+e.t+'s  '+e.msg,'orn'));
         }else{
-          cliLine(JSON.stringify(r),'');
+          const r=await(await fetch('/api/stats')).json();
+          cliLine('Aegis IDS stats:','info');
+          Object.entries(r).forEach(([k,v])=>cliLine('  '+k+': '+JSON.stringify(v),''));
         }
       }catch(e){cliLine('Aegis: '+e,'err');}
       break;}
@@ -2351,14 +2357,14 @@ async function cliRun(raw){
     case 'deauth':
       if(!args[0]||!args[1]){cliLine('Usage: deauth <bssid> <ch> [count]','err');break;}
       try{
-        const r=await(await fetch(`/api/tool/deauth/start?bssid=${encodeURIComponent(args[0])}&ch=${args[1]}&count=${args[2]||100}`,{method:'POST'})).json();
+        const r=await(await fetch(`/api/deauth/start?bssid=${encodeURIComponent(args[0])}&ch=${args[1]}&count=${args[2]||100}`,{method:'POST'})).json();
         cliLine(r.ok?'Deauth sent':'Error: '+r.err,r.ok?'ok':'err');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'beacon':
       if(!args[0]){cliLine('Usage: beacon <ssid> [count]','err');break;}
       try{
-        const r=await(await fetch(`/api/tool/beacon_flood/start?ssid=${encodeURIComponent(args[0])}&count=${args[1]||100}`,{method:'POST'})).json();
+        const r=await(await fetch(`/api/beacon/start?ssid=${encodeURIComponent(args[0])}&count=${args[1]||100}`,{method:'POST'})).json();
         cliLine(r.ok?'Beacon flood started':'Error: '+r.err,r.ok?'ok':'err');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
@@ -2375,12 +2381,11 @@ async function cliRun(raw){
       break;
     case 'version':
       try{
-        const b=await(await fetch('/api/board')).json();
+        const s=await(await fetch('/api/sys')).json();
         cliLine('Phantom32 Firmware','info');
-        cliLine('  Build: '+b.build_date,'');
-        cliLine('  SDK: '+b.sdk_version,'');
-        cliLine('  Chip: '+b.chip_model+' rev '+b.chip_rev,'');
-        cliLine('  IDF: '+b.idf_ver,'');
+        cliLine('  Version: '+s.version,'');
+        cliLine('  Uptime: '+s.uptime+' s','');
+        cliLine('  Free heap: '+s.free_heap+' bytes','');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'set':
@@ -2422,7 +2427,7 @@ async function cliRun(raw){
 }
 
 function cliRenderSidebar(){
-  const sb=document.getElementById('cli-history-list');if(!sb)return;
+  const sb=document.getElementById('cli-sidebar');if(!sb)return;
   if(!g_cliHistory.length){sb.innerHTML='<div class="dim" style="font-size:.7em;padding:4px 8px">No history</div>';return;}
   sb.innerHTML=g_cliHistory.slice(0,20).map((h,i)=>
     `<div class="cli-hist-item" onclick="cliRunHistItem('${escHtml(h)}')">${escHtml(h)}</div>`
@@ -2430,7 +2435,7 @@ function cliRenderSidebar(){
 }
 
 function cliRunHistItem(cmd){
-  const el=document.getElementById('cli-inp');if(el){el.value=cmd;el.focus();}
+  const el=document.getElementById('cli-in');if(el){el.value=cmd;el.focus();}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2489,7 +2494,7 @@ function initKeyboardShortcuts(){
     if(e.altKey&&e.key==='a'){e.preventDefault();tab('aegis');}
     if(e.altKey&&e.key==='p'){e.preventDefault();tab('pwng');}
     if(e.altKey&&e.key==='n'){e.preventDefault();tab('netmap');}
-    if(e.altKey&&e.key==='c'){e.preventDefault();tab('cli');setTimeout(()=>document.getElementById('cli-inp')?.focus(),50);}
+    if(e.altKey&&e.key==='c'){e.preventDefault();tab('cli');setTimeout(()=>document.getElementById('cli-in')?.focus(),50);}
     if(e.altKey&&e.key==='d'){e.preventDefault();tab('devices');}
     if(e.altKey&&e.key==='i'){e.preventDefault();tab('inspector');}
     if(e.altKey&&e.key==='b'){e.preventDefault();toggleNotifDrawer();}

@@ -6,6 +6,23 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.11.0] - 2026-12-27
+
+### Fixed
+- **The dashboard no longer grinds to a halt.** Its status poller was being
+  started twice — once on a repeating timer and once by its own re-scheduling at
+  the end of each pass — so a brand-new permanent poll loop spawned every few
+  seconds and piled up until the single-threaded web server couldn't keep up.
+  Pages took minutes to load and eventually hung. It now starts exactly once.
+- **Clients stop dropping off the Phantom32 network.** The access point now runs
+  a captive-portal DNS server that answers every lookup with its own address, so
+  phones and laptops can finish their "is there internet here?" check instead of
+  deciding the network is dead and auto-switching back to one that has internet.
+  The DNS steps aside automatically while a radio tool or an AP scan owns the radio.
+- WiFi modem power-save is now disabled on the access point. The default parks the
+  radio between beacons and added roughly 100-300 ms of latency to every dashboard
+  request; the AP is USB-powered, so the radio stays awake.
+
 ## [3.10.0] - 2026-12-22
 
 ### Added

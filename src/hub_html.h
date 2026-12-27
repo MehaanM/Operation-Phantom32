@@ -2564,9 +2564,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     localStorage.setItem('phantom32_welcomed','1');
     setTimeout(()=>addNotif('Welcome to Phantom32','Press ? for keyboard shortcuts, Alt+C for CLI','info'),800);
   }
-  // Set poll interval from settings
-  const pi=parseInt(g_settings.pollInterval)||3000;
-  setInterval(pollStatus,pi);
+  // Status polling re-arms itself with setTimeout at the end of pollStatus(), so it
+  // must be kicked off exactly ONCE. A setInterval here as well started a second
+  // self-sustaining poll loop every interval — then a third, a fourth — and the
+  // compounding request flood is what made the dashboard crawl and then hang.
+  pollStatus();
   setInterval(()=>{
     devRefresh();
     cliRenderSidebar();

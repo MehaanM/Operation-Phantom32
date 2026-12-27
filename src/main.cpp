@@ -16,6 +16,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <DNSServer.h>
 #include <LittleFS.h>
 #include <esp_wifi.h>
 #include <esp_random.h>
@@ -185,9 +186,9 @@ static BrowserFlasher *g_browser_flasher;
 // SYSTEM CONSTANTS
 // ============================================================
 
-#define PHANTOM32_VERSION "3.10.0"
+#define PHANTOM32_VERSION "3.11.0"
 #define PHANTOM32_VERSION_MAJOR 3
-#define PHANTOM32_VERSION_MINOR 10
+#define PHANTOM32_VERSION_MINOR 11
 #define PHANTOM32_BUILD_DATE __DATE__ " " __TIME__
 #define AP_SSID "Phantom32"
 #define AP_IP "192.168.4.1"
@@ -226,6 +227,12 @@ static uint32_t g_frames_ctrl = 0;
 static uint32_t g_last_heap_warn = 0;
 static uint32_t g_watchdog_ts = 0;
 static bool g_ext_modules_enabled = true;
+
+// Captive-portal DNS: answers every lookup with the AP's own IP so phones and
+// laptops see a consistent network and stop auto-switching back to one that has
+// internet. It owns UDP :53, so it is paused while a radio tool or scan runs.
+static DNSServer g_dns;
+static bool g_dns_up = false;
 
 // Per-frame counters for the last second
 static uint32_t g_fps_accumulator = 0;
@@ -507,10 +514,23 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
 }
 
 // ============================================================
-// HELPER: WiFi suspend/resume for active tools
+// HELPER: captive-portal DNS + WiFi suspend/resume for active tools
 // ============================================================
 
+static void dns_start() {
+  // Catch-all: resolve every hostname to the AP IP (same pattern as evil_portal).
+  g_dns.setErrorReplyCode(DNSReplyCode::NoError);
+  if (g_dns.start(53, "*", WiFi.softAPIP()))
+    g_dns_up = true;
+}
+
+static void dns_stop() {
+  g_dns.stop();
+  g_dns_up = false;
+}
+
 static void doom_suspend() {
+  dns_stop();  // free UDP :53 for a scan or a radio tool that runs its own DNS
   esp_wifi_scan_stop();
   WiFi.scanDelete();
   esp_wifi_set_promiscuous(false);
@@ -525,6 +545,7 @@ static void doom_resume() {
   esp_wifi_set_promiscuous_filter(&f);
   esp_wifi_set_promiscuous(true);
   g_promisc_active = true;
+  dns_start();  // captive DNS runs whenever the AP owns the radio
 }
 
 // ============================================================
@@ -1060,6 +1081,10 @@ void setup() {
   ap_conf.ap.ssid_hidden = 0;
   esp_wifi_set_config(WIFI_IF_AP, &ap_conf);
   WiFi.softAP(AP_SSID, auth_get_ap_wifi_password(), AP_CHANNEL, 0, AP_MAX_CLIENTS);
+  // Disable WiFi modem power-save. The default (WIFI_PS_MIN_MODEM) parks the radio
+  // between beacons and adds ~100-300 ms of latency to every HTTP response, which
+  // makes the dashboard feel sluggish; the AP is USB-powered, so keep the radio awake.
+  WiFi.setSleep(false);
   delay(150);
   Serial.printf("[doom] AP: ssid=%s ip=%s ch=%u\n", AP_SSID, WiFi.softAPIP().toString().c_str(),
                 AP_CHANNEL);
@@ -1459,7 +1484,9 @@ void setup() {
 
 void loop() {
   server.handleClient();
-  cli_serial_poll();  // USB-serial CLI (also drives the browser Web Serial console)
+  if (g_dns_up)
+    g_dns.processNextRequest();  // captive-portal DNS: keeps clients from leaving
+  cli_serial_poll();             // USB-serial CLI (also drives the browser Web Serial console)
   safety_tick();
 
   // Display & input

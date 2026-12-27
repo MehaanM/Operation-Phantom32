@@ -602,13 +602,13 @@ a:hover { text-decoration: underline; }
 <div class="page" id="page-home">
   <section>
     <div class="hero">
-      <div class="hero-eyebrow">Open-source ESP32 Firmware · v3.10.0</div>
+      <div class="hero-eyebrow">Open-source ESP32 Firmware · <span class="fw-ver">v3.11.0</span></div>
       <h1 class="hero-h1">Every ESP32 hacking tool.<br><span class="accent">One firmware.</span></h1>
       <p class="hero-p">Over 80 tools — WiFi deauth, beacon spam, BLE attacks, AirTag scanning, skimmer detection, PCAP capture, and more. Runs on a $4 chip with a web dashboard. Flash it from your browser.</p>
       <div class="hero-actions">
         <button class="btn-primary" onclick="showPage('flash')">⚡ Flash Now</button>
         <button class="btn-secondary" onclick="showPage('webui')">Open Web UI →</button>
-        <a class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32/releases/latest" target="_blank" rel="noopener">v3.10.0 Release ↗</a>
+        <a id="release-link" class="btn-secondary" href="https://github.com/MehaanM/Operation-Phantom32/releases/latest" target="_blank" rel="noopener">Latest Release ↗</a>
       </div>
       <div class="hero-stats">
         <div class="hero-stat"><span class="hero-stat-num">890+</span><span class="hero-stat-label">Boards</span></div>
@@ -726,7 +726,7 @@ a:hover { text-decoration: underline; }
   <hr class="divider">
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2026 OPERATION PHANTOM32 · v3.10.0</div>
+      <div class="footer-left">© 2026 OPERATION PHANTOM32 · <span class="fw-ver">v3.11.0</span></div>
       <ul class="footer-links">
 
         <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
@@ -810,7 +810,7 @@ a:hover { text-decoration: underline; }
   </div>
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2026 OPERATION PHANTOM32 · v3.10.0</div>
+      <div class="footer-left">© 2026 OPERATION PHANTOM32 · <span class="fw-ver">v3.11.0</span></div>
       <ul class="footer-links">
 
         <li><a href="https://github.com/MehaanM/Operation-Phantom32" target="_blank" rel="noopener">GitHub ↗</a></li>
@@ -1120,6 +1120,27 @@ function switchCat(btn, catId) {
 
 /* ── Board data & esp-web-tools ──────────────────────────────────────── */
 const BASE = new URL('firmware/', location.href).href;
+
+/* Pull the current version from the latest GitHub release so the version labels
+   below never go stale. Falls back silently to "Latest Release" if the API is
+   unreachable (offline / rate-limited). */
+let FW_VERSION = '';
+(async function loadFwVersion() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const r = await fetch('https://api.github.com/repos/MehaanM/Operation-Phantom32/releases/latest',
+      { headers: { Accept: 'application/vnd.github+json' }, signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return;
+    const tag = ((await r.json()).tag_name || '').replace(/^v/, '');
+    if (!tag) return;
+    FW_VERSION = tag;
+    const link = document.getElementById('release-link');
+    if (link) link.textContent = 'v' + tag + ' Release ↗';
+    document.querySelectorAll('.fw-ver').forEach(el => { el.textContent = 'v' + tag; });
+  } catch (e) { /* keep the safe fallback label */ }
+})();
 
 const BOARDS = [
   // ── ESP32 (Xtensa LX6 dual-core, BLE + WiFi) ──────────────────────────────
@@ -2401,7 +2422,7 @@ const BOARDS = [
 
 function mkManifest(b) {
   return URL.createObjectURL(new Blob([JSON.stringify({
-    name:`Phantom32 for ${b.name}`, version:'3.4.0', new_install_improv_wait_time:0,
+    name:`Phantom32 for ${b.name}`, version:FW_VERSION||'latest', new_install_improv_wait_time:0,
     builds:[{chipFamily:b.chip, parts:[
       {path:`${BASE}firmware_${b.id}_bootloader.bin`, offset:b.offsets[0]},
       {path:`${BASE}firmware_${b.id}_partitions.bin`, offset:b.offsets[1]},

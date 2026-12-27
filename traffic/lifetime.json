@@ -1,8 +1,8 @@
 {
   "tracking_since": "2026-12-04",
-  "last_updated": "2026-12-26",
-  "stars": 658,
-  "forks": 130,
+  "last_updated": "2026-12-27",
+  "stars": 663,
+  "forks": 131,
   "daily_clones": {
     "2026-11-25": 513,
     "2026-11-26": 843,
@@ -33,7 +33,8 @@
     "2026-12-21": 1612,
     "2026-12-22": 251,
     "2026-12-23": 197,
-    "2026-12-24": 125
+    "2026-12-24": 125,
+    "2026-12-25": 213
   },
   "daily_clone_uniques": {
     "2026-11-25": 14,
@@ -65,7 +66,8 @@
     "2026-12-21": 61,
     "2026-12-22": 47,
     "2026-12-23": 60,
-    "2026-12-24": 47
+    "2026-12-24": 47,
+    "2026-12-25": 68
   },
   "daily_views": {
     "2026-11-25": 129,
@@ -97,7 +99,8 @@
     "2026-12-21": 271,
     "2026-12-22": 273,
     "2026-12-23": 239,
-    "2026-12-24": 186
+    "2026-12-24": 186,
+    "2026-12-25": 247
   },
   "daily_view_uniques": {
     "2026-11-25": 2,
@@ -129,7 +132,8 @@
     "2026-12-21": 138,
     "2026-12-22": 134,
     "2026-12-23": 123,
-    "2026-12-24": 77
+    "2026-12-24": 77,
+    "2026-12-25": 104
   },
   "referrers": {
     "github.com": {
@@ -138,7 +142,7 @@
     },
     "Google": {
       "count": 338,
-      "uniques": 172
+      "uniques": 179
     },
     "operation-phantom32-protocol.pages.dev": {
       "count": 1,
@@ -181,16 +185,20 @@
       "uniques": 14
     },
     "t.co": {
-      "count": 898,
-      "uniques": 804
+      "count": 901,
+      "uniques": 806
     },
     "search.brave.com": {
-      "count": 17,
-      "uniques": 15
+      "count": 18,
+      "uniques": 16
     },
     "phantom32.beacon.host": {
       "count": 52,
       "uniques": 39
+    },
+    "accounts.youtube.com": {
+      "count": 15,
+      "uniques": 1
     }
   },
   "paths": {
@@ -281,9 +289,13 @@
     "/MehaanM/Operation-Phantom32/releases": {
       "count": 57,
       "uniques": 44
+    },
+    "/MehaanM/Operation-Phantom32/releases/tag/v3.9.0": {
+      "count": 51,
+      "uniques": 27
     }
   },
-  "downloads": 9313,
+  "downloads": 9367,
   "download_history": {
     "v3.4.0": 4126,
     "v3.3.0": 463,
@@ -292,13 +304,13 @@
     "v3.7.0": 1088,
     "v3.8.0": 1080,
     "v3.9.0": 774,
-    "v3.10.0": 487
+    "v3.10.0": 541
   },
   "totals": {
-    "clones": 10325,
-    "unique_clones": 1549,
-    "views": 12082,
-    "unique_views": 6755,
-    "days_tracked": 30
+    "clones": 10538,
+    "unique_clones": 1617,
+    "views": 12329,
+    "unique_views": 6859,
+    "days_tracked": 31
   }
 }

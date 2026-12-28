@@ -1359,27 +1359,13 @@ async function pollStatus(){
       }
     }catch(e){}
   }
-  // Derive a threat level from the live Aegis stats (there is no dedicated
-  // threat endpoint — /api/stats carries the raw detection signals).
   if(g_pt%4===0){
     try{
       const s=await(await fetch('/api/stats')).json();
-      let lvl=0; const why=[];
-      if(s.attack){lvl+=55;why.push('deauth/disassoc flood');}
-      if(s.jam){lvl+=40;why.push('channel jam');}
-      if(s.authFlood){lvl+=25;why.push('auth flood');}
-      if(s.assocFlood){lvl+=25;why.push('assoc flood');}
-      if(s.probeFlood){lvl+=15;why.push('probe flood');}
-      if(s.flood){lvl+=15;why.push('beacon flood');}
-      if(s.foreign){lvl+=20;why.push('rogue AP on trusted SSID');}
-      if(s.gone){lvl+=10;why.push('trusted AP vanished');}
-      if(s.chan){lvl+=10;why.push('trusted AP changed channel');}
+      const lvl=(s.attack?55:0)+(s.jam?40:0)+((s.authFlood||s.assocFlood)?25:0)+((s.probeFlood||s.flood)?15:0)+(s.foreign?20:0)+((s.gone||s.chan)?10:0);
       threatAccum+=lvl;
-      const desc=why.length?why.join(', '):(g_active?'Tool running: '+g_active:'No active threats detected');
-      updateThreat(Math.min(100,threatAccum),desc);
-      if(s.attack&&g_settings.notifDeauth){
-        addNotif('Deauth Attack Detected!',`Source: ${s.lastSrc||'unknown'}, ${s.deauth||s.atkWindow||'?'} frames`,'crit');
-      }
+      updateThreat(Math.min(100,threatAccum),lvl?(s.attack?'deauth attack':'suspicious activity'):(g_active?'Tool running: '+g_active:'No active threats'));
+      if(s.attack&&g_settings.notifDeauth)addNotif('Deauth Attack Detected!',`Source: ${s.lastSrc||'unknown'}, ${s.deauth||s.atkWindow||'?'} frames`,'crit');
     }catch(e){
       updateThreat(g_active?20:0,g_active?'Tool running: '+g_active:'No active threats');
     }
@@ -1868,8 +1854,6 @@ async function wfTick(){
       }
     });
   }
-  // Live per-channel frame counts from the always-on Aegis sniffer.
-  // /api/channels returns a bare array of 14 ints (channels 1-14).
   try{
     const counts=await(await fetch('/api/channels')).json();
     if(Array.isArray(counts)&&counts.length){
@@ -2041,12 +2025,9 @@ function inspApplyFilter(){
 async function inspFetch(){
   if(g_inspPaused)return;
   try{
-    // The firmware exposes the Aegis IDS event log ({t,sev,msg}), not raw
-    // frames, so the inspector streams those events newest-first.
     const d=await(await fetch('/api/events')).json();
     if(!Array.isArray(d))return;
-    const sevCat=s=>{s=(s||'').toLowerCase();
-      return s[0]==='c'?'attack':s[0]==='w'?'ctrl':s[0]==='i'?'data':'mgmt';};
+    const sevCat=s=>{s=(s||'').toLowerCase()[0];return s==='c'?'attack':s==='w'?'ctrl':s==='i'?'data':'mgmt';};
     d.forEach(ev=>{
       const key=ev.t+'|'+ev.msg;
       if(g_inspFrames.find(f=>f.key===key))return;
@@ -2078,7 +2059,7 @@ function inspRender(){
   document.getElementById('insp-count').textContent=frames.length+' frames';
   if(!frames.length){
     body.innerHTML='<div class="empty">'+
-      (g_inspFilter||g_inspTypeFilter?'No events match filter':'No IDS events yet — activity will appear here')+
+      (g_inspFilter||g_inspTypeFilter?'No events match filter':'No IDS events yet')+
       '</div>';
     return;
   }
@@ -2382,10 +2363,8 @@ async function cliRun(raw){
     case 'version':
       try{
         const s=await(await fetch('/api/sys')).json();
-        cliLine('Phantom32 Firmware','info');
-        cliLine('  Version: '+s.version,'');
-        cliLine('  Uptime: '+s.uptime+' s','');
-        cliLine('  Free heap: '+s.free_heap+' bytes','');
+        cliLine('Phantom32 Firmware  v'+s.version,'info');
+        cliLine('  uptime '+s.uptime+'s · free heap '+s.free_heap+' B','');
       }catch(e){cliLine('Failed: '+e,'err');}
       break;
     case 'set':

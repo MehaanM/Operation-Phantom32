@@ -1,29 +1,49 @@
 #pragma once
+#include <Arduino.h>
 #include <NimBLEDevice.h>
 #include <esp_heap_caps.h>
 
-// The ESP32 / ESP32-S3 BLE controller and the NimBLE host allocate from INTERNAL
-// DRAM — they cannot be placed in PSRAM. On the fullest builds, WiFi AP plus the
-// app can leave too little internal RAM free, and NimBLEDevice::init() aborts the
-// whole device on a failed controller allocation. The user sees an endless boot
-// loop (issue #17, Seeed XIAO ESP32-S3: "BLE_INIT: Malloc failed").
+// Bluetooth on the ESP32 / ESP32-S3 can only use the chip's internal RAM — it can
+// never be placed in PSRAM. On a tight build, once the WiFi AP is up there can be
+// too little internal RAM left, and NimBLEDevice::init() aborts the whole chip when
+// the controller can't get its memory. That shows up as an endless boot loop
+// (issue #17 on a Seeed XIAO ESP32-S3, issue #18 on a classic ESP32-WROOM-32).
 //
-// bleInitSafe() gates every BLE bring-up on there being enough free internal DRAM
-// and skips it gracefully when there isn't, so WiFi and the dashboard keep running
-// instead of the board resetting forever. The threshold sits above the
-// controller's init footprint with headroom; a healthy PSRAM board keeps its big
-// buffers in PSRAM and has far more than this free, so BLE still comes up there.
+// bleInitSafe() checks there is enough free internal RAM before starting Bluetooth —
+// both the total free and the largest single free block, because the controller
+// needs a contiguous chunk and total-free alone can look fine while fragmentation
+// still makes the allocation fail — and it skips Bluetooth instead of crashing when
+// it is too tight. WiFi and the dashboard keep running either way. It prints the
+// real numbers to serial every time, so a log from any board tells us exactly how
+// much room it had and we can tune these limits from real figures instead of
+// guessing per chip.
+//
+// PSRAM boards keep their big buffers in PSRAM, so plenty of internal RAM stays free
+// and Bluetooth still starts there. The only boards these limits hold back are the
+// non-PSRAM ones that are simply too tight to run Bluetooth without crashing — where
+// leaving it off is the correct, safe outcome.
 #ifndef BLE_MIN_INTERNAL_HEAP
-#define BLE_MIN_INTERNAL_HEAP (48 * 1024)
+#define BLE_MIN_INTERNAL_HEAP (64 * 1024)  // total free internal DRAM
+#endif
+#ifndef BLE_MIN_INTERNAL_BLOCK
+#define BLE_MIN_INTERNAL_BLOCK (16 * 1024)  // largest contiguous internal block
 #endif
 
-// true  -> BLE is initialized and safe to use.
-// false -> not enough internal DRAM to bring it up; the caller must skip, not crash.
+// true  -> Bluetooth is initialized (or already was) and safe to use.
+// false -> too little internal RAM to bring it up; the caller must skip, not crash.
 inline bool bleInitSafe(const char *name) {
   if (NimBLEDevice::getInitialized())
     return true;
-  if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) < BLE_MIN_INTERNAL_HEAP)
+  size_t freeRam = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (freeRam < BLE_MIN_INTERNAL_HEAP || largest < BLE_MIN_INTERNAL_BLOCK) {
+    Serial.printf("[BLE] off: internal RAM too low (free=%u largest=%u need=%u/%u)\n",
+                  (unsigned)freeRam, (unsigned)largest, (unsigned)BLE_MIN_INTERNAL_HEAP,
+                  (unsigned)BLE_MIN_INTERNAL_BLOCK);
     return false;
+  }
+  Serial.printf("[BLE] init (internal RAM free=%u largest=%u)\n", (unsigned)freeRam,
+                (unsigned)largest);
   NimBLEDevice::init(name);
   return true;
 }

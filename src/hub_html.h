@@ -2099,36 +2099,18 @@ function inspSelect(idx){
 ══════════════════════════════════════════════════════════════ */
 let g_cliHistory=[],g_cliHistIdx=-1,g_cliCompleteIdx=-1,g_cliCompleteOptions=[];
 
-const CLI_HELP={
-  'help':       'Show this help',
-  'scan':       'scan [live]  — scan APs; live=refresh continuously',
-  'start':      'start <tool> [key=val ...]  — start a tool',
-  'stop':       'stop <tool>  — stop a running tool',
-  'list':       'list  — list all tools and their status',
-  'status':     'status  — show board status',
-  'files':      'files  — list captured files',
-  'clear':      'clear  — clear terminal',
-  'theme':      'theme [dark|hacker|retro|arctic]  — get or set theme',
-  'reboot':     'reboot  — reboot the ESP32',
-  'aegis':      'aegis [status|events]  — IDS stats and event log',
-  'probes':     'probes  — show captured probe requests',
-  'deauth':     'deauth <bssid> <ch> [count]  — send deauth frames',
-  'beacon':     'beacon <ssid> [count]  — flood beacon frames',
-  'evil':       'evil <ssid> <bssid>  — start evil twin AP',
-  'export':     'export  — export session JSON',
-  'del':        'del <filename>  — delete a pcap file',
-  'set':        'set <key> <value>  — set a local setting',
-  'get':        'get <key>  — get a local setting',
-  'env':        'env  — show all settings',
-  'alias':      'alias <name> <cmd>  — define command alias',
-  'run':        'run <alias>  — run saved alias',
-  'watch':      'watch <cmd> <interval_s>  — repeat command periodically',
-  'stopwatch':  'stopwatch  — cancel active watch',
-  'ping':       'ping  — ping ESP32 API',
-  'version':    'version  — show firmware version info',
+// Browser-only commands handled right here in the page. Everything else is sent
+// to the board's own CLI at POST /api/cli, so the terminal always matches what the
+// firmware actually supports. Keep these names clear of any real firmware command.
+const CLI_LOCAL={
+  'clear':     'clear  — clear the terminal',
+  'cls':       'cls  — clear the terminal',
+  'theme':     'theme [dark|hacker|retro|arctic]  — dashboard theme',
+  'export':    'export  — download the session as JSON',
+  'watch':     'watch <command…> <seconds>  — re-run a command on a timer',
+  'stopwatch': 'stopwatch  — cancel the active watch',
 };
 
-let g_cliAliases={};
 let g_cliWatchTimer=null;
 
 function cliBanner(){
@@ -2199,20 +2181,15 @@ function cliKeydown(e){
   if(e.key==='c'&&e.ctrlKey){e.preventDefault();cliLine('^C','dim');el.value='';return;}
 }
 
-function cliAutocomplete(el){
+async function cliAutocomplete(el){
   const v=el.value;
-  const parts=v.split(' ');
-  if(parts.length===1){
-    // Complete command
-    const cmds=Object.keys(CLI_HELP).concat(Object.keys(g_cliAliases));
-    const matches=cmds.filter(c=>c.startsWith(v));
-    if(matches.length===1){el.value=matches[0]+' ';}
-    else if(matches.length>1){cliLine('  '+matches.join('  '),'dim');}
-  }else if(parts.length===2&&['start','stop'].includes(parts[0])){
-    const tools=Object.keys(TOOLS).filter(t=>t.startsWith(parts[1]));
-    if(tools.length===1)el.value=parts[0]+' '+tools[0]+' ';
-    else if(tools.length>1)cliLine('  '+tools.join('  '),'dim');
-  }
+  if(v.indexOf(' ')>=0)return;  // only complete the command word
+  const local=Object.keys(CLI_LOCAL).filter(c=>c.startsWith(v));
+  let remote=[];
+  try{remote=await(await fetch('/api/cli/complete?q='+encodeURIComponent(v))).json();}catch(e){}
+  const all=[...new Set(local.concat(Array.isArray(remote)?remote:[]))].sort();
+  if(all.length===1){el.value=all[0]+' ';}
+  else if(all.length>1){cliLine('  '+all.join('  '),'dim');}
 }
 
 function cliClear(){
@@ -2221,188 +2198,42 @@ function cliClear(){
 
 async function cliRun(raw){
   cliPrompt(raw);
-  const toks=raw.trim().split(/\s+/);
+  const line=raw.trim();
+  if(!line)return;
+  const toks=line.split(/\s+/);
   const cmd=toks[0].toLowerCase();
   const args=toks.slice(1);
 
-  // Alias substitution
-  if(g_cliAliases[cmd]){
-    cliLine('→ '+g_cliAliases[cmd],'dim');
-    return cliRun(g_cliAliases[cmd]+(args.length?' '+args.join(' '):''));
+  // ---- browser-only commands (no firmware equivalent) ----
+  if(cmd==='clear'||cmd==='cls'){cliClear();return;}
+  if(cmd==='theme'){if(args[0])setTheme(args[0]);cliLine('theme: '+g_settings.theme,'info');return;}
+  if(cmd==='export'){exportSession();cliLine('session export triggered','ok');return;}
+  if(cmd==='watch'){
+    if(args.length<2){cliLine('usage: watch <command…> <seconds>','err');return;}
+    const secs=Math.max(1,parseInt(args[args.length-1])||5);
+    const wcmd=args.slice(0,-1).join(' ');
+    if(g_cliWatchTimer)clearInterval(g_cliWatchTimer);
+    cliLine('watching "'+wcmd+'" every '+secs+'s — type "stopwatch" to cancel','info');
+    g_cliWatchTimer=setInterval(()=>cliRun(wcmd),secs*1000);
+    return cliRun(wcmd);
+  }
+  if(cmd==='stopwatch'){
+    if(g_cliWatchTimer){clearInterval(g_cliWatchTimer);g_cliWatchTimer=null;cliLine('watch stopped','ok');}
+    else cliLine('no active watch','dim');
+    return;
   }
 
-  switch(cmd){
-    case 'help':
-      cliLine('Available commands:','info');
-      Object.entries(CLI_HELP).forEach(([k,v])=>cliLine('  '+k.padEnd(14)+v,''));
-      if(Object.keys(g_cliAliases).length){
-        cliLine('Aliases:','info');
-        Object.entries(g_cliAliases).forEach(([k,v])=>cliLine('  '+k.padEnd(14)+'→ '+v,''));
-      }
-      break;
-    case 'clear':
-      cliClear();
-      break;
-    case 'scan':
-      cliLine('Scanning…','info');
-      try{
-        await runScan(args[0]==='live');
-        cliLine(g_scanAPs.length+' APs found','ok');
-        g_scanAPs.forEach(a=>cliLine(`  ${a.bssid}  ch${String(a.ch).padEnd(3)}  ${String(a.rssi).padEnd(5)}dBm  ${a.ssid||'(hidden)'}`, 'dim'));
-      }catch(e){cliLine('Scan failed: '+e,'err');}
-      break;
-    case 'list':
-      try{
-        const d=await(await fetch('/api/modules')).json();
-        cliLine('Tools:','info');
-        (d.modules||[]).forEach(t=>{
-          const running=t.slug===d.active;
-          const run=running?'[RUNNING]':'[STOPPED]';
-          cliLine(`  ${run.padEnd(10)} ${t.slug.padEnd(20)} ${t.name||''}`,running?'ok':'dim');
-        });
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'status':
-      try{
-        const b=await(await fetch('/api/board')).json();
-        cliLine('Board status:','info');
-        cliLine('  Model: '+b.model+' ('+b.board+')','');
-        cliLine('  Cores: '+b.cores+'   Rev: '+b.revision,'');
-        cliLine('  Flash: '+b.flash_mb+' MB   PSRAM: '+b.psram_kb+' KB','');
-        cliLine('  Free heap: '+b.heap_kb+' KB','');
-        cliLine('  BLE5: '+(b.bt5?'yes':'no'),'');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'files':
-      try{
-        const d=await(await fetch('/api/pcaps')).json();
-        cliLine((d.length||0)+' captured files:','info');
-        (d||[]).forEach(f=>cliLine('  '+f.name+'  ('+f.size+' bytes)',''));
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'del':
-      if(!args[0]){cliLine('Usage: del <filename>','err');break;}
-      try{
-        const r=await(await fetch('/api/pcap/del',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'f='+encodeURIComponent(args[0])})).json();
-        cliLine(r.ok?'Deleted '+args[0]:'Error: '+(r.err||'failed'),r.ok?'ok':'err');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'start':
-      if(!args[0]){cliLine('Usage: start <tool> [key=val ...]','err');break;}
-      try{
-        const params={};
-        args.slice(1).forEach(a=>{const[k,v]=a.split('=');if(k&&v!==undefined)params[k]=v;});
-        const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
-        const r=await(await fetch('/api/'+args[0]+'/start'+(qs?'?'+qs:''),{method:'POST'})).json();
-        cliLine(r.ok?'Started '+args[0]:'Error: '+r.err,r.ok?'ok':'err');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'stop':
-      if(!args[0]){cliLine('Usage: stop <tool>','err');break;}
-      try{
-        const r=await(await fetch('/api/'+args[0]+'/stop',{method:'POST'})).json();
-        cliLine(r.ok?'Stopped '+args[0]:'Error: '+r.err,r.ok?'ok':'err');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'theme':
-      if(args[0])setTheme(args[0]);
-      cliLine('Theme: '+g_settings.theme,'info');
-      break;
-    case 'reboot':
-      cliLine('Rebooting…','orn');
-      try{await fetch('/api/reboot',{method:'POST'});}catch(e){}
-      setTimeout(()=>cliLine('Reconnect at http://192.168.4.1','info'),3000);
-      break;
-    case 'aegis':
-      {const sub=args[0]||'status';
-      try{
-        if(sub==='threats'||sub==='events'){
-          const r=await(await fetch('/api/events')).json();
-          if(!(r&&r.length))cliLine('No IDS events','ok');
-          else r.forEach(e=>cliLine('  ['+e.sev+'] t+'+e.t+'s  '+e.msg,'orn'));
-        }else{
-          const r=await(await fetch('/api/stats')).json();
-          cliLine('Aegis IDS stats:','info');
-          Object.entries(r).forEach(([k,v])=>cliLine('  '+k+': '+JSON.stringify(v),''));
-        }
-      }catch(e){cliLine('Aegis: '+e,'err');}
-      break;}
-    case 'probes':
-      try{
-        const d=await(await fetch('/api/probeharvest/results')).json();
-        cliLine((d.length||0)+' probe records:','info');
-        (d||[]).slice(0,30).forEach(p=>cliLine('  '+p.sta+'  → '+p.ssid+'  rssi:'+p.rssi,''));
-        if(d.length>30)cliLine('  … and '+(d.length-30)+' more','dim');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'deauth':
-      if(!args[0]||!args[1]){cliLine('Usage: deauth <bssid> <ch> [count]','err');break;}
-      try{
-        const r=await(await fetch(`/api/deauth/start?bssid=${encodeURIComponent(args[0])}&ch=${args[1]}&count=${args[2]||100}`,{method:'POST'})).json();
-        cliLine(r.ok?'Deauth sent':'Error: '+r.err,r.ok?'ok':'err');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'beacon':
-      if(!args[0]){cliLine('Usage: beacon <ssid> [count]','err');break;}
-      try{
-        const r=await(await fetch(`/api/beacon/start?ssid=${encodeURIComponent(args[0])}&count=${args[1]||100}`,{method:'POST'})).json();
-        cliLine(r.ok?'Beacon flood started':'Error: '+r.err,r.ok?'ok':'err');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'export':
-      exportSession();
-      cliLine('Export triggered','ok');
-      break;
-    case 'ping':
-      try{
-        const t0=performance.now();
-        await fetch('/api/board');
-        cliLine('Pong! '+(performance.now()-t0).toFixed(0)+' ms','ok');
-      }catch(e){cliLine('No response','err');}
-      break;
-    case 'version':
-      try{
-        const s=await(await fetch('/api/sys')).json();
-        cliLine('Phantom32 Firmware  v'+s.version,'info');
-        cliLine('  uptime '+s.uptime+'s · free heap '+s.free_heap+' B','');
-      }catch(e){cliLine('Failed: '+e,'err');}
-      break;
-    case 'set':
-      if(!args[0]||args[1]===undefined){cliLine('Usage: set <key> <value>','err');break;}
-      saveSetting(args[0],args.slice(1).join(' '));
-      cliLine('Set '+args[0]+' = '+args.slice(1).join(' '),'ok');
-      break;
-    case 'get':
-      if(!args[0]){cliLine('Usage: get <key>','err');break;}
-      cliLine(args[0]+' = '+JSON.stringify(g_settings[args[0]]),'');
-      break;
-    case 'env':
-      cliLine('Settings:','info');
-      Object.entries(g_settings).forEach(([k,v])=>cliLine('  '+k.padEnd(20)+JSON.stringify(v),''));
-      break;
-    case 'alias':
-      if(!args[0]||!args[1]){cliLine('Usage: alias <name> <cmd>','err');break;}
-      g_cliAliases[args[0]]=args.slice(1).join(' ');
-      cliLine('Alias set: '+args[0]+' → '+g_cliAliases[args[0]],'ok');
-      break;
-    case 'run':
-      if(!args[0]||!g_cliAliases[args[0]]){cliLine('No alias: '+args[0],'err');break;}
-      return cliRun(g_cliAliases[args[0]]);
-    case 'watch':
-      if(!args[0]||!args[1]){cliLine('Usage: watch <cmd> <interval_s>','err');break;}
-      {const wcmd=args.slice(0,-1).join(' '),secs=parseInt(args[args.length-1])||5;
-      if(g_cliWatchTimer)clearInterval(g_cliWatchTimer);
-      cliLine('Watching "'+wcmd+'" every '+secs+'s — stopwatch to cancel','info');
-      g_cliWatchTimer=setInterval(()=>cliRun(wcmd),secs*1000);
-      cliRun(wcmd);
-      break;}
-    case 'stopwatch':
-      if(g_cliWatchTimer){clearInterval(g_cliWatchTimer);g_cliWatchTimer=null;cliLine('Watch stopped','ok');}
-      else cliLine('No active watch','dim');
-      break;
-    default:
-      cliLine('Unknown command: '+cmd+'  (try "help")','err');
-  }
+  // ---- everything else runs on the board's own CLI ----
+  try{
+    const res=await fetch('/api/cli',{method:'POST',headers:{'Content-Type':'text/plain'},body:line});
+    const d=await res.json();
+    const text=(d.ok?(d.out||''):(d.err||'command failed')).replace(/\n+$/,'');
+    if(text)text.split('\n').forEach(l=>cliLine(l,d.ok?'':'err'));
+    else if(d.ok)cliLine('ok','ok');
+    if((cmd==='help'||cmd==='?'||cmd==='h')&&!args.length)
+      cliLine('browser:  clear   theme   export   watch   stopwatch','dim');
+    if(cmd==='reboot')setTimeout(()=>cliLine('reconnect at http://192.168.4.1','info'),2500);
+  }catch(e){cliLine('network error: '+e,'err');}
 }
 
 function cliRenderSidebar(){

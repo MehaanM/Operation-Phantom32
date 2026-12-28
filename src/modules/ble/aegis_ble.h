@@ -1,5 +1,6 @@
 #pragma once
 #include <NimBLEDevice.h>
+#include "ble_guard.h"          // bleInitSafe — skip BLE when internal RAM is too low
 #include "../recon/drone_id.h"  // di_ble_ingest — Open Drone ID over BLE
 
 /*
@@ -22,6 +23,7 @@ volatile uint32_t bleAdvCount = 0;
 uint32_t bleRate = 0, lastBleAdv = 0;
 bool bleSpam = false;
 int bleTrackerCount = 0, bleCount = 0;
+bool bleAvailable = false;  // false when BLE was skipped for lack of internal RAM
 
 BleDev *bleFind(const char *a) {
   int fi = -1;
@@ -76,7 +78,11 @@ AegisBleCB bleCB;
 void bleSetup() {
   for (int i = 0; i < MAXBLE; i++)
     bdev[i].used = false;
-  NimBLEDevice::init("");
+  if (!bleInitSafe("")) {
+    bleAvailable = false;  // not enough internal DRAM — skip BLE, keep WiFi/device up
+    return;
+  }
+  bleAvailable = true;
   NimBLEScan *s = NimBLEDevice::getScan();
   s->setAdvertisedDeviceCallbacks(&bleCB, false);
   s->setActiveScan(false);  // passive scan — lighter, better WiFi coexistence
@@ -86,6 +92,8 @@ void bleSetup() {
 }
 
 void bleTick() {  // call ~once a second
+  if (!bleAvailable)
+    return;
   bleRate = bleAdvCount - lastBleAdv;
   lastBleAdv = bleAdvCount;
   bleSpam = (bleRate > 400);  // very high advertising rate = BLE/pairing spam

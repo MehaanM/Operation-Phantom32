@@ -8,6 +8,7 @@
 #include "module.h"  // tool_start, tool_stop
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include "ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
 #include <mbedtls/ecp.h>
 #include <mbedtls/ctr_drbg.h>
 extern "C" int ble_hs_id_set_rnd(const uint8_t *rand_addr);
@@ -16,13 +17,15 @@ static NimBLEAdvertising *g_adv = nullptr;
 static uint8_t g_blePkt[31];
 static bool g_scanning = false;
 
-static void bleInit() {
+static bool bleInit() {
   if (g_adv)
-    return;
-  NimBLEDevice::init("doom");
+    return true;
+  if (!bleInitSafe("doom"))
+    return false;  // low internal RAM — leave g_adv null; callers must not run
   g_adv = NimBLEDevice::getAdvertising();
   g_adv->setMinInterval(32);
   g_adv->setMaxInterval(48);
+  return true;
 }
 
 static inline void bleSig(const uint8_t *sig, size_t n) {
@@ -433,6 +436,8 @@ void blespam_loop() {
   if (now - last < 200)
     return;
   last = now;
+  if (!bleInit())
+    return;  // not enough internal RAM for BLE — skip this tick instead of crashing
   g_bleTick++;
   const String &m = g_bleMode;
   if (m == "apple")

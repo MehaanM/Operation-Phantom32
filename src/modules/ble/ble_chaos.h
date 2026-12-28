@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include "ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
 #include "module.h"
 #include "safety.h"
 
@@ -66,7 +67,12 @@ static void bc_rotate_addr() {
 }
 
 static void bc_run(void *) {
-  NimBLEDevice::init("phantom32-bc");
+  if (!bleInitSafe("phantom32-bc")) {  // low internal RAM: end the task instead of aborting
+    bc_running = false;
+    bc_task = nullptr;
+    vTaskDelete(nullptr);
+    return;
+  }
   NimBLEDevice::setOwnAddrType(1);
   bc_adv = NimBLEDevice::getAdvertising();
   bc_adv->setMinInterval(32);

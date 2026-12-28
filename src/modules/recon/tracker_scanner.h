@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include "../ble/ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
 #include "module.h"
 #include "safety.h"
 
@@ -137,8 +138,12 @@ class TsScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
 static TsScanCallbacks ts_scan_cb;
 
 static void ts_run(void *) {
-  if (!NimBLEDevice::getInitialized())
-    NimBLEDevice::init("phantom32");
+  if (!bleInitSafe("phantom32")) {  // low internal RAM: end the task instead of aborting
+    ts_running = false;
+    ts_task = nullptr;
+    vTaskDelete(nullptr);
+    return;
+  }
   NimBLEScan *scan = NimBLEDevice::getScan();
   scan->setAdvertisedDeviceCallbacks(&ts_scan_cb, false);
   scan->setActiveScan(false);

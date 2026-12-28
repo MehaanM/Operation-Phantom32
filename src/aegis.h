@@ -952,6 +952,8 @@ void aegisSetup() {
   enableDetector();
 #ifndef PHANTOM32_NO_BLE
   bleSetup();  // start passive BLE scanning (coexists with WiFi)
+  if (!bleAvailable)
+    logEvent('w', "BLE off: low internal RAM");
 #endif
   // Delay initial scan so the AP is fully up before we take the radio
   lastScanDone = millis();

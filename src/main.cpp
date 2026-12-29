@@ -1081,10 +1081,18 @@ void setup() {
   ap_conf.ap.ssid_hidden = 0;
   esp_wifi_set_config(WIFI_IF_AP, &ap_conf);
   WiFi.softAP(AP_SSID, auth_get_ap_wifi_password(), AP_CHANNEL, 0, AP_MAX_CLIENTS);
-  // Disable WiFi modem power-save. The default (WIFI_PS_MIN_MODEM) parks the radio
-  // between beacons and adds ~100-300 ms of latency to every HTTP response, which
-  // makes the dashboard feel sluggish; the AP is USB-powered, so keep the radio awake.
+  // WiFi modem power-save and BLE share the one 2.4 GHz radio. On a board with
+  // Bluetooth, forcing modem sleep off (WIFI_PS_NONE) breaks WiFi/BT coexistence and
+  // makes the BLE controller abort() during init at boot, which bootloops the device
+  // (#17, #18, #19). So only keep the radio fully awake on BLE-less boards (ESP32-S2);
+  // everywhere else stay on the coexistence-safe default (WIFI_PS_MIN_MODEM). That
+  // default adds ~100-300 ms of dashboard latency, but a device that boots beats a
+  // faster one that never finishes booting.
+#ifdef PHANTOM32_NO_BLE
   WiFi.setSleep(false);
+#else
+  WiFi.setSleep(true);
+#endif
   delay(150);
   Serial.printf("[doom] AP: ssid=%s ip=%s ch=%u\n", AP_SSID, WiFi.softAPIP().toString().c_str(),
                 AP_CHANNEL);

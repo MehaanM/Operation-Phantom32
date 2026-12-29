@@ -6,6 +6,26 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.11.1] - 2026-12-28
+
+### Fixed
+- **Boards stop boot-looping when Bluetooth can't get enough memory.** The ESP32's
+  Bluetooth controller can only allocate from the chip's internal RAM, never PSRAM.
+  On a tight build, once the WiFi access point and the dashboard are up there was
+  sometimes too little internal RAM left for it, so NimBLE aborted and the whole
+  chip reset, over and over. The firmware now checks the free internal RAM (both
+  the total and the largest contiguous block) before it starts Bluetooth; if it's
+  too low it leaves Bluetooth off and keeps WiFi and the dashboard running instead
+  of resetting. It also logs the real memory figures to serial every time, so a
+  board that's close to the edge is easy to spot. Reported on a XIAO ESP32-S3
+  (#17) and a classic ESP32-WROOM-32 (#18).
+- **The Packet Inspector, Waterfall, and threat meter show real data.** They were
+  requesting dashboard endpoints that don't exist and sat blank; they now read the
+  live IDS event log, per-channel activity, and detector stats.
+- **The dashboard terminal supports every tool.** It now runs each command through
+  the firmware's own CLI instead of a hand-maintained subset, so every tool, alias,
+  and `help` entry works and can't drift out of sync.
+
 ## [3.11.0] - 2026-12-27
 
 ### Fixed

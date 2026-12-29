@@ -6,6 +6,20 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.11.2] - 2026-12-29
+
+### Fixed
+- **The real boot-loop fix: keep WiFi modem sleep on for Bluetooth boards.** 3.11.0
+  turned modem sleep off on the access point to cut dashboard latency, but WiFi and
+  Bluetooth share the one 2.4 GHz radio and need modem sleep to take turns on it.
+  With it off, the Bluetooth controller aborts the moment it initializes at boot and
+  the board resets forever. 3.11.1's memory guard didn't catch this because the real
+  cause was coexistence, not low memory. Now only the BLE-less ESP32-S2 boards force
+  the radio fully awake; everything with Bluetooth stays on the coexistence-safe
+  default (a little dashboard latency, but it actually boots). This is the real fix
+  for the boot loops in #17, #18, and #19; the 3.11.1 memory guard stays in as a
+  safety net.
+
 ## [3.11.1] - 2026-12-28
 
 ### Fixed

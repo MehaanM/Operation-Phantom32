@@ -6,6 +6,18 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.11.3] - 2026-12-30
+
+### Fixed
+- **The dashboard Scan button actually scans now.** The "Scan APs" and "⚡ Live"
+  buttons call `GET /api/scan?live=1`, but that handler ignored the `live` flag and
+  always returned the cached result. The cache is only refreshed by a background
+  passive scan that runs when nobody is connected to the access point, so for anyone
+  actually on the dashboard it went stale and usually read zero networks. The handler
+  now honors `live=1` and runs a real active scan on the spot (it skips the scan only
+  if free heap is too low to do it safely), so the list reflects what's really in
+  range. Fixes #21.
+
 ## [3.11.2] - 2026-12-29
 
 ### Fixed

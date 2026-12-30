@@ -746,7 +746,35 @@ void buildScanJson(int n) {
 
 // ---- HTTP ----
 void handleRoot();
+
+// An active WiFi.scanNetworks() plus its result buffers need some headroom. Starting
+// one on a board that's already near the low-heap line can dip into the critical zone
+// and crash a tight no-PSRAM board, so below this we skip the scan and return whatever
+// is cached instead (#21).
+#ifndef SCAN_MIN_HEAP
+#define SCAN_MIN_HEAP (20 * 1024)
+#endif
+
 void handleScan() {
+  // GET /api/scan        -> return the cached scan result (fast, non-disruptive).
+  // GET /api/scan?live=1  -> run a real active scan right now, even while a client is
+  //                         connected. The background passive cache only refreshes when
+  //                         nobody is connected to the AP, so while you're on the
+  //                         dashboard it goes stale and can read 0 APs; a live scan is
+  //                         the only way to force a fresh one from the UI (#21). An
+  //                         active scan briefly pulls the radio off the AP channel, so
+  //                         the dashboard's WiFi hiccups for a second and the browser
+  //                         reconnects — that's the cost of scanning on demand.
+  if (server.hasArg("live") && server.arg("live") == "1" && ESP.getFreeHeap() >= SCAN_MIN_HEAP) {
+    doom_suspend();
+    int n = WiFi.scanNetworks(false, true);  // synchronous, include hidden APs
+    if (n >= 0)
+      buildScanJson(n);  // refresh the cache; keep the old one if the scan failed
+    WiFi.scanDelete();
+    doom_resume();
+  }
+  // If a live scan was asked for but heap was too low, we fall through and return the
+  // existing cache rather than start a scan that could push a starved board over.
   server.send(200, "application/json", scanJson);
 }
 void handleClients() {

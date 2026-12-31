@@ -43,6 +43,20 @@ jobs:
       - name: Verify tool capability contract
         run: python3 scripts/tool_capability_contract.py
 
+      - name: Enforce central radio-TX path
+        run: |
+          # Every module must transmit through phantom_safe_tx() (security/radio_tx.h)
+          # so the rate limiter applies. A separate .cpp translation unit never sees
+          # the limiter's installing macro, so a raw esp_wifi_80211_tx() call there
+          # goes out completely unmetered. Ban raw calls in any .cpp file.
+          hits=$(grep -rnE 'esp_wifi_80211_tx[[:space:]]*\(' src --include='*.cpp' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Raw esp_wifi_80211_tx() in a .cpp bypasses the rate limiter — use phantom_safe_tx()." >&2
+            echo "$hits" >&2
+            exit 1
+          fi
+          echo "OK: no raw esp_wifi_80211_tx() calls in any .cpp translation unit."
+
   # ----------------------------------------------------------------
   # Job 1a: Native unit tests (plain — fastest; fail here first)
   # ----------------------------------------------------------------

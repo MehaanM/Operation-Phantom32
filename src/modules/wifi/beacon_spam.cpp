@@ -3,6 +3,7 @@
 #include "auth_manager.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -31,7 +32,7 @@ static void bs_run(void *) {
           continue;
         }
         size_t n = f_beacon(f, bssid, bs_ssid.c_str(), ch, true, 0);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         bs_sent++;
         if (bs_sent >= bs_count) {
           bs_running = false;

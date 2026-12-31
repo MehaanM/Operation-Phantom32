@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <Update.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 
 #include "module.h"
 #include "safety.h"
@@ -65,8 +66,25 @@ static void ota_run(void *) {
 
   ota_set_status("downloading");
 
+  // Authenticated transport. The image is Ed25519-verified before any byte is
+  // written to flash, so integrity never depends on TLS, but validating the
+  // server certificate (when a CA is compiled in via -DPHANTOM32_OTA_CA_PEM)
+  // stops a man-in-the-middle from feeding the device a bogus download in the
+  // first place. With no CA compiled in we use an encrypted-but-unauthenticated
+  // connection and lean on the signature check, which is logged so it's never a
+  // silent assumption.
+  WiFiClientSecure client;
+#ifdef PHANTOM32_OTA_CA_PEM
+  client.setCACert(PHANTOM32_OTA_CA_PEM);
+#else
+  client.setInsecure();
+  Serial.println(
+      "[OTA] TLS not certificate-validated (no CA compiled in); "
+      "image integrity enforced by Ed25519 signature.");
+#endif
+
   HTTPClient http;
-  http.begin(ota_url);
+  http.begin(client, ota_url);
   http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
   http.setConnectTimeout(15000);
   http.setTimeout(30000);
@@ -304,6 +322,18 @@ static void ota_routes() {
       url = server.arg("plain");
     } else if (server.hasArg("url")) {
       url = server.arg("url");
+    }
+    url.trim();
+    // Accept a JSON body ({"url":"https://..."}) as well as a bare URL string or
+    // a url= form field, so an ordinary JSON POST isn't silently rejected. On any
+    // malformed JSON this yields an empty string and falls through to the check
+    // below, which returns a clear 400.
+    if (url.startsWith("{")) {
+      int k = url.indexOf("\"url\"");
+      int colon = (k >= 0) ? url.indexOf(':', k + 5) : -1;
+      int q1 = (colon >= 0) ? url.indexOf('"', colon + 1) : -1;
+      int q2 = (q1 >= 0) ? url.indexOf('"', q1 + 1) : -1;
+      url = (q2 > q1) ? url.substring(q1 + 1, q2) : String("");
     }
     if (url.length() == 0 || !url.startsWith("https://")) {
       server.send(400, "application/json", "{\"error\":\"HTTPS URL required\"}");

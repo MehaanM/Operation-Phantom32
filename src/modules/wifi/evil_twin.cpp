@@ -2,6 +2,7 @@
 // State owned here; on PSRAM boards et_psram_alloc() is called once at boot
 // from extended_modules.h::psram_alloc_all() (see ADR-005/010).
 #include "evil_twin.h"
+#include "radio_tx.h"      // phantom_safe_tx — enforced rate-limited TX
 #include "auth_manager.h"  // auth_check_post
 #include "module.h"        // tool_start/tool_stop helpers
 #include <Arduino.h>
@@ -169,7 +170,7 @@ static void et_send_deauth(const uint8_t *bssid, uint8_t ch) {
   esp_wifi_get_channel(&my_ch, &sec);
   if (ch != my_ch)
     esp_wifi_set_channel(ch, WIFI_SECOND_CHAN_NONE);
-  esp_wifi_80211_tx(WIFI_IF_AP, pkt, pos, false);
+  phantom_safe_tx(WIFI_IF_AP, pkt, pos, false);
   if (ch != my_ch)
     esp_wifi_set_channel(my_ch, WIFI_SECOND_CHAN_NONE);
   g_et.stats.deauths_sent++;

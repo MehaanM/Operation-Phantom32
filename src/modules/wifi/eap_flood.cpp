@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -35,28 +36,28 @@ static void eap_run(void *) {
     switch (eap_mode) {
       case 0:
         n = f_eapolStart(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         break;
       case 1:
         n = f_eapIdentity(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         break;
       case 2:
         n = f_eapolM1(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         break;
       default:
         n = f_eapolStart(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         n = f_eapIdentity(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         n = f_eapolM1(f, sta, eap_bssid);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         eap_sent++;
         break;
     }

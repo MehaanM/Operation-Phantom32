@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -67,7 +68,7 @@ static void acf_run(void *) {
     f[p++] = act;
     for (int i = 0; i < 20; i++)
       f[p++] = (uint8_t)(esp_random() & 0xFF);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, p, false);
+    phantom_safe_tx(WIFI_IF_AP, f, p, false);
     acf_sent++;
     phase++;
     vTaskDelay(pdMS_TO_TICKS(5));

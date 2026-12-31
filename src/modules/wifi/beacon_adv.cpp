@@ -3,6 +3,7 @@
 #include "auth_manager.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -83,7 +84,7 @@ static void ba_run(void *) {
         break;
     }
     if (n) {
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       ba_sent++;
     }
     if (ba_count && ba_sent >= ba_count) {

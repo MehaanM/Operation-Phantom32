@@ -3,6 +3,7 @@
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -70,11 +71,11 @@ static void chd_run(void *) {
         }
         // BC deauth FROM this AP
         size_t n = f_deauth(f, BC, chd_aps[ai].bssid, 7);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         chd_sent++;
         // BC disassoc
         n = f_disassoc(f, BC, chd_aps[ai].bssid, 8);
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+        phantom_safe_tx(WIFI_IF_AP, f, n, false);
         chd_sent++;
       }
     }

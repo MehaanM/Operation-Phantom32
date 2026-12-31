@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -43,22 +44,22 @@ static void nf2_run(void *) {
       // Null data with PM bit alternating (causes AP to buffer/flush)
       size_t n = f_nullData(f, sta, nf2_ap);
       f[1] = (uint8_t)(0x01 | (pm_toggle ? 0x10 : 0x00));  // PM bit in FC1
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       nf2_sent++;
       n = f_qosNull(f, sta, nf2_ap);
       f[1] = (uint8_t)(0x01 | (pm_toggle ? 0x10 : 0x00));
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       nf2_sent++;
       pm_toggle ^= 1;
     }
     if (nf2_mode == 1 || nf2_mode == 3) {
       size_t n = f_pspoll(f, sta, nf2_ap);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       nf2_sent++;
     }
     if (nf2_mode == 2 || nf2_mode == 3) {
       size_t n = f_bar(f, nf2_ap, sta);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       nf2_sent++;
     }
     vTaskDelay(pdMS_TO_TICKS(5));

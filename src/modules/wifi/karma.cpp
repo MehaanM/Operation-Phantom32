@@ -3,6 +3,7 @@
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 
@@ -54,7 +55,7 @@ static void karma_task_fn(void *) {
       memcpy(bssid, karma_ap, 6);
       bssid[5] ^= (uint8_t)(esp_random() & 0x0F);  // vary last nibble
       size_t n = f_probeResp(f, probe.sa, bssid, probe.ssid, probe.ch, karma_wpa);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       karma_replied++;
     }
   }

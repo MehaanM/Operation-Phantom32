@@ -5,6 +5,7 @@
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "capture.h"
 #include "module.h"
@@ -63,11 +64,11 @@ static void ph_run(void *) {
     ph_sta[0] = (ph_sta[0] & 0xFC) | 0x02;
     // Auth request
     size_t n = f_auth(f, ph_sta, ph_bssid);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     vTaskDelay(pdMS_TO_TICKS(50));
     // Assoc request (RSN IE to trigger EAPOL-M1)
     n = f_assoc(f, ph_sta, ph_bssid, "");
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     ph_probes++;
     vTaskDelay(pdMS_TO_TICKS(500));
   }

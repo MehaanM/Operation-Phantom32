@@ -3,6 +3,7 @@
 #include "auth_manager.h"  // auth_check, auth_check_post, auth_reject
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -28,15 +29,15 @@ static void csa_run(void *) {
     }
     // ECSA beacon spoofing target AP
     size_t n = f_ecsa(f, csa_bssid, csa_ssid.c_str(), csa_ch, csa_target_ch);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     csa_sent++;
     // BTM request to broadcast (roam to target_ch)
     n = f_actionBTM(f, BC, csa_bssid, csa_target_ch);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     csa_sent++;
     // Neighbor report action with target channel
     n = f_actionNeighbor(f, BC, csa_bssid, csa_target_ch);
-    esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+    phantom_safe_tx(WIFI_IF_AP, f, n, false);
     csa_sent++;
     vTaskDelay(pdMS_TO_TICKS(100));
   }

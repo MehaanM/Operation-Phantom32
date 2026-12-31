@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -61,7 +62,7 @@ static void mgf_run(void *) {
         break;
     }
     if (n) {
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       mgf_sent++;
     }
     phase++;

@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -34,12 +35,12 @@ static void btm_run(void *) {
     size_t n = 0;
     if (btm_mode == 0 || btm_mode == 2) {
       n = f_actionBTM(f, dst, btm_ap, btm_target_ch);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       btm_sent++;
     }
     if (btm_mode == 1 || btm_mode == 2) {
       n = f_actionNeighbor(f, dst, btm_ap, btm_target_ch);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       btm_sent++;
     }
     vTaskDelay(pdMS_TO_TICKS(8));

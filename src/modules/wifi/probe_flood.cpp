@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include "frames.h"  // f_probeReq frame builder
@@ -295,8 +296,8 @@ static void pfl_tx_run(void *) {
     pfl_rand_mac(src);
     const char *ssid = SSIDS[idx++ % (sizeof(SSIDS) / sizeof(SSIDS[0]))];
     size_t n = f_probeReq(f, src, ssid);
-    if (esp_wifi_80211_tx(WIFI_IF_STA, f, n, false) == ESP_OK ||
-        esp_wifi_80211_tx(WIFI_IF_AP, f, n, false) == ESP_OK)
+    if (phantom_safe_tx(WIFI_IF_STA, f, n, false) == ESP_OK ||
+        phantom_safe_tx(WIFI_IF_AP, f, n, false) == ESP_OK)
       pfl_tx_sent++;
     vTaskDelay(pdMS_TO_TICKS(5));
   }

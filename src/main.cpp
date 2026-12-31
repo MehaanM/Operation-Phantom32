@@ -47,10 +47,27 @@ uint16_t g_seq = 0;
 #include "core/board.h"
 #include "core/oui_full.h"
 
+#ifndef PHANTOM32_NATIVE_TEST
+#include <esp_ota_ops.h>  // esp_ota_mark_app_valid_cancel_rollback (boot confirmation)
+#endif
+
 // ---- Security hardening modules ----
 #include "security/auth_manager.h"
 #include "security/rate_limiter_adv.h"
 #include "security/input_validator.h"
+#include "security/radio_tx.h"
+
+// phantom_safe_tx() is the single transmit path every attack module routes
+// through so the rate limiter applies even from a separate .cpp translation unit
+// (where rate_limiter_adv.h's installing macro can't reach). It lives here, in
+// the one TU that holds the limiter state, and forwards through rla_global_tx(),
+// which meters the frame against the active tool's bucket and the global budget
+// before it reaches the radio.
+#ifndef PHANTOM32_NATIVE_TEST
+esp_err_t phantom_safe_tx(wifi_interface_t ifx, const void *buffer, int len, bool en_sys_seq) {
+  return rla_global_tx(ifx, buffer, len, en_sys_seq);
+}
+#endif
 
 // ---- Web/UI modules ----
 #include "web/cli.h"
@@ -1484,6 +1501,15 @@ void setup() {
   Serial.printf("[doom] Connect: SSID=%s PASS=%s\n", AP_SSID, auth_get_ap_wifi_password());
   Serial.printf("[doom] Browse:  http://%s/dashboard\n", AP_IP);
   Serial.println("[doom] ========================================");
+
+#ifndef PHANTOM32_NATIVE_TEST
+  // Boot reached the end: WiFi AP, web server, and every subsystem came up
+  // without crashing. Confirm this image so the bootloader keeps it. If a freshly
+  // OTA'd image instead crash-looped before here, a rollback-enabled bootloader
+  // reverts to the last good image on its own. Harmless (no effect) when the
+  // running partition isn't pending verification.
+  esp_ota_mark_app_valid_cancel_rollback();
+#endif
 }
 
 // ============================================================

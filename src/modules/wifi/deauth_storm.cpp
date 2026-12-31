@@ -7,6 +7,7 @@
 #include "auth_manager.h"  // auth_check_post
 #include "module.h"        // tool_start/tool_stop helpers
 #include <esp_wifi.h>
+#include "radio_tx.h"  // phantom_safe_tx — enforced rate-limited TX
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include "frames.h"  // f_deauth / f_disassoc (+ reversed) builders
@@ -394,9 +395,9 @@ static int das_q_int(const String &q, const char *key, int defv) {
 }
 
 static void das_tx_one(size_t n, const uint8_t *f) {
-  if (esp_wifi_80211_tx(WIFI_IF_AP, f, n, false) == ESP_OK)
+  if (phantom_safe_tx(WIFI_IF_AP, f, n, false) == ESP_OK)
     das_tx_sent++;
-  esp_wifi_80211_tx(WIFI_IF_STA, f, n, false);
+  phantom_safe_tx(WIFI_IF_STA, f, n, false);
 }
 
 static void das_tx_run(void *) {

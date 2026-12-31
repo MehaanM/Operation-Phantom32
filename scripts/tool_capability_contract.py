@@ -123,6 +123,9 @@ def impl_files_for(tool):
 # ---- 3. capability contract ----
 ACTIVE_WIFI = [
     "esp_wifi_80211_tx",
+    # The enforced rate-limited TX wrapper (security/radio_tx.h). Modules call this
+    # instead of esp_wifi_80211_tx() directly, so it counts as transmitting.
+    "phantom_safe_tx",
     "softAP",
     "esp_wifi_set_config",
     "esp_wifi_scan_start",

@@ -72,13 +72,8 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe
 a{color:var(--blu);text-decoration:none}
 /* ═══════════════════════ HEADER ═══════════════════════ */
 #hdr{background:var(--bg2);border-bottom:2px solid var(--acc);padding:0 14px;height:var(--hdr-h);display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative;z-index:50}
-#hdr-logo{font-weight:800;font-size:1.05em;color:var(--acc);letter-spacing:3px;white-space:nowrap}
-#hdr-logo sup{font-size:.5em;color:var(--dim);letter-spacing:0;vertical-align:super}
-#hdr-sep{width:1px;height:22px;background:var(--bdr);flex-shrink:0}
 #board-badge{font-size:.62em;background:var(--bg3);border:1px solid var(--bdr);border-radius:5px;padding:2px 7px;color:var(--dim);white-space:nowrap;flex-shrink:0}
 #active-pill{background:var(--acc3);border:1px solid var(--acc);color:var(--acc);padding:2px 9px;border-radius:10px;font-size:.65em;font-weight:700;display:none;animation:blink 1.5s infinite;flex-shrink:0}
-#hdr-stats{display:flex;gap:14px;font-size:.7em;color:var(--dim);margin-left:auto;flex-wrap:wrap}
-.hstat span{color:var(--fg);font-weight:600;font-family:monospace}
 #hdr-threat{display:flex;align-items:center;gap:5px;font-size:.65em;border:1px solid var(--bdr);border-radius:5px;padding:2px 7px;flex-shrink:0}
 #threat-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 5px var(--ok);transition:all .4s}
 #threat-dot.med{background:var(--orn);box-shadow:0 0 5px var(--orn)}
@@ -87,8 +82,6 @@ a{color:var(--blu);text-decoration:none}
 #hdr-notif-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:1.1em;padding:4px;position:relative;flex-shrink:0;transition:color .15s}
 #hdr-notif-btn:hover{color:var(--fg)}
 #notif-badge{position:absolute;top:0;right:0;background:var(--acc);color:#fff;font-size:.5em;width:14px;height:14px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:700}
-#hdr-theme-btn{background:none;border:1px solid var(--bdr);border-radius:5px;color:var(--dim);cursor:pointer;font-size:.7em;padding:3px 8px;flex-shrink:0;transition:all .15s}
-#hdr-theme-btn:hover{color:var(--fg);border-color:var(--acc)}
 /* ═══════════════════════ NAV ═══════════════════════ */
 #nav{background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;overflow-x:auto;flex-shrink:0;height:var(--nav-h);scrollbar-width:none}
 #nav::-webkit-scrollbar{display:none}
@@ -193,13 +186,6 @@ a{color:var(--blu);text-decoration:none}
 .notif-txt span{display:block;font-size:.7em;color:var(--dim);margin-top:1px}
 #notif-empty{padding:24px;text-align:center;color:var(--dim);font-size:.82em}
 /* ═══════════════════════ DASHBOARD ═══════════════════════ */
-.dash-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
-.dcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:14px;text-align:center;transition:border-color .3s}
-.dval{font-size:1.9em;font-weight:800;color:var(--ok);font-family:monospace;line-height:1}
-.dlbl{font-size:.62em;color:var(--dim);margin-top:5px;text-transform:uppercase;letter-spacing:.6px}
-.dcard.a{border-color:var(--acc)}.dcard.a .dval{color:var(--acc)}
-.dcard.b{border-color:var(--blu)}.dcard.b .dval{color:var(--blu)}
-.dcard.w{border-color:var(--orn)}.dcard.w .dval{color:var(--orn)}
 /* Sparkline */
 .spark{display:block;width:100%;height:28px;margin-top:6px;opacity:.7}
 /* Activity feed */
@@ -356,83 +342,224 @@ a{color:var(--blu);text-decoration:none}
 @media(max-width:620px){
   .fgrid{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
-  .dash-row{grid-template-columns:1fr 1fr}
   .cli-sidebar{display:none}
-  #hdr-stats{display:none}
   #insp-detail{display:none}
   #pg-settings .theme-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:420px){
-  .dash-row{grid-template-columns:1fr}
   .dev-grid{grid-template-columns:1fr}
   .qa-grid{grid-template-columns:1fr 1fr}
 }
+/* ═══════════════════════ v3.12 COMMAND-CENTER SHELL ═══════════════════════ */
+:root{--side-w:234px;--mono:ui-monospace,'SF Mono','SFMono-Regular',Menlo,Consolas,monospace}
+#app{display:grid;grid-template-columns:var(--side-w) 1fr;height:100%;min-height:0}
+/* sidebar */
+#side{background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--bdr);display:flex;flex-direction:column;min-height:0;z-index:60}
+#brand{display:flex;align-items:center;gap:11px;padding:15px 16px 13px;position:relative;flex-shrink:0}
+#brand::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;background:linear-gradient(90deg,var(--acc),transparent)}
+#brand .mark{width:30px;height:30px;flex-shrink:0;filter:drop-shadow(0 0 7px var(--glow))}
+#brand .bx-wm{font-weight:800;letter-spacing:1.4px;font-size:1em;line-height:1}
+#brand .bx-wm b{color:var(--acc)}
+#brand .bx-sub{font-size:.5em;letter-spacing:2.4px;color:var(--dim);margin-top:4px;font-weight:700}
+#nav{background:none;border:none;height:auto;flex:1;overflow-y:auto;overflow-x:hidden;display:block;padding:10px 10px 6px;scrollbar-width:thin}
+#nav::-webkit-scrollbar{width:5px}#nav::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+.ngrp{font-size:.55em;letter-spacing:1.6px;color:var(--dim2);font-weight:800;text-transform:uppercase;padding:12px 10px 5px;display:flex;align-items:center;gap:6px}
+.ngrp::before{content:'';width:4px;height:4px;border-radius:1px;background:var(--acc);opacity:.6}
+#side .ntab{display:flex;align-items:center;gap:11px;width:100%;height:auto;padding:8px 11px;border:none;border-radius:8px;background:none;
+  color:var(--fg2);font-size:.82em;font-weight:500;position:relative;transition:all .13s;margin-bottom:2px;text-align:left;letter-spacing:0}
+#side .ntab svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:all .13s}
+#side .ntab:hover{background:var(--bg3);color:var(--fg)}#side .ntab:hover svg{opacity:1}
+#side .ntab.on{background:linear-gradient(90deg,var(--acc3),transparent 86%);color:var(--fg);border:none}
+#side .ntab.on::before{content:'';position:absolute;left:-10px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#side .ntab.on svg{opacity:1;stroke:var(--acc)}
+#side .ntab .tcount{margin-left:auto;background:var(--bg);border:1px solid var(--bdr);color:var(--dim);border-radius:9px;padding:0 6px;font-size:.8em;font-family:var(--mono)}
+#side .ntab.on .tcount{color:var(--acc);border-color:var(--acc)}
+#side-foot{border-top:1px solid var(--bdr);padding:11px 15px;font-size:.66em;flex-shrink:0;background:var(--bg2)}
+.sfr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--dim)}
+.sfr b{color:var(--fg);font-family:var(--mono);font-weight:600}
+.sfbar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:2px}
+.sfbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyn),var(--blu));box-shadow:0 0 8px var(--cyn);transition:width .5s}
+.sw-row{display:flex;gap:7px;margin-top:11px}
+.sw{width:19px;height:19px;border-radius:6px;cursor:pointer;border:2px solid var(--bdr);transition:transform .12s,border-color .12s}
+.sw:hover{transform:translateY(-2px)}.sw.on{border-color:var(--acc);box-shadow:0 0 8px var(--glow)}
+.sw.d{background:linear-gradient(135deg,#1a1f2b,#0a0c11)}.sw.h{background:linear-gradient(135deg,#004d00,#000f00)}
+.sw.r{background:linear-gradient(135deg,#432600,#160a00)}.sw.a{background:linear-gradient(135deg,#fff,#dce6f2)}
+/* main column + topbar (reuses #hdr markup, restyled) */
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#hdr{height:var(--hdr-h);border-bottom:1px solid var(--bdr);background:var(--bg2);position:relative}
+#hdr::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--acc),transparent 40%)}
+#hamb{display:none;background:none;border:1px solid var(--bdr);border-radius:7px;color:var(--fg2);cursor:pointer;width:34px;height:32px;flex-shrink:0;align-items:center;justify-content:center}
+#hamb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.tpill{display:flex;align-items:center;gap:6px;font-size:.62em;font-weight:700;letter-spacing:.4px;border:1px solid var(--bdr);border-radius:20px;padding:4px 11px;color:var(--fg2);background:var(--bg3);white-space:nowrap;flex-shrink:0}
+.tpill .d{width:7px;height:7px;border-radius:50%}
+.tpill.ok{color:var(--ok);border-color:var(--ok2)}.tpill.ok .d{background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.tpill.live{color:var(--cyn);border-color:var(--cyn)}.tpill.live .d{background:var(--cyn);box-shadow:0 0 8px var(--cyn);animation:blink 1.5s infinite}
+#drawer-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55}
+/* ═══════════════════════ v3.12 OVERVIEW ═══════════════════════ */
+.ovg{display:grid;gap:14px;margin-bottom:14px}
+.ovg.c4{grid-template-columns:repeat(4,1fr)}.ovg.c3{grid-template-columns:1.1fr 1fr 1fr}.ovg.c2{grid-template-columns:1.8fr 1fr}
+.ovstat{background:linear-gradient(180deg,var(--bg2),var(--bg4));border:1px solid var(--bdr);border-radius:13px;padding:15px 16px 0;position:relative;overflow:hidden;box-shadow:0 10px 26px -14px var(--shadow2);transition:transform .15s,border-color .15s}
+.ovstat:hover{transform:translateY(-3px);border-color:var(--ac,var(--acc))}
+.ovstat::after{content:'';position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--ac,var(--acc)),transparent 70%)}
+.ovstat .l{font-size:.62em;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);font-weight:800;display:flex;align-items:center;gap:7px}
+.ovstat .l svg{width:14px;height:14px;stroke:var(--ac,var(--acc));fill:none;stroke-width:1.9}
+.ovstat .n{font-family:var(--mono);font-size:2.2em;font-weight:700;margin-top:8px;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.ovstat .n small{font-size:.32em;color:var(--dim);font-weight:700}
+.ovstat .f{font-size:.67em;color:var(--dim);margin:9px 0 15px;position:relative;z-index:2}
+.ovstat canvas.ovspark{position:absolute;right:0;bottom:0;left:0;width:100%;height:46px;opacity:.9;pointer-events:none}
+.ovpanel{background:linear-gradient(180deg,var(--bg2),var(--bg4));border:1px solid var(--bdr);border-radius:13px;padding:15px 17px;position:relative;box-shadow:0 10px 26px -14px var(--shadow2);overflow:hidden}
+.ovpanel::before{content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}
+.ovph{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.ovph svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:1.8}
+.ovph h3{font-size:.72em;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--fg2)}
+.ovph .r{margin-left:auto;font-size:.66em;color:var(--dim);font-family:var(--mono)}
+.ovkv{display:flex;justify-content:space-between;font-size:.74em;padding:7px 0;border-bottom:1px solid var(--bdr2)}
+.ovkv:last-child{border:0}.ovkv .k{color:var(--dim)}.ovkv .v{font-family:var(--mono);color:var(--fg2)}
+.ovfw-v{font-family:var(--mono);font-size:1.9em;font-weight:700;letter-spacing:-1px;margin-bottom:11px}
+/* threat panel reuses #threat-gauge id — align it to .ovpanel */
+#threat-gauge.ovpanel{background:linear-gradient(180deg,var(--bg2),var(--bg4));border:1px solid var(--bdr);border-radius:13px;padding:15px 17px;margin-bottom:0}
+/* CLI feature rail polish */
+.cli-sidebar{background:linear-gradient(180deg,var(--bg2),var(--bg4))}
+.csb-cat{color:var(--dim2);letter-spacing:1.4px}
+.csb-cmd{border-radius:7px;margin:2px 6px;padding:6px 10px;transition:all .12s}
+.csb-cmd:hover{background:var(--bg3);transform:translateX(2px);box-shadow:-2px 0 0 -1px var(--acc)}
+/* premium touch on existing cards */
+.card{box-shadow:0 6px 18px -12px var(--shadow2)}
+.sec-ttl{letter-spacing:1.1px}
+/* responsive: sidebar → drawer */
+@media(max-width:860px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;top:0;bottom:0;left:0;width:252px;transform:translateX(-100%);transition:transform .22s;box-shadow:8px 0 30px var(--shadow2)}
+  body.drawer #side{transform:none}
+  body.drawer #drawer-ov{display:block}
+  #hamb{display:flex}
+  .ovg.c4{grid-template-columns:1fr 1fr}.ovg.c3,.ovg.c2{grid-template-columns:1fr}
+}
+@media(max-width:480px){.ovg.c4{grid-template-columns:1fr 1fr}}
 </style></head>
-<body style="display:flex;flex-direction:column;height:100%">
+<body>
+<div id="app">
+<aside id="side">
+  <div id="brand">
+    <svg class="mark" viewBox="0 0 32 32"><path d="M6 27V5h11a7 7 0 0 1 0 14H6" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="24.5" r="2.4" fill="var(--acc)"/></svg>
+    <div><div class="bx-wm">PHANTOM<b>32</b></div><div class="bx-sub">WIRELESS SECURITY</div></div>
+  </div>
+  <nav id="nav">
+    <div class="ngrp">Operations</div>
+    <button class="ntab on" onclick="tab('dash')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</button>
+    <button class="ntab" onclick="tab('wifi')"><svg viewBox="0 0 24 24"><path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5 12a11 11 0 0 1 14 0"/><path d="M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>WiFi Attacks</button>
+    <button class="ntab" onclick="tab('ble')"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>BLE</button>
+    <button class="ntab" onclick="tab('netmap')"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Network Map</button>
+    <div class="ngrp">Analysis</div>
+    <button class="ntab" onclick="tab('passive')"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Passive</button>
+    <button class="ntab" onclick="tab('waterfall')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l3-5 3 3 4-7"/></svg>Waterfall</button>
+    <button class="ntab" onclick="tab('inspector')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>Packet Inspector</button>
+    <div class="ngrp">Tools</div>
+    <button class="ntab" onclick="tab('cli')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Terminal</button>
+    <button class="ntab" onclick="tab('files')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v5h8"/></svg>PCAP / Files</button>
+    <button class="ntab" onclick="tab('hw')"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Hardware</button>
+    <button class="ntab" onclick="tab('aegis')"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></svg>Aegis BLE</button>
+    <button class="ntab" onclick="tab('pwnface')"><svg viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-3-2z"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>Pwngotchi</button>
+    <div class="ngrp">System</div>
+    <button class="ntab" onclick="tab('devices')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="M2 20h20M9 16v4M15 16v4"/></svg>Devices</button>
+    <button class="ntab" onclick="tab('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
+  </nav>
+  <div id="side-foot">
+    <div class="sfr"><span>Internal heap</span><b><span id="s-heap">—</span> KB</b></div>
+    <div class="sfbar"><i id="heap-fill" style="width:0%"></i></div>
+    <div class="sfr" style="margin-top:9px"><span>Uptime</span><b><span id="s-up">—</span>s</b></div>
+    <div class="sfr"><span>Active</span><b><span id="s-act">none</span></b></div>
+    <div class="sfr"><span>Devices</span><b><span id="s-devs">0</span></b></div>
+    <div class="sw-row">
+      <div class="sw d on" id="sw-dark" onclick="setTheme('dark')" title="Dark"></div>
+      <div class="sw h" id="sw-hacker" onclick="setTheme('hacker')" title="Hacker"></div>
+      <div class="sw r" id="sw-retro" onclick="setTheme('retro')" title="Retro"></div>
+      <div class="sw a" id="sw-arctic" onclick="setTheme('arctic')" title="Arctic"></div>
+    </div>
+  </div>
+</aside>
+<div id="drawer-ov" onclick="document.body.classList.remove('drawer')"></div>
+<div id="main">
 
 <div id="hdr">
-  <div id="hdr-logo">PHANTOM<sup>32</sup></div>
-  <div id="hdr-sep"></div>
+  <button id="hamb" onclick="document.body.classList.toggle('drawer')" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <div id="board-badge">—</div>
   <div id="active-pill">● ACTIVE</div>
   <div id="hdr-threat"><div id="threat-dot"></div><span id="threat-lbl">calm</span></div>
-  <div id="hdr-stats">
-    <div class="hstat">Heap <span id="s-heap">—</span>k</div>
-    <div class="hstat">Up <span id="s-up">—</span>s</div>
-    <div class="hstat">Active <span id="s-act">none</span></div>
-    <div class="hstat">Devices <span id="s-devs">0</span></div>
-  </div>
+  <span class="tpill ok" style="margin-left:auto"><span class="d"></span>SYSTEM ONLINE</span>
+  <span class="tpill live"><span class="d"></span>LIVE</span>
   <button id="hdr-notif-btn" onclick="toggleNotifDrawer()" title="Alerts">
     🔔<div id="notif-badge"></div>
   </button>
-  <button id="hdr-theme-btn" onclick="cycleTheme()">🎨 Theme</button>
-</div>
-
-<div id="nav">
-  <button class="ntab on"  onclick="tab('dash')">⬡ Dashboard</button>
-  <button class="ntab"     onclick="tab('wifi')">📡 WiFi Attacks</button>
-  <button class="ntab"     onclick="tab('ble')">🔵 BLE</button>
-  <button class="ntab"     onclick="tab('passive')">👁 Passive</button>
-  <button class="ntab"     onclick="tab('hw')">⚙ Hardware</button>
-  <button class="ntab"     onclick="tab('netmap')">🗺 Network Map</button>
-  <button class="ntab"     onclick="tab('waterfall')">📊 Waterfall</button>
-  <button class="ntab"     onclick="tab('inspector')">📦 Inspector</button>
-  <button class="ntab"     onclick="tab('devices')">👥 Devices</button>
-  <button class="ntab"     onclick="tab('files')">🗂 Files</button>
-  <button class="ntab"     onclick="tab('aegis')">🛡 Aegis</button>
-  <button class="ntab"     onclick="tab('cli')">⌨ CLI</button>
-  <button class="ntab"     onclick="tab('pwnface')">🤖 Pwngotchi</button>
-  <button class="ntab"     onclick="tab('settings')">⚙ Settings</button>
 </div>
 
 <div id="wrap">
 
 <!-- ══ DASHBOARD ══ -->
 <div id="pg-dash" class="page on">
-  <div id="dash-row" class="dash-row">
-    <div class="dcard"><div class="dval" id="d-heap">—</div><canvas class="spark" id="sp-heap"></canvas><div class="dlbl">Heap (KB)</div></div>
-    <div class="dcard"><div class="dval" id="d-up">—</div><div class="dlbl">Uptime (s)</div></div>
-    <div class="dcard"><div class="dval" id="d-tools">—</div><div class="dlbl">Tools</div></div>
-    <div class="dcard a"><div class="dval" id="d-act">none</div><div class="dlbl">Active</div></div>
-    <div class="dcard b"><div class="dval" id="d-devs">0</div><div class="dlbl">Devices Seen</div></div>
-    <div class="dcard w"><div class="dval" id="d-aps">0</div><div class="dlbl">APs Near</div></div>
-    <div class="dcard"><div class="dval" id="d-board" style="font-size:.9em">—</div><div class="dlbl">Board</div></div>
-    <div class="dcard"><div class="dval" id="d-threats">0</div><canvas class="spark" id="sp-threat"></canvas><div class="dlbl">Threat Events</div></div>
-  </div>
-  <div id="threat-gauge">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:.72em;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.8px">Threat Level</span>
-      <span id="threat-pct" style="font-size:.8em;font-weight:700;font-family:monospace;color:var(--ok)">0%</span>
+  <div class="sec-ttl" style="margin-top:2px">Live Telemetry</div>
+  <div class="ovg c4">
+    <div class="ovstat" style="--ac:var(--cyn)">
+      <div class="l"><svg viewBox="0 0 24 24"><path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5 12a11 11 0 0 1 14 0"/><path d="M8.5 15.5a6 6 0 0 1 7 0"/></svg>Access Points</div>
+      <div class="n"><span id="d-aps">0</span></div>
+      <div class="f">Networks in range</div>
     </div>
-    <div id="threat-bar-wrap"><div id="threat-bar" style="width:0%"></div></div>
-    <div id="threat-desc" style="font-size:.68em;color:var(--dim);margin-top:4px">No active threats detected</div>
+    <div class="ovstat" style="--ac:var(--pur)">
+      <div class="l"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="M2 20h20"/></svg>Devices Seen</div>
+      <div class="n"><span id="d-devs">0</span></div>
+      <div class="f">Stations this session</div>
+    </div>
+    <div class="ovstat" style="--ac:var(--blu)">
+      <div class="l"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>Internal Heap</div>
+      <div class="n"><span id="d-heap">—</span> <small>KB FREE</small></div>
+      <canvas class="spark" id="sp-heap"></canvas>
+      <div class="f">Live free memory</div>
+    </div>
+    <div class="ovstat" style="--ac:var(--ok)">
+      <div class="l"><svg viewBox="0 0 24 24"><path d="M12 2 4 7v10l8 5 8-5V7z"/></svg>Active Modules</div>
+      <div class="n"><span id="d-tools">—</span></div>
+      <div class="f">Running: <span id="d-act" style="color:var(--ok)">none</span></div>
+    </div>
   </div>
-  <div class="sec-ttl">Quick Actions</div>
-  <div class="qa-grid" id="qa-grid"></div>
-  <div class="sec-ttl">Activity Feed</div>
-  <div id="dash-feed"><div class="empty">Waiting for events…</div></div>
-  <div class="sec-ttl">Tool Status</div>
-  <div id="dash-status" class="grid"></div>
+  <div class="ovg c2">
+    <div class="ovpanel">
+      <div class="ovph"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 13l3-4 3 2 4-6"/></svg><h3>System Telemetry</h3><span class="r">heap · threat, last 60s</span></div>
+      <canvas id="ov-trend" style="width:100%;height:182px;display:block"></canvas>
+    </div>
+    <div class="ovpanel">
+      <div class="ovph"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Firmware &amp; Security</h3></div>
+      <div class="ovfw-v" id="d-board">—</div>
+      <div class="ovkv"><span class="k">Uptime</span><span class="v"><span id="d-up">—</span> s</span></div>
+      <div class="ovkv"><span class="k">OTA image</span><span class="v" style="color:var(--ok)">Ed25519 signed ✓</span></div>
+      <div class="ovkv"><span class="k">Radio TX</span><span class="v" style="color:var(--ok)">Rate limiter enforced</span></div>
+      <div class="ovkv"><span class="k">Recovery</span><span class="v" style="color:var(--ok)">Dual-slot rollback</span></div>
+    </div>
+  </div>
+  <div class="ovg c2">
+    <div class="ovpanel" id="threat-gauge">
+      <div class="ovph"><svg viewBox="0 0 24 24"><path d="M12 2 4 7v10l8 5 8-5V7z"/><path d="M12 8v4M12 16h.01"/></svg><h3>Threat Level</h3><span class="r" id="threat-pct" style="color:var(--ok)">0%</span></div>
+      <div id="threat-bar-wrap"><div id="threat-bar" style="width:0%"></div></div>
+      <div id="threat-desc" style="font-size:.7em;color:var(--dim);margin-top:8px">No active threats detected</div>
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
+        <canvas class="spark" id="sp-threat" style="flex:1"></canvas>
+        <div style="text-align:right;flex-shrink:0"><div style="font-family:var(--mono);font-size:1.4em;font-weight:700" id="d-threats">0</div><div style="font-size:.58em;color:var(--dim);text-transform:uppercase;letter-spacing:1px">events</div></div>
+      </div>
+    </div>
+    <div class="ovpanel">
+      <div class="ovph"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg><h3>Quick Actions</h3></div>
+      <div class="qa-grid" id="qa-grid"></div>
+    </div>
+  </div>
+  <div class="ovg c2">
+    <div class="ovpanel">
+      <div class="ovph"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>System Event Stream</h3><span class="r"><span class="tpill live" style="padding:2px 9px"><span class="d"></span>LIVE</span></span></div>
+      <div id="dash-feed"><div class="empty">Waiting for events…</div></div>
+    </div>
+    <div class="ovpanel">
+      <div class="ovph"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg><h3>Module Status</h3></div>
+      <div id="dash-status" class="grid"></div>
+    </div>
+  </div>
 </div>
 
 <!-- ══ WiFi ATTACKS ══ -->
@@ -558,7 +685,31 @@ a{color:var(--blu);text-decoration:none}
   <div class="cli-wrap-outer">
     <div id="ac-box"></div>
     <div class="cli-wrap">
-      <div class="cli-sidebar" id="cli-sidebar"></div>
+      <div class="cli-sidebar" id="cli-sidebar">
+        <div class="csb-cat">Recon</div>
+        <a class="csb-cmd" onclick="cliRunHistItem('scan')"><b>scan</b> networks</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('aps')"><b>aps</b> list</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('stas')"><b>stas</b> clients</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('channels')"><b>channels</b></a>
+        <div class="csb-cat">Wireless</div>
+        <a class="csb-cmd" onclick="cliRunHistItem('ble scan')"><b>ble</b> scan</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('wps list')"><b>wps</b> list</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('iot list')"><b>iot</b> list</a>
+        <div class="csb-cat">Analyze</div>
+        <a class="csb-cmd" onclick="cliRunHistItem('vulns')"><b>vulns</b></a>
+        <a class="csb-cmd" onclick="cliRunHistItem('threats')"><b>threats</b></a>
+        <a class="csb-cmd" onclick="cliRunHistItem('info')"><b>info</b></a>
+        <div class="csb-cat">Attack</div>
+        <a class="csb-cmd" onclick="cliRunHistItem('deauth ')"><b>deauth</b> &lt;bssid&gt;</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('karma start')"><b>karma</b> start</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('estop')" style="color:var(--acc)"><b>estop</b> halt</a>
+        <div class="csb-cat">System</div>
+        <a class="csb-cmd" onclick="cliRunHistItem('fs df')"><b>fs</b> df</a>
+        <a class="csb-cmd" onclick="cliRunHistItem('reboot')"><b>reboot</b></a>
+        <a class="csb-cmd" onclick="cliRunHistItem('help')"><b>help</b></a>
+        <div class="csb-cat">History</div>
+        <div id="cli-hist"></div>
+      </div>
       <div class="cli-main">
         <div id="cli-out"></div>
         <div class="cli-row">
@@ -678,6 +829,8 @@ a{color:var(--blu);text-decoration:none}
 </div>
 
 </div><!-- /wrap -->
+</div><!-- /main -->
+</div><!-- /app -->
 
 <div id="toasts"></div>
 
@@ -757,14 +910,17 @@ function setTheme(name,silent){
   if(!silent){
     try{localStorage.setItem('ph32s',JSON.stringify(g_settings));}catch(e){}
   }
-  // Highlight active theme card
+  // Highlight active theme card + sidebar swatch
   THEMES.forEach(t=>{
     const el=document.getElementById('tc-'+t);
     if(el)el.classList.toggle('active',t===name);
+    const sw=document.getElementById('sw-'+t);
+    if(sw)sw.classList.toggle('on',t===name);
   });
   // Redraw canvases in new theme colors
   if(g_nmCtx)nmDraw();
   if(g_wfCtx)wfDraw();
+  if(typeof drawOvTrend==='function')drawOvTrend();
 }
 function cycleTheme(){
   g_themeIdx=(g_themeIdx+1)%THEMES.length;
@@ -780,6 +936,7 @@ function tab(id){
     b.classList.toggle('on',b.onclick&&b.onclick.toString().includes("'"+id+"'"));
   });
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+id));
+  document.body.classList.remove('drawer');
   if(id==='cli')setTimeout(()=>{const el=document.getElementById('cli-in');if(el)el.focus();},50);
   if(id==='files')loadFiles();
   if(id==='devices')devRefresh();
@@ -1210,6 +1367,10 @@ async function loadModules(){
     g_heapHist.push(heap);
     if(g_heapHist.length>60)g_heapHist.shift();
     drawSparkline('sp-heap',g_heapHist,'#3f9eff');
+    // Sidebar heap bar (ESP32 internal RAM ~320KB budget)
+    const hb=document.getElementById('heap-fill');
+    if(hb)hb.style.width=Math.max(4,Math.min(100,Math.round(heap/320*100)))+'%';
+    drawOvTrend();
   }catch(e){}
 }
 
@@ -1279,6 +1440,39 @@ function drawSparkline(id,data,color){
 }
 
 /* ══════════════════════════════════════════════════════════════
+   OVERVIEW TELEMETRY TREND (real heap + threat history)
+══════════════════════════════════════════════════════════════ */
+function drawOvTrend(){
+  const c=document.getElementById('ov-trend');if(!c)return;
+  const ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const w=c.offsetWidth||600,h=c.offsetHeight||180;
+  if(w<2)return;
+  c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement);
+  const V=(n,d)=>{const v=cs.getPropertyValue(n).trim();return(v&&v[0]==='#'&&v.length===7)?v:d;};
+  const cCyn=V('--cyn','#1fe0ff'),cAcc=V('--acc','#e8233a'),cBdr=V('--bdr2','#1a2030'),cDim=V('--dim','#6b7688');
+  const top=8,bot=h-18,padL=4,padR=4;
+  ctx.strokeStyle=cBdr;ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){const y=top+(bot-top)*i/3;ctx.beginPath();ctx.moveTo(padL,y+.5);ctx.lineTo(w-padR,y+.5);ctx.stroke();}
+  function line(data,min,max,col,fill){
+    if(!data||data.length<2)return;
+    const pts=data.slice(-60),n=pts.length,rng=(max-min)||1;
+    const X=i=>padL+(w-padL-padR)*i/(n-1),Y=v=>bot-(Math.max(min,Math.min(max,v))-min)/rng*(bot-top);
+    const path=()=>{ctx.beginPath();ctx.moveTo(X(0),Y(pts[0]));for(let i=1;i<n;i++){const xc=(X(i-1)+X(i))/2,yc=(Y(pts[i-1])+Y(pts[i]))/2;ctx.quadraticCurveTo(X(i-1),Y(pts[i-1]),xc,yc);}ctx.lineTo(X(n-1),Y(pts[n-1]));};
+    if(fill){path();const g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,col+'40');g.addColorStop(1,col+'00');ctx.save();ctx.lineTo(X(n-1),bot);ctx.lineTo(X(0),bot);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.restore();}
+    path();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.shadowColor=col;ctx.shadowBlur=7;ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(n-1),Y(pts[n-1]),3,0,6.3);ctx.fill();
+  }
+  const hd=(typeof g_heapHist!=='undefined')?g_heapHist:[];
+  const td=(typeof g_threatHist!=='undefined')?g_threatHist:[];
+  if(hd&&hd.length>=2){const mn=Math.min(...hd),mx=Math.max(...hd);line(hd,mn-1,mx+1,cCyn,true);}
+  line(td,0,100,cAcc,false);
+  if(!hd||hd.length<2){ctx.fillStyle=cDim;ctx.font='11px ui-monospace,monospace';ctx.fillText('collecting telemetry…',padL+2,(top+bot)/2);}
+}
+
+/* ══════════════════════════════════════════════════════════════
    THREAT LEVEL
 ══════════════════════════════════════════════════════════════ */
 function updateThreat(level,desc){
@@ -1286,6 +1480,7 @@ function updateThreat(level,desc){
   g_threatHist.push(g_threatLevel);
   if(g_threatHist.length>60)g_threatHist.shift();
   drawSparkline('sp-threat',g_threatHist,'#e8233a');
+  drawOvTrend();
   const bar=document.getElementById('threat-bar');
   const pct=document.getElementById('threat-pct');
   const dot=document.getElementById('threat-dot');
@@ -2237,8 +2432,8 @@ async function cliRun(raw){
 }
 
 function cliRenderSidebar(){
-  const sb=document.getElementById('cli-sidebar');if(!sb)return;
-  if(!g_cliHistory.length){sb.innerHTML='<div class="dim" style="font-size:.7em;padding:4px 8px">No history</div>';return;}
+  const sb=document.getElementById('cli-hist');if(!sb)return;
+  if(!g_cliHistory.length){sb.innerHTML='<div class="dim" style="font-size:.68em;padding:3px 10px">No history yet</div>';return;}
   sb.innerHTML=g_cliHistory.slice(0,20).map((h,i)=>
     `<div class="cli-hist-item" onclick="cliRunHistItem('${escHtml(h)}')">${escHtml(h)}</div>`
   ).join('');

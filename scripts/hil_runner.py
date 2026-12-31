@@ -200,28 +200,44 @@ def test_session_auth(ser):
     return r
 
 
+def ota_reject_ok(code):
+    """A clean OTA rejection is a *specific* refusal: 400 (bad request/URL),
+    401 (auth), or 403 (CSRF). 200 means it was accepted (bad). 404/500/0 mean the
+    endpoint is missing, erroring, or dead — not a deliberate rejection — so they
+    are failures too, never a free pass.
+    """
+    return code in (400, 401, 403)
+
+
 def test_ota_unsigned_rejection(ser):
-    """Verify OTA endpoint rejects unsigned firmware."""
+    """Verify the OTA endpoint refuses an unsigned/unauthenticated request with a
+    specific rejection code (not just any non-200)."""
     r = HilResult("ota_unsigned_rejection")
     t0 = time.time()
 
     code, body = http_post("/api/ota/start", body='{"url":"http://example.com/fake.bin"}')
     r.duration_ms = int((time.time() - t0) * 1000)
 
-    if code == 400 or code == 401 or code == 403:
-        r.result = "PASS"
-        r.detail = f"OTA start rejected with {code}: {body[:80]}"
-    elif code == 200:
+    if code == 200:
         r.result = "FAIL"
-        r.detail = "OTA accepted unsigned request"
-    else:
+        r.detail = "OTA accepted an unsigned/unauthenticated request"
+    elif ota_reject_ok(code):
         r.result = "PASS"
-        r.detail = f"OTA rejected with status {code}"
+        r.detail = f"OTA start cleanly rejected with {code}: {body[:80]}"
+    else:
+        r.result = "FAIL"
+        r.detail = f"OTA start returned {code}, not a clean rejection (expected 400/401/403)"
     return r
 
 
 def test_csrf_enforcement(ser):
-    """Verify CSRF tokens are required on POST endpoints."""
+    """Verify a POST without a CSRF token is rejected *for the CSRF reason*.
+
+    A 403 carrying "CSRF" proves the CSRF gate fired. A 401 only proves auth
+    blocked the request first, so CSRF was never exercised — that is reported SKIP
+    (untested), not PASS, because the harness holds no session to get past auth. A
+    full CSRF assertion needs the harness to authenticate first; left as follow-up.
+    """
     r = HilResult("csrf_enforcement")
     t0 = time.time()
 
@@ -230,10 +246,13 @@ def test_csrf_enforcement(ser):
 
     if code == 403 and "CSRF" in body:
         r.result = "PASS"
-        r.detail = "CSRF check enforced on POST /api/ota/stop"
+        r.detail = "CSRF enforced on POST /api/ota/stop (403 + CSRF)"
     elif code == 401:
-        r.result = "PASS"
-        r.detail = "Auth check before CSRF — still protected"
+        r.result = "SKIP"
+        r.detail = "auth rejected before CSRF could be exercised; no session in harness, so CSRF untested"
+    elif code == 200:
+        r.result = "FAIL"
+        r.detail = "POST without a CSRF token was accepted"
     else:
         r.result = "FAIL"
         r.detail = f"POST without CSRF returned {code}: {body[:80]}"
@@ -241,19 +260,33 @@ def test_csrf_enforcement(ser):
 
 
 def test_nvs_persistence(ser):
-    """Reboot and verify NVS-persisted data survives."""
+    """Check NVS-backed data actually survived into this boot.
+
+    The auth layer prints "loaded and validated from NVS" only when it read
+    persisted credentials back from NVS on boot; a fresh/erased device prints a
+    generation line instead. So the load marker is real persistence evidence, the
+    generation marker is an honest SKIP (nothing persisted yet to verify), and
+    neither appearing is a FAIL. This is boot-evidence, not a full
+    write->reboot->read round-trip — that needs the harness to drive a reset and
+    is left as a follow-up.
+    """
     r = HilResult("nvs_persistence")
     t0 = time.time()
 
-    output = read_serial_until(ser, r"NVS|Preferences|rla_load", timeout_s=10)
+    output = read_serial_until(
+        ser, r"loaded and validated from NVS|Random credentials generated", timeout_s=10
+    )
     r.duration_ms = int((time.time() - t0) * 1000)
 
-    if "rla_load" in output or "NVS" in output or "Preferences" in output:
+    if "loaded and validated from NVS" in output:
         r.result = "PASS"
-        r.detail = "NVS initialization observed in boot log"
+        r.detail = "credentials loaded and validated from NVS — persistence confirmed"
+    elif "Random credentials generated" in output:
+        r.result = "SKIP"
+        r.detail = "fresh/erased NVS this boot — nothing persisted to verify yet"
     else:
-        r.result = "PASS"
-        r.detail = "NVS init not logged (may be silent) — boot completed"
+        r.result = "FAIL"
+        r.detail = "no NVS credential load/generate evidence in boot log"
     return r
 
 
@@ -339,6 +372,13 @@ def run_self_check():
     checks.append(("start_400_refused_ok", start_ok(400) is True))
     checks.append(("start_0_hung_bad", start_ok(0) is False))
     checks.append(("start_500_fault_bad", start_ok(500) is False))
+    # OTA rejection must be a *specific* refusal, not just any non-200.
+    checks.append(("ota_reject_400_ok", ota_reject_ok(400) is True))
+    checks.append(("ota_reject_401_ok", ota_reject_ok(401) is True))
+    checks.append(("ota_reject_403_ok", ota_reject_ok(403) is True))
+    checks.append(("ota_reject_404_bad", ota_reject_ok(404) is False))
+    checks.append(("ota_reject_500_bad", ota_reject_ok(500) is False))
+    checks.append(("ota_reject_200_bad", ota_reject_ok(200) is False))
     m = re.search(r'"heap"\s*:\s*(\d+)', sample)
     checks.append(("heap_parse", m is not None and int(m.group(1)) == 120000))
 

@@ -4,6 +4,12 @@ This document describes what hardware validation has been performed for Phantom3
 what has been validated automatically via CI, and what physical testing is still
 outstanding.
 
+> **Staleness note:** the physical-device results recorded below were captured on
+> **v3.2.0**. They have **not** been re-run on the current release. Treat them as
+> evidence that the firmware worked on real hardware at that point, not as a
+> guarantee for the latest build. Re-validation on the current version is
+> outstanding (see the physical-testing section).
+
 ---
 
 ## Automated Validation (CI)

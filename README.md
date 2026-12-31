@@ -156,7 +156,7 @@ The web dashboard isn't just wide open — it has real auth:
 
 ## Hardware
 
-Works on any ESP32 board with 4MB flash. Tested on 16 boards:
+All 16 boards below build in CI. Only one has been run on real hardware so far — the **Status** column says what's verified for each board, and the legend under the table defines every tier honestly, so "CI builds" is never mistaken for "runs on hardware":
 
 | Board | Chip | PSRAM | Status |
 |---|---|---|---|
@@ -176,6 +176,12 @@ Works on any ESP32 board with 4MB flash. Tested on 16 boards:
 | ESP32-S2 Saola-1 (WiFi only) | ESP32-S2 | No | CI builds |
 | Wemos S2 Mini (WiFi only) | ESP32-S2 | No | CI builds |
 | Adafruit Feather S2 (WiFi only) | ESP32-S2 | No | CI builds |
+
+**What "Status" means** (don't read more into a tier than it claims):
+
+- **Hardware tested** — flashed and run on the physical board. Only the ESP32-WROOM-32D, and the last recorded physical validation was on **v3.2.0** ([docs/hardware-validation.md](./docs/hardware-validation.md)); it has not been re-validated on the current release.
+- **QEMU boot** — the classic-ESP32 (`doom`) firmware boots in the QEMU emulator on every push (banner + heap check). QEMU here does not emulate the WiFi radio, so this proves the image boots, not that radio features work.
+- **CI builds** — compiles cleanly in CI for that board. Not booted, not run on hardware. Don't infer runtime behaviour from this alone.
 
 Boards without PSRAM run in LITE mode — core tools work, but analytics, Sub-GHz, SD logging, plugin scripting, and pentest reports are compiled out, and pool sizes are halved to fit in 320KB DRAM. See [docs/memory-constraints.md](./docs/memory-constraints.md) for the full breakdown.
 
@@ -255,9 +261,9 @@ Every push runs:
 
 Being honest about what doesn't work yet:
 
-- Only the WROOM-32D has been physically tested. Everything else is CI-compiled only.
+- Only the WROOM-32D has been physically tested, and that was on v3.2.0 — it hasn't been re-validated on the current release. Everything else is CI-compiled only (the classic-ESP32 `doom` build also boots in QEMU on each push).
 - No long-duration stability tests published
-- No OTA updates yet
+- Signed OTA updates exist but are PSRAM-board only, and not yet hardware-tested
 - BLE tools have minimal unit tests
 - Native tests can't validate actual 802.11 frame injection or FreeRTOS timing
 - Flash is 85% full on WROOM-32D LITE builds (~600KB headroom)

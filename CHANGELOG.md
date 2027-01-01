@@ -6,6 +6,29 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.12.0] - 2027-01-01
+
+### Added
+- **Redesigned on-device dashboard.** The panel at `192.168.4.1` is now a
+  command center: a left sidebar with grouped navigation, an Overview with live
+  heap and threat trend charts, stat tiles, a firmware and security panel, a live
+  event stream, and a mobile hamburger drawer. All 14 tabs, every control, and all
+  four themes are kept.
+- **Terminal quick-command rail.** The CLI tab now has a grouped set of one-tap
+  commands (recon, wireless, analyze, attack, system) built from the real firmware
+  commands, alongside command history.
+- **ESP32-S2 release build** (`doom_s2_mini`, WiFi-only), so the web flasher can
+  flash every ESP32-S2 board.
+
+### Changed
+- **Web flasher now flashes ~987 boards instead of 13.** Every ESP32, S2, S3 and
+  C3 board maps to the signed generic build that fits its chip, with a "generic
+  build" note. Boards with their own tuned build keep it. Removed a fake
+  storage-by-version multiplier that inflated 286 real boards into 14,300 cards.
+  ESP32-C6 boards stay unavailable until the Arduino core is upgraded.
+
+---
+
 ## [3.11.3] - 2026-12-30
 
 ### Fixed

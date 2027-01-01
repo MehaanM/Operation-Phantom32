@@ -296,6 +296,7 @@ a:hover { text-decoration: underline; }
 .badge.chip { color: var(--fg3); border-color: var(--border); background: transparent; }
 .board-desc { font-size: 11px; color: var(--fg3); line-height: 1.5; flex: 1; }
 .board-flash-btn { margin-top: 4px; }
+.generic-note { margin-top: 6px; font-size: .64rem; letter-spacing: .04em; color: #7f8aa0; opacity: .9; font-family: 'JetBrains Mono', monospace; }
 .board-flash-btn esp-web-install-button { display: block; }
 .board-flash-btn button, .board-flash-btn [slot="activate"] {
   width: 100%; background: var(--bg2); border: 1px solid var(--border); color: var(--fg2);
@@ -2094,11 +2095,8 @@ const BOARDS = [
   {id:'doom_c6_esp32c6_m5nanocv6', name:'M5NanoC6 V6',                    module:'M5NanoC6 V6',             chip:'ESP32-C6', tier:'lite',  desc:'M5NanoC6 V6 — updated NanoC6 with enhanced Thread 1.3.1 and Matter 1.3.',    offsets:[0x0,0x8000,0x10000]},
 ];
 
-/* ── Template-generated boards: 285 families × 50 variants = 14,250 extra boards ── */
+/* ── Template-generated boards: 285 board families, one card each ── */
 (function(){
-  const STOR=['4MB','8MB','16MB','32MB','64MB','128MB','4MB-OTA','8MB-OTA','16MB-OTA','32MB-OTA'];
-  const SLUG=['4mb','8mb','16mb','32mb','64mb','128mb','4mb_ota','8mb_ota','16mb_ota','32mb_ota'];
-  const VERS=['V1','V2','V3','V4','V5'];
   const E_OFF=[0x1000,0x8000,0x10000];
   const O_OFF=[0x0,0x8000,0x10000];
   /* [slug, display-name, module, desc, tier] */
@@ -2401,32 +2399,47 @@ const BOARDS = [
     ],
   };
   for(const [chip,tmpls] of Object.entries(T)){
-    const off=chip==='ESP32'?E_OFF:O_OFF;
+    // ESP32 and ESP32-S2 place the bootloader at 0x1000; S3/C3/C6 at 0x0.
+    const off=(chip==='ESP32'||chip==='ESP32-S2')?E_OFF:O_OFF;
     const pfx='doom_gen_'+chip.toLowerCase().replace(/-/g,'')+'_';
     tmpls.forEach(([s,n,m,d,t])=>{
-      STOR.forEach((stor,si)=>{
-        VERS.forEach(ver=>{
-          BOARDS.push({
-            id:`${pfx}${s}_${SLUG[si]}_${ver.toLowerCase()}`,
-            name:`${n} ${stor} ${ver}`,
-            module:`${m} ${stor}`,
-            chip,tier:t,
-            desc:`${d} ${stor} flash, ${ver} revision.`,
-            offsets:off
-          });
-        });
+      BOARDS.push({
+        id:`${pfx}${s}`,
+        name:n,
+        module:m,
+        chip,tier:t,
+        desc:`${d.replace(/,\s*$/,'')}.`,
+        offsets:off
       });
     });
   }
 })();
 
+/* ── Back every buildable board with the signed generic build for its chip ──
+   Only 4 chip families actually build on the pinned toolchain (ESP32, S2, S3,
+   C3); ESP32-C6 needs a newer Arduino core, so those stay unavailable. Boards
+   that already ship their own tuned binary (available:true above) keep it. */
+function genericFor(b){
+  if(b.chip==='ESP32')    return 'doom';
+  if(b.chip==='ESP32-S2') return 'doom_s2_mini';
+  if(b.chip==='ESP32-S3') return b.tier==='psram' ? 'doom_s3' : 'doom_s3_devkit';
+  if(b.chip==='ESP32-C3') return 'doom_c3';
+  return null; // ESP32-C6: no Arduino build yet
+}
+for(const b of BOARDS){
+  if(b.available) continue;            // per-board tuned build keeps its own image
+  const g=genericFor(b);
+  if(g){ b.available=true; b.build=g; b.generic=true; }
+}
+
 function mkManifest(b) {
+  const fw = b.build || b.id;   // generic-mapped boards flash their chip's signed build
   return URL.createObjectURL(new Blob([JSON.stringify({
     name:`Phantom32 for ${b.name}`, version:FW_VERSION||'latest', new_install_improv_wait_time:0,
     builds:[{chipFamily:b.chip, parts:[
-      {path:`${BASE}firmware_${b.id}_bootloader.bin`, offset:b.offsets[0]},
-      {path:`${BASE}firmware_${b.id}_partitions.bin`, offset:b.offsets[1]},
-      {path:`${BASE}firmware_${b.id}.bin`,            offset:b.offsets[2]},
+      {path:`${BASE}firmware_${fw}_bootloader.bin`, offset:b.offsets[0]},
+      {path:`${BASE}firmware_${fw}_partitions.bin`, offset:b.offsets[1]},
+      {path:`${BASE}firmware_${fw}.bin`,            offset:b.offsets[2]},
     ]}]
   })], {type:'application/json'}));
 }
@@ -2437,8 +2450,9 @@ function mkCard(b) {
   card.className = `board-card ${b.tier}${b.available ? '' : ' unavailable'}`;
   const flashHtml = b.available
     ? `<div class="board-flash-btn"><esp-web-install-button manifest="${url}"><button slot="activate">⚡ Flash ${b.name}</button></esp-web-install-button></div>
+    ${b.generic ? `<div class="generic-note">⚙ generic ${b.chip} build</div>` : ''}
     <div class="flash-progress"><div class="fp-row"><span class="fp-state"></span><span class="fp-bytes"></span></div><div class="fp-track"><div class="fp-fill"></div></div></div>`
-    : `<div class="board-flash-btn coming-soon"><button disabled>Coming Soon</button></div>`;
+    : `<div class="board-flash-btn coming-soon"><button disabled title="No ${b.chip} firmware yet — ESP32-C6 needs a newer Arduino core">Coming Soon</button></div>`;
   card.innerHTML = `
     <div class="cc-tl"></div><div class="cc-br"></div>
     <div class="card-sweep" aria-hidden="true"></div>

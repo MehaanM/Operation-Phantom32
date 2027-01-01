@@ -6,6 +6,24 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.13.0] - 2027-01-01
+
+### Added
+- **ESP32-C6 support (WiFi-only).** The C6 family builds for the first time, on the
+  pioarduino Arduino 3.x / IDF5 toolchain (isolated to the `doom_c6` env; every
+  other board stays on `espressif32@6.5.0`). It ships WiFi-only like the S2, so all
+  WiFi tools work; Bluetooth is not included yet (that needs a NimBLE 2.x port). The
+  web flasher now flashes all ~200 ESP32-C6 boards from one generic signed build on
+  a dedicated 4 MB layout, so the flasher no longer has any "Coming Soon" boards.
+
+### Changed
+- **Portable printf and peripheral code across cores.** The IR blaster's LEDC calls
+  and the auth manager's PBKDF2 now compile on both the IDF4 (Arduino 2.x) and IDF5
+  (Arduino 3.x) toolchains via version guards, with the existing boards' code path
+  unchanged.
+
+---
+
 ## [3.12.0] - 2027-01-01
 
 ### Added

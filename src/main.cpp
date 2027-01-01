@@ -203,9 +203,9 @@ static BrowserFlasher *g_browser_flasher;
 // SYSTEM CONSTANTS
 // ============================================================
 
-#define PHANTOM32_VERSION "3.12.0"
+#define PHANTOM32_VERSION "3.13.0"
 #define PHANTOM32_VERSION_MAJOR 3
-#define PHANTOM32_VERSION_MINOR 12
+#define PHANTOM32_VERSION_MINOR 13
 #define PHANTOM32_BUILD_DATE __DATE__ " " __TIME__
 #define AP_SSID "Phantom32"
 #define AP_IP "192.168.4.1"

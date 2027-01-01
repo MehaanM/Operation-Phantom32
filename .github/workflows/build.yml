@@ -735,6 +735,8 @@ jobs:
           - doom_s2_saola    # NOPSRAM, UART USB (reference board)
           - doom_s2_mini     # PSRAM variant
           - doom_feather_s2  # NOPSRAM, TinyUSB disabled to fit internal DRAM
+          # C6 (RISC-V, WiFi-only / no BLE, Arduino 3.x + IDF5 via pioarduino)
+          - doom_c6
 
     steps:
       - name: Checkout
@@ -916,6 +918,7 @@ jobs:
             [doom_s2_saola]="ESP32-S2 Saola-1 | LITE | ESP32-S2"
             [doom_s2_mini]="Wemos S2 Mini  | LITE  | ESP32-S2"
             [doom_feather_s2]="Feather ESP32-S2 | LITE | ESP32-S2"
+            [doom_c6]="ESP32-C6 DevKitC | LITE | ESP32-C6"
           )
 
           echo "# Compatibility Matrix" > matrix.md
@@ -927,7 +930,7 @@ jobs:
           echo "|-------|------|------|-------|" >> matrix.md
 
           PASS=0; FAIL=0
-          for env in doom doom_nodemcu doom_m5stack doom_m5core2 doom_ttgo doom_tcall doom_heltec doom_s3_devkit doom_c3 doom_wrover doom_s3 doom_tdisplay_s3 doom_m5cores3 doom_s2_saola doom_s2_mini doom_feather_s2; do
+          for env in doom doom_nodemcu doom_m5stack doom_m5core2 doom_ttgo doom_tcall doom_heltec doom_s3_devkit doom_c3 doom_wrover doom_s3 doom_tdisplay_s3 doom_m5cores3 doom_s2_saola doom_s2_mini doom_feather_s2 doom_c6; do
             info="${BOARDS[$env]}"
             # Check if the artifact directory (and firmware.bin) exists
             if ls build_results/phantom32-${env}-*/firmware.bin >/dev/null 2>&1; then
@@ -950,7 +953,7 @@ jobs:
           boards = ["doom","doom_nodemcu","doom_m5stack","doom_m5core2","doom_ttgo",
                     "doom_tcall","doom_heltec","doom_s3_devkit","doom_c3",
                     "doom_wrover","doom_s3","doom_tdisplay_s3","doom_m5cores3",
-                    "doom_s2_saola","doom_s2_mini","doom_feather_s2"]
+                    "doom_s2_saola","doom_s2_mini","doom_feather_s2","doom_c6"]
           results = {}
           for b in boards:
               matches = glob.glob(f"build_results/phantom32-{b}-*/firmware.bin")

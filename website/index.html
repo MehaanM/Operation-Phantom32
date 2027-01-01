@@ -2416,15 +2416,16 @@ const BOARDS = [
 })();
 
 /* ── Back every buildable board with the signed generic build for its chip ──
-   Only 4 chip families actually build on the pinned toolchain (ESP32, S2, S3,
-   C3); ESP32-C6 needs a newer Arduino core, so those stay unavailable. Boards
-   that already ship their own tuned binary (available:true above) keep it. */
+   All five chip families build now: ESP32 / S2 / S3 / C3 on espressif32@6.5.0,
+   and C6 WiFi-only on the pioarduino (IDF5) toolchain. Boards that already ship
+   their own tuned binary (available:true above) keep it. */
 function genericFor(b){
   if(b.chip==='ESP32')    return 'doom';
   if(b.chip==='ESP32-S2') return 'doom_s2_mini';
   if(b.chip==='ESP32-S3') return b.tier==='psram' ? 'doom_s3' : 'doom_s3_devkit';
   if(b.chip==='ESP32-C3') return 'doom_c3';
-  return null; // ESP32-C6: no Arduino build yet
+  if(b.chip==='ESP32-C6') return 'doom_c6';   // WiFi-only (IDF5 via pioarduino)
+  return null;
 }
 for(const b of BOARDS){
   if(b.available) continue;            // per-board tuned build keeps its own image
@@ -2452,7 +2453,7 @@ function mkCard(b) {
     ? `<div class="board-flash-btn"><esp-web-install-button manifest="${url}"><button slot="activate">⚡ Flash ${b.name}</button></esp-web-install-button></div>
     ${b.generic ? `<div class="generic-note">⚙ generic ${b.chip} build</div>` : ''}
     <div class="flash-progress"><div class="fp-row"><span class="fp-state"></span><span class="fp-bytes"></span></div><div class="fp-track"><div class="fp-fill"></div></div></div>`
-    : `<div class="board-flash-btn coming-soon"><button disabled title="No ${b.chip} firmware yet — ESP32-C6 needs a newer Arduino core">Coming Soon</button></div>`;
+    : `<div class="board-flash-btn coming-soon"><button disabled title="No ${b.chip} firmware yet">Coming Soon</button></div>`;
   card.innerHTML = `
     <div class="cc-tl"></div><div class="cc-br"></div>
     <div class="card-sweep" aria-hidden="true"></div>

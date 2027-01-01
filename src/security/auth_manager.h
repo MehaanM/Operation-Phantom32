@@ -29,6 +29,7 @@
 #include <esp_mac.h>
 #include <mbedtls/md.h>
 #include <mbedtls/pkcs5.h>
+#include <mbedtls/version.h>
 #include <string.h>
 #include <time.h>
 
@@ -242,6 +243,19 @@ static void am_gen_password(char *out, int len) {
 // non-transferable and forces per-password cost even if the salt leaks.
 static bool am_pbkdf2_password(const char *password, const uint8_t *salt, char *hash_hex_out) {
   uint8_t key[AM_PBKDF2_KEY_LEN] = {};
+#if MBEDTLS_VERSION_MAJOR >= 3
+  // mbedTLS 3.x (ESP-IDF 5 / ESP32-C6) removed the context-based PBKDF2. The
+  // _ext call takes the digest type directly and yields the identical
+  // HMAC-SHA256 key, so stored hashes stay valid across both cores.
+  int ret = mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA256, (const uint8_t *)password,
+                                          strlen(password), salt, AM_PBKDF2_SALT_LEN,
+                                          AM_PBKDF2_ITER, AM_PBKDF2_KEY_LEN, key);
+  if (ret != 0) {
+    memset(key, 0, sizeof(key));
+    hash_hex_out[0] = '\0';
+    return false;
+  }
+#else
   mbedtls_md_context_t ctx;
   const mbedtls_md_info_t *info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
   mbedtls_md_init(&ctx);
@@ -260,6 +274,7 @@ static bool am_pbkdf2_password(const char *password, const uint8_t *salt, char *
     hash_hex_out[0] = '\0';
     return false;
   }
+#endif
   am_bytes_to_hex(key, AM_PBKDF2_KEY_LEN, hash_hex_out);
   memset(key, 0, sizeof(key));
   return true;

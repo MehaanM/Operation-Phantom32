@@ -33,25 +33,50 @@ static volatile bool ir_capturing = false;
 static int ir_learned_len = 0;
 
 // ── Carrier TX ───────────────────────────────────────────────────────────────
-static void ir_carrier_begin() {
+// Arduino core 3.x (ESP32-C6 / IDF5) replaced the channel-based LEDC API with a
+// pin-based one (ledcAttach / ledcWrite(pin,...) / ledcDetach). Wrap both styles
+// so the carrier code below reads the same on every core version.
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+static inline void ir_ledc_begin() {
+  ledcAttach(ir_tx_pin, IR_CARRIER_HZ, 8);
+}
+static inline void ir_ledc_write(uint32_t duty) {
+  ledcWrite(ir_tx_pin, duty);
+}
+static inline void ir_ledc_end() {
+  ledcDetach(ir_tx_pin);
+}
+#else
+static inline void ir_ledc_begin() {
   ledcSetup(IR_LEDC_CH, IR_CARRIER_HZ, 8);
   ledcAttachPin(ir_tx_pin, IR_LEDC_CH);
-  ledcWrite(IR_LEDC_CH, 0);
+}
+static inline void ir_ledc_write(uint32_t duty) {
+  ledcWrite(IR_LEDC_CH, duty);
+}
+static inline void ir_ledc_end() {
+  ledcDetachPin(ir_tx_pin);
+}
+#endif
+
+static void ir_carrier_begin() {
+  ir_ledc_begin();
+  ir_ledc_write(0);
 }
 
 static void ir_carrier_end() {
-  ledcWrite(IR_LEDC_CH, 0);
-  ledcDetachPin(ir_tx_pin);
+  ir_ledc_write(0);
+  ir_ledc_end();
 }
 
 // Send a mark/space timing array (index 0 is a mark). A mark gates the 38 kHz
 // carrier on at 50 % duty; a space turns it off.
 static void ir_send_raw(const uint16_t *t, int n) {
   for (int i = 0; i < n; i++) {
-    ledcWrite(IR_LEDC_CH, (i & 1) ? 0 : 128);
+    ir_ledc_write((i & 1) ? 0 : 128);
     delayMicroseconds(t[i]);
   }
-  ledcWrite(IR_LEDC_CH, 0);
+  ir_ledc_write(0);
   ir_tx_count++;
 }
 

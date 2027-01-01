@@ -1,7 +1,7 @@
 name: Release
 
 # Triggered by pushing a version tag (e.g. git tag v3.2.0 && git push origin v3.2.0).
-# Builds all 14 boards and publishes a GitHub Release with all firmware binaries.
+# Builds all 15 boards and publishes a GitHub Release with all firmware binaries.
 # The web flasher at website/index.html fetches binaries from releases/latest/download/.
 
 on:
@@ -49,6 +49,8 @@ jobs:
           - doom_s3_devkit
           # S2 generic (WiFi-only, PHANTOM32_LITE) — backs every ESP32-S2 board in the flasher
           - doom_s2_mini
+          # C6 generic (WiFi-only, IDF5 via pioarduino) — backs every ESP32-C6 board in the flasher
+          - doom_c6
 
     steps:
       - name: Checkout
@@ -189,6 +191,7 @@ jobs:
           | \`doom_c3\` | ESP32-C3 | C3 DevKit (RISC-V) |
           | \`doom_s3_devkit\` | ESP32-S3 | ESP32-S3 DevKitC-1 |
           | \`doom_s2_mini\` | ESP32-S2 | S2 generic (WiFi-only) |
+          | \`doom_c6\` | ESP32-C6 | C6 generic (WiFi-only, RISC-V) |
 
           ### File naming
           Each board ships four files:

@@ -1,7 +1,8 @@
 #pragma once
 #include <Arduino.h>
 #include <NimBLEDevice.h>
-#include "ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
+#include "ble_compat.h"  // NimBLE 1.x/2.x shim (C6 builds NimBLE 2.x)
+#include "ble_guard.h"   // bleInitSafe — skip BLE when internal RAM is too low
 #include "module.h"
 #include "safety.h"
 
@@ -107,7 +108,7 @@ static void bc_run(void *) {
     }
 
     NimBLEAdvertisementData advData;
-    advData.addData((char *)pkt, 31);
+    phBleAddData(advData, pkt, 31);
     bc_adv->setAdvertisementData(advData);
     bc_adv->start();
     vTaskDelay(pdMS_TO_TICKS(100));

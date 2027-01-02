@@ -2417,14 +2417,14 @@ const BOARDS = [
 
 /* ── Back every buildable board with the signed generic build for its chip ──
    All five chip families build now: ESP32 / S2 / S3 / C3 on espressif32@6.5.0,
-   and C6 WiFi-only on the pioarduino (IDF5) toolchain. Boards that already ship
+   and C6 (WiFi + BLE) on the pioarduino (IDF5) toolchain. Boards that already ship
    their own tuned binary (available:true above) keep it. */
 function genericFor(b){
   if(b.chip==='ESP32')    return 'doom';
   if(b.chip==='ESP32-S2') return 'doom_s2_mini';
   if(b.chip==='ESP32-S3') return b.tier==='psram' ? 'doom_s3' : 'doom_s3_devkit';
   if(b.chip==='ESP32-C3') return 'doom_c3';
-  if(b.chip==='ESP32-C6') return 'doom_c6';   // WiFi-only (IDF5 via pioarduino)
+  if(b.chip==='ESP32-C6') return 'doom_c6';   // WiFi + BLE (IDF5 via pioarduino)
   return null;
 }
 for(const b of BOARDS){

@@ -264,7 +264,7 @@ static void ud_init() {
   ud_register_module("network_map", true);
   ud_register_module("eap_handler", true);
   ud_register_module("pcap_writer", false);
-  ud_register_module("port_scanner", false);
+  ud_register_module("port_scanner", true);
   ud_event(UD_EV_INFO, "system", "Phantom32 started");
 }
 

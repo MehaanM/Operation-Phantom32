@@ -1,7 +1,8 @@
 #pragma once
 #include <Arduino.h>
 #include <NimBLEDevice.h>
-#include "../ble/ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
+#include "../ble/ble_compat.h"  // NimBLE 1.x/2.x shim (C6 builds NimBLE 2.x)
+#include "../ble/ble_guard.h"   // bleInitSafe — skip BLE when internal RAM is too low
 #include "module.h"
 #include "safety.h"
 
@@ -47,7 +48,8 @@ static const char *SD_SKIMMER_NAMES[] = {"HC-05",  "HC-06", "HC-08", "BT-HC05", 
 
 static const char *SD_SPP_UUID = "00001101-0000-1000-8000-00805f9b34fb";
 
-static SdThreatLevel sd_analyze(NimBLEAdvertisedDevice *dev, char *reason, size_t rlen) {
+static SdThreatLevel sd_analyze(PH_ADV_CONST NimBLEAdvertisedDevice *dev, char *reason,
+                                size_t rlen) {
   uint8_t score = 0;
   reason[0] = '\0';
 
@@ -101,14 +103,14 @@ static SdThreatLevel sd_analyze(NimBLEAdvertisedDevice *dev, char *reason, size_
   return SD_SAFE;
 }
 
-class SdScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
-  void onResult(NimBLEAdvertisedDevice *dev) override {
+class SdScanCallbacks : public PH_SCAN_CB_BASE {
+  void onResult(PH_ADV_CONST NimBLEAdvertisedDevice *dev) override {
     char reason[64];
     SdThreatLevel threat = sd_analyze(dev, reason, sizeof(reason));
     if (threat == SD_SAFE)
       return;
 
-    const uint8_t *addr = dev->getAddress().getNative();
+    const uint8_t *addr = phBleAddrBytes(dev->getAddress());
     if (xSemaphoreTake(sd_mutex, pdMS_TO_TICKS(50)) != pdTRUE)
       return;
 
@@ -152,7 +154,7 @@ static void sd_run(void *) {
     return;
   }
   NimBLEScan *scan = NimBLEDevice::getScan();
-  scan->setAdvertisedDeviceCallbacks(&sd_scan_cb, false);
+  phBleSetScanCallbacks(scan, &sd_scan_cb);
   scan->setActiveScan(true);
   scan->setInterval(100);
   scan->setWindow(99);
@@ -162,7 +164,7 @@ static void sd_run(void *) {
       vTaskDelay(pdMS_TO_TICKS(100));
       continue;
     }
-    scan->start(8, false);
+    phBleScanFor(scan, 8);
     sd_scans++;
     vTaskDelay(pdMS_TO_TICKS(2000));
   }

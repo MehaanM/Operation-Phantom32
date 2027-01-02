@@ -261,6 +261,18 @@ static String cmd_ble(int argc, char *argv[]) {
   return "Unknown: " + String(argv[1]);
 }
 
+static String cmd_portscan(int argc, char *argv[]) {
+  if (argc < 2)
+    return "Usage: portscan <ip> | subnet | results | clear";
+  if (strcmp(argv[1], "results") == 0)
+    return "GET /api/ps/results";
+  if (strcmp(argv[1], "clear") == 0)
+    return "POST /api/ps/clear";
+  if (strcmp(argv[1], "subnet") == 0)
+    return "POST /api/ps/scan?ip=subnet";
+  return "POST /api/ps/scan?ip=" + String(argv[1]);
+}
+
 static String cmd_iot(int argc, char *argv[]) {
   if (argc < 2)
     return "Usage: iot list | risky | clear";
@@ -441,6 +453,7 @@ static const Cli2Command CLI2_CMDS[] = {
     {"twin", "twin start|stop|creds", "Evil twin control", cmd_twin},
     {"wps", "wps list|filter", "WPS info", cmd_wps},
     {"ble", "ble scan|stop|list|clear", "BLE scanner", cmd_ble},
+    {"portscan", "portscan <ip>|subnet|results|clear", "TCP port scanner", cmd_portscan},
     {"iot", "iot list|risky|clear", "IoT fingerprint", cmd_iot},
     {"ddt", "ddt enable|disable|alerts", "Deauth detector", cmd_ddt},
     {"replay", "replay capture|replay", "Packet replay", cmd_replay},

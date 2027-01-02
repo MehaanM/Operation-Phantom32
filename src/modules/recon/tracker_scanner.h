@@ -1,7 +1,8 @@
 #pragma once
 #include <Arduino.h>
 #include <NimBLEDevice.h>
-#include "../ble/ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
+#include "../ble/ble_compat.h"  // NimBLE 1.x/2.x shim (C6 builds NimBLE 2.x)
+#include "../ble/ble_guard.h"   // bleInitSafe — skip BLE when internal RAM is too low
 #include "module.h"
 #include "safety.h"
 
@@ -119,8 +120,8 @@ static void ts_add_or_update(const uint8_t *addr, TsTrackerType type, int8_t rss
   xSemaphoreGive(ts_mutex);
 }
 
-class TsScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
-  void onResult(NimBLEAdvertisedDevice *dev) override {
+class TsScanCallbacks : public PH_SCAN_CB_BASE {
+  void onResult(PH_ADV_CONST NimBLEAdvertisedDevice *dev) override {
     if (!dev->haveManufacturerData())
       return;
     std::string mfr = dev->getManufacturerData();
@@ -130,7 +131,7 @@ class TsScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
     TsTrackerType type = ts_classify(company, (const uint8_t *)mfr.data() + 2, mfr.size() - 2);
     if (type == TS_UNKNOWN)
       return;
-    const uint8_t *addr = dev->getAddress().getNative();
+    const uint8_t *addr = phBleAddrBytes(dev->getAddress());
     ts_add_or_update(addr, type, dev->getRSSI());
   }
 };
@@ -145,7 +146,7 @@ static void ts_run(void *) {
     return;
   }
   NimBLEScan *scan = NimBLEDevice::getScan();
-  scan->setAdvertisedDeviceCallbacks(&ts_scan_cb, false);
+  phBleSetScanCallbacks(scan, &ts_scan_cb);
   scan->setActiveScan(false);
   scan->setInterval(100);
   scan->setWindow(99);
@@ -155,7 +156,7 @@ static void ts_run(void *) {
       vTaskDelay(pdMS_TO_TICKS(100));
       continue;
     }
-    scan->start(5, false);
+    phBleScanFor(scan, 5);
     ts_total_scans++;
     vTaskDelay(pdMS_TO_TICKS(1000));
   }

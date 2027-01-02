@@ -1,11 +1,11 @@
 # name,   type, subtype,   offset,   size
-# 4 MB dual-OTA layout for the generic ESP32-C6 (WiFi-only) build. The app slots
-# are a touch larger than the 4 MB partitions.csv so the slightly heavier IDF5
-# binary clears the 90% budget, with SPIFFS trimmed to fit. Works on 4 MB and
-# 8 MB C6 boards alike.
-nvs,      data, nvs,       0x9000,   0x5000
-otadata,  data, ota,       0xe000,   0x2000
-app0,     app,  ota_0,     0x10000,  0x1C0000
-app1,     app,  ota_1,     0x1D0000, 0x1C0000
+# 4 MB single-app layout for the generic ESP32-C6 build. C6 is a LITE target, so
+# OTA (the only reason for dual app slots) is compiled out — a second slot would
+# just waste ~1.8 MB. Enabling BLE on the IDF5 toolchain pushed the app past the
+# old 1.8 MB dual-OTA slot, so a single factory partition gives it ~3.5 MB (the
+# BLE build lands near 50%, well under the 90% budget) while keeping NVS, SPIFFS
+# and a coredump region. Works on 4 MB and 8 MB C6 boards alike.
+nvs,      data, nvs,       0x9000,   0x7000
+factory,  app,  factory,   0x10000,  0x380000
 spiffs,   data, spiffs,    0x390000, 0x60000
 coredump, data, coredump,  0x3F0000, 0x10000

@@ -4,6 +4,7 @@
 #include <WiFiClient.h>
 #include <string.h>
 #include <stdint.h>
+#include <esp_heap_caps.h>
 
 // ── Port Scanner ──────────────────────────────────────────────────────────────
 //
@@ -11,9 +12,8 @@
 // Uses non-blocking connect with configurable timeout. Identifies
 // common services by port number.
 
-#define PS_MAX_HOSTS 16
-#define PS_MAX_PORTS_PER 32
-#define PS_MAX_RESULTS 256
+#define PS_MAX_HOSTS 12
+#define PS_MAX_PORTS_PER 24
 #define PS_CONNECT_TIMEOUT_MS 800
 
 // ── Scan state ────────────────────────────────────────────────────────────────
@@ -47,69 +47,28 @@ struct PsHostResult {
 struct PsWellKnown {
   uint16_t port;
   const char *service;
-  const char *description;
 };
 
-static const PsWellKnown PS_WELL_KNOWN[] = {{21, "FTP", "File Transfer Protocol"},
-                                            {22, "SSH", "Secure Shell"},
-                                            {23, "Telnet", "Telnet remote login"},
-                                            {25, "SMTP", "Simple Mail Transfer"},
-                                            {53, "DNS", "Domain Name System"},
-                                            {80, "HTTP", "Hypertext Transfer"},
-                                            {110, "POP3", "Post Office Protocol"},
-                                            {135, "MSRPC", "Microsoft RPC"},
-                                            {139, "NetBIOS", "NetBIOS Session"},
-                                            {143, "IMAP", "Internet Message Access"},
-                                            {161, "SNMP", "Simple Network Mgmt"},
-                                            {443, "HTTPS", "HTTP over TLS"},
-                                            {445, "SMB", "Server Message Block"},
-                                            {554, "RTSP", "Real Time Stream"},
-                                            {587, "SMTP", "SMTP Submission"},
-                                            {623, "IPMI", "Intelligent Platform Mgmt"},
-                                            {631, "IPP", "Internet Printing"},
-                                            {993, "IMAPS", "IMAP over TLS"},
-                                            {995, "POP3S", "POP3 over TLS"},
-                                            {1080, "SOCKS", "SOCKS Proxy"},
-                                            {1433, "MSSQL", "MS SQL Server"},
-                                            {1723, "PPTP", "Point-to-Point Tunneling"},
-                                            {1900, "UPnP", "Universal Plug and Play"},
-                                            {2049, "NFS", "Network File System"},
-                                            {2375, "Docker", "Docker daemon"},
-                                            {3000, "HTTP", "HTTP alt / Node.js"},
-                                            {3306, "MySQL", "MySQL Database"},
-                                            {3389, "RDP", "Remote Desktop Protocol"},
-                                            {4444, "Metasploit", "Metasploit default"},
-                                            {4567, "HTTP", "HTTP alt"},
-                                            {5000, "HTTP", "HTTP alt / Flask"},
-                                            {5432, "Postgres", "PostgreSQL Database"},
-                                            {5555, "ADB", "Android Debug Bridge"},
-                                            {5900, "VNC", "Virtual Network Computing"},
-                                            {5985, "WinRM", "Windows Remote Mgmt"},
-                                            {6379, "Redis", "Redis key-value store"},
-                                            {7070, "HTTP", "HTTP alt"},
-                                            {7547, "TR-069", "CWMP Router Mgmt"},
-                                            {8080, "HTTP", "HTTP alternate"},
-                                            {8443, "HTTPS", "HTTPS alternate"},
-                                            {8888, "HTTP", "HTTP alt / Jupyter"},
-                                            {9000, "HTTP", "HTTP alt / PHP-FPM"},
-                                            {9090, "HTTP", "Prometheus / Cockpit"},
-                                            {9200, "HTTP", "Elasticsearch"},
-                                            {10000, "Webmin", "Webmin admin panel"},
-                                            {27017, "MongoDB", "MongoDB Database"},
-                                            {0, nullptr, nullptr}};
+// Port -> service name. Descriptions were dropped to save flash on the tightest
+// boards; the service name is what the UI and reports actually show.
+static const PsWellKnown PS_WELL_KNOWN[] = {
+    {21, "FTP"},          {22, "SSH"},        {23, "Telnet"},  {25, "SMTP"},
+    {53, "DNS"},          {80, "HTTP"},       {110, "POP3"},   {135, "MSRPC"},
+    {139, "NetBIOS"},     {143, "IMAP"},      {161, "SNMP"},   {443, "HTTPS"},
+    {445, "SMB"},         {554, "RTSP"},      {587, "SMTP"},   {623, "IPMI"},
+    {631, "IPP"},         {993, "IMAPS"},     {995, "POP3S"},  {1080, "SOCKS"},
+    {1433, "MSSQL"},      {1723, "PPTP"},     {1900, "UPnP"},  {2049, "NFS"},
+    {2375, "Docker"},     {3000, "HTTP"},     {3306, "MySQL"}, {3389, "RDP"},
+    {4444, "Metasploit"}, {4567, "HTTP"},     {5000, "HTTP"},  {5432, "Postgres"},
+    {5555, "ADB"},        {5900, "VNC"},      {5985, "WinRM"}, {6379, "Redis"},
+    {7070, "HTTP"},       {7547, "TR-069"},   {8080, "HTTP"},  {8443, "HTTPS"},
+    {8888, "HTTP"},       {9000, "HTTP"},     {9090, "HTTP"},  {9200, "HTTP"},
+    {10000, "Webmin"},    {27017, "MongoDB"}, {0, nullptr}};
 
 static const char *ps_service_name(uint16_t port) {
   for (int i = 0; PS_WELL_KNOWN[i].service; i++) {
     if (PS_WELL_KNOWN[i].port == port)
       return PS_WELL_KNOWN[i].service;
-  }
-  return nullptr;
-}
-
-static const char *ps_service_desc(uint16_t port) {
-  for (int i = 0; PS_WELL_KNOWN[i].description; i++) {
-    if (PS_WELL_KNOWN[i].port == port)
-      return PS_WELL_KNOWN[i].description;
   }
   return nullptr;
 }
@@ -129,7 +88,7 @@ static uint16_t ps_default_port_count() {
 
 // ── Scanner state ──────────────────────────────────────────────────────────────
 struct PsState {
-  PsHostResult results[PS_MAX_HOSTS];
+  PsHostResult *results;  // lazily allocated (PSRAM-preferred); see psc_ensure_results()
   uint8_t result_count;
   PsScanState state;
   char current_ip[16];
@@ -139,28 +98,53 @@ struct PsState {
   uint32_t total_open;
   char target_ips[PS_MAX_HOSTS][16];
   uint8_t target_count;
+  uint16_t task_ports[PS_MAX_PORTS_PER];  // ports queued for the running scan task
+  uint8_t task_port_count;
 };
 
-static PsState g_ps = {};
+// The whole state — target list, scan params, and the ~15 KB results table — is
+// heap-allocated on first use rather than held in static DRAM. On the classic
+// WROOM even the few hundred bytes of scalars/buffers tip internal RAM over at
+// link time, and the results table alone is far too big. Allocation prefers PSRAM
+// (heap_caps_malloc returns null without it, so we fall back to the internal
+// heap), so on PSRAM boards it costs no internal RAM at all, and on every board
+// it costs nothing until the scanner is actually used.
+static PsState *g_psp = nullptr;
+#define g_ps (*g_psp)
 
-// ── Banner grab ───────────────────────────────────────────────────────────────
-static void ps_grab_banner(const char *ip, uint16_t port, char *banner, size_t banner_sz) {
-  banner[0] = 0;
-  WiFiClient c;
-  if (!c.connect(ip, port, 500))
+static bool psc_ensure_state() {
+  if (g_psp)
+    return true;
+  g_psp = (PsState *)heap_caps_calloc(1, sizeof(PsState), MALLOC_CAP_SPIRAM);
+  if (!g_psp)
+    g_psp = (PsState *)calloc(1, sizeof(PsState));
+  return g_psp != nullptr;
+}
+
+static bool psc_ensure_results() {
+  if (!psc_ensure_state())
+    return false;
+  if (g_ps.results)
+    return true;
+  size_t sz = sizeof(PsHostResult) * PS_MAX_HOSTS;
+  g_ps.results = (PsHostResult *)heap_caps_malloc(sz, MALLOC_CAP_SPIRAM);
+  if (!g_ps.results)
+    g_ps.results = (PsHostResult *)malloc(sz);
+  if (g_ps.results)
+    memset(g_ps.results, 0, sz);
+  return g_ps.results != nullptr;
+}
+
+// Reset scan state and counters without dropping the (possibly PSRAM) results buffer.
+static void psc_reset() {
+  if (!g_psp)
     return;
-  uint32_t t = millis();
-  while (millis() - t < 400 && !c.available())
-    delay(10);
-  int n = 0;
-  while (c.available() && n < (int)banner_sz - 1) {
-    char b = c.read();
-    if (b == '\r' || b == '\n' || b < 0x20)
-      break;
-    banner[n++] = b;
-  }
-  banner[n] = 0;
-  c.stop();
+  PsHostResult *keep = g_ps.results;
+  if (keep)
+    memset(keep, 0, sizeof(PsHostResult) * PS_MAX_HOSTS);
+  memset(g_psp, 0, sizeof(PsState));
+  g_ps.results = keep;
+  g_ps.state = PS_SCAN_IDLE;
 }
 
 // ── Scan one port (blocking, short timeout) ───────────────────────────────────
@@ -249,6 +233,10 @@ static void ps_clear_targets() {
 
 // ── Scan all targets (blocking — run in task) ─────────────────────────────────
 static void ps_scan_all(const uint16_t *ports, uint8_t port_count) {
+  if (!psc_ensure_results()) {
+    g_ps.state = PS_SCAN_FAILED;
+    return;
+  }
   g_ps.state = PS_SCAN_RUNNING;
   g_ps.result_count = 0;
   g_ps.total_open = 0;
@@ -269,7 +257,9 @@ static void ps_scan_subnet(const char *base_ip) {
   ps_clear_targets();
   char ip[16];
   for (int i = 2; i <= 10; i++) {  // scan only .2-.10 to avoid blocking too long
-    snprintf(ip, sizeof(ip), "%s.%d", base_ip, i);
+    // %.12s bounds the base so the compiler can prove no truncation (a /24 base is
+    // at most "255.255.255" = 11 chars, leaving room for ".10" in ip[16]).
+    snprintf(ip, sizeof(ip), "%.12s.%d", base_ip, i);
     ps_add_target(ip);
   }
 }
@@ -323,40 +313,107 @@ static String ps_results_json() {
   return j;
 }
 
+// ── Async scan task ─────────────────────────────────────────────────────────
+// A full scan blocks on TCP connects (up to ~16 s for one host, longer for a
+// whole subnet), so it runs in its own FreeRTOS task rather than the web
+// handler. The PsScanState machine lets the UI poll /api/ps/status and then
+// fetch /api/ps/results once it reads PS_SCAN_DONE.
+static TaskHandle_t psc_task_handle = nullptr;
+
+static void psc_scan_task(void *) {
+  ps_scan_all(g_ps.task_ports, g_ps.task_port_count);
+  psc_task_handle = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static bool psc_scan_start_async(const uint16_t *ports, uint8_t port_count) {
+  if (psc_task_handle != nullptr || (g_psp && g_ps.state == PS_SCAN_RUNNING))
+    return false;  // a scan is already in flight
+  if (!psc_ensure_results()) {
+    if (g_psp)
+      g_ps.state = PS_SCAN_FAILED;
+    return false;  // no memory for the results table / state
+  }
+  if (port_count > PS_MAX_PORTS_PER)
+    port_count = PS_MAX_PORTS_PER;
+  memcpy(g_ps.task_ports, ports, (size_t)port_count * sizeof(uint16_t));
+  g_ps.task_port_count = port_count;
+  g_ps.state = PS_SCAN_RUNNING;
+  g_ps.result_count = 0;
+  g_ps.total_open = 0;
+  g_ps.current_host_idx = 0;
+  if (xTaskCreate(psc_scan_task, "portscan", 6144, nullptr, 4, &psc_task_handle) != pdPASS) {
+    psc_task_handle = nullptr;
+    g_ps.state = PS_SCAN_FAILED;
+    return false;
+  }
+  return true;
+}
+
+// Derive the /24 base (e.g. "192.168.4") from whichever interface is up.
+static void psc_local_base(char *out, size_t out_sz) {
+  IPAddress ip = (WiFi.getMode() & WIFI_AP) ? WiFi.softAPIP() : WiFi.localIP();
+  if (ip == IPAddress(0, 0, 0, 0))
+    ip = WiFi.softAPIP();
+  snprintf(out, out_sz, "%u.%u.%u", ip[0], ip[1], ip[2]);
+}
+
+// A compact, deduplicated top-20 for the quick scan.
+static const uint16_t PSC_QUICK_PORTS[] = {21,   22,    23,   80,   443,  445, 3389,
+                                           8080, 8443,  3306, 5432, 5900, 139, 135,
+                                           1433, 27017, 6379, 5000, 9200, 8888};
+
 // ── HTTP routes ───────────────────────────────────────────────────────────────
-static void ps_routes() {
+static void portscan_routes() {
   extern WebServer server;
+
+  // Allocate the scanner state once, at boot, while the heap is plentiful. If it
+  // can't be had, leave the routes unregistered (endpoints 404) rather than risk
+  // a null dereference in a handler later.
+  if (!psc_ensure_state())
+    return;
 
   server.on("/api/ps/scan", HTTP_POST, []() {
     if (!auth_check_post())
       return;
+    if (g_ps.state == PS_SCAN_RUNNING) {
+      server.send(200, "application/json", "{\"state\":1,\"busy\":1}");
+      return;
+    }
     String ip_arg = server.hasArg("ip") ? server.arg("ip") : "";
     if (ip_arg.length() == 0 || ip_arg == "subnet") {
-      ps_scan_subnet("192.168.4");
+      char base[16];
+      psc_local_base(base, sizeof(base));
+      ps_scan_subnet(base);
     } else {
       ps_clear_targets();
       ps_add_target(ip_arg.c_str());
     }
-    // Scan top-20 ports for a quick result
-    static const uint16_t quick_ports[] = {21,   22,   23, 80,  443, 445,  3389,  8080, 8443, 3306,
-                                           5432, 5900, 22, 139, 135, 1433, 27017, 6379, 5000, 9200};
-    ps_scan_all(quick_ports, 20);
-    server.send(200, "application/json", ps_results_json());
+    bool ok = psc_scan_start_async(PSC_QUICK_PORTS,
+                                   (uint8_t)(sizeof(PSC_QUICK_PORTS) / sizeof(PSC_QUICK_PORTS[0])));
+    server.send(200, "application/json",
+                ok ? "{\"state\":1,\"started\":1}" : "{\"state\":3,\"error\":\"busy\"}");
   });
 
-  server.on("/api/ps/results", HTTP_GET,
-            []() { server.send(200, "application/json", ps_results_json()); });
+  server.on("/api/ps/results", HTTP_GET, []() {
+    if (!auth_check()) {
+      auth_reject();
+      return;
+    }
+    server.send(200, "application/json", ps_results_json());
+  });
 
   server.on("/api/ps/status", HTTP_GET, []() {
     if (!auth_check()) {
       auth_reject();
       return;
     }
-    char buf[128];
+    char buf[176];
     snprintf(buf, sizeof(buf),
-             "{\"state\":%d,\"current_ip\":\"%s\",\"total_scanned\":%u,\"total_open\":%u}",
-             (int)g_ps.state, g_ps.current_ip, (unsigned)g_ps.total_scanned,
-             (unsigned)g_ps.total_open);
+             "{\"state\":%d,\"current_ip\":\"%s\",\"targets\":%u,\"done\":%u,"
+             "\"total_scanned\":%u,\"total_open\":%u}",
+             (int)g_ps.state, g_ps.current_ip, (unsigned)g_ps.target_count,
+             (unsigned)g_ps.result_count, (unsigned)g_ps.total_scanned, (unsigned)g_ps.total_open);
     server.send(200, "application/json", buf);
   });
 
@@ -373,11 +430,7 @@ static void ps_routes() {
       j += PS_WELL_KNOWN[i].port;
       j += ",\"name\":\"";
       j += PS_WELL_KNOWN[i].service;
-      j += "\"";
-      j += ",\"desc\":\"";
-      j += PS_WELL_KNOWN[i].description;
-      j += "\"";
-      j += "}";
+      j += "\"}";
     }
     j += "]}";
     server.send(200, "application/json", j);
@@ -386,7 +439,11 @@ static void ps_routes() {
   server.on("/api/ps/clear", HTTP_POST, []() {
     if (!auth_check_post())
       return;
-    memset(&g_ps, 0, sizeof(g_ps));
+    if (g_ps.state == PS_SCAN_RUNNING) {
+      server.send(409, "application/json", "{\"error\":\"scan running\"}");
+      return;
+    }
+    psc_reset();  // keeps the (possibly PSRAM) results buffer, just clears contents
     server.send(200, "application/json", "{\"ok\":1}");
   });
 }

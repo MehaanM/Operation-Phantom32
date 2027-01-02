@@ -198,6 +198,7 @@ static BrowserFlasher *g_browser_flasher;
 #include "core/EventIntegration.h"
 #include "core/SessionManager.h"
 #include "extended_suite.h"
+#include "port_scanner.h"
 
 // ============================================================
 // SYSTEM CONSTANTS
@@ -1152,6 +1153,7 @@ void setup() {
   dashboard_routes();
   system_routes();
   iv_routes();
+  portscan_routes();  // TCP port scanner (/api/ps/*)
 
   // ---- Main endpoints ----
   server.on("/", HTTP_GET, []() {

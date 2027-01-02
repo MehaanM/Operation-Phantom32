@@ -1,5 +1,6 @@
 #pragma once
 #include <NimBLEDevice.h>
+#include "ble_compat.h"         // NimBLE 1.x/2.x shim (C6 builds NimBLE 2.x)
 #include "ble_guard.h"          // bleInitSafe — skip BLE when internal RAM is too low
 #include "../recon/drone_id.h"  // di_ble_ingest — Open Drone ID over BLE
 
@@ -48,8 +49,8 @@ BleDev *bleFind(const char *a) {
   return d;
 }
 
-class AegisBleCB : public NimBLEAdvertisedDeviceCallbacks {
-  void onResult(NimBLEAdvertisedDevice *ad) override {
+class AegisBleCB : public PH_SCAN_CB_BASE {
+  void onResult(PH_ADV_CONST NimBLEAdvertisedDevice *ad) override {
     bleAdvCount++;
     std::string as = ad->getAddress().toString();
     BleDev *d = bleFind(as.c_str());
@@ -84,11 +85,11 @@ void bleSetup() {
   }
   bleAvailable = true;
   NimBLEScan *s = NimBLEDevice::getScan();
-  s->setAdvertisedDeviceCallbacks(&bleCB, false);
+  phBleSetScanCallbacks(s, &bleCB);
   s->setActiveScan(false);  // passive scan — lighter, better WiFi coexistence
   s->setInterval(1000);
-  s->setWindow(50);             // low duty cycle — keep the radio free for WiFi/AP
-  s->start(0, nullptr, false);  // continuous
+  s->setWindow(50);     // low duty cycle — keep the radio free for WiFi/AP
+  phBleScanForever(s);  // continuous
 }
 
 void bleTick() {  // call ~once a second

@@ -8,9 +8,11 @@
 #include "module.h"  // tool_start, tool_stop
 #include <Arduino.h>
 #include <NimBLEDevice.h>
-#include "ble_guard.h"  // bleInitSafe — skip BLE when internal RAM is too low
+#include "ble_compat.h"  // NimBLE 1.x/2.x shim (C6 builds NimBLE 2.x)
+#include "ble_guard.h"   // bleInitSafe — skip BLE when internal RAM is too low
 #include <mbedtls/ecp.h>
 #include <mbedtls/ctr_drbg.h>
+#include <mbedtls/version.h>  // MBEDTLS_VERSION_MAJOR (3.x privatized ecp_point fields)
 extern "C" int ble_hs_id_set_rnd(const uint8_t *rand_addr);
 
 static NimBLEAdvertising *g_adv = nullptr;
@@ -76,7 +78,7 @@ static void bleAppleRandom() {
   bleRotate();
   bleSig(APPLE_SET[esp_random() % 5], 17);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -87,7 +89,7 @@ static void bleAndroid() {
   bleAndroidSig(S_FASTPAIR, sizeof(S_FASTPAIR));
   g_blePkt[8] = esp_random() & 0xFF;
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -97,7 +99,7 @@ static void bleWindows() {
   bleRotate();
   bleAndroidSig(S_SWIFTPAIR, sizeof(S_SWIFTPAIR));
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -121,8 +123,13 @@ static void bleAirTag() {
     mbedtls_mpi_read_binary(&d, rnd, 32);
     mbedtls_mpi_mod_mpi(&d, &d, &grp.N);
     if (mbedtls_ecp_mul(&grp, &Q, &d, &grp.G, nullptr, nullptr) == 0) {
+#if MBEDTLS_VERSION_MAJOR >= 3
+      mbedtls_mpi_write_binary(&Q.MBEDTLS_PRIVATE(X), xy, 28);
+      mbedtls_mpi_write_binary(&Q.MBEDTLS_PRIVATE(Y), xy + 28, 28);
+#else
       mbedtls_mpi_write_binary(&Q.X, xy, 28);
       mbedtls_mpi_write_binary(&Q.Y, xy + 28, 28);
+#endif
     }
   }
 
@@ -136,7 +143,7 @@ static void bleAirTag() {
   g_blePkt[30] = 0x00;
 
   NimBLEAdvertisementData ad;
-  ad.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(ad, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(ad);
   g_adv->start();
@@ -163,7 +170,7 @@ static void bleIBeacon() {
   g_blePkt[25] = 1;
   g_blePkt[26] = 0xC5;
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -188,7 +195,7 @@ static void bleEddystone() {
   for (int k = 11; k < 31 && *u; k++)
     g_blePkt[k] = *u++;
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -204,7 +211,7 @@ static void bleScanFlood() {
   sc->setActiveScan(true);
   sc->setInterval(60);
   sc->setWindow(59);
-  sc->start(0, nullptr, false);
+  phBleScanForever(sc);
 }
 
 static void bleSamsung() {
@@ -223,7 +230,7 @@ static void bleSamsung() {
   g_blePkt[9] = 0x2D;
   g_blePkt[10] = 0x00;
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -243,7 +250,7 @@ static void bleNameSpam() {
   g_blePkt[1] = 0x09;
   memcpy(g_blePkt + 2, n, l);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, l + 2));
+  phBleAddData(d, g_blePkt, l + 2);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -269,7 +276,7 @@ static void bleContinuity(uint8_t action) {
   g_blePkt[9] = (uint8_t)(esp_random() & 0xff);
   g_blePkt[10] = (uint8_t)(esp_random() & 0xff);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 11));
+  phBleAddData(d, g_blePkt, 11);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -291,7 +298,7 @@ static void bleHandoff() {
   for (int i = 8; i < 22; i++)
     g_blePkt[i] = (uint8_t)(esp_random() & 0xff);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 22));
+  phBleAddData(d, g_blePkt, 22);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -315,7 +322,7 @@ static void bleGoogleNearby() {
   g_blePkt[9] = (uint8_t)(esp_random() & 0xff);  // TX power
   g_blePkt[10] = (uint8_t)(esp_random() & 0xff);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 11));
+  phBleAddData(d, g_blePkt, 11);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -341,7 +348,7 @@ static void bleSwiftPairAdv() {
     nl = 20;
   memcpy(g_blePkt + 6, nm, nl);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 6 + nl));
+  phBleAddData(d, g_blePkt, 6 + nl);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -361,7 +368,7 @@ static void bleAirDrop() {
   for (int i = 6; i < 24; i++)
     g_blePkt[i] = (uint8_t)(esp_random() & 0xff);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 24));
+  phBleAddData(d, g_blePkt, 24);
   g_adv->stop();
   g_adv->setAdvertisementData(d);
   g_adv->start();
@@ -386,7 +393,7 @@ static void bleRapidFlood() {
   for (int i = 4; i < 31; i++)
     g_blePkt[i] = (uint8_t)(esp_random() & 0xff);
   NimBLEAdvertisementData d;
-  d.addData(std::string((char *)g_blePkt, 31));
+  phBleAddData(d, g_blePkt, 31);
   g_adv->setMinInterval(16);
   g_adv->setMaxInterval(16);  // fastest possible (10ms)
   g_adv->stop();
@@ -404,7 +411,7 @@ static void bleStop() {
     NimBLEDevice::getScan()->setActiveScan(false);
     NimBLEDevice::getScan()->setInterval(1000);
     NimBLEDevice::getScan()->setWindow(50);
-    NimBLEDevice::getScan()->start(0, nullptr, false);
+    phBleScanForever(NimBLEDevice::getScan());
   }
 }
 

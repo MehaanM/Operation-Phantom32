@@ -1,7 +1,12 @@
 # name,   type, subtype,   offset,   size
+# 16 MB dual-OTA layout. The app slots are 3 MB each (was 2 MB): the firmware had
+# grown to ~99% of a 2 MB slot, which left no room and tripped the flash budget.
+# The board has 16 MB, and SPIFFS was sitting on ~12 MB it never needs, so 2 MB of
+# that moves into the app slots (SPIFFS is still ~10 MB). Every board on this table
+# is 16 MB, so they all gain the headroom.
 nvs,      data, nvs,       0x9000,   0x5000
 otadata,  data, ota,       0xe000,   0x2000
-app0,     app,  ota_0,     0x10000,  0x200000
-app1,     app,  ota_1,     0x210000, 0x200000
-spiffs,   data, spiffs,    0x410000, 0xBE0000
+app0,     app,  ota_0,     0x10000,  0x300000
+app1,     app,  ota_1,     0x310000, 0x300000
+spiffs,   data, spiffs,    0x610000, 0x9E0000
 coredump, data, coredump,  0xFF0000, 0x10000

@@ -456,6 +456,7 @@ a{color:var(--blu);text-decoration:none}
     <button class="ntab" onclick="tab('inspector')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>Packet Inspector</button>
     <div class="ngrp">Tools</div>
     <button class="ntab" onclick="tab('cli')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Terminal</button>
+    <button class="ntab" onclick="tab('portscan')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Port Scanner</button>
     <button class="ntab" onclick="tab('files')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v5h8"/></svg>PCAP / Files</button>
     <button class="ntab" onclick="tab('hw')"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Hardware</button>
     <button class="ntab" onclick="tab('aegis')"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></svg>Aegis BLE</button>
@@ -673,6 +674,20 @@ a{color:var(--blu);text-decoration:none}
   <div class="sec-ttl">PCAP Captures</div>
   <table class="ftbl"><thead><tr><th>File</th><th>Size</th><th>Created</th><th>Actions</th></tr></thead>
   <tbody id="pcap-list"><tr><td colspan="4" class="empty">No captures yet</td></tr></tbody></table>
+</div>
+
+<!-- ══ PORT SCANNER ══ -->
+<div id="pg-portscan" class="page">
+  <div class="sec-ttl" style="margin-top:2px">TCP Port Scanner</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <input id="ps-ip" placeholder="subnet or 192.168.4.50" value="subnet" style="background:var(--input-bg);color:var(--fg);border:1px solid var(--bdr);border-radius:5px;padding:5px 9px;font-size:.78em;min-width:190px">
+    <button class="btn bs" id="ps-btn" onclick="psScan()">▶ Scan</button>
+    <button class="btn bx" onclick="psClear()">🗑 Clear</button>
+    <span id="ps-status" style="font-size:.72em;color:var(--dim);font-family:monospace;margin-left:auto">idle</span>
+  </div>
+  <div style="font-size:.7em;color:var(--dim);margin-bottom:12px">Probes the top 20 service ports. Leave as <b>subnet</b> to sweep .2–.10 on the active network, or enter a single host IP. Runs on the device, so a sweep takes a little while.</div>
+  <table class="ftbl"><thead><tr><th>Host</th><th>Port</th><th>Service</th><th>State</th><th>Banner</th></tr></thead>
+  <tbody id="ps-results"><tr><td colspan="5" class="empty">No scan yet</td></tr></tbody></table>
 </div>
 
 <!-- ══ AEGIS ══ -->
@@ -943,11 +958,59 @@ function tab(id){
   if(id==='netmap'){nmInit();nmScan();}
   if(id==='waterfall'){wfInit();wfStart();}
   if(id==='inspector')inspInit();
+  if(id==='portscan')psInit();
   if(!g_built[id]&&['wifi','ble','passive','hw'].includes(id)){
     g_built[id]=true;
     const el=document.getElementById('grid-'+id);
     if(el&&g_cats)el.innerHTML=g_cats[id].map(s=>mkCard(s,s===g_active)).join('')||'<div class="empty">No tools in this category</div>';
   }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PORT SCANNER
+══════════════════════════════════════════════════════════════ */
+let g_psTimer=null;
+function psSetStatus(t){const el=document.getElementById('ps-status');if(el)el.textContent=t;}
+function psBtn(running){const b=document.getElementById('ps-btn');if(b){b.disabled=running;b.textContent=running?'… scanning':'▶ Scan';}}
+function psEsc(s){return(s||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));}
+async function psInit(){
+  try{const d=await(await fetch('/api/ps/status')).json();
+    if(d.state===1){psBtn(true);psSetStatus('scanning '+(d.current_ip||'')+'…');psStartPoll();}
+    else if(d.done>0){psRender(await(await fetch('/api/ps/results')).json());}
+  }catch(e){}
+}
+async function psScan(){
+  const ip=(document.getElementById('ps-ip').value||'subnet').trim();
+  psBtn(true);psSetStatus('starting…');
+  try{
+    const d=await(await fetch('/api/ps/scan?ip='+encodeURIComponent(ip),{method:'POST'})).json();
+    if(d.error){psBtn(false);psSetStatus('busy — a scan is already running');return;}
+    psStartPoll();
+  }catch(e){psBtn(false);psSetStatus('request failed');}
+}
+function psStartPoll(){if(g_psTimer)clearInterval(g_psTimer);g_psTimer=setInterval(psPoll,1200);}
+async function psPoll(){
+  let d;try{d=await(await fetch('/api/ps/status')).json();}catch(e){return;}
+  if(d.state===1){psSetStatus('scanning '+(d.current_ip||'')+' · '+d.total_open+' open / '+d.total_scanned+' probed');return;}
+  clearInterval(g_psTimer);g_psTimer=null;psBtn(false);
+  if(d.state===3){psSetStatus('scan failed (out of memory?)');return;}
+  psRender(await(await fetch('/api/ps/results')).json());
+}
+function psRender(r){
+  const tb=document.getElementById('ps-results');if(!tb)return;
+  let rows='';
+  (r.results||[]).forEach(h=>{(h.ports||[]).forEach(p=>{
+    rows+='<tr><td>'+psEsc(h.ip)+'</td><td>'+p.port+'</td><td>'+psEsc(p.service)+'</td>'+
+          '<td><span style="color:var(--ok)">OPEN</span> <span style="color:var(--dim)">'+p.rtt+'ms</span></td>'+
+          '<td style="font-family:monospace;font-size:.92em;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+psEsc(p.banner||'')+'</td></tr>';
+  });});
+  tb.innerHTML=rows||'<tr><td colspan="5" class="empty">No open ports found</td></tr>';
+  psSetStatus('done · '+(r.total_open||0)+' open across '+(r.total_scanned||0)+' probed');
+}
+async function psClear(){
+  try{await fetch('/api/ps/clear',{method:'POST'});}catch(e){}
+  const tb=document.getElementById('ps-results');if(tb)tb.innerHTML='<tr><td colspan="5" class="empty">No scan yet</td></tr>';
+  psSetStatus('idle');
 }
 
 /* ══════════════════════════════════════════════════════════════

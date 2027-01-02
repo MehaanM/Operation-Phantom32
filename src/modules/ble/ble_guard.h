@@ -32,7 +32,11 @@
 // true  -> Bluetooth is initialized (or already was) and safe to use.
 // false -> too little internal RAM to bring it up; the caller must skip, not crash.
 inline bool bleInitSafe(const char *name) {
-  if (NimBLEDevice::getInitialized())
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  if (NimBLEDevice::isInitialized())  // NimBLE 2.x (IDF5 / C6)
+#else
+  if (NimBLEDevice::getInitialized())  // NimBLE 1.4.x
+#endif
     return true;
   size_t freeRam = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
